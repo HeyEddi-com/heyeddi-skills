@@ -36,6 +36,16 @@ Customer evidence still comes only from conversations the founder logs.
 
 Record each run in `evidence-log.md` under Claims with its date and topic, so the next run can compare.
 
+## Turning a run into rows
+
+last30days saves each run as `<topic>-raw-v3.md` in its save folder. Read them with:
+
+```bash
+python3 scripts/import_signals.py --match <topic-slug> --since YYYY-MM-DD [--source reddit,x,hackernews] [--min-score 25] [--format csv]
+```
+
+Each signal has `date`, `source`, `where` (subreddit, channel, or author), `title`, `url`, `evidence` (up to 280 characters), `score`, `topic`, and `cluster`. Only public URLs come through, and each URL appears once. The script prints and never writes: you decide which signals become rows, and in which file, with the table above.
+
 ## Signed-in runs and the lead loop
 
 The lead book forbids the lead agent from reading anything behind a login. That rule stays for the autonomous find and enrich loop. A last30days run that the user starts, signed in to their own accounts, is research the user did: its findings can be imported, under these limits:

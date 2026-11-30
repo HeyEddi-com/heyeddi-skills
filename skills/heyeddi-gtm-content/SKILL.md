@@ -22,7 +22,7 @@ Paths starting with `scripts/` or `reference/` are relative to this skill's fold
 ## Pipeline
 
 1. **Voice and proof.** `content/voice.md` and `content/library.md`. `reference/playbook.md` sections 1 and 2.
-2. **Pillars.** `content/pillars.md`. Drafts without a pillar are rejected. To pick topics people care about now, run `/last30days` on each pillar's problem and note the threads with their links (`reference/research-signals.md`).
+2. **Pillars.** `content/pillars.md`. Drafts without a pillar are rejected. To pick topics people care about now, run `/last30days` on each pillar's problem and note the threads with their links (`reference/research-signals.md`). List the saved run's signals with `python3 scripts/import_signals.py --match <topic> --since <date>`.
 3. **Collect shipped work.**
    `python3 scripts/shipped.py --since YYYY-MM-DD --repo owner/name [--repo owner/other]`
    `--git` uses local history for repos not on GitHub. Internal items (chore, ci, deps, bots) are dropped unless `--all`.

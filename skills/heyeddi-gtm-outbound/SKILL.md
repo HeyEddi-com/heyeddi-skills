@@ -36,7 +36,7 @@ Follow `reference/playbook.md` in order. File templates: `reference/templates.md
 
 ## Signals from last30days
 
-A person's public post about the problem, or a company's job posting for the role, is a trigger. Store `trigger`, `trigger_source`, `trigger_date`, and `signal_url` on the row, then use Architecture B (Signal -> Offer). What a signal is worth and the signed-in limits: `reference/research-signals.md`.
+A person's public post about the problem, or a company's job posting for the role, is a trigger. Store `trigger`, `trigger_source`, `trigger_date`, and `signal_url` on the row, then use Architecture B (Signal -> Offer). List the saved run's signals with `python3 scripts/import_signals.py --match <topic> --since <date>`. What a signal is worth and the signed-in limits: `reference/research-signals.md`.
 
 ## Handing drafts over
 

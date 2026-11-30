@@ -41,6 +41,42 @@
       },
       "script": "scripts/growth_scan.py",
       "readonly": true
+    },
+    {
+      "name": "import_signals",
+      "description": "Read saved last30days research and list public signals (date, source, url, evidence) as JSON or CSV.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "dir": {
+            "type": "string",
+            "description": "last30days save folder"
+          },
+          "match": {
+            "type": "string",
+            "description": "Topic slug in the file name"
+          },
+          "since": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "source": {
+            "type": "string",
+            "description": "Comma list of sources"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "json",
+              "csv"
+            ],
+            "description": "Output format"
+          }
+        },
+        "required": []
+      },
+      "script": "scripts/import_signals.py",
+      "readonly": true
     }
   ]
 }

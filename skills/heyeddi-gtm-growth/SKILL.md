@@ -1,6 +1,6 @@
 ---
 name: heyeddi-gtm-growth
-description: "Growth judgment and product-led growth on a real product repo, from the Modern GTM Operator Track book 6: outcome and north star, positioning and category, wedge and beachhead, activation and time to value, retention loops, channel strategy, scaling constraints, and AI bets with appetite and kill rules. Reads the product's signup and onboarding code to count the steps to first value and finds which analytics events exist. Writes to .heyeddi/docs/gtm/growth/. Use for activation, onboarding drop-off, PLG, north star metric, retention, 'why do signups not stick', or picking growth bets."
+description: "Growth judgment and product-led growth on a real product repo, from the Modern GTM Operator Track book 6: outcome and north star, positioning and category, wedge and beachhead, activation and time to value, retention loops, channel strategy, scaling constraints, and AI bets with appetite and kill rules. Reads the product's signup and onboarding code to count the steps to first value and finds which analytics events exist. Writes to .heyeddi/docs/gtm/growth/. Use for activation, onboarding drop-off, churn, PLG, north star metric, retention, 'people sign up and never come back', 'users drop off', or picking growth bets."
 version: 1.0.0
 product-version: 3.13.0
 author: HeyEddi-com
@@ -27,7 +27,7 @@ Paths starting with `scripts/` or `reference/` are relative to this skill's fold
 3. **Activation audit.**
    `python3 scripts/growth_scan.py --dir <repo>` lists routes, signup and onboarding files, analytics providers, and event names. Then trace the path by hand with `reference/activation-audit.md`: name first value, walk the path, count steps, inputs, and waits, and list the events that should exist. Write `growth/activation.md`. For click counts in the running app, hand off to a UX flow tool when one is installed.
 4. **Loops.** `growth/loops.md`: core loop, leaks, retention curve (from data, or `unknown`).
-5. **Bets.** `growth/bets.md`: channels, scale checklist, bets and rejects. Run `/last30days` on the category, with `--competitors`, to see what users and competitors discuss now (`reference/research-signals.md`).
+5. **Bets.** `growth/bets.md`: channels, scale checklist, bets and rejects. Run `/last30days` on the category, with `--competitors`, to see what users and competitors discuss now (`reference/research-signals.md`). List the saved run's signals with `python3 scripts/import_signals.py --match <topic> --since <date>`.
 6. **Check.** `python3 scripts/check_artifacts.py --project <repo> --check`.
 
 Templates: `reference/templates.md`.

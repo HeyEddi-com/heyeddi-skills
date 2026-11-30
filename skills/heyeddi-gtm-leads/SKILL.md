@@ -37,7 +37,7 @@ Check with `python3 scripts/check_artifacts.py --project <repo> --check` (`--pre
 
 ## Signals from last30days
 
-Run `/last30days` on the buyer's problem, the category, or one target company. Public posts about the pain and job postings for the role become rows with a `signals` value and the URL as evidence. Limits and the signed-in rule: `reference/research-signals.md`.
+Run `/last30days` on the buyer's problem, the category, or one target company. Public posts about the pain and job postings for the role become rows with a `signals` value and the URL as evidence. List the saved run's signals with `python3 scripts/import_signals.py --match <topic> --since <date>`. Limits and the signed-in rule: `reference/research-signals.md`.
 
 ## Done when
 
