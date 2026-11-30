@@ -76,3 +76,21 @@ def test_semver_helpers() -> None:
     assert parse_semver("v3.0.6") == (3, 0, 6)
     assert version_lt("3.0.5", "3.0.6")
     assert not version_lt("3.0.6", "3.0.6")
+
+
+def _skill(root: Path, name: str, frontmatter: str) -> None:
+    (root / name).mkdir(parents=True)
+    (root / name / "SKILL.md").write_text(f"---\nname: {name}\n{frontmatter}---\n\nBody.\n", encoding="utf-8")
+
+
+def test_installed_version_ignores_third_party_skills(tmp_path: Path) -> None:
+    sys.path.insert(0, str(SCRIPTS))
+    from _skills_update import installed_hub_version
+
+    skills = tmp_path / ".agents" / "skills"
+    _skill(skills, "heyeddi", "version: 1.2.0\nproduct-version: 3.13.0\nauthor: HeyEddi-com\n")
+    _skill(skills, "last30days", "version: 4.8.1\n")
+    _skill(skills, "hyperframes", "version: 9.0.0\nauthor: someone-else\n")
+    installed, samples = installed_hub_version(tmp_path, tmp_path / "no-orchestrator")
+    assert installed == "3.13.0"
+    assert samples == ["heyeddi@3.13.0"]
