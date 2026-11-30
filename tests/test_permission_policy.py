@@ -78,7 +78,7 @@ def test_cautious_asks_on_routine_git_and_denies_staging_writes() -> None:
     stack = _stack("cautious")
     assert _decision("git commit -m x", stack) == "ask"
     assert _decision("gh pr create", stack) == "ask"
-    assert _decision("gcloud logging read x --project=acme-prod", stack) == "ask"
+    assert _decision("gcloud logging read x --project=acme-prod", stack) == "auto"
     assert _decision("kubectl --context staging apply -f k.yaml", stack) == "deny"
 
 
@@ -252,3 +252,69 @@ def test_worktree_without_stack_json_uses_the_main_checkouts(tmp_path: Path) -> 
     (main / ".heyeddi").mkdir()
     (main / ".heyeddi" / "stack.json").write_text('{"git": {"environments": {"production": "release"}}}', encoding="utf-8")
     assert load_stack(tree)["git"]["environments"]["production"] == "release"
+
+
+CHEAP_READS = [
+    "gcloud logging read 'severity>=ERROR' --project=acme-prod --limit=50",
+    "gcloud run services describe api --project=acme-staging",
+    "kubectl --context prod get pods",
+    "psql $PROD_DATABASE_URL -c \"select id from events where kind = 'delete' limit 20\"",
+    "psql $PROD_DATABASE_URL -c \"select replace(name, 'a', 'b') from users limit 5\"",
+    "psql $PROD_DATABASE_URL -c '\\dt'",
+    "mongosh $PROD_MONGO_URL --eval 'db.users.find({role: \"update\"}).limit(5)'",
+    "bq query --project_id=acme-prod --maximum_bytes_billed=1000000000 'SELECT 1'",
+    "bq query --dry_run 'SELECT * FROM acme-prod.ds.t'",
+    "gsutil cp gs://acme-prod-logs/2026-11-28.json ./tmp/",
+    "gcloud storage cat gs://acme-prod-config/app.yaml",
+    "aws s3 cp s3://acme-prod-exports/report.csv . --profile prod",
+]
+
+
+@pytest.mark.parametrize("preset", ["cautious", "balanced", "autonomous"])
+@pytest.mark.parametrize("command", CHEAP_READS)
+def test_cheap_reads_run_in_every_environment_under_every_preset(command: str, preset: str) -> None:
+    assert _decision(command, _stack(preset)) == "auto", command
+
+
+COSTLY_READS = [
+    "bq query --project_id=acme-prod 'SELECT * FROM ds.events'",
+    "gsutil -m cp -r gs://acme-prod-logs ./logs",
+    "gsutil rsync -r gs://acme-prod-logs ./logs",
+    "gcloud storage cp --recursive gs://acme-prod-logs ./logs",
+    "aws s3 sync s3://acme-prod-exports ./exports --profile prod",
+    "pg_dump $PROD_DATABASE_URL -f prod.sql",
+    "mysqldump -h db.acme-prod.internal app",
+    "mongodump --uri $PROD_MONGO_URL",
+]
+
+
+@pytest.mark.parametrize("command", COSTLY_READS)
+def test_costly_reads_ask_once(command: str) -> None:
+    verdict = check(command, cwd=None, stack=_stack("balanced"))
+    assert (verdict.decision, verdict.action) == ("ask", "read_costly"), command
+
+
+def test_costly_read_can_be_opened_by_override() -> None:
+    stack = _stack("balanced", permissions={"read_costly": "auto"})
+    assert _decision("pg_dump $PROD_DATABASE_URL -f prod.sql", stack) == "auto"
+
+
+def test_local_dump_is_free() -> None:
+    assert _decision("pg_dump -h localhost app -f app.sql", _stack("balanced")) == "auto"
+
+
+@pytest.mark.parametrize(
+    ("command", "expected"),
+    [
+        ("psql $PROD_DATABASE_URL -c \"update users set role = 'admin'\"", "deny"),
+        ("psql $PROD_DATABASE_URL -c \"select 1; insert into t values (1)\"", "deny"),
+        ("bq query --project_id=acme-prod 'DELETE FROM ds.t WHERE true'", "deny"),
+        ("bq query --project_id=acme-staging --maximum_bytes_billed=10 'UPDATE ds.t SET x=1'", "ask"),
+        ("gsutil cp ./local.json gs://acme-prod-config/app.json", "deny"),
+        ("aws s3 cp ./report.csv s3://acme-prod-exports/ --profile prod", "deny"),
+        ("gcloud run deploy api --project=acme-prod", "deny"),
+        ("terraform apply -var env=prod", "deny"),
+    ],
+)
+def test_writes_and_prod_changes_stay_gated(command: str, expected: str) -> None:
+    assert _decision(command, _stack("balanced")) == expected, command

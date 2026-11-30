@@ -34,6 +34,6 @@ Use the project's documented test login (env var or local fixture). If there is 
 ## When local cannot reproduce
 
 1. Local first. Always.
-2. Test or staging, then production: logs, traces, look and navigate. Run `@heyeddi-local-first` `check_permission.py` on the command; the `balanced` preset allows reads without a question.
+2. Test or staging, then production: logs, traces, `describe`, `SELECT`, a single object download, look and navigate. Run `@heyeddi-local-first` `check_permission.py` on the command; every preset runs a cheap read without a question. A costly read (a BigQuery scan with no `--maximum_bytes_billed`, a recursive bucket copy, a database dump) asks once.
 
-On any hosted environment: look and navigate only. Do not create, edit, delete, submit, send, pay, or change settings. Do not run a test that clicks a destructive control. If the bug only shows after a write, reproduce the write locally with the data you observed.
+On any hosted environment: read, never write. Do not create, edit, delete, submit, send, pay, or change settings; those go through `check_permission.py` as writes. Do not run a test that clicks a destructive control. If the bug only shows after a write, reproduce the write locally with the data you observed.

@@ -28,6 +28,7 @@ from classify_command import (  # noqa: E402
     _unwrap,
     classify,
     split_segments,
+    sql_writes,
     strip_inert_text,
 )
 from permission_policy import (  # noqa: E402
@@ -52,11 +53,8 @@ _REMOTE_LOCAL_SUBS = {
     "completion", "login", "logout", "emulators:start", "emulators:exec", "init",
 }
 _DB_CLIS = {"psql", "mysql", "mariadb", "mongosh", "mongo", "redis-cli", "cqlsh"}
-_SQL_WRITE = re.compile(
-    r"\b(insert|update|delete|drop|truncate|alter|create|grant|revoke|merge|upsert|replace|copy)\b"
-    r"|\.(insert|update|delete|drop|remove|replace)\w*\(",
-    re.I,
-)
+_DUMP_CLIS = {"pg_dump", "pg_dumpall", "mysqldump", "mariadb-dump", "mongodump", "mongoexport"}
+_PAYLOAD_FLAGS = {"-c", "--command", "-e", "--execute", "--eval"}
 _DESTRUCTIVE = re.compile(r"\b(destroy|delete|drop|truncate|flushall|flushdb|rm)\b", re.I)
 _PUBLISH = {
     ("npm", "publish"), ("pnpm", "publish"), ("yarn", "publish"), ("bun", "publish"),
@@ -298,33 +296,73 @@ def _file_sql(name: str, cwd: Path | None, lost: bool) -> str | None:
     return None if _SQL_OPAQUE.search(text) else text
 
 
+def _payloads(tokens: list[str]) -> list[str]:
+    """Statements passed inline with -c / -e / --eval."""
+    found: list[str] = []
+    for i, word in enumerate(tokens[1:], 1):
+        name, sep, value = word.partition("=")
+        if name in _PAYLOAD_FLAGS:
+            found.append(value if sep else (tokens[i + 1] if i + 1 < len(tokens) else ""))
+    return found
+
+
+def _remote_hint(tokens: list[str]) -> bool:
+    return any(
+        t.startswith(("-h", "--host", "--uri")) or "://" in t or t.startswith("$") or "_URL" in t.upper()
+        for t in tokens[1:]
+    )
+
+
+def _dump(tokens: list[str], segment: str, policy: dict, stack: dict) -> Verdict:
+    """A database dump reads everything: free locally, one question against a live server."""
+    binary = _basename(tokens[0])
+    env = detect_env(segment, stack)
+    if is_local_target(segment, stack) or (env is None and not _remote_hint(tokens)):
+        return Verdict(AUTO, "local", None, f"{binary} on a local database")
+    env = env or "prod"
+    return _gated(policy, "read_costly", f"{binary} reads a whole {env} database", env)
+
+
+def _costly(tokens: list[str]) -> str:
+    """Why a read can cost real money or load a live system, or "" when it is cheap."""
+    binary = _basename(tokens[0])
+    words = [t for t in tokens[1:] if not t.startswith("-")]
+    flags = [t for t in tokens[1:] if t.startswith("-")]
+    recursive = any(f in {"-r", "-R", "--recursive"} or f.startswith("--recursive") for f in flags)
+    if binary == "bq" and words[:1] == ["query"] and not any(f.startswith("--dry_run") for f in flags):
+        if not any(f.startswith("--maximum_bytes_billed") for f in flags):
+            return "bq query with no --maximum_bytes_billed cap bills every byte it scans"
+    if binary == "gsutil" and words[:1] in (["cp"], ["rsync"]) and (recursive or words[0] == "rsync"):
+        return f"gsutil {words[0]} copies a whole bucket path"
+    if binary == "gcloud" and words[:2] in (["storage", "cp"], ["storage", "rsync"]) and (recursive or words[1] == "rsync"):
+        return f"gcloud storage {words[1]} copies a whole bucket path"
+    if binary == "aws" and words[:2] in (["s3", "sync"], ["s3", "cp"]) and (recursive or words[1] == "sync"):
+        return f"aws s3 {words[1]} copies a whole bucket path"
+    return ""
+
+
 def _db(
     tokens: list[str], segment: str, policy: dict, stack: dict, cwd: Path | None = None, lost: bool = False
 ) -> Verdict:
     binary = _basename(tokens[0])
-    remote_hint = any(
-        t.startswith(("-h", "--host")) or "://" in t or t.startswith("$") or "_URL" in t.upper()
-        for t in tokens[1:]
-    )
     env = detect_env(segment, stack)
-    if is_local_target(segment, stack) or (env is None and not remote_hint):
+    if is_local_target(segment, stack) or (env is None and not _remote_hint(tokens)):
         return Verdict(AUTO, "local", None, f"{binary} on a local database")
     env = env or "prod"
-    payload_flags = {"-c", "--command", "-e", "--execute", "--eval", "-f", "--file"}
-    has_payload = any(t in payload_flags or t.startswith("--eval=") for t in tokens)
+    payloads = _payloads(tokens)
+    files = _sql_files(tokens) if binary in _SQL_FILE_CLIS else []
     if binary == "redis-cli":
         words = {t.lower() for t in tokens[1:]}
         writes = bool(words & {"set", "del", "flushall", "flushdb", "hset", "lpush", "rpush", "expire", "rename"})
-    elif has_payload:
-        writes = bool(_SQL_WRITE.search(segment))
+    elif payloads or files:
+        writes = any(sql_writes(p) for p in payloads)
     else:
         writes = True  # an interactive session can do anything
     sql = segment
-    if binary in _SQL_FILE_CLIS:
-        for name in _sql_files(tokens):
-            content = _file_sql(name, cwd, lost)
-            writes = writes or content is None or bool(_SQL_WRITE.search(content))
-            sql += "\n" + (content or "")
+    for name in files:
+        content = _file_sql(name, cwd, lost)
+        writes = writes or content is None or sql_writes(content)
+        sql += "\n" + (content or "")
     if not writes:
         return _gated(policy, "read", f"{binary} read on {env}", env)
     if env == "prod" and _DESTRUCTIVE.search(sql):
@@ -349,6 +387,8 @@ def _segment(
         return _gh(tokens, policy, stack, segment, cwd, moved)
     if binary in _DB_CLIS:
         return _db(tokens, segment, policy, stack, where, lost)
+    if binary in _DUMP_CLIS:
+        return _dump(tokens, segment, policy, stack)
     if binary == "gcloud" and "sql" in tokens and "connect" in tokens:
         return _db(["psql", *tokens[1:], "--host"], segment, policy, stack)
     infra = classify(segment, cwd=cwd)
@@ -362,6 +402,9 @@ def _segment(
         if sub in _REMOTE_LOCAL_SUBS or binary == "terraform":
             return None
         env = detect_env(segment, stack) or "prod"
+        cost = _costly(tokens)
+        if cost:
+            return _gated(policy, "read_costly", f"{cost} ({env})", env)
         return _gated(policy, "read", f"{binary} read ({env})", env)
     return None
 
