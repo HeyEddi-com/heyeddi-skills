@@ -19,13 +19,13 @@ One user-visible change is often several PRs. Group items that ship one capabili
 
 ## Step 2: pick what is worth a post
 
-Score each asset on three tests. Write the result in a short pick table at the top of the batch file (`content/drafts/YYYY-MM-DD-batch.md`).
+Score each asset on three tests. Write the result in a short pick table at the top of the batch file (`content/batches/YYYY-MM-DD-batch.md`, outside `drafts/` so the draft checker does not read it).
 
 | Test | Pass when | Fail looks like |
 |---|---|---|
 | User-visible | A user can see, click, run or feel it: a new feature, a removed step, a faster path, a fixed bug users reported, a new integration, a price or plan change | Refactor, dependency bump, CI change, test-only, internal rename, lint |
 | Pillar pain | It maps to a pillar and, ideally, a `PAIN-` or `OBJ-` row in the library | Fits no pillar, or only an off-limits angle |
-| Proof | You can show it: a screenshot or clip of the real UI, a before and after, a demo command, a number with a source in the PR or a measured dashboard | Only adjectives in the PR body; behavior you cannot confirm from the diff |
+| Proof | You can show it: a screenshot or clip of the real UI (when you cannot capture one, write `proof needed: <what to capture>` in Uncertainties for the person), a before and after, a demo command, a number with a source in the PR or a measured dashboard | Only adjectives in the PR body; behavior you cannot confirm from the diff |
 
 - Three passes: worth several formats (step 3).
 - User-visible plus proof, no pillar: changelog line only. Note it as a pillar gap.
@@ -112,6 +112,9 @@ voice_version: v1
 
 - `source`, `pillar`, `channel` and `status` are required. `channel` is one of `linkedin`, `x`, `blog`, `changelog`.
 - The agent writes `status: draft`, or `revise` or `killed` after its own QA. Only a human sets `qa_passed`, `scheduled` or `published`.
+- Inside a draft, `##` is reserved for the sections above. A blog body uses `###` and lower.
+- When a PR body and its release disagree (a version number, what shipped), trust the release notes and the tag.
+- Replace em and en dashes when you quote a PR title.
 - A changelog line may live in the batch file as a list, each line with its link, instead of its own file.
 
 ## Done when

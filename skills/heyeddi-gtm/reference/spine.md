@@ -112,7 +112,7 @@ GTM is the operating system that decides who we pursue, how we reach them, how w
 
 **Common mistakes:** copying tier names; free forever to avoid a value conversation; "custom" as the only price; founders freelancing discounts; changing price weekly; ignoring delivery cost.
 
-**Done:** one land price, one expand path, written "not for" commercial terms, an exception approver, one experiment, a review date. Explainable in sixty seconds. Or an explicit "pricing TBD" assumption with an owner and date.
+**Done:** one land price, one expand path, written "not for" commercial terms, an exception approver, one experiment, a review date. Explainable in sixty seconds. Or `Assumption: price not set. Validate: <test>` with an owner and date.
 
 ## 7. Channels and sequencing (Chapter 7)
 

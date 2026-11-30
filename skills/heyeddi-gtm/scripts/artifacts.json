@@ -1,6 +1,7 @@
 {
   "skill": "heyeddi-gtm",
   "root": ".heyeddi/docs/gtm",
+  "status_line": true,
   "files": [
     {
       "file": "motion-map.md",

@@ -22,10 +22,23 @@ Every artifact is one markdown file in the target repo at `.heyeddi/docs/gtm/<fi
 }
 ```
 
+## Product-led and free products
+
+The headings assume a paid product with a sales step. For a free, open-source, or self-serve product, keep every heading and answer it for that motion:
+
+| Heading | Answer it as |
+|---------|--------------|
+| pricing.md Who pays, Land price | Who adopts, and who would pay later and for what. Land price: free, or the first paid tier |
+| pricing.md Discount rules, Cost of inaction | Discount rules: `N/A: no paid tier` or the rule for the first paid tier. Cost of inaction: what the user loses without it (time, money, risk) |
+| scoreboard.md Definitions | Funnel stages for the motion: visit, install, first run, weekly active, upgrade. Not meetings and closed-won |
+| sales-spine.md | The conversation with an adopter or a company buyer: discovery questions for a support thread, a GitHub issue, or a demo. `N/A: <reason>` under a heading is allowed |
+
+A heading may say `N/A: <reason>`. It may not be missing.
+
 ## Shared rules for every file
 
 - Line 2 is a status line: `Status: draft v0.9 | Updated: YYYY-MM-DD | Owner: <name or "founder">`.
-- Every line that states a fact about the product, market, customers, or numbers starts with `Evidence:` or `Assumption:` (see `repo-analysis.md`). Decisions, plans, definitions, and instructions do not need a prefix. In tables, put the prefix in the cell.
+- Every line that states a fact about the product, market, customers, or numbers starts with `Evidence:` or `Assumption:` (see `repo-analysis.md`). Decisions, plans, definitions, and instructions do not need a prefix. In tables, put the prefix at the start of the cell; the checker counts cells too.
 - `one-pager.md` and `plan-90-day.md` compress the other files and may drop prefixes, but every line must trace to a source file, and the Evidence gate line says plainly how much is still assumption.
 - `Evidence:` lines name a source: a repo path, a URL, or an evidence-log row id.
 - `Assumption:` lines end with `Validate:` and the cheapest way to test it with real customers.

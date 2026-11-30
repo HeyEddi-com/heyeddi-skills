@@ -229,6 +229,21 @@ def test_missing_file_and_heading_are_errors(tmp_path):
     assert result["assumptions"] == 1
 
 
+def test_table_cells_and_packet_anchors_count_as_evidence(tmp_path):
+    root = gtm(tmp_path)
+    (root / "icp.md").write_text("## Must-haves\n| Line | Basis |\n|---|---|\n| Teams on GitHub | Evidence: only GitHub is supported (source: src/git/provider.ts) |\n| 5-50 devs | Assumption: small teams. Validate: 8 calls |\n## Disqualifiers\n- Evidence: no self-host option (source: evidence-log.md#V3)\n- Evidence: people want it, says a call\n")
+    result = checker.check(tmp_path, SPEC)
+    assert result["evidence"] == 3 and result["assumptions"] == 1
+    assert [f["line"] for f in result["findings"] if "names no source" in f["message"]] == [8]
+
+
+def test_status_line_is_checked_when_the_spec_asks(tmp_path):
+    root = gtm(tmp_path)
+    (root / "icp.md").write_text("# ICP\nnot a status\n## Must-haves\nx\n## Disqualifiers\ny\n")
+    assert checker.check(tmp_path, SPEC)["warnings"] == 0
+    assert checker.check(tmp_path, {**SPEC, "status_line": True})["warnings"] == 1
+
+
 def test_present_only_skips_files_not_written_yet(tmp_path):
     gtm(tmp_path)
     assert checker.check(tmp_path, SPEC, present_only=True)["errors"] == 0
@@ -240,7 +255,7 @@ def test_evidence_without_a_source_and_dashes_are_warnings(tmp_path):
     result = checker.check(tmp_path, SPEC)
     messages = [f["message"] for f in result["findings"]]
     assert result["errors"] == 0 and result["evidence"] == 2
-    assert messages.count("Evidence line names no source (link, path, date, or interview)") == 1
+    assert messages.count("Evidence names no source (link, path with a slash, file.md#row, or date)") == 1
     assert any("dash" in m for m in messages)
 
 
@@ -285,6 +300,8 @@ shipped = load_skill_script("heyeddi-gtm-content", "shipped")
         ("Bump vite from 5 to 6", [], "dependabot[bot]", "internal"),
         ("New pricing page", ["enhancement"], "eddi", "user"),
         ("Tidy things", [], "eddi", "unsure"),
+        ("fix(pytest): flaky fixture", [], "eddi", "internal"),
+        ("feat(ci): faster pipeline", [], "eddi", "internal"),
     ],
 )
 def test_classify_separates_user_facing_work(title, labels, author, expected):
@@ -294,6 +311,32 @@ def test_classify_separates_user_facing_work(title, labels, author, expected):
 def test_first_paragraph_drops_template_comments():
     body = "<!-- template -->\nAdds local voices.\nTwo engines.\n\n## Tests\nlots"
     assert shipped.first_paragraph(body) == "Adds local voices. Two engines."
+
+
+def test_prs_are_linked_to_the_release_that_shipped_them():
+    items = [{"kind": "pr", "id": 81}, {"kind": "pr", "id": 82}, {"kind": "pr", "id": 7}]
+    releases = [
+        {"tag_name": "v3.12.0", "name": "v3.12.0", "published_at": "2026-11-30T02:00:00Z", "html_url": "https://g/r/v3.12.0", "body": "Adds modes.\n\n* feat: modes in https://github.com/o/r/pull/82"},
+        {"tag_name": "v3.11.0", "name": "v3.11.0", "published_at": "2026-11-29T20:00:00Z", "html_url": "https://g/r/v3.11.0", "body": "* reads by @eddi in #81, mentions #82 too"},
+        {"tag_name": "v0.1", "published_at": "2026-01-01T00:00:00Z", "body": "#7", "draft": True},
+    ]
+    shipped.link_releases(items, releases, "2026-11-01", "o/r")
+    by_id = {i["id"]: i for i in items}
+    assert by_id[81]["released_in"]["tag"] == "v3.11.0"
+    assert by_id[82]["released_in"]["tag"] == "v3.11.0"  # first release that lists it
+    assert "released_in" not in by_id[7]
+    assert by_id["v3.12.0"]["prs"] == [82] and by_id["v3.12.0"]["summary"].startswith("Adds modes.")
+
+
+def test_utc_merge_times_become_the_local_day(monkeypatch):
+    monkeypatch.setenv("TZ", "America/Mexico_City")
+    import time
+    time.tzset()
+    try:
+        assert shipped.local_day("2026-11-30T02:15:00Z") == "2026-11-29"
+    finally:
+        monkeypatch.delenv("TZ")
+        time.tzset()
 
 
 def test_shipped_rejects_a_bad_date():
@@ -395,7 +438,12 @@ def test_import_signals_reads_clusters_and_keeps_only_public_links(tmp_path):
     assert top["date"] == "2026-11-20" and top["where"] == "r/devops" and top["score"] == 40
     assert top["topic"] == "slow CI" and top["cluster"] == "Our CI takes 40 minutes"
     assert signals.collect(tmp_path, "slow-ci", "2026-11-01", {"x"}, 0) == []
+    assert signals.matches("github-actions-runners-raw-v3.md", "github-actions")
+    assert not signals.matches("circleci-pricing-raw-v3.md", "ci")
     assert len(signals.collect(tmp_path, None, None, set(), 20)) == 1
+    skipped = {}
+    assert signals.collect(tmp_path, None, None, set(), 0, today="2026-11-01", skipped=skipped)[0]["url"] == "https://x.com/ana/status/1"
+    assert skipped == {"future_dated": 1}
 
 
 def test_import_signals_fails_clearly_without_a_folder(tmp_path, capsys):

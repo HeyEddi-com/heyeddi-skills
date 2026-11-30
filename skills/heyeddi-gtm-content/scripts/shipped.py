@@ -11,11 +11,27 @@ import json
 import re
 import subprocess
 import sys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 INTERNAL = re.compile(r"^(chore|ci|test|tests|build|refactor|style|docs|deps|revert)(\(.+?\))?!?:", re.I)
 USER_FACING = re.compile(r"^(feat|fix|perf)(\(.+?\))?!?:", re.I)
 BOT_AUTHORS = ("dependabot", "renovate", "github-actions")
+INTERNAL_SCOPES = re.compile(r"^\w+\((ci|test|tests|pytest|deps|build|lint|release|tooling|dev)\)!?:", re.I)
+PR_REF = re.compile(r"/pull/(\d+)|(?<![\w/])#(\d+)\b")
+
+
+def local_day(stamp: str) -> str:
+    """GitHub times are UTC; posts are dated in the author's local day."""
+    if not stamp:
+        return ""
+    try:
+        return datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone().date().isoformat()
+    except ValueError:
+        return stamp[:10]
+
+
+def pr_numbers(text: str) -> set[int]:
+    return {int(a or b) for a, b in PR_REF.findall(text or "")}
 
 
 def run(cmd: list[str], cwd: str | None = None) -> str:
@@ -39,7 +55,7 @@ def classify(title: str, labels: list[str], author: str = "") -> str:
     lowered = {label.lower() for label in labels}
     if lowered & {"dependencies", "ci", "chore", "internal", "skip-changelog"}:
         return "internal"
-    if INTERNAL.match(title):
+    if INTERNAL.match(title) or INTERNAL_SCOPES.match(title):
         return "internal"
     if USER_FACING.match(title) or lowered & {"feature", "enhancement", "bug", "release"}:
         return "user"
@@ -65,30 +81,45 @@ def from_github(repo: str | None, since: str, limit: int, cwd: str | None = None
                 "id": pr["number"],
                 "title": pr["title"],
                 "url": pr["url"],
-                "date": pr["mergedAt"][:10],
+                "date": local_day(pr["mergedAt"]),
                 "labels": labels,
                 "summary": first_paragraph(pr.get("body", "")),
                 "audience": classify(pr["title"], labels, author),
             }
         )
-    releases = json.loads(run(["gh", "release", "list", *target, "--limit", "50", "--json", "name,tagName,publishedAt"], cwd))
     slug = repo or json.loads(run(["gh", "repo", "view", "--json", "nameWithOwner"], cwd))["nameWithOwner"]
-    for release in releases:
-        published = (release.get("publishedAt") or "")[:10]
+    releases = json.loads(run(["gh", "api", f"repos/{slug}/releases?per_page=50"], cwd))
+    link_releases(items, releases, since, slug)
+    return items
+
+
+def link_releases(items: list[dict], releases: list[dict], since: str, slug: str) -> None:
+    """Add release items, and mark each PR with the first release whose notes list it."""
+    by_number = {item["id"]: item for item in items if item["kind"] == "pr"}
+    for release in sorted(releases, key=lambda r: r.get("published_at") or ""):
+        if release.get("draft"):
+            continue
+        published = local_day(release.get("published_at") or "")
+        tag = release["tag_name"]
+        url = release.get("html_url") or f"https://github.com/{slug}/releases/tag/{tag}"
+        for number in pr_numbers(release.get("body", "")):
+            pr = by_number.get(number)
+            if pr is not None and "released_in" not in pr:
+                pr["released_in"] = {"tag": tag, "url": url, "date": published}
         if published and published >= since:
             items.append(
                 {
                     "kind": "release",
-                    "id": release["tagName"],
-                    "title": release.get("name") or release["tagName"],
-                    "url": f"https://github.com/{slug}/releases/tag/{release['tagName']}",
+                    "id": tag,
+                    "title": release.get("name") or tag,
+                    "url": url,
                     "date": published,
                     "labels": [],
-                    "summary": "",
+                    "summary": first_paragraph(release.get("body", "")),
                     "audience": "user",
+                    "prs": sorted(pr_numbers(release.get("body", ""))),
                 }
             )
-    return items
 
 
 def from_git(since: str, cwd: str | None) -> list[dict]:

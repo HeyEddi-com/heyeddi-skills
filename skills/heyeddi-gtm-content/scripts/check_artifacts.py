@@ -18,7 +18,8 @@ from pathlib import Path
 
 SPEC = Path(__file__).with_name("artifacts.json")
 PLACEHOLDER = re.compile(r"\b(TODO|TBD|FIXME|XXX|lorem ipsum)\b", re.I)
-SOURCE = re.compile(r"https?://|\b\d{4}-\d{2}-\d{2}\b|[\w.-]+/[\w./-]+|\binterview\b|\bcall\b", re.I)
+SOURCE = re.compile(r"https?://|\b\d{4}-\d{2}-\d{2}\b|[\w.-]+/[\w./-]+|\b[\w.-]+\.md#[\w-]+", re.I)
+PREFIX = re.compile(r"(?:^|\|)\s*(?:[-*]\s+)?(Evidence|Assumption):(.*?)(?=\||$)")
 DASHES = re.compile("[–—]")
 DRAFT_STATUS = {"draft", "revise", "killed", "qa_passed", "approved", "scheduled", "published", "sent"}
 
@@ -64,8 +65,11 @@ def front_matter(text: str) -> tuple[dict[str, str], str]:
     return data, text[end + 4 :]
 
 
-def check_markdown(path: Path, rel: str, required: list[str], out: dict) -> None:
+def check_markdown(path: Path, rel: str, required: list[str], out: dict, status_line: bool = False) -> None:
     text = path.read_text(errors="replace")
+    lines = text.splitlines()
+    if status_line and (len(lines) < 2 or not lines[1].startswith("Status:")):
+        out["findings"].append({"severity": "warn", "file": rel, "line": 2, "message": "line 2 should be the status line: Status: ... | Updated: YYYY-MM-DD | Owner: ..."})
     sections = headings(text)
     for heading in required:
         if heading.lower() not in sections:
@@ -77,13 +81,13 @@ def check_markdown(path: Path, rel: str, required: list[str], out: dict) -> None
 
 def scan_text(text: str, rel: str, out: dict) -> None:
     for number, line in enumerate(text.splitlines(), 1):
-        stripped = line.strip().lstrip("-* ").strip()
-        if stripped.startswith("Assumption:"):
-            out["assumptions"] += 1
-        elif stripped.startswith("Evidence:"):
-            out["evidence"] += 1
-            if not SOURCE.search(stripped[len("Evidence:") :]):
-                out["findings"].append({"severity": "warn", "file": rel, "line": number, "message": "Evidence line names no source (link, path, date, or interview)"})
+        for kind, rest in PREFIX.findall(line.strip()):
+            if kind == "Assumption":
+                out["assumptions"] += 1
+            else:
+                out["evidence"] += 1
+                if not SOURCE.search(rest):
+                    out["findings"].append({"severity": "warn", "file": rel, "line": number, "message": "Evidence names no source (link, path with a slash, file.md#row, or date)"})
         if PLACEHOLDER.search(line) and "Assumption:" not in line:
             out["findings"].append({"severity": "warn", "file": rel, "line": number, "message": "placeholder text"})
         if DASHES.search(line):
@@ -139,7 +143,7 @@ def check(project: Path, spec: dict, present_only: bool = False) -> dict:
         for path in matches:
             rel = str(path.relative_to(root))
             out["files"][rel] = "present"
-            check_markdown(path, rel, item.get("required_headings", []), out)
+            check_markdown(path, rel, item.get("required_headings", []), out, spec.get("status_line", False))
     for item in spec.get("csv", []):
         matches = expand(root, item["file"])
         if not matches and not present_only and not item.get("optional"):

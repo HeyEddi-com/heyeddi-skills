@@ -38,13 +38,17 @@ Record each run in `evidence-log.md` under Claims with its date and topic, so th
 
 ## Turning a run into rows
 
-last30days saves each run as `<topic>-raw-v3.md` in its save folder. Read them with:
+last30days saves each run as `<topic>-raw-*.md` (for example `-raw-v3.md` or `-raw-v3x.md`) in its save folder. Read them with:
 
 ```bash
 python3 scripts/import_signals.py --match <topic-slug> --since YYYY-MM-DD [--source reddit,x,hackernews] [--min-score 25] [--format csv]
 ```
 
 Each signal has `date`, `source`, `where` (subreddit, channel, or author), `title`, `url`, `evidence` (up to 280 characters), `score`, `topic`, and `cluster`. Only public URLs come through, and each URL appears once. The script prints and never writes: you decide which signals become rows, and in which file, with the table above.
+
+- Signals dated after today are dropped and counted under `future_dated`: the date is wrong, so the item cannot be a trigger.
+- A run about a named person (the founder, a prospect) is research about that person, not market talk. Leave it out with `--match`, and never turn it into market signals.
+- When no saved run matches the topic, run `/last30days` on it. If that is not possible, write `Assumption: <where the talk happens>. Validate: run /last30days on <topic>` and move on.
 
 ## Signed-in runs and the lead loop
 

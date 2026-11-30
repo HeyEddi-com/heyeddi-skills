@@ -26,7 +26,7 @@ Paths starting with `scripts/` or `reference/` are relative to this skill's fold
 2. **Research the market.** Run `/last30days` on the buyer's problem and on the category with `--competitors` when that skill is installed. Findings are market signals with links, not customer evidence: `reference/research-signals.md` says where each one goes. List the saved run's signals with `python3 scripts/import_signals.py --match <topic> --since <date>`.
 3. **Draft in spine order.** motion-map, icp, positioning, evidence-log, scoreboard, offer, pricing, channels, sales-spine, cadence, ai-policy. Decisions and rules per step: `reference/spine.md`. Required headings and filled examples: `reference/artifacts.md`.
 4. **Stranger test** the ICP and write the result under `## Stranger test`.
-5. **Compress last.** `one-pager.md`, then `plan-90-day.md`. Days 1-30 are the validation tasks from every Open question.
+5. **Compress last.** `one-pager.md`, then `plan-90-day.md`. Days 1-30 prove the primary channel and install the cadence (`reference/spine.md` section 11), and they also hold the validation tasks from every Open question.
 6. **Check.** `python3 scripts/check_artifacts.py --project <repo> --check`. Exit 1 lists missing files and headings. Use `--present-only` while the packet is partial. Fix every error. Treat warnings (evidence without a source, placeholders, dashes) as work too.
 7. **Report.** Files written, how many `Evidence:` and `Assumption:` lines (the checker counts them), whether the pitch gate below passes, and the founder's question list.
 

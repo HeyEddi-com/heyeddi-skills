@@ -145,7 +145,7 @@ For each draft, mark pass or fail:
 6. Hook promises only what the proof pays off; first two lines earn the third
 7. Would you read it aloud to a buyer without flinching
 8. One CTA that fits the post
-9. Repo prose rules pass (`verify_prose --check` when present)
+9. Repo prose rules pass: `verify_prose.py --check --glob '.heyeddi/docs/gtm/content/**/*.md'` from the `heyeddi-design` skill when it is installed; otherwise check by hand for dashes and hype words
 
 ## Hard fails
 Banned claims, invented proof, unsourced metrics, plans written as results, generic openers left in, off-pillar applause bait, shipped-work claims with no link. Any hard fail: revise or kill.

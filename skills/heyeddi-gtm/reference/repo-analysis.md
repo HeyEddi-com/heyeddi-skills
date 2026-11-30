@@ -27,9 +27,11 @@ The repo and the website tell you what the product does, what it claims, and wha
 | Contact form, demo booking, support inbox config | Reply paths that need a response promise | channels Response promise, cadence Handoff promises |
 | Testimonials, logos, case studies on the site | What the site claims as proof | offer Proof (as a site claim), evidence-log Claims |
 | Prompts, agent configs, scheduled jobs that send messages | Existing AI uses and how autonomous they are | ai-policy Autonomy dial, Human gates |
-| `.heyeddi/` existing docs (product, design, engineering) | Personas, prior decisions, budgets | icp Personas, scoreboard, ai-policy |
+| `.heyeddi/` existing docs (product, design, engineering) | Personas, prior decisions, budgets. Skip when missing | icp Personas, scoreboard, ai-policy |
+| Package registries and listings (npm, PyPI, skills.sh, marketplaces, GitHub stars and release downloads) | Public adoption counts and where people install from | scoreboard Lag measure and Definitions, channels Now |
+| No telemetry or analytics in the code | Nothing is measured in the product yet | scoreboard Definitions (`unknown` plus how to start measuring), Open questions |
 
-If a page is not reachable or no site exists, say so in Open questions. Do not reconstruct it from memory.
+If a page is not reachable or no site exists, say so in Open questions. Do not reconstruct it from memory. When the site belongs to a parent company and has no page for this product, use the README and docs as the product's public copy, and list "no product page" as an Open question.
 
 ## Evidence and Assumption lines
 
@@ -41,7 +43,7 @@ Assumption: <claim>. Validate: <cheapest test with real customers or data>
 ```
 
 Rules:
-- Cite repo files with a path that contains a slash (`./README.md`, `src/billing/plans.ts#L12`) or a full URL, so the checker can see the source.
+- Cite repo files with a path that contains a slash (`./README.md`, `src/billing/plans.ts#L12`), a packet file with its row (`evidence-log.md#V3`), or a full URL, so the checker can see the source.
 - `Evidence:` means the fact was observed in a named source. It records what the source says, not whether customers agree. "Evidence: homepage claims teams save 5 hours a week (source: https://example.com/)" is correct. The underlying claim still goes in `evidence-log.md` as `Assumption` until a stranger confirms it.
 - `Assumption:` covers anything not observed: who the buyer is, what they feel, why they buy, which motion works, any rate or target. It always ends with `Validate:`.
 - A logged conversation in `evidence-log.md` can back an Evidence line: `(source: evidence-log.md#V3)`. Only the founder adds conversations.
@@ -65,4 +67,4 @@ The real test is still human: the founder hands the card to someone outside the 
 
 ## Hand-back to the founder
 
-End with a short list, grouped by artifact, of what only customers or the founder can answer: where the last five wins came from, eight stranger conversations with three real asks, dream and trap examples, the WIG target, the price if none is published, the weekly review slot. These are the validation tasks for days 1-30.
+End with a short list, grouped by artifact, of what only customers or the founder can answer: where the last five wins came from, eight stranger conversations with three real asks, dream and trap examples, the WIG target, the price if none is published, the weekly review slot. They go into days 1-30 of the plan, beside the first channel test and the cadence.

@@ -108,7 +108,7 @@ Distilled from Book 03, *LinkedIn Content Engine*. One section per stage: the de
 **Decision.** Pass, revise or kill for each draft, with marked edits.
 
 **Rules.**
-- Voice minimum: words we use, words we never use, short sentences, operator point of view ("I" or "we", "you" is the reader), specific falsifiable hot takes only, exemplars pinned. Run the repo's prose rules (`PROSE_ANTI_SLOP`, `verify_prose --check`) when present.
+- Voice minimum: words we use, words we never use (brand-specific words only; the general hype list lives in the prose rules, so do not copy it into `voice.md`), short sentences, operator point of view ("I" or "we", "you" is the reader), specific falsifiable hot takes only, exemplars pinned. Run the repo's prose rules (`PROSE_ANTI_SLOP`, `verify_prose --check`) when present.
 - Detectors: generic openers, no named nouns, invented vulnerability, bait questions with no thesis ("Agree?"), hashtag stuffing (default none, at most one or two), claims without proof or opinion mark, plans as results, banned words.
 - Hard fails: banned claims, invented proof, unsourced metrics, plans written as results, generic openers left in, off-pillar applause bait, a claim about shipped work with no PR or release link.
 - Soft fails: typos, minor tone. Mark and revise.
