@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -16,7 +17,7 @@ PROSE = ROOT / "docs" / "prose-anti-slop.md"
 SETUP = ROOT / "skills" / "heyeddi-setup" / "scripts"
 sys.path.insert(0, str(SETUP))
 
-from _stack_schema import COMMUNICATION_MODES, stamp_setup, validate_value  # noqa: E402
+from _stack_schema import COMMUNICATION_MODES, resolve_communication_mode, stamp_setup, validate_value  # noqa: E402
 
 MODES = ("direct", "explain", "audhd", "caveman")
 
@@ -44,8 +45,9 @@ def test_modes_match_their_files() -> None:
 
 
 def test_mode_order_is_chat_then_stack_then_direct() -> None:
-    pick = _body().split("## Pick the mode", 1)[1].split("|", 1)[0]
-    assert pick.index("names a mode in this chat") < pick.index("communication.mode") < pick.index("Unset: `direct`")
+    pick = _body().split("## Pick the mode", 1)[1].split("\n| Mode", 1)[0]
+    order = ["names a mode in this chat", "`.heyeddi/stack.json`", "`~/.heyeddi/preferences.json`", "then `direct`"]
+    assert [pick.index(k) for k in order] == sorted(pick.index(k) for k in order)
 
 
 def test_each_mode_keeps_its_defining_rules() -> None:
@@ -86,7 +88,7 @@ def test_always_on_block_points_chat_at_the_mode() -> None:
     for name in ("AGENTS.section.md", "heyeddi-always-on.mdc"):
         text = (ALWAYS_ON / name).read_text(encoding="utf-8")
         assert "Chat replies also follow `@heyeddi-communication`" in text, name
-        assert "communication.mode" in text, name
+        assert "preferences.json" in text and "verify_setup" in text, name
 
 
 def test_prose_rules_carry_the_new_patterns_in_every_copy() -> None:
@@ -111,20 +113,47 @@ def test_shipped_in_the_packs_that_ship_the_router() -> None:
             assert (link / "SKILL.md").is_file(), link
 
 
-def test_mode_defaults_to_direct_and_rejects_unknown() -> None:
-    assert stamp_setup({})["communication"]["mode"] == "direct"
+def test_stamp_leaves_the_mode_unset_so_the_personal_default_applies() -> None:
+    assert "communication" not in stamp_setup({})
     assert stamp_setup({"communication": {"mode": "audhd"}})["communication"]["mode"] == "audhd"
     assert validate_value("communication.mode", "caveman") is None
     assert "communication.mode must be one of" in (validate_value("communication.mode", "loud") or "")
 
 
-def test_write_setup_sets_the_mode(tmp_path: Path) -> None:
-    def run(*args: str) -> subprocess.CompletedProcess[str]:
-        return subprocess.run([sys.executable, str(SETUP / "write_setup.py"), "--project-root", str(tmp_path), *args],
-                              capture_output=True, text=True, check=False)
+def test_mode_resolves_project_then_personal_then_direct() -> None:
+    assert resolve_communication_mode({}, {}) == ("direct", "default")
+    assert resolve_communication_mode({}, {"communication": {"mode": "audhd"}}) == ("audhd", "personal")
+    both = resolve_communication_mode({"communication": {"mode": "explain"}}, {"communication": {"mode": "audhd"}})
+    assert both == ("explain", "project")
+    assert resolve_communication_mode({}, {"communication": {"mode": "loud"}}) == ("direct", "default")
 
-    assert run("--defaults").returncode == 0
-    assert json.loads((tmp_path / ".heyeddi" / "stack.json").read_text())["communication"]["mode"] == "direct"
-    assert run("--json", '{"communication.mode": "audhd"}').returncode == 0
-    assert json.loads((tmp_path / ".heyeddi" / "stack.json").read_text())["communication"]["mode"] == "audhd"
-    assert run("--json", '{"communication.mode": "loud"}').returncode != 0
+
+def _run(script: str, project: Path, home: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    env = {**os.environ, "HEYEDDI_HOME": str(home)}
+    return subprocess.run([sys.executable, str(SETUP / script), "--project-root", str(project), *args],
+                          capture_output=True, text=True, check=False, env=env)
+
+
+def test_personal_default_reaches_every_project_and_setup_reports_it(tmp_path: Path) -> None:
+    home, one, two = tmp_path / "home", tmp_path / "one", tmp_path / "two"
+    for project in (one, two):
+        project.mkdir()
+        assert _run("write_setup.py", project, home, "--defaults").returncode == 0
+        assert "communication" not in json.loads((project / ".heyeddi" / "stack.json").read_text())
+
+    assert _run("write_setup.py", one, home, "--personal", "--json", '{"communication.mode": "audhd"}').returncode == 0
+    assert json.loads((home / "preferences.json").read_text()) == {"communication": {"mode": "audhd"}}
+    for project in (one, two):
+        for script in ("verify_setup.py", "load_setup.py"):
+            out = json.loads(_run(script, project, home).stdout)
+            assert out["communication"] == {"mode": "audhd", "source": "personal"}, (script, project)
+
+    assert _run("write_setup.py", two, home, "--json", '{"communication.mode": "caveman"}').returncode == 0
+    assert json.loads(_run("verify_setup.py", two, home).stdout)["communication"] == {"mode": "caveman", "source": "project"}
+
+
+def test_personal_prefs_take_only_known_keys(tmp_path: Path) -> None:
+    home = tmp_path / "home"
+    assert _run("write_setup.py", tmp_path, home, "--personal", "--json", '{"communication.mode": "loud"}').returncode != 0
+    assert _run("write_setup.py", tmp_path, home, "--personal", "--json", '{"git.preset": "main_dev"}').returncode != 0
+    assert not (home / "preferences.json").exists()

@@ -1,8 +1,8 @@
 ---
 name: verify-build
 description: Runs npm run build to catch Vite/Rollup failures before merge. Use when validating frontend changes or in CI pre-merge loops.
-version: 1.0.2
-product-version: 3.12.0
+version: 1.0.3
+product-version: 3.13.0
 author: HeyEddi-com
 paths:
   - "package.json"

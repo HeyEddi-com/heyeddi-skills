@@ -1,6 +1,6 @@
 {
   "skill": "dart-type-bridger",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "tools": [
     {
       "name": "sync_openapi",

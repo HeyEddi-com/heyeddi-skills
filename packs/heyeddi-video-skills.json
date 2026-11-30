@@ -3,7 +3,7 @@
   "displayName": "HeyEddi Video Skills",
   "description": "Videos made locally with HyperFrames and local voices: cartoons, launches, explainers, data stories, vertical clips, kinetic type.",
   "plugin": "heyeddi-video-skills",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "skills": [
     "heyeddi-video"
   ]

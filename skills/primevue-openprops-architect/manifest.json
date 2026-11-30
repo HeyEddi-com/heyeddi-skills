@@ -1,6 +1,6 @@
 {
   "skill": "primevue-openprops-architect",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "tools": [
     {
       "name": "validate_vue",

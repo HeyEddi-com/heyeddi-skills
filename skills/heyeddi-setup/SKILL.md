@@ -1,8 +1,8 @@
 ---
 name: heyeddi-setup
 description: "ALWAYS-ON prefs: ensures `.heyeddi/stack.json` holds git/env prefs and the agent permission preset. Missing prefs are filled with write_setup --defaults (no questions) so work never stops; the interview runs only when the user asks. Asks env layout, custom workflow escape hatch, worktrees, agent preset (cautious / balanced / autonomous). Tech stack is discovered by other skills. Use when setup is incomplete or the user says setup, preferences, or heyeddi-setup."
-version: 1.2.3
-product-version: 3.12.0
+version: 1.2.4
+product-version: 3.13.0
 author: HeyEddi-com
 paths:
   - ".heyeddi/stack.json"
@@ -50,7 +50,7 @@ Permissions (commit, push, PR, merge, release, env reads and writes) are decided
 | 3 | Git worktrees for parallel features? | yes / no |
 | 4 | How much may agents do without asking? | `cautious` / `balanced` (default) / `autonomous` |
 | 5 | Penpot as design source? | `auto` (default) / `on` / `off`. Taste always stays on. |
-| 6 | How should chat replies read? | `direct` (default) / `explain` / `audhd` / `caveman`. See `@heyeddi-communication`. |
+| 6 | How should chat replies read? | `direct` / `explain` / `audhd` / `caveman`. Ask for this project only, or as the personal default (`--personal`) for every project. See `@heyeddi-communication`. |
 
 ### Agent presets
 

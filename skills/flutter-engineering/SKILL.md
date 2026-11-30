@@ -1,8 +1,8 @@
 ---
 name: flutter-engineering
 description: "Ensures HeyEddi Flutter projects have the right engineering stack: Flutter (Riverpod, go_router, Material 3), FastAPI backend, or Firebase tooling. Audits gaps, scaffolds as needed, runs flutter test/analyze, documents local dev servers. Use when frontend is Flutter or before design/feature work on a HeyEddi mobile/web app."
-version: 1.0.2
-product-version: 3.12.0
+version: 1.0.3
+product-version: 3.13.0
 author: HeyEddi-com
 paths:
   - "pubspec.yaml"

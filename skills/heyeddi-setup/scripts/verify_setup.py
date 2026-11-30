@@ -5,7 +5,7 @@ import argparse
 
 from _skill_cli import emit, fail, resolve_project_root
 from _stack_schema import REQUIRED_PATHS, missing_paths
-from load_setup import load_stack, stack_path
+from load_setup import communication, load_stack, stack_path
 
 
 def main() -> None:
@@ -26,6 +26,7 @@ def main() -> None:
         "complete": len(missing) == 0,
         "missing": missing,
         "required": list(REQUIRED_PATHS),
+        "communication": communication(data),
     }
     emit(payload)
     if args.check and missing:
