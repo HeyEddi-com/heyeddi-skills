@@ -1,0 +1,44 @@
+# Vocabulary
+
+- **Output:** an artifact the team or an agent produces: runs, posts, emails, reviews. Sometimes needed, never enough.
+- **Outcome:** a change in customer behavior or cash: retained revenue, activated teams, reduced churn.
+- **Input:** a leading dial the team can move this week. Specific, frequent, owned.
+- **North star:** the one metric that predicts the outcome and that inputs push.
+- **Metric tree:** outcome, north star, inputs, levers, with vanity demoted.
+- **Vanity metric:** a number that feels busy and changes no behavior or cash.
+- **Anti-gaming definition:** north star wording written ahead of time so it is hard to inflate.
+- **Cost per useful unit:** model and cloud cost divided by the units of value delivered.
+- **Competitive alternative:** what the buyer would use if the product did not exist, including doing nothing.
+- **Best in world for:** the narrow claim the product can defend today.
+- **Shelf test:** a stranger can sort the product against a named alternative in sixty seconds.
+- **Wedge:** the narrow entry segment and use case. Win here before expanding.
+- **Beachhead:** the first segment, chosen so data and density can be complete.
+- **Say-no list:** features and segments refused in this slice, decided in advance.
+- **Adjacency:** an expansion step that shares buyers, workflow or data with the beachhead.
+- **Activation:** the first user behavior that predicts retained value.
+- **TTV (time to value):** time from signup or a qualified start to activation.
+- **First key action:** the first step that touches the core job. The middle TTV timestamp.
+- **Wall:** a step that blocks value: login, verification, payment, permission, approval.
+- **Wait:** a step that blocks on time or leaves the app: email link, queue, job, import.
+- **Blank slate:** an empty state with no sample, template or single next action.
+- **Friction kill:** removing one friction, then remeasuring with the same activation definition.
+- **Concierge:** running the activation event by hand for a small cohort to learn the path.
+- **Core action:** the repeated action that delivers value, in one verb phrase.
+- **Core loop:** core action, value, reason to return, optional spillover.
+- **Compensating loop:** human effort that keeps the system working. Honest work, not growth.
+- **Growth loop:** acquisition or expansion that happens as a side effect of use.
+- **Leak hypothesis:** a specific, falsifiable reason users stop returning.
+- **Cohort curve:** share of a start-week cohort doing the core action in each later week.
+- **Channel-product fit:** Balfour's term: the channel reaches the beachhead with the right message, and the product absorbs the users.
+- **Kill line:** the written result that ends a channel or bet, set before it starts.
+- **Not-yet list:** channels and bets deliberately deferred.
+- **CAC payback:** months to earn back acquisition cost from gross margin.
+- **Scale constraint:** what breaks at 10x: cost, supply, support, data, brand, compliance, onboarding, key people.
+- **Readiness gate:** a number that must be true before a launch or a bet.
+- **Heroics:** work only one person can do or find.
+- **Stop the bleed:** the prewritten plan for a sudden 5x week.
+- **Bet:** a funded experiment with a score, an appetite, a kill rule, an owner and a review date.
+- **Appetite:** the time box a bet gets. When it ends, ship, cut or rescope with a new kill rule.
+- **Reject:** a bet refused in writing, kept visible so it does not return overnight.
+- **Missing effect:** an early-market effect the product lacks: density, liquidity, activation, proof, distribution, habit.
+- **Ethical twin:** a legitimate process that produces the effect a famous growth story got by other means.

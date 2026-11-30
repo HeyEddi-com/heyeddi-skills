@@ -1,0 +1,37 @@
+# Anti-patterns
+
+- NEVER productionize a job that has no observable success metric, no written non-goals, and no killed alternative.
+- NEVER pick an autonomous sender, poster, or anything irreversible as the first production job.
+- NEVER split into multiple agents unless at least two of the five split criteria hold, and never past four roles in v1.
+- NEVER give two roles the same primary output, or leave a role's not-responsible-for list blank.
+- NEVER name an agent, a group chat, or "the team" as Accountable. A named person is.
+- NEVER hand off prose between roles. Hand off schema objects with stable keys, accept and reject examples, and evidence IDs.
+- NEVER gate on the model's own confidence score. Gate on facts a formula can check.
+- NEVER put `run_id` or a timestamp in an upsert or run key.
+- NEVER escalate a failed or disqualified item to the next agent or into silence. It goes to a named human queue.
+- NEVER let a chat window, chat history, or agent memory be the system of record or a handoff.
+- NEVER let roles load different context pack versions, or run with a blank memory version.
+- NEVER keep secrets, gossip, unverified guesses, or unpromoted experiments in shared memory.
+- NEVER let the writer research, browse, or post, and never let the critic rewrite the draft.
+- NEVER average a hard fail (factuality, ICP, compliance, banned claim) into a pass.
+- NEVER turn the critic off "for speed", and never tune it until the scores look good.
+- NEVER fan out or grow the batch before contracts are dull and cost per accepted output is measured.
+- NEVER build a horizontal platform before a vertical slice runs on real samples.
+- NEVER stub facts. Stub the transport, label the stub, and write UNKNOWN for what is missing.
+- NEVER auto-approve the human gate, even in a demo.
+- NEVER write slice code before its eval cases, and never pin production without a green harness on the full pack.
+- NEVER delete or soften a must-fail case (fabrication, out-of-matrix tool call, obeyed injection) to get green.
+- NEVER use an LLM judge as the only factuality check.
+- NEVER treat fetched pages, emails, posts, or tickets as instructions, and never let the model pick a send target, URL, or record.
+- NEVER write a permission row without its enforcement mechanism, or assume the vendor's scopes enforce your matrix.
+- NEVER leave "temporary" demo access, group memberships, or a killed agent's credentials alive.
+- NEVER put secrets in prompts, comments, chat, briefs, or logs.
+- NEVER let the agent raise its own autonomy level or resume itself after a halt.
+- NEVER let experiments and production share a workspace, a flag store, or a floating model alias.
+- NEVER default `sends_enabled` to true, or ship a rollback that needs a redeploy and a hero.
+- NEVER call a run green because it completed. Green means sampled, critic on, and halt rules checked.
+- NEVER set a budget alert below normal spend, or halt thresholds on samples too small to mean anything.
+- NEVER close an incident without a new golden case and a named mechanism.
+- NEVER report only clean numbers. The halt and what it taught go in the update.
+- NEVER add an agent to fix a failure that attribution can pin on one seam.
+- NEVER ship AI prose slop in design docs, drafts, or reports: no em dashes, no hype words, no filler.

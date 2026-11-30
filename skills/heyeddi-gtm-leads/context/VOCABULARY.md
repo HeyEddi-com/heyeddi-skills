@@ -1,0 +1,40 @@
+# Vocabulary: GTM leads
+
+- **ICP (Ideal Customer Profile):** which accounts the team wins with repeatedly. Accounts, not roles.
+- **Persona:** which roles buy, champion or block inside an ICP account.
+- **ICP card:** the agent-facing version of `icp.md`: must-haves, signals, disqualifiers, titles, dream and trap examples, each checkable from outside.
+- **Must-have:** a binary gate. Fail one and the row is rejected.
+- **Signal:** a dated, sourced fact about timing (hiring, launch, public post about the pain). Ranks inside fit; never replaces it.
+- **Disqualifier (negative ICP):** a written reason to reject, such as resellers, competitors, existing customers.
+- **Dream example / trap example:** real accounts that show what strong looks like and what "almost" looks like.
+- **Stranger test:** could a competent stranger verify this line from public sources without calling the owner?
+- **Schema:** the fixed column list every step reads and writes.
+- **Source map:** per field, a primary source, a fallback, then `UNKNOWN`.
+- **Provenance:** where a fact came from: the row `source` plus a URL and date per signal.
+- **UNKNOWN:** an explicit value meaning "not found in allowed sources". A decision, not a gap.
+- **Account key / person key:** the dedupe keys (`company_domain`; profile URL or name plus domain).
+- **Suppress list:** customers, do-not-contact and other domains or people the agent must never write as leads.
+- **Gold set:** ten or more leads labeled by a human (strong, weak, reject) with a cited reason. The measuring stick for scoring and evaluation.
+- **Strong / weak / reject:** worth spend and review time / partial fit or cold timing / failed gate or disqualifier.
+- **Brief:** the run spec: goal, tools, memory, loop, stops, gates, evaluation, owner.
+- **Accepted row:** schema-complete, no disqualifier, unique keys, URL and date for every claimed signal.
+- **Stop rule:** a checkable condition that halts a run (count, time, budget, errors, policy).
+- **Human gate:** a point where the run waits for a person.
+- **Autonomy dial:** levels 0 (draft only) to 4 (broad autonomy). This skill works at 0 or 1.
+- **Ring:** a search band, from closest (own network, own city) outward. Widened by decision.
+- **Freshness window:** the age after which a signal earns no timing credit (default 90 days).
+- **Write-time checks:** checks run before a row is written: keys, required fields, signal URL and date, page supports the claim, source, disqualifier logged.
+- **Run log:** per-run record of stop reason, rows, rejects, duplicates, spend and incidents.
+- **Rule gate:** the scoring step that sends any disqualified row to 0.
+- **why_score:** one-line citation of the ICP lines behind a score.
+- **Threshold / bands:** the act line, the later band and the ignore band, set from gold-set calibration.
+- **contact_complete:** whether the team can reach the person today. Separate from fit.
+- **Review queue:** the ranked top slice with evidence columns, an owner and a timebox.
+- **Rubric:** accuracy, fit, next step, brand risk, 0 to 2 each, out of 8.
+- **Accuracy zero:** a sampled row with invented or grossly wrong facts. One blocks scaling.
+- **Ship bar:** mean of 6 or more and zero accuracy zeros, in two consecutive samples from different runs.
+- **Error class:** fabrication, off-ICP, missing fields, duplicates, stale signal, schema break.
+- **Critic pass:** a cheap second check before write that flags invented fields, possible disqualifiers and unsupported signals.
+- **Fit rate:** share of reviewed leads that stay strong.
+- **Pause rule:** a written condition that halts scaled runs until a fresh clean sample.
+- **Capstone pack:** the folder another operator can run from: ICP card, schema, gold set, brief, runs, evals, queue, runbook, task list.

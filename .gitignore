@@ -31,9 +31,25 @@ evals/runs/
 # Local npx skills install copy (regenerable; hub source is skills/)
 .agents/
 
-# Orchestrator sync artifact on the skills hub (consumer apps track .heyeddi/)
-/.heyeddi/
+# .heyeddi/ is tracked, as in consumer apps; only scratch and gate reports stay out
+# HeyEddi PR / CI skill scratch under .heyeddi/docs/ — never commit
+.heyeddi/docs/pr-*-tracking.md
+.heyeddi/docs/pr-*-replies.md
+.heyeddi/docs/pr-*-posted.json
+.heyeddi/docs/pr-*-comments.json
+.heyeddi/docs/pr-*-context.json
+.heyeddi/docs/pr-*-review.md
+.heyeddi/docs/pr-*-ci-*
+# Generated gate reports
+.heyeddi/docs/engineering-audit-*.md
+.heyeddi/docs/cost-estimate-*.md
+.heyeddi/audits/visual/*-contrast-*
+# Machine-local: absolute paths and update-check timestamps
+.heyeddi/sync-state.json
+.heyeddi/skills-index.json
 
 # Flutter fixture build output (flutter pub get)
 fixtures/sample-flutter-app/.dart_tool/
 fixtures/sample-flutter-app/pubspec.lock
+# Contrast reports written into fixtures by the smoke tests
+fixtures/**/.heyeddi/audits/visual/*-contrast-*

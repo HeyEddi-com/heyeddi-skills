@@ -1,0 +1,84 @@
+# Engineering decisions
+
+**Last updated:** 2026-11-06
+
+Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.md`.
+
+## Template
+
+```markdown
+### YYYY-MM-DD: Title
+
+**Context:** …
+**Decision:** …
+**Consequences:** …
+```
+
+### 2026-11-06: PR replies stay on review threads
+
+**Context:** Quote-replying issue comments posted the untrusted wrapper and then replied to the new conversation note.
+
+**Decision:** Post only on unresolved pull-request review threads at the root comment id. Skip issue comments. Keep the untrusted wrapper on body and the plain text on body_raw. Refuse to post a body that still contains the wrapper.
+
+**Consequences:** Conversation-tab notes, tests-hold comments, and review summaries are not reply targets. verify_response --live checks in_reply_to_id on pull review comments only.
+
+### 2026-11-29: Chat style is a stack.json mode, one skill
+
+**Type:** decision
+
+**Context:** The user wanted the ideas from i-have-adhd, i-have-autism, caveman, and no-ai-slop, plus modes for neurotypical readers, without heavy questioning.
+
+**Decision:** One skill, heyeddi-communication, holds a shared core (answer first, facts vs assumptions, need test, decoding) and four modes in reference/modes: direct (default), explain, audhd, caveman. communication.mode in stack.json picks the mode; the user can switch it for a session in chat. Slop patterns went into PROSE_ANTI_SLOP so they cover every surface. The need test is a row in the autonomy pause table.
+
+**Consequences:** Modes change chat only; books, PRs, docs keep their own voice. Hub default is direct so public users do not get a style they did not pick.
+
+### 2026-11-29: Reads run in every environment; costly reads and writes are gated
+
+**Type:** decision
+
+**Context:** The cautious preset asked before any staging or prod read, and SQL with a write word inside a string literal (WHERE kind = 'delete') counted as a prod write. Object downloads from gs:// and s3:// counted as writes.
+
+**Decision:** read is auto for every env in every preset. New read_costly action (ask in every preset): bq query with no --maximum_bytes_billed, recursive bucket copy or sync, pg_dump / mysqldump / mongodump / mongoexport against a live server. SQL write detection ignores literals and comments. gcloud storage cp/mv/rm/rsync uploads and deletes are now writes.
+
+**Consequences:** Agents can read prod logs, rows and objects without a question. Writes, infra changes and prod changes keep the same levels.
+
+### 2026-11-29: Pre-merge prose audit skipped the rulebook only in tests
+
+**Type:** gotcha
+
+**Context:** pre_merge_gate re-scanned every changed .md in full, including PROSE_ANTI_SLOP.md copies, which quote banned words by design. Any PR that touches the rulebook failed the gate with 1500+ findings.
+
+**What bites:** changed_prose_globs skips PROSE_ANTI_SLOP.md and docs/prose-anti-slop.md, the same exclusion the repo tests already use.
+
+**Consequences:** Document follow-ups in next audit.
+
+### 2026-11-29: GTM pack skills each ship their own copy of the checker
+
+**Type:** decision
+
+**Context:** Seven skills install alone from skills.sh, so a shared script in one skill would break the others when installed alone.
+
+**Decision:** check_artifacts.py and reference/research-signals.md are identical copies; tests/test_heyeddi_gtm.py fails if they drift. Each skill differs only in scripts/artifacts.json.
+
+**Consequences:** Document follow-ups in next audit.
+
+### 2026-11-29: Signed-in last30days results vs the lead book's no-login rule
+
+**Type:** gotcha
+
+**Context:** Book 01 forbids the lead agent from reading anything behind a login; the user wants to use signed-in last30days runs.
+
+**What bites:** The autonomous lead loop never logs in. A last30days run the user starts may be imported: public URLs only, one row per item, through the review queue. Nothing is ever posted or sent through the user's sessions.
+
+**Consequences:** Document follow-ups in next audit.
+
+### 2026-11-30: The skills hub tracks .heyeddi/ like consumer apps
+
+**Type:** decision
+
+**Context:** The hub ignored all of .heyeddi/, so decisions, the GTM packet and post drafts were lost with each worktree. The user asked to stop ignoring it.
+
+**Decision:** Commit .heyeddi/. Ignore only the PR scratch and gate report rules from the scaffold snippet, plus sync-state.json and skills-index.json, which hold absolute paths and timestamps for one machine.
+
+**Consequences:** tests/test_audit_leftovers.py fails if the hub ignores .heyeddi/ again or drops a scratch rule.
+

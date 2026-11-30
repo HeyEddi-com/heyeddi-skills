@@ -1,0 +1,26 @@
+# Anti-patterns: GTM leads
+
+- NEVER invent an email, phone, title, funding amount or signal. Write `UNKNOWN`.
+- NEVER build an email from a naming pattern, or mark one valid without a verification service.
+- NEVER send email, post, DM or write to the production CRM from this skill.
+- NEVER read LinkedIn, scrape X outside its official API, or collect from any site whose terms forbid automated collection.
+- NEVER bypass a login, paywall or CAPTCHA, or use a purchased or leaked list the team has no rights to.
+- NEVER buy data, enrichment credits or a tool on the team's behalf.
+- NEVER start without reading `icp.md` and `offer.md` when they exist, or invent an ICP when `icp.md` is missing.
+- NEVER rewrite `icp.md`; propose changes in `leads/icp-card.md`.
+- NEVER enrich a candidate before the suppress and disqualifier checks.
+- NEVER write a row whose account or person key already exists.
+- NEVER overwrite a human-edited field with a model guess.
+- NEVER fill `icp_score` before a scorer exists, or give points for brand fame or filled cells.
+- NEVER let contactability change the ICP score.
+- NEVER pre-label the gold set or grade the agent's own output for the ship decision.
+- NEVER stop on "low confidence"; stop on checks that pass or fail.
+- NEVER treat an alert as a stop.
+- NEVER count written rows as accepted rows.
+- NEVER accept a signal whose URL only loads; the page must say what the signal claims, with that date.
+- NEVER give timing credit to a signal older than the freshness window.
+- NEVER put agent-found facts in `notes`.
+- NEVER scale after a sample with an accuracy zero, or after only one clean sample.
+- NEVER lower the threshold to fix drift; roll back the change that caused it.
+- NEVER report row counts without fit rate, accuracy zeros, cost per accepted lead and review minutes.
+- NEVER republish or quote private individuals' public posts outside the working sheet.

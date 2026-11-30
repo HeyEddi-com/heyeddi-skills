@@ -7,6 +7,7 @@
 | [`heyeddi-skills.json`](heyeddi-skills.json) | `plugins/heyeddi-skills/` | [`HeyEddi-com/heyeddi-skills`](https://github.com/HeyEddi-com/heyeddi-skills) | Full product + CI + QA |
 | [`heyeddi-ci-skills.json`](heyeddi-ci-skills.json) | `plugins/heyeddi-ci-skills/` | [`HeyEddi-com/heyeddi-ci-skills`](https://github.com/HeyEddi-com/heyeddi-ci-skills) (published mirror) | CI-only |
 | [`heyeddi-video-skills.json`](heyeddi-video-skills.json) | `plugins/heyeddi-video-skills/` | Installed from this repo with `--skill heyeddi-video` | Video only |
+| [`heyeddi-gtm-skills.json`](heyeddi-gtm-skills.json) | `plugins/heyeddi-gtm-skills/` | Installed from this repo with `--skill heyeddi-gtm` and the six others | GTM and site visibility |
 
 ## Sync
 

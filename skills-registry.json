@@ -1,5 +1,5 @@
 {
-  "version": "3.13.0",
+  "version": "3.14.0",
   "repository": "https://github.com/HeyEddi-com/heyeddi-skills",
   "install": "npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill '*'",
   "skills": [
@@ -17,15 +17,15 @@
     },
     {
       "name": "heyeddi-product",
-      "description": "PM review \u2014 stories, AC, usefulness; orchestrates UX/design/engineering research"
+      "description": "PM review — stories, AC, usefulness; orchestrates UX/design/engineering research"
     },
     {
       "name": "heyeddi-intake",
-      "description": "User prompt \u2192 product.md, mockups, briefs, skill-routing for downstream agents"
+      "description": "User prompt → product.md, mockups, briefs, skill-routing for downstream agents"
     },
     {
       "name": "heyeddi-setup",
-      "description": "ALWAYS-ON prefs gate \u2014 verify_setup --check before git/CI/commit/push; Q&A for stack.json prefs"
+      "description": "ALWAYS-ON prefs gate — verify_setup --check before git/CI/commit/push; Q&A for stack.json prefs"
     },
     {
       "name": "project-engineering",
@@ -37,11 +37,11 @@
     },
     {
       "name": "flutter-patterns",
-      "description": "Riverpod repositories \u2014 FastAPI Dio + Firebase client patterns"
+      "description": "Riverpod repositories — FastAPI Dio + Firebase client patterns"
     },
     {
       "name": "dart-type-bridger",
-      "description": "OpenAPI / Firestore \u2192 Dart model stubs"
+      "description": "OpenAPI / Firestore → Dart model stubs"
     },
     {
       "name": "design-handoff-flutter",
@@ -105,11 +105,11 @@
     },
     {
       "name": "heyeddi-pr-review",
-      "description": "Review submitted PR \u2014 committed diff, product fit, docs drift, engineering, tests"
+      "description": "Review submitted PR — committed diff, product fit, docs drift, engineering, tests"
     },
     {
       "name": "heyeddi-pr-respond",
-      "description": "Respond to all PR feedback \u2014 auto-fix, CI first, threaded replies, no confirmation"
+      "description": "Respond to all PR feedback — auto-fix, CI first, threaded replies, no confirmation"
     },
     {
       "name": "design-system-generalizer",
@@ -144,6 +144,34 @@
       "description": "Local video with HyperFrames: cartoons, launches, explainers, data stories, vertical captions, kinetic type"
     },
     {
+      "name": "heyeddi-gtm",
+      "description": "GTM packet from the Modern GTM books: motion, ICP, positioning, evidence, scoreboard, offer, pricing, channels, 90-day plan"
+    },
+    {
+      "name": "heyeddi-site-visibility",
+      "description": "Search and AI-answer visibility: crawlers, sitemap, meta, schema, llms.txt, prerender; fixes the site source"
+    },
+    {
+      "name": "heyeddi-gtm-content",
+      "description": "Content engine and shipped-work posts: every claim links to its PR or release; drafts only"
+    },
+    {
+      "name": "heyeddi-gtm-leads",
+      "description": "Lead lists with sources, gold set, scoring and a review queue; no guessed emails"
+    },
+    {
+      "name": "heyeddi-gtm-outbound",
+      "description": "One-to-one outbound from real triggers, sequences, deliverability; checked drafts, a person sends"
+    },
+    {
+      "name": "heyeddi-gtm-growth",
+      "description": "North star, wedge, activation audit from code, retention loops, growth bets with kill rules"
+    },
+    {
+      "name": "heyeddi-gtm-agents",
+      "description": "Design and ship GTM agents: job test, roles, contracts, evals, gates, runbook"
+    },
+    {
       "name": "heyeddi-ops",
       "description": "Threat model, runbooks, incident lessons and teardown under .heyeddi/docs/ops/"
     },
@@ -153,7 +181,7 @@
     },
     {
       "name": "ux-flow-auditor",
-      "description": "Task flow traces \u2014 click depth, friction \u2014 .heyeddi/docs/ux-flows/"
+      "description": "Task flow traces — click depth, friction — .heyeddi/docs/ux-flows/"
     },
     {
       "name": "heyeddi-ci-config",

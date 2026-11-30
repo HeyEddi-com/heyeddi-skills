@@ -1,0 +1,125 @@
+{
+  "skill": "heyeddi-gtm-leads",
+  "root": ".heyeddi/docs/gtm",
+  "files": [
+    {
+      "file": "leads/icp-card.md",
+      "required_headings": [
+        "Must-haves",
+        "Signals",
+        "Disqualifiers",
+        "Titles",
+        "Dream examples",
+        "Trap examples",
+        "Sources"
+      ]
+    },
+    {
+      "file": "leads/schema.md",
+      "required_headings": [
+        "Email policy",
+        "Fields",
+        "Source map",
+        "Keys",
+        "Forbidden sources",
+        "Retention"
+      ]
+    },
+    {
+      "file": "leads/gold-set.md",
+      "required_headings": [
+        "Version",
+        "Labels",
+        "Economics",
+        "Changelog"
+      ]
+    },
+    {
+      "file": "leads/brief.md",
+      "required_headings": [
+        "Goal",
+        "Owner",
+        "Memory",
+        "Tools",
+        "Loop",
+        "Never",
+        "Stops",
+        "Output",
+        "Evaluation"
+      ]
+    },
+    {
+      "file": "leads/run-log.md",
+      "required_headings": [
+        "Runs"
+      ]
+    },
+    {
+      "file": "leads/scoring.md",
+      "required_headings": [
+        "Method",
+        "Rule gate",
+        "Points",
+        "Threshold",
+        "Rationale",
+        "Calibration"
+      ]
+    },
+    {
+      "file": "leads/review-queue.md",
+      "required_headings": [
+        "Reviewer note",
+        "Queue"
+      ]
+    },
+    {
+      "file": "leads/eval.md",
+      "required_headings": [
+        "Rubric",
+        "Samples",
+        "Changes"
+      ]
+    },
+    {
+      "file": "leads/runbook.md",
+      "required_headings": [
+        "Owner",
+        "Daily",
+        "Weekly",
+        "Metrics",
+        "Pause rules",
+        "Retention"
+      ]
+    }
+  ],
+  "csv": [
+    {
+      "file": "leads/leads.csv",
+      "columns": [
+        "full_name",
+        "title",
+        "company",
+        "company_domain",
+        "location",
+        "ring",
+        "linkedin_url",
+        "email",
+        "email_status",
+        "signals",
+        "signal_status",
+        "funding_stage",
+        "source",
+        "last_enriched_at",
+        "customer_flag",
+        "do_not_contact",
+        "icp_score",
+        "why_score",
+        "contact_complete",
+        "status",
+        "contacted_at",
+        "outcome",
+        "notes"
+      ]
+    }
+  ]
+}

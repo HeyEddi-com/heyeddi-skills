@@ -1,0 +1,39 @@
+{
+  "git": {
+    "preset": "custom",
+    "environments": {
+      "production": "main",
+      "staging": "main",
+      "dev": "dev"
+    },
+    "pr_base": "main",
+    "default_branch": "main",
+    "custom_workflow": "Trunk: feature branches PR into main. The dev and staging branches do not exist in this repo.",
+    "worktrees": true
+  },
+  "agent": {
+    "preset": "balanced"
+  },
+  "setup": {
+    "version": 1,
+    "updated": "2026-11-29"
+  },
+  "design": {
+    "taste": "on",
+    "penpot": "auto"
+  },
+  "communication": {
+    "mode": "audhd"
+  },
+  "backlog": {
+    "provider": "local"
+  },
+  "docs": {
+    "provider": "repo",
+    "keep": [
+      "README.md",
+      ".heyeddi/product.md",
+      ".heyeddi/docs/"
+    ]
+  }
+}
