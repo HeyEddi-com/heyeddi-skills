@@ -1,8 +1,8 @@
 ---
 name: backend-type-bridger
 description: Syncs a local FastAPI OpenAPI file to TypeScript types and reads Firestore schema hints. Use when writing Vue composables against FastAPI or Firebase backends.
-version: 1.0.1
-product-version: 3.10.0
+version: 1.0.2
+product-version: 3.11.0
 author: HeyEddi-com
 paths:
   - "**/composables/**"

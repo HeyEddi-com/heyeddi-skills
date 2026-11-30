@@ -1,8 +1,8 @@
 ---
 name: design-system-generalizer
 description: Scans token and component usage patterns from a golden reference page and diffs violations on other routes. Use when spreading a well-built page's patterns across the app in PR-sized chunks.
-version: 1.0.1
-product-version: 3.10.0
+version: 1.0.2
+product-version: 3.11.0
 author: HeyEddi-com
 ---
 

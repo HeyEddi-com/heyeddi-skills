@@ -1,6 +1,6 @@
 # Prose anti-slop (HeyEddi skills)
 
-**Date:** 2026-11-07
+**Date:** 2026-11-29
 
 **Rule:** If it sounds like a LinkedIn post, a launch blog, or ChatGPT, rewrite it. Visual UI anti-slop stays in `@heyeddi-design` `reference/modern-reference.md` / `@taste-penpot` `references/anti-slop.md`. This file is about **words**.
 
@@ -63,6 +63,18 @@ stakeholders (say who), bandwidth (say time), circle back, move the needle, low-
 - "In a world where…"
 - Three-adjective triads: "clear, concise, and compelling"
 - Rhetorical Q then immediate soft answer: "So what does this mean? It means…"
+- "What if I told you…", "Think about it:", "Plot twist:"
+
+### Fake insight and fake weight
+- Faux-insight setups: "What nobody tells you", "The part everyone misses", "What most people get wrong". Make the claim without the setup.
+- Colon reveals: "The best part: it learns." Write the plain sentence. Colons are for lists, labels, and quotes.
+- Trailing "-ing" analysis: ", highlighting / underscoring / reflecting / showcasing the team's commitment to…". Say what it does for the reader instead.
+- Importance puffery: "marks a pivotal moment", "stands as a testament", "solidifies its position". State the fact.
+- Telling the reader what to notice: "The key point is", "This distinction matters", "As you can see". Show it or cut it.
+- Weasel attribution: "experts agree", "studies show", "many argue", "widely regarded as". Name the source or cut the claim. Never invent a source.
+- Negative listing: "Not a X. Not a Y. A Z." Say Z.
+- Dramatic fragments: "That's it. That's the whole thing." Use full sentences.
+- Fake-profound kicker: a final aphorism or mic-drop line. Delete it and end on the last concrete sentence or the next action.
 
 ---
 
@@ -76,6 +88,8 @@ stakeholders (say who), bandwidth (say time), circle back, move the needle, low-
 - **No forced parallelism:** do not format every bullet as the same "Noun: Explanation" or "Imperative: Clarification" pattern.
 - **No fence-sitting** on evaluation asks: take a stance unless the user asked for a neutral multi-perspective overview.
 - **No throat-clearing openings or ribbon endings:** start with the point; stop when the point is made.
+- **No synonym cycling:** if the clear word is right, repeat it. "The agent… the assistant… the tool" for one thing confuses the reader.
+- **No formatting slop:** bold sprinkled mid-sentence, headers over two-sentence sections, bullets where two sentences read better.
 
 ---
 
@@ -97,6 +111,18 @@ stakeholders (say who), bandwidth (say time), circle back, move the needle, low-
 - Write like a practitioner who did the work, not an observer at 30,000 feet.
 - Match `product.md` Voice & tone when defined; otherwise stay plain and direct.
 - Prefer verbs humans say out loud.
+- **Portability test:** if a sentence could move unchanged to another product, company, or person, it is filler. Replace it with a fact, number, mechanism, or consequence specific to this subject, or cut it.
+- Verbs do the work: "made a decision" is "decided", "has the ability to" is "can".
+
+### Editing someone else's text
+
+When the user asks you to edit their draft (a chapter, a post, an email):
+
+- Keep their voice: vocabulary, rhythm, humor, bluntness, real uncertainty. A rough draft should still sound like the same person.
+- Make the minimum edit that fixes slop patterns, errors, and tangled sentences. Leave strong lines alone.
+- Never add claims, numbers, examples, or opinions they did not write.
+- Return the edited text and a short **What changed** list.
+- Asked only to check ("is this slop?"): quote each pattern found with a short fix, and leave the text as it is.
 
 ---
 
@@ -128,6 +154,7 @@ stakeholders (say who), bandwidth (say time), circle back, move the needle, low-
 - [ ] No chatbot openers or "I hope this helps"
 - [ ] No emoji theater or triad padding
 - [ ] Claims are concrete (named thing, measurable outcome, or clear instruction)
+- [ ] No faux-insight setups, colon reveals, weasel attribution, or fake-profound endings
 - [ ] Reads like a sharp teammate, not a launch blog
 
 **Smell test:** Would you paste this into Slack to a tired coworker? If it would get an eye-roll, rewrite.
@@ -137,6 +164,8 @@ stakeholders (say who), bandwidth (say time), circle back, move the needle, low-
 ## Related
 
 - Checker: `@heyeddi-design` `verify_prose.py --check` (default: Vue, locale JSON, `.heyeddi/product.md`, `.heyeddi/design.md`). For books or other paths: `--glob 'chapters/**/*.md'` (repeatable). Default globs stay narrow so whole lit trees do not explode; **behavior still applies** when you write those files.
+- Chat style for the user: `@heyeddi-communication`, in the mode `communication.mode` sets in `.heyeddi/stack.json` (`direct`, `explain`, `audhd`, `caveman`). It covers chat only; books, docs, and UI keep their own voice.
+- Pattern sources: [no-ai-slop](https://github.com/petergyang/no-ai-slop) (MIT).
 - UI craft anti-slop: `@heyeddi-design` `reference/modern-reference.md` / `@taste-penpot` `references/anti-slop.md`
 - Hub canonical: repo `docs/prose-anti-slop.md` (copy into every skill as `context/PROSE_ANTI_SLOP.md`)
 - Code slop (comments / `any` / nesting): Cursor team-kit `deslop` skill — **not** a substitute for this file

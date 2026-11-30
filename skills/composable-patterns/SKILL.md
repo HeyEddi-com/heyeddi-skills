@@ -1,8 +1,8 @@
 ---
 name: composable-patterns
 description: "Provides FastAPI JWT and Firebase client composable patterns for consistent auth and data layers. Context-first skill: use when writing or reviewing Vue composables for API access."
-version: 1.0.1
-product-version: 3.10.0
+version: 1.0.2
+product-version: 3.11.0
 author: HeyEddi-com
 paths:
   - "**/composables/**"

@@ -18,6 +18,8 @@ PERMISSION_LEVELS = ("auto", "ask", "deny")
 PERMISSION_ACTIONS = ("commit", "push", "push_protected", "pr", "merge", "release")
 PERMISSION_ENVS = ("dev", "staging", "prod")
 PENPOT_MODES = ("auto", "on", "off")
+# Chat reply style, one file each in @heyeddi-communication reference/modes/.
+COMMUNICATION_MODES = ("direct", "explain", "audhd", "caveman")
 
 # Env maps for presets (always include production + staging).
 PRESET_ENVIRONMENTS: dict[str, dict[str, str]] = {
@@ -71,6 +73,9 @@ DEFAULTS: dict[str, Any] = {
     "design": {
         "taste": "on",
         "penpot": "auto",
+    },
+    "communication": {
+        "mode": "direct",
     },
     "setup": {
         "version": SETUP_SCHEMA_VERSION,
@@ -132,6 +137,19 @@ QUESTIONS: tuple[dict[str, Any], ...] = (
             "off": "Never call Penpot. Taste still runs.",
         },
         "group": "design",
+    },
+    {
+        "id": "communication.mode",
+        "path": "communication.mode",
+        "prompt": "How should the agent write its chat replies to you?",
+        "choices": list(COMMUNICATION_MODES),
+        "hints": {
+            "direct": "Short plain prose, answer first (default)",
+            "explain": "Answer first, then the reasoning and trade-offs",
+            "audhd": "Fixed layout, where-we-are line every turn, step N of M, literal words",
+            "caveman": "Fragments, fewest tokens; code and errors stay exact",
+        },
+        "group": "communication",
     },
 )
 
@@ -256,6 +274,10 @@ def validate_value(path: str, value: Any) -> str | None:
     if path == "design.penpot":
         if value not in PENPOT_MODES:
             return f"design.penpot must be one of {PENPOT_MODES}"
+        return None
+    if path == "communication.mode":
+        if value not in COMMUNICATION_MODES:
+            return f"communication.mode must be one of {COMMUNICATION_MODES}"
         return None
     if path == "setup.version":
         # bool is a subclass of int; reject True/False explicitly
@@ -435,6 +457,8 @@ def stamp_setup(data: dict[str, Any]) -> dict[str, Any]:
         set_path(out, "design.taste", "on")
     if get_path(out, "design.penpot") is None:
         set_path(out, "design.penpot", "auto")
+    if get_path(out, "communication.mode") is None:
+        set_path(out, "communication.mode", "direct")
     if get_path(out, "backlog.provider") is None:
         set_path(out, "backlog.provider", "local")
     if get_path(out, "docs.provider") is None:

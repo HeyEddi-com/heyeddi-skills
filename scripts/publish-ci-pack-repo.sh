@@ -139,6 +139,7 @@ npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill '*'
 | \`@heyeddi-ci-runners\` | Spot: GHA overflow/always and sealed \`pipeline:\` jobs |
 | \`@heyeddi-ci-guide\` | Commands, auth, feedback paths |
 | \`@heyeddi\` | Router, working agreement, next step |
+| \`@heyeddi-communication\` | Chat style mode from \`stack.json\`, ask only on need |
 | \`@heyeddi-setup\` | Repo preferences |
 | \`@heyeddi-local-first\` | Permission check for commit, push, PR, merge |
 | \`@pre-merge-gate\` | Merge readiness |
