@@ -522,6 +522,9 @@ def changed_prose_globs(root: Path, pr: int | None) -> list[str]:
         # Defaults already cover .heyeddi/product.md + design.md; still fine to re-scan
         if name.startswith("src/") or "/locales/" in name:
             continue
+        # The rulebook quotes every banned word on purpose.
+        if Path(name).name in ("PROSE_ANTI_SLOP.md", "prose-anti-slop.md"):
+            continue
         globs.append(name)
     # de-dupe, cap
     seen: set[str] = set()
