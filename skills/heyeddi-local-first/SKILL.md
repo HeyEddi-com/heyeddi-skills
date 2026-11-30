@@ -1,14 +1,14 @@
 ---
 name: heyeddi-local-first
 description: "ALWAYS-ON permission and local-first gate for every agent. check_permission.py decides allow / ask / deny for commit, push, PR, merge, release, and dev / staging / prod reads and writes from the agent preset in .heyeddi/stack.json (default balanced). terraform plan is allowed and must be summarized. Use before any git write, gh write, publish, database client, infra, Terraform, gcloud, Firebase, Kubernetes, or Google account change."
-version: 1.0.1
-product-version: 3.10.0
+version: 1.1.0
+product-version: 3.11.0
 author: HeyEddi-com
 ---
 
 # Local first
 
-**Always on** for every agent that loads HeyEddi skills (Cursor, Claude, Codex, Cloud Run, or any other host). Edit code and Terraform in the repo. `check_permission.py` alone decides what may run against a live system: under `balanced`, reads run, dev writes run, staging writes ask once, and prod writes are denied.
+**Always on** for every agent that loads HeyEddi skills (Cursor, Claude, Codex, Cloud Run, or any other host). Edit code and Terraform in the repo. `check_permission.py` alone decides what may run against a live system. A cheap read runs in every environment under every preset. A costly read asks once. Writes, infrastructure changes, and production changes stay gated: under `balanced`, dev writes run, staging writes ask once, and prod writes are denied.
 
 ## Permission gate
 
@@ -34,7 +34,8 @@ The policy is `agent.preset` plus `agent.permissions` in `.heyeddi/stack.json` (
 | Merge into dev, test, staging, or a stacked parent (after `@pre-merge-gate --signoff` exits 0) | auto |
 | Merge or push into the production branch (never better than ask, under any preset) | ask |
 | Push to the staging branch, release, publish, push a tag | ask |
-| Read dev, staging, prod (logs, describe, `SELECT`, look-and-navigate) | auto |
+| Read dev, staging, prod (logs, describe, list, `SELECT`, one object download, look and navigate); `auto` in every preset | auto |
+| Costly read: `bq query` with no `--maximum_bytes_billed`, a recursive `gsutil` / `gcloud storage` / `aws s3` copy or sync, `pg_dump` / `mysqldump` / `mongodump` / `mongoexport` against a live server | ask |
 | Write dev | auto |
 | Write staging | ask |
 | Write prod | deny (deploy pipeline) |
@@ -54,6 +55,10 @@ A plan command is `terraform plan`, `tofu plan`, `pulumi preview`, or `ansible-p
 3. Warn the user. Quote the resource addresses the plan would add, change, or destroy.
 4. Commit and review that diff. Run an apply when `check_permission.py` allows that exact command (a named dev target; staging after one yes). A prod apply stays in the project's deploy pipeline (Cloud Build `terraform-release` for HeyEddi CI). Then keep going with the rest of the task.
 
+## What counts as a read
+
+A SQL payload is a read when it has no write keyword outside string literals and comments: `WHERE kind = 'delete'` and `replace(name, ...)` stay reads. A Mongo `--eval` is a read when it calls no write method. An interactive `psql` or `mongosh` session counts as a write, since it can do anything. `bq query` is a read unless it writes, sets `--destination_table`, or replaces a table. A `cp` or `rsync` from `gs://` or `s3://` to a local path is a read; any other direction is a write.
+
 ## What counts as a live write
 
 Under `balanced` these run on dev, ask on staging, and are denied on prod or an unnamed target.
@@ -61,7 +66,7 @@ Under `balanced` these run on dev, ask on staging, and are denied on prod or an 
 - `terraform` / `tofu` `apply`, `destroy`, `import`, `refresh`, `state rm`, `workspace delete`
 - `gcloud` writes (`delete`, `deploy`, `create`, `submit`, IAM changes). `list`, `describe`, `get`, `config`, and `auth` stay allowed.
 - GAM writes, including calendar account changes. `gam info` and `gam print` stay allowed.
-- `firebase deploy`, kubectl writes, `helm upgrade`, aws writes, `gsutil rm`, `bq` queries that are not `--dry_run`
+- `firebase deploy`, kubectl writes, `helm upgrade`, aws writes, `gsutil rm`, uploads with `gsutil cp` / `gcloud storage cp` / `aws s3 cp`, `gcloud storage rm` / `mv`, `bq` statements that change data
 - `curl -X POST`, PUT, PATCH, or DELETE to a Google API
 - The same commands inside `bash -c`, `python -c`, `$(...)`, or a local `.sh` / `.py` script
 

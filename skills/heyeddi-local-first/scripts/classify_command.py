@@ -42,6 +42,7 @@ _TF_STATE_DENY = {"push", "rm", "mv", "replace-provider"}
 _TF_WORKSPACE_DENY = {"delete", "new"}
 _GCLOUD_LOCAL = {"config", "auth", "components", "topic", "help", "info", "version", "cheat-sheet"}
 _GCLOUD_SKIP = {"alpha", "beta", "preview"}
+_GCLOUD_STORAGE_WRITE = {"cp", "mv", "rm", "rsync"}
 _MUTATE = {
     "add",
     "add-iam-policy-binding",
@@ -440,6 +441,10 @@ def _classify_gcloud(tokens: list[str]) -> Decision:
         return _allow()
     if rest[0] in _GCLOUD_LOCAL:
         return _allow()
+    if rest[0] == "storage" and len(rest) > 1 and rest[1] in _GCLOUD_STORAGE_WRITE:
+        if rest[1] in {"cp", "rsync"} and is_download(rest[2:]) and "--delete-unmatched-destination-objects" not in rest:
+            return _allow()
+        return _deny("gcloud", f"gcloud storage {rest[1]} can write or delete live objects")
     verb = _has_mutate(rest)
     if verb:
         return _deny("gcloud", f"gcloud {verb} changes live Google Cloud resources")
@@ -464,7 +469,33 @@ def _classify_gsutil(tokens: list[str]) -> Decision:
     sub = rest[0] if rest else ""
     if sub in _GSUTIL_READ:
         return _allow()
+    if sub in {"cp", "rsync"} and is_download(rest[1:]) and "-d" not in rest:
+        return _allow()
     return _deny("gsutil", f"gsutil {sub or 'command'} can write or delete live objects")
+
+
+_SQL_WRITE = re.compile(
+    r"\b(insert|update|delete|drop|truncate|alter|create|grant|revoke|merge|upsert|copy|call|exec|execute|vacuum|reindex|cluster|lock|comment)\b"
+    r"|\breplace\b(?!\s*\()"
+    r"|\.(insert|update|delete|drop|remove|replace|bulkWrite|findOneAnd|rename)\w*\(",
+    re.I,
+)
+_SQL_LITERAL = re.compile(r"'(?:[^']|'')*'|\$\$[\s\S]*?\$\$|--[^\n]*|/\*[\s\S]*?\*/")
+_JS_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
+
+
+def sql_writes(text: str) -> bool:
+    """True when SQL or a Mongo shell payload can change data.
+
+    String literals and comments are dropped first, so `WHERE kind = 'delete'`
+    and the `replace(...)` function stay reads. Double-quoted text counts:
+    in SQL it names a column, and dropping it would hide nothing that writes.
+    A Mongo filter value such as `{role: "update"}` is dropped too.
+    """
+    scrubbed = _SQL_LITERAL.sub(" ", text)
+    if re.search(r"\bdb\.", scrubbed):
+        scrubbed = _JS_STRING.sub(" ", scrubbed)
+    return bool(_SQL_WRITE.search(scrubbed))
 
 
 def _classify_bq(tokens: list[str]) -> Decision:
@@ -472,9 +503,38 @@ def _classify_bq(tokens: list[str]) -> Decision:
     sub = rest[0] if rest else ""
     if sub in _BQ_READ:
         return _allow()
-    if sub == "query" and any(token == "--dry_run" or token.startswith("--dry_run") for token in tokens):
-        return _plan("bq", "bq query --dry_run does not run the query")
+    if sub == "query":
+        if any(token == "--dry_run" or token.startswith("--dry_run") for token in tokens):
+            return _plan("bq", "bq query --dry_run does not run the query")
+        sql = " ".join(t for t in tokens[2:] if not t.startswith("-"))
+        if not sql_writes(sql) and not any(t.startswith(("--destination_table", "--replace", "--append")) for t in tokens):
+            return _allow()
     return _deny("bq", f"bq {sub or 'command'} can change BigQuery data")
+
+
+_REMOTE_URL = re.compile(r"^(gs|s3)://", re.I)
+# Copy flags that take a value: the value is not a source or destination path.
+_COPY_VALUE_FLAGS = {
+    "--profile", "--region", "--endpoint-url", "--exclude", "--include", "--storage-class",
+    "--project", "--billing-project", "--account", "--configuration", "-x", "-z", "-h", "-p",
+}
+
+
+def is_download(args: list[str]) -> bool:
+    """`cp` / `rsync` / `sync` whose sources are all remote and whose destination is local."""
+    paths: list[str] = []
+    skip = False
+    for arg in args:
+        if skip:
+            skip = False
+        elif arg.startswith("-"):
+            skip = "=" not in arg and arg in _COPY_VALUE_FLAGS
+        else:
+            paths.append(arg)
+    if len(paths) < 2:
+        return False
+    *sources, dest = paths
+    return all(_REMOTE_URL.match(s) for s in sources) and not _REMOTE_URL.match(dest) and dest != "-"
 
 
 def _classify_kubectl(tokens: list[str]) -> Decision:
@@ -505,6 +565,8 @@ def _classify_aws(tokens: list[str]) -> Decision:
     if rest[0] in _AWS_LOCAL:
         return _allow()
     if rest[0] == "sts" and len(rest) > 1 and rest[1] == "get-caller-identity":
+        return _allow()
+    if rest[0] == "s3" and len(rest) > 2 and rest[1] in {"cp", "sync"} and is_download(rest[2:]) and "--delete" not in rest:
         return _allow()
     if rest[0] == "s3" and len(rest) > 1 and rest[1] in {"cp", "mv", "rm", "mb", "rb", "sync"}:
         return _deny("aws", f"aws s3 {rest[1]} changes live objects")
