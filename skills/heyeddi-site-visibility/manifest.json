@@ -1,0 +1,30 @@
+{
+  "skill": "heyeddi-site-visibility",
+  "version": "1.0.0",
+  "tools": [
+    {
+      "name": "site_audit",
+      "description": "Search and AI-answer visibility audit for a built site folder and/or public URLs (GET only).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_root": {
+            "type": "string",
+            "description": "Repo or build folder"
+          },
+          "url": {
+            "type": "string",
+            "description": "Public URL (repeatable)"
+          },
+          "check": {
+            "type": "boolean",
+            "description": "Exit 1 on errors"
+          }
+        },
+        "required": []
+      },
+      "script": "scripts/site_audit.py",
+      "readonly": true
+    }
+  ]
+}

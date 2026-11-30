@@ -1,0 +1,42 @@
+---
+name: heyeddi-site-visibility
+description: "Checks and fixes how a website shows up in search results and AI answers (ChatGPT, Perplexity, Claude, Google AI): indexing, robots.txt and AI crawlers, sitemap, titles and descriptions, schema.org data, llms.txt, pages that render without JavaScript, and page weight. Works on any repo that builds a site, a built folder, or a public URL. Fixes the site's source on a branch and re-checks. Use for SEO, GEO, AEO, 'nobody finds us', 'we are not in ChatGPT answers', or before a launch. Not for ads, posting, or link buying."
+version: 1.0.0
+product-version: 3.13.0
+author: HeyEddi-com
+---
+
+# HeyEddi site visibility
+
+Search engines and AI assistants can only send people to pages they can fetch, read, and trust. This skill finds what stops them and fixes it in the site's code.
+
+Paths starting with `scripts/` or `reference/` are relative to this skill's folder.
+
+## Rules
+
+- **Read-only on live sites.** Only GET requests: the page, `robots.txt`, `sitemap.xml`, `llms.txt`, and sitemap pages up to `--max-pages`. Never submit forms, log in, or load-test.
+- **Fixes go in the source** on a feature branch, then rebuild locally and run the audit again on the build output.
+- **Never** write doorway pages, keyword stuffing, hidden text, fake reviews, or `AggregateRating` schema for ratings that do not exist. Schema must match what the page shows.
+- **Never** register the site with Google Search Console, Bing Webmaster Tools, or any directory on the owner's behalf. List those steps under Needs you.
+- Blocking AI *training* bots is the owner's choice. Blocking AI *answer* bots hides the site from assistants: flag it, do not change it without a recorded decision.
+
+## Pipeline
+
+1. **Find the targets.** In the repo, find what builds the site (`package.json`, `quasar.config.*`, `vite.config.*`, `astro.config.*`, `public/`) and where it deploys (`firebase.json` hosting, `CNAME`, `netlify.toml`, `vercel.json`, the README). One repo can hold several sites: audit each one. With no repo, take the URLs the user gave.
+2. **Audit.** Build locally when you can, then:
+   `python3 scripts/site_audit.py --dir <build-output> --url <live-url> --json`
+   `--dir` and `--url` repeat for several sites. `--check` exits 1 on any error.
+3. **Indexing.** With a web search tool, search `site:<domain>` and the brand name. Record which pages show up and which do not. No results at all usually means a blocked crawler, `noindex`, no sitemap, or a site that only renders with JavaScript: the audit names which.
+4. **AI answers.** Write 5 questions a buyer would ask an assistant: take them from `.heyeddi/docs/gtm/icp.md` and `positioning.md` when present, else from the site's own copy, marked as assumptions. Search them. Record whether the site, a competitor, or nobody is cited. You cannot query ChatGPT or Perplexity directly: list the same questions for the owner to try by hand.
+5. **Fix.** Work through `reference/fixes.md` in order: blocked crawlers, `noindex`, rendering without JavaScript, sitemap, titles and descriptions, schema, `llms.txt`, page weight. Each fix is one small commit.
+6. **Content gaps.** For each buyer question with no good page, propose one page that answers it plainly: cost, problems, comparisons, reviews, and "best" lists are the questions buyers ask most. Write the page when the request was to fix visibility. Every claim comes from the product, the repo, or the owner.
+7. **Re-check and report.** Run the audit again. Write `.heyeddi/docs/gtm/site/visibility-<YYYY-MM-DD>.md` with the sections in `reference/report.md`.
+
+## Vue and Quasar sites
+
+A client-rendered Vue app serves an empty `<div id="app">` to crawlers that do not run JavaScript, and most AI crawlers do not run it. Prerender the marketing routes: Quasar SSG or SSR mode, or `vite-ssg` for plain Vite. The signed-in app can stay client-rendered. See `reference/fixes.md`.
+
+## Done when
+
+- `site_audit.py --check` exits 0 on the build output, or each remaining error has a written reason.
+- The report lists what was fixed, what the owner must do (Search Console, Bing, directories), and the buyer questions to re-test in 2 to 4 weeks.

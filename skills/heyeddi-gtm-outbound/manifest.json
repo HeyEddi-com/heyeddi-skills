@@ -1,0 +1,50 @@
+{
+  "skill": "heyeddi-gtm-outbound",
+  "version": "1.0.0",
+  "tools": [
+    {
+      "name": "check_artifacts",
+      "description": "Check GTM artifacts under .heyeddi/docs/gtm/ for required files, headings, CSV columns, and draft rules.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_root": {
+            "type": "string",
+            "description": "Project root"
+          },
+          "present_only": {
+            "type": "boolean",
+            "description": "Only check files that exist"
+          },
+          "check": {
+            "type": "boolean",
+            "description": "Exit 1 on errors"
+          }
+        },
+        "required": []
+      },
+      "script": "scripts/check_artifacts.py",
+      "readonly": true
+    },
+    {
+      "name": "check_messages",
+      "description": "Auto-check outbound drafts (JSONL) for signal links, banned words, opt-out line, one ask, and length.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_root": {
+            "type": "string",
+            "description": "Project root"
+          },
+          "check": {
+            "type": "boolean",
+            "description": "Exit 1 on hard fails"
+          }
+        },
+        "required": []
+      },
+      "script": "scripts/check_messages.py",
+      "readonly": true
+    }
+  ]
+}

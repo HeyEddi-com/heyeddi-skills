@@ -1,0 +1,56 @@
+# Vocabulary: GTM outbound
+
+- **Cohort:** the batch of sends judged together. Fifty in this skill, a learning cohort.
+- **Positive share:** the fraction of replies that show interest. Kept apart from reply rate.
+- **Denominator:** what a rate divides by (sent or delivered). Written next to every rate.
+- **Offer:** who, the pain, the artifact they get, and one ask. Not the homepage slogan.
+- **Micro-offer / artifact:** something the reader can use without a call: checklist, teardown, calculator, audit.
+- **Promise debt:** an ask for an artifact that does not exist yet.
+- **Manual baseline:** about 25 messages written by hand before automation.
+- **Trigger:** a dated, sourced reason this person might want the offer this week.
+- **Bridge:** the one sentence that connects a trigger to the ask.
+- **Community contact:** a real exchange you took part in, stored with where and when. Membership is not contact.
+- **Ring search:** finding people outward from where you are, one ring at a time, widened by a human decision.
+- **Region:** the recipient's country and state. Decides which law applies.
+- **Slice:** the clean list of 50 to 100 rows for a cohort.
+- **Fit note:** a written reason a row was kept or rejected, auditable by a stranger.
+- **Reject log:** rejected rows and reasons; recurring reasons become filters.
+- **Suppression:** the shared list of people and domains no tool or person may contact.
+- **Suppression steward:** the one named owner of that list.
+- **Insight library:** coded themes from lawful public reviews and posts, mapped to angles.
+- **Insight card:** theme, evidence type, angle, bridge, do-not rules, door.
+- **Door A / Door B:** approved for cold outbound / content only.
+- **Waterfall:** research stages that stop on reject: suppress, verify, fit, role, contactability, signals, evidence.
+- **Provenance:** the source URL and date behind a field.
+- **Catch-all:** a verifier result that cannot confirm the address. UNKNOWN for cold email.
+- **Tool category:** data and enrichment, sequencer, CRM, deliverability checker, warm-up, dialer, social automation, event tool, DIY script.
+- **Lock-in:** your list and history living in someone else's system and format.
+- **One-to-one message:** written for one person, about something true for them. Fails the swap test if it works for another row.
+- **Swap test:** swap name and company with another row; if the message still works, it is a template.
+- **Modules:** hook, relevance, proof, ask.
+- **Architecture A / B / C:** problem, proof, ask / signal, offer / artifact, ask.
+- **Chooser:** the rules that pick an architecture from the fields a row has.
+- **Field-or-cut:** a clause that cannot point at a stored field is deleted.
+- **evidence_used:** the field names a draft relied on.
+- **Opt-out line:** a plain way to stop, in the reader's language, honored the same day.
+- **Sender line:** name, company, city, and postal address where required.
+- **Hard fail:** fabrication, empty evidence with a personal claim, creep, missing opt-out, two asks, off-ICP. Holds the batch.
+- **Soft fail:** tone, length, weak hook, denylist phrase. Fixed by editing.
+- **Denylist:** phrases banned in drafts, shared by humans and prompts.
+- **Sequence:** few touches, each with a job, under one stop rule.
+- **Stop rule:** one rule that stops every touch on every channel on any reply, bounce, "no", complaint, meeting or removal.
+- **Enrollment checklist:** fit, fresh suppression, required fields, QA'd batch, legal basis.
+- **Sender reputation:** the score providers, carriers and platforms keep on a domain, number or account.
+- **SPF / DKIM / DMARC:** DNS records that prove a domain sends its own mail, and the policy that ties them together.
+- **Alignment:** the From domain matching the SPF or DKIM domain.
+- **Bulk sender:** about 5,000 or more messages a day to one large provider's personal accounts.
+- **Daily cap:** new people per mailbox per day, set by capacity to reply by hand.
+- **Ramp:** raising the cap slowly, only while bounces and complaints stay at zero.
+- **Warm-up:** building a mailbox's reputation before cold sends. Best done with real conversations.
+- **Legal basis:** the recorded reason a message to this region is allowed (consent, implied consent, legitimate interest).
+- **Consent log:** name, number, region, what was agreed, how, when, source.
+- **Do-not-call list:** numbers that must never be called or messaged, checked before each contact.
+- **Reply taxonomy:** positive, soft yes, objection, referral, negative, out of office, noise.
+- **Stop N:** the sample size written before the first send, after which an experiment is read.
+- **Guardrail:** the metric that must not get worse (unsubscribes, complaints).
+- **Approver:** the named human who signs the final gate before any send.

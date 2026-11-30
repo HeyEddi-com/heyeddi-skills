@@ -1,0 +1,58 @@
+{
+  "skill": "heyeddi-gtm-content",
+  "version": "1.0.0",
+  "tools": [
+    {
+      "name": "check_artifacts",
+      "description": "Check GTM artifacts under .heyeddi/docs/gtm/ for required files, headings, CSV columns, and draft rules.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_root": {
+            "type": "string",
+            "description": "Project root"
+          },
+          "present_only": {
+            "type": "boolean",
+            "description": "Only check files that exist"
+          },
+          "check": {
+            "type": "boolean",
+            "description": "Exit 1 on errors"
+          }
+        },
+        "required": []
+      },
+      "script": "scripts/check_artifacts.py",
+      "readonly": true
+    },
+    {
+      "name": "shipped",
+      "description": "List merged PRs and releases as JSON for post drafts (read-only gh or git).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_root": {
+            "type": "string",
+            "description": "Repo folder"
+          },
+          "since": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "repo": {
+            "type": "string",
+            "description": "owner/name (repeatable)"
+          },
+          "git": {
+            "type": "boolean",
+            "description": "Use local git history"
+          }
+        },
+        "required": []
+      },
+      "script": "scripts/shipped.py",
+      "readonly": true
+    }
+  ]
+}

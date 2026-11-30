@@ -1,0 +1,198 @@
+{
+  "skill": "heyeddi-gtm",
+  "root": ".heyeddi/docs/gtm",
+  "files": [
+    {
+      "file": "motion-map.md",
+      "required_headings": [
+        "Product",
+        "Four jobs",
+        "Primary motion",
+        "Secondary motion",
+        "Not this quarter",
+        "Reality check",
+        "Elevator answer",
+        "Open questions"
+      ],
+      "chapter": 1
+    },
+    {
+      "file": "icp.md",
+      "required_headings": [
+        "Product one-liner",
+        "Must-haves",
+        "Signals",
+        "Disqualifiers",
+        "Titles",
+        "Examples",
+        "Personas",
+        "Stranger test",
+        "Open questions"
+      ],
+      "chapter": 2
+    },
+    {
+      "file": "positioning.md",
+      "required_headings": [
+        "Competitive alternatives",
+        "Unique attributes",
+        "Value",
+        "Who cares most",
+        "Market category",
+        "Open questions"
+      ],
+      "chapter": 2
+    },
+    {
+      "file": "evidence-log.md",
+      "required_headings": [
+        "Claims",
+        "Conversations",
+        "Patterns",
+        "Anti-signals",
+        "Gate status",
+        "Open questions"
+      ],
+      "chapter": 3
+    },
+    {
+      "file": "scoreboard.md",
+      "required_headings": [
+        "WIG",
+        "Lag measure",
+        "Lead measures",
+        "Quality guards",
+        "Demoted vanity",
+        "Definitions",
+        "Napkin math",
+        "Open questions"
+      ],
+      "chapter": 4
+    },
+    {
+      "file": "offer.md",
+      "required_headings": [
+        "Buyer",
+        "Situation",
+        "Promise",
+        "Mechanism",
+        "Proof",
+        "Ask",
+        "Risk reversal",
+        "Not for",
+        "Narrative spine",
+        "Objections",
+        "Big 5 backlog",
+        "Open questions"
+      ],
+      "chapter": 5
+    },
+    {
+      "file": "pricing.md",
+      "required_headings": [
+        "Who pays",
+        "Unit",
+        "Packaging",
+        "Land price",
+        "Expand path",
+        "Free policy",
+        "Cost to deliver",
+        "Cost of inaction",
+        "Discount rules",
+        "Experiment",
+        "Review date",
+        "Open questions"
+      ],
+      "chapter": 6
+    },
+    {
+      "file": "channels.md",
+      "required_headings": [
+        "Now",
+        "Next",
+        "Not this quarter",
+        "Appetite",
+        "No-gos",
+        "Kill rule",
+        "Response promise",
+        "Capacity",
+        "Open questions"
+      ],
+      "chapter": 7
+    },
+    {
+      "file": "sales-spine.md",
+      "required_headings": [
+        "Discovery spine",
+        "SPIN map",
+        "Demo rules",
+        "Objections",
+        "Next-step standard",
+        "Handoff packet",
+        "Open questions"
+      ],
+      "chapter": 8
+    },
+    {
+      "file": "cadence.md",
+      "required_headings": [
+        "Owners",
+        "Daily triage",
+        "Weekly runbook",
+        "Friday scoreboard",
+        "Monthly review",
+        "Feedback tags",
+        "Handoff promises",
+        "Open questions"
+      ],
+      "chapter": 9
+    },
+    {
+      "file": "ai-policy.md",
+      "required_headings": [
+        "Judgment brief",
+        "Decision matrix",
+        "Autonomy dial",
+        "Refuse list",
+        "Human gates",
+        "Cost cap",
+        "Open questions"
+      ],
+      "chapter": 10
+    },
+    {
+      "file": "one-pager.md",
+      "required_headings": [
+        "Product",
+        "Motion",
+        "ICP",
+        "Evidence gate",
+        "Positioning",
+        "Offer",
+        "Pricing",
+        "Metric tree",
+        "Channels",
+        "Sales craft",
+        "Cadence",
+        "AI stance",
+        "Ninety-day success",
+        "Open questions"
+      ],
+      "chapter": 11
+    },
+    {
+      "file": "plan-90-day.md",
+      "required_headings": [
+        "Days 1-30",
+        "Days 31-60",
+        "Days 61-90",
+        "Owners",
+        "Packet score",
+        "Risks",
+        "Review dates",
+        "Open questions"
+      ],
+      "chapter": 11
+    }
+  ]
+}

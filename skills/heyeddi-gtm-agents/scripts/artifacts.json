@@ -1,0 +1,125 @@
+{
+  "skill": "heyeddi-gtm-agents",
+  "root": ".heyeddi/docs/gtm",
+  "files": [
+    {
+      "file": "agents/<name>/job.md",
+      "required_headings": [
+        "Done statement",
+        "User and trigger",
+        "Success metric",
+        "Non-goals",
+        "Inputs",
+        "Blast radius",
+        "Production-worthy score",
+        "Killed alternatives",
+        "ROI sketch",
+        "Owner"
+      ]
+    },
+    {
+      "file": "agents/<name>/architecture.md",
+      "required_headings": [
+        "Keep or split",
+        "Coordination tax",
+        "Shape",
+        "Diagram",
+        "State and run key",
+        "Sync or async",
+        "Tools",
+        "Budgets",
+        "Why not the cooler option",
+        "Change my mind"
+      ]
+    },
+    {
+      "file": "agents/<name>/roles.md",
+      "required_headings": [
+        "Role cards",
+        "RACI",
+        "Permissions"
+      ]
+    },
+    {
+      "file": "agents/<name>/contracts.md",
+      "required_headings": [
+        "Seams",
+        "Idempotency",
+        "Escalation",
+        "Reject library"
+      ]
+    },
+    {
+      "file": "agents/<name>/memory.md",
+      "required_headings": [
+        "Version",
+        "Changelog",
+        "ICP",
+        "Offer",
+        "Voice",
+        "Banned claims",
+        "Evidence policy",
+        "Autonomy",
+        "Privacy",
+        "Scratchpad policy"
+      ]
+    },
+    {
+      "file": "agents/<name>/evals.md",
+      "required_headings": [
+        "Case set",
+        "Thresholds",
+        "Critic rubric",
+        "Known-bad seeds",
+        "Harness runs",
+        "Changelog"
+      ]
+    },
+    {
+      "file": "agents/<name>/gates.md",
+      "required_headings": [
+        "Autonomy level",
+        "Permission matrix",
+        "Untrusted input",
+        "Review triggers",
+        "Sampling",
+        "Promotion rules",
+        "Secrets"
+      ]
+    },
+    {
+      "file": "agents/<name>/environments.md",
+      "required_headings": [
+        "Environment map",
+        "Version pin",
+        "Flags",
+        "Deploy checklist",
+        "Rollback"
+      ]
+    },
+    {
+      "file": "agents/<name>/runbook.md",
+      "required_headings": [
+        "Owner and backup",
+        "Run log fields",
+        "Metrics",
+        "Halt conditions",
+        "Severity",
+        "Playbooks",
+        "Resume checklist",
+        "Incidents",
+        "Cost per accepted output"
+      ]
+    },
+    {
+      "file": "agents/portfolio.md",
+      "required_headings": [
+        "Agents",
+        "Kill criteria",
+        "90-day roadmap",
+        "Dependencies",
+        "Ops log"
+      ]
+    }
+  ]
+}

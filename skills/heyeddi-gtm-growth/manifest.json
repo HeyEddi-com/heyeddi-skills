@@ -1,0 +1,46 @@
+{
+  "skill": "heyeddi-gtm-growth",
+  "version": "1.0.0",
+  "tools": [
+    {
+      "name": "check_artifacts",
+      "description": "Check GTM artifacts under .heyeddi/docs/gtm/ for required files, headings, CSV columns, and draft rules.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_root": {
+            "type": "string",
+            "description": "Project root"
+          },
+          "present_only": {
+            "type": "boolean",
+            "description": "Only check files that exist"
+          },
+          "check": {
+            "type": "boolean",
+            "description": "Exit 1 on errors"
+          }
+        },
+        "required": []
+      },
+      "script": "scripts/check_artifacts.py",
+      "readonly": true
+    },
+    {
+      "name": "growth_scan",
+      "description": "Map routes, signup and onboarding files, analytics providers, and event names in a product repo.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_root": {
+            "type": "string",
+            "description": "Product repo root"
+          }
+        },
+        "required": []
+      },
+      "script": "scripts/growth_scan.py",
+      "readonly": true
+    }
+  ]
+}

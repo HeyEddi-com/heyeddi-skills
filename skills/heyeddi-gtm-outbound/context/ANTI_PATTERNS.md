@@ -1,0 +1,38 @@
+# Anti-patterns: GTM outbound
+
+- NEVER send an email, DM, WhatsApp, Telegram or SMS message, or place a call. Draft only; a human sends.
+- NEVER use a tool with a send permission for prospect-facing work. Draft-only tools.
+- NEVER sign up for, buy or connect a data source, sequencer, dialer or other tool on the team's behalf.
+- NEVER name or recommend a specific vendor product. Use tool categories.
+- NEVER automate a social network or messaging app: no extensions, cloud browsers logged in as the user, unofficial gateways, or automated replies to keyword searches.
+- NEVER scrape behind a login, log in as anyone, or export a community member list.
+- NEVER use a purchased, leaked or scraped list as a source.
+- NEVER guess an email from a pattern, or treat a catch-all result as verified.
+- NEVER start without reading `icp.md` and `offer.md` when they exist.
+- NEVER draft before suppression: customers, open opportunities, competitors, investors, employees, existing relationships, do-not-contact, recent contacts.
+- NEVER run contact lookup or model calls on a row rejected at an earlier waterfall stage.
+- NEVER write message copy inside the research table.
+- NEVER write a relevance clause that does not point at a stored field.
+- NEVER invent hobbies, family, health, podcasts, events, mutual friends, results, customers or percentages.
+- NEVER use private life or anonymous reviews as a trigger, or try to identify an anonymous reviewer.
+- NEVER quote or name an individual from reviews in a cold message.
+- NEVER put two asks in one message.
+- NEVER ship a first message without an opt-out line and a sender line.
+- NEVER offer an artifact that does not exist today.
+- NEVER call a template personal.
+- NEVER advance a batch with a hard fail in the human sample, or send a failed draft.
+- NEVER write per-touch stop conditions, or let a "no" stop only one channel.
+- NEVER contact one person on several channels in the same week.
+- NEVER follow up more than once, or sooner than seven days.
+- NEVER let a bot answer a reply. Humans own every conversation after the first reply.
+- NEVER treat a provider sending limit as a target, or rotate lookalike domains to dodge limits.
+- NEVER send cold email from the domain that carries invoices and customer mail.
+- NEVER rely on warm-up to fix a stale list.
+- NEVER keep sending after a send day's bounces pass 2%.
+- NEVER treat a directory or database phone number as consent, or use autodialers, prerecorded or AI voices.
+- NEVER put a link in a first WhatsApp message.
+- NEVER message an event attendee list, or anyone you did not talk to.
+- NEVER decide the legal basis; the agent fills the table, a human decides.
+- NEVER approve a batch as the agent, or call a winner from a fifty-message cohort.
+- NEVER compare A against B across different populations, or change several variables at once.
+- NEVER print results that have not been counted.

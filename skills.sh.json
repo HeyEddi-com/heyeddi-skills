@@ -60,6 +60,19 @@
         "ux-flow-auditor",
         "visual-auditor"
       ]
+    },
+    {
+      "title": "Go-to-market",
+      "description": "Modern GTM books as skills: GTM packet, search and AI-answer visibility, content from shipped work, leads, outbound drafts, growth, and GTM agents.",
+      "skills": [
+        "heyeddi-gtm",
+        "heyeddi-site-visibility",
+        "heyeddi-gtm-content",
+        "heyeddi-gtm-leads",
+        "heyeddi-gtm-outbound",
+        "heyeddi-gtm-growth",
+        "heyeddi-gtm-agents"
+      ]
     }
   ]
 }
