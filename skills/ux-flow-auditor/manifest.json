@@ -1,6 +1,6 @@
 {
   "skill": "ux-flow-auditor",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "tools": [
     {
       "name": "init_ux_flows",

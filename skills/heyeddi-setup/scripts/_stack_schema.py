@@ -5,8 +5,11 @@ engineering / CI skills and are NOT required by setup verify.
 """
 from __future__ import annotations
 
+import json
+import os
 from copy import deepcopy
 from datetime import date
+from pathlib import Path
 from typing import Any
 
 SETUP_SCHEMA_VERSION = 1
@@ -20,6 +23,8 @@ PERMISSION_ENVS = ("dev", "staging", "prod")
 PENPOT_MODES = ("auto", "on", "off")
 # Chat reply style, one file each in @heyeddi-communication reference/modes/.
 COMMUNICATION_MODES = ("direct", "explain", "audhd", "caveman")
+# Keys a person may set once for every project in ~/.heyeddi/preferences.json.
+PERSONAL_KEYS = ("communication.mode",)
 
 # Env maps for presets (always include production + staging).
 PRESET_ENVIRONMENTS: dict[str, dict[str, str]] = {
@@ -419,6 +424,30 @@ def apply_answers(data: dict[str, Any], answers: dict[str, Any]) -> dict[str, An
     return out
 
 
+def personal_prefs_path() -> Path:
+    """Per-person prefs for every project. HEYEDDI_HOME overrides ~/.heyeddi."""
+    base = os.environ.get("HEYEDDI_HOME") or str(Path.home() / ".heyeddi")
+    return Path(base).expanduser() / "preferences.json"
+
+
+def load_personal_prefs() -> dict[str, Any]:
+    """Unreadable or invalid personal prefs count as none: they must never block a project."""
+    try:
+        data = json.loads(personal_prefs_path().read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def resolve_communication_mode(stack: dict[str, Any], personal: dict[str, Any]) -> tuple[str, str]:
+    """(mode, source): the project's stack.json, then the personal default, then direct."""
+    for source, data in (("project", stack), ("personal", personal)):
+        mode = get_path(data, "communication.mode")
+        if mode in COMMUNICATION_MODES:
+            return mode, source
+    return "direct", "default"
+
+
 def detected_defaults(default_branch: str) -> dict[str, Any]:
     """Answers that let an agent keep working when setup was never run.
 
@@ -457,8 +486,6 @@ def stamp_setup(data: dict[str, Any]) -> dict[str, Any]:
         set_path(out, "design.taste", "on")
     if get_path(out, "design.penpot") is None:
         set_path(out, "design.penpot", "auto")
-    if get_path(out, "communication.mode") is None:
-        set_path(out, "communication.mode", "direct")
     if get_path(out, "backlog.provider") is None:
         set_path(out, "backlog.provider", "local")
     if get_path(out, "docs.provider") is None:

@@ -38,7 +38,7 @@ Setup owns **git/env + agent** prefs. Tech (`frontend`, `backends`, ports, packa
     "penpot": "auto"
   },
   "communication": {
-    "mode": "direct"
+    "mode": "audhd"
   },
   "setup": {
     "version": 1,
@@ -91,9 +91,9 @@ Protected branches: `main`, `master`, `git.environments.production`, `git.enviro
 |------|--------|
 | `design.taste` | `on` only. `@taste-penpot` always owns look. |
 | `design.penpot` | `auto` (default) \| `on` \| `off` |
-| `communication.mode` | `direct` (default) \| `explain` \| `audhd` \| `caveman`. Chat reply style, `@heyeddi-communication`. The user can switch it for one session in chat. |
+| `communication.mode` | `direct` \| `explain` \| `audhd` \| `caveman`. Chat reply style, `@heyeddi-communication`. Optional: when unset, the personal default applies. `--defaults` never writes it. |
 
-Missing keys mean the same as the defaults: taste on, Penpot when connected, `direct` chat replies. `write_setup` fills them. Do not quiz which skills to install. `@heyeddi` sees which packs are installed (`heyeddi-skills`, `heyeddi-ci-skills`, `heyeddi-design-skills`).
+Missing keys mean the same as the defaults: taste on, Penpot when connected, the personal chat mode or `direct`. `write_setup` fills them. Do not quiz which skills to install. `@heyeddi` sees which packs are installed (`heyeddi-skills`, `heyeddi-ci-skills`, `heyeddi-design-skills`).
 
 ## Backlog and documents (stamped on write, not required to pass verify)
 
@@ -111,3 +111,13 @@ Detail: `@heyeddi-product` `reference/backlog.md`. Commit `stack.json` in app re
 ## Custom workflow
 
 If the user wants gitflow or anything else: set `git.custom_workflow` to a short description and `git.preset` to `custom`. Still require production + staging environment branch names.
+
+## Personal prefs (`~/.heyeddi/preferences.json`)
+
+One file per person, read by every project. It holds only the keys a person picks once for themselves; today that is `communication.mode`. A project's `stack.json` value wins over it.
+
+```json
+{ "communication": { "mode": "audhd" } }
+```
+
+Write it with `write_setup.py --personal --json '{"communication.mode": "audhd"}'`; other keys are refused. `HEYEDDI_HOME` moves the folder (tests use it). `verify_setup` and `load_setup` print the resolved mode and its source: `{"communication": {"mode": "audhd", "source": "personal"}}`.

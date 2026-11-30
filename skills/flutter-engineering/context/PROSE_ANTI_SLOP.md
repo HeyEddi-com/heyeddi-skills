@@ -164,7 +164,7 @@ When the user asks you to edit their draft (a chapter, a post, an email):
 ## Related
 
 - Checker: `@heyeddi-design` `verify_prose.py --check` (default: Vue, locale JSON, `.heyeddi/product.md`, `.heyeddi/design.md`). For books or other paths: `--glob 'chapters/**/*.md'` (repeatable). Default globs stay narrow so whole lit trees do not explode; **behavior still applies** when you write those files.
-- Chat style for the user: `@heyeddi-communication`, in the mode `communication.mode` sets in `.heyeddi/stack.json` (`direct`, `explain`, `audhd`, `caveman`). It covers chat only; books, docs, and UI keep their own voice.
+- Chat style for the user: `@heyeddi-communication`, in the mode `verify_setup` reports (project `stack.json`, then `~/.heyeddi/preferences.json`, then `direct`). It covers chat only; books, docs, and UI keep their own voice.
 - Pattern sources: [no-ai-slop](https://github.com/petergyang/no-ai-slop) (MIT).
 - UI craft anti-slop: `@heyeddi-design` `reference/modern-reference.md` / `@taste-penpot` `references/anti-slop.md`
 - Hub canonical: repo `docs/prose-anti-slop.md` (copy into every skill as `context/PROSE_ANTI_SLOP.md`)

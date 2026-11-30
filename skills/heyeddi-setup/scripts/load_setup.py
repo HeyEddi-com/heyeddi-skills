@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from _skill_cli import emit, fail, resolve_project_root
-from _stack_schema import missing_paths, questions_with_state
+from _stack_schema import load_personal_prefs, missing_paths, questions_with_state, resolve_communication_mode
 
 
 def stack_path(root: Path) -> Path:
@@ -27,6 +27,11 @@ def load_stack(root: Path) -> dict[str, Any]:
     return data
 
 
+def communication(data: dict[str, Any]) -> dict[str, str]:
+    mode, source = resolve_communication_mode(data, load_personal_prefs())
+    return {"mode": mode, "source": source}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Load stack.json setup status")
     parser.add_argument("--project-root", default=".")
@@ -41,6 +46,7 @@ def main() -> None:
             "complete": len(missing) == 0,
             "missing": missing,
             "stack": data,
+            "communication": communication(data),
             "questions_pending": questions_with_state(data, missing_only=True),
         }
     )

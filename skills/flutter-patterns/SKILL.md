@@ -1,8 +1,8 @@
 ---
 name: flutter-patterns
 description: "Provides FastAPI Dio and Firebase client patterns for Flutter: repositories, Riverpod providers, auth. Context-first skill; use when writing or reviewing Dart data layers for HeyEddi Flutter apps."
-version: 1.0.2
-product-version: 3.12.0
+version: 1.0.3
+product-version: 3.13.0
 author: HeyEddi-com
 paths:
   - "lib/**"

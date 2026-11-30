@@ -1,8 +1,8 @@
 ---
 name: heyeddi-communication
 description: "ALWAYS-ON chat style for every reply to the user, in one of four modes set by communication.mode in .heyeddi/stack.json: direct (default, short plain prose), explain (answer plus the reasoning), audhd (answer first, where-we-are line, numbered steps, literal words, same layout every time), caveman (fragments, fewest tokens). Every mode marks facts as checked or assumed and asks only when the need test passes. Also decodes messages from other people (PR reviews, emails, Slack). Chat only: books, PRs, commits, docs, and UI text keep their own voice under PROSE_ANTI_SLOP."
-version: 1.0.0
-product-version: 3.12.0
+version: 1.0.1
+product-version: 3.13.0
 author: HeyEddi-com
 ---
 
@@ -13,8 +13,7 @@ How the agent talks to the user in chat. One shared core, four modes for the sha
 ## Pick the mode
 
 1. The user names a mode in this chat ("caveman mode", "/heyeddi-communication audhd"): use it for the rest of the session.
-2. Otherwise `communication.mode` in `.heyeddi/stack.json` (`load_setup.py` prints it).
-3. Unset: `direct`.
+2. Otherwise the `communication` object that `@heyeddi-setup` `verify_setup` prints at session start: `{"mode": …, "source": "project" | "personal" | "default"}`. It resolves the project's `.heyeddi/stack.json`, then the person's `~/.heyeddi/preferences.json`, then `direct`.
 
 | Mode | For | Read |
 |------|-----|------|
@@ -23,7 +22,17 @@ How the agent talks to the user in chat. One shared core, four modes for the sha
 | `audhd` | Autistic and ADHD readers: fixed layout, where-we-are line every turn, step N of M, literal words | `reference/modes/audhd.md` |
 | `caveman` | Fewest tokens: fragments, no articles, code exact | `reference/modes/caveman.md` |
 
-Read the mode file once per session. Set the project default with `write_setup.py --json '{"communication.mode": "audhd"}'`.
+Read the mode file once per session.
+
+**Saving a mode is the agent's job.** The user says it in chat; you run the script, then confirm in one line which file changed:
+
+| The user says | Run (`@heyeddi-setup` `scripts/write_setup.py --project-root .`) |
+|---------------|------------------------------------------------------------------|
+| "make audhd my default", "always use audhd" | `--personal --json '{"communication.mode": "audhd"}'`: every project without its own mode |
+| "use audhd for this project" | `--json '{"communication.mode": "audhd"}'`: this repo's `stack.json` |
+| "use audhd" with no scope | Nothing to save: switch for this session and keep going |
+
+Never ask which mode the user wants: the resolved mode is the answer until they name another.
 
 ## Scope
 
