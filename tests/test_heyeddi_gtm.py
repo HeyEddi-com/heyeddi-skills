@@ -119,6 +119,39 @@ def test_sign_in_and_app_routes_in_the_sitemap_are_flagged():
     assert len(flagged) == 1 and "2 sign-in or app pages" in flagged[0].message
 
 
+def test_sitemaps_on_another_host_are_never_fetched():
+    pages = {
+        "https://x.com/robots.txt": (200, "User-agent: *\nAllow: /\nSitemap: http://169.254.169.254/latest/meta-data/\n"),
+        "https://x.com/sitemap.xml": (200, "<sitemapindex><sitemap><loc>http://127.0.0.1:8080/s.xml</loc></sitemap></sitemapindex>"),
+    }
+    asked = []
+
+    def fake(url):
+        asked.append(url)
+        return pages.get(url, (200, GOOD_PAGE))
+
+    report = site.Report()
+    site.audit_url("https://x.com/", report, max_pages=3, fetcher=fake)
+    assert all(site.urllib.parse.urlparse(u).netloc == "x.com" for u in asked), asked
+    assert "sitemap-off-site" in ids(report)
+
+
+def test_same_site_allows_www_and_rejects_other_hosts_and_schemes():
+    assert site.same_site("https://www.x.com/a", "x.com")
+    assert site.same_site("http://x.com/a", "www.x.com")
+    assert not site.same_site("http://169.254.169.254/", "x.com")
+    assert not site.same_site("file:///etc/passwd", "x.com")
+    assert not site.same_site("https://x.com.evil.io/", "x.com")
+
+
+def test_redirects_to_another_host_are_refused():
+    handler = site.SameSiteRedirects("x.com")
+    request = site.urllib.request.Request("https://x.com/")
+    assert handler.redirect_request(request, None, 301, "Moved", {}, "https://www.x.com/home") is not None
+    with pytest.raises(site.urllib.error.HTTPError):
+        handler.redirect_request(request, None, 302, "Found", {}, "http://169.254.169.254/")
+
+
 def test_dir_mode_flags_a_vue_spa_with_no_prerender(tmp_path):
     (tmp_path / "package.json").write_text(json.dumps({"dependencies": {"vue": "^3", "quasar": "^2"}}))
     (tmp_path / "index.html").write_text(SPA_PAGE)

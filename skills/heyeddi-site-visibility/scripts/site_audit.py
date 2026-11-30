@@ -286,10 +286,39 @@ def audit_llms(text: str | None, where: str, report: Report) -> None:
 # Remote mode
 
 
+def _host(netloc_or_url: str) -> tuple[str, int | None]:
+    parsed = urllib.parse.urlparse(netloc_or_url if "//" in netloc_or_url else f"//{netloc_or_url}")
+    host = (parsed.hostname or "").lower()
+    return (host[4:] if host.startswith("www.") else host), parsed.port
+
+
+def same_site(url: str, netloc: str) -> bool:
+    """True only for http(s) URLs on the audited host (www. or not, same port)."""
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        return False
+    return _host(url) == _host(netloc)
+
+
+class SameSiteRedirects(urllib.request.HTTPRedirectHandler):
+    """Follow a redirect only when it stays on the audited host."""
+
+    def __init__(self, netloc: str) -> None:
+        super().__init__()
+        self.netloc = netloc
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target = urllib.parse.urljoin(req.full_url, newurl)
+        if not same_site(target, self.netloc):
+            raise urllib.error.HTTPError(req.full_url, code, f"redirect to another host refused: {target}", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, target)
+
+
 def fetch(url: str, timeout: int = 15) -> tuple[int, str]:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT}, method="GET")
+    opener = urllib.request.build_opener(SameSiteRedirects(urllib.parse.urlparse(url).netloc))
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        with opener.open(request, timeout=timeout) as response:
             body = response.read(3_000_000).decode(response.headers.get_content_charset() or "utf-8", "replace")
             return response.status, body
     except urllib.error.HTTPError as exc:
@@ -313,16 +342,25 @@ def audit_url(url: str, report: Report, max_pages: int, fetcher=fetch) -> None:
     status, llms = fetcher(f"{origin}/llms.txt")
     audit_llms(llms if status == 200 else None, f"{origin}/llms.txt", report)
 
+    # Only URLs on the audited host are fetched: robots.txt and sitemaps are
+    # remote input and could point at internal addresses.
     pages = [url]
-    sitemap_url = sitemaps[0] if sitemaps else f"{origin}/sitemap.xml"
+    foreign = [s for s in sitemaps if not same_site(s, parsed.netloc)]
+    if foreign:
+        report.add("sitemap-off-site", "warn", f"{origin}/robots.txt", f"robots.txt names a sitemap on another host: {foreign[0]}. Not fetched.", "Name this host's own sitemap URL.")
+    local = [s for s in sitemaps if same_site(s, parsed.netloc)]
+    sitemap_url = local[0] if local else f"{origin}/sitemap.xml"
     status, xml = fetcher(sitemap_url)
     if status == 200 and "<loc>" in xml:
         locs = sitemap_urls(xml)
         if xml.lstrip().find("<sitemapindex") != -1 and locs:
-            status, xml = fetcher(locs[0])
+            children = [u for u in locs if same_site(u, parsed.netloc)]
+            if len(children) < len(locs):
+                report.add("sitemap-off-site", "warn", sitemap_url, "The sitemap index points at another host. Those sitemaps were not fetched.", "List only this host's sitemaps.")
+            status, xml = fetcher(children[0]) if children else (0, "")
             locs = sitemap_urls(xml) if status == 200 else []
         report.pages.append({"where": sitemap_url, "sitemap_urls": len(locs)})
-        off_site = [u for u in locs if urllib.parse.urlparse(u).netloc != parsed.netloc]
+        off_site = [u for u in locs if not same_site(u, parsed.netloc)]
         if off_site:
             report.add("sitemap-off-site", "warn", sitemap_url, f"{len(off_site)} sitemap URLs point at another host.", "List only this host's canonical URLs.")
         app_pages = [u for u in locs if APP_ROUTE.search(urllib.parse.urlparse(u).path)]
