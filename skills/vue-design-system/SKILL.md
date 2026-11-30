@@ -1,8 +1,8 @@
 ---
 name: vue-design-system
 description: "Routes Vue 3 UI and CLI work to Quasar shells, PrimeVue Aura, spring motion, shared-element morphs, depth effects, CSS tokens, visual verification, or terminal UI. No React, no Tailwind, no Bootstrap. GUI work ends in a Playwright MCP screenshot of the Vite server. CLI work ends by running the script and reading stdout."
-version: 1.0.3
-product-version: 3.11.0
+version: 1.0.4
+product-version: 3.12.0
 author: HeyEddi-com
 ---
 

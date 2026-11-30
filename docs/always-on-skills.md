@@ -25,6 +25,7 @@ Skills alone are **opt-in by relevance**. True every-chat enforcement uses:
 | **`@heyeddi-local-first`** | Permission gate for commit, push, PR, merge, release, and dev / staging / prod reads and writes. `terraform plan` is allowed and must be summarized. | `check_permission --check`: 0 run, 2 ask once, 1 never run |
 | **`@engineering-excellence`** | **Plan gate** before coding; **change gate** after edits (`audit_engineering --check`); **cost estimate** after edits (`estimate_change_cost`). | Audit errors fail. Cost never stops the work: over budget leads the final summary, and `@pre-merge-gate` blocks the merge until the user approves |
 | **Prose anti-slop** | **Any prose the agent authors** (chat, books, docs, UI, PRs, `.heyeddi`): follow `context/PROSE_ANTI_SLOP.md`. Run `verify_prose --check` on default app surfaces; add `--glob` for manuscripts/other paths when those files were edited | Fail on em/en dashes and high-signal filler in authored text; no "not for books" carve-out |
+| **`@heyeddi-communication`** | **Chat replies to the user** in the mode `communication.mode` sets (`direct` default, `explain`, `audhd`, `caveman`). Every mode: answer first, facts marked as checked or assumed, ask only when the need test passes. Books, docs, PRs, and UI keep their own voice. | Soft: no checker; layout and need test are reviewed in evals and by the user |
 
 Plus **autonomy** (`@heyeddi` `reference/autonomy.md`): run the request to completion; when intent is missing, read `.heyeddi/` and the repo, take the documented default, record it, keep going. What agents may do alone, what waits for you, and the hooks that enforce it: [agent-freedom.md](agent-freedom.md).
 
@@ -56,6 +57,7 @@ The checklist is the managed block in `skills/heyeddi/templates/always-on/AGENTS
 
 - `@heyeddi-local-first` → `reference/process.md`
 - `@heyeddi-setup` → `reference/setup-always-on.md`
+- `@heyeddi-communication` → `SKILL.md` (shared rules, need test, message decoding) · `reference/modes/`
 - `@engineering-excellence` → `reference/engineering-always-on.md`
 - `@heyeddi` → `reference/always-on.md` · `reference/host-surfaces.md` · `reference/browser-platform.md`
 - `@pre-merge-gate` runs `verify_setup --check`, `audit_engineering --check`, `estimate_change_cost --check`, and `verify_prose --check` by default; `--signoff` / `--pr` also require git-clean, green PR checks, and no unresolved review threads

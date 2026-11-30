@@ -57,6 +57,7 @@ The backlog is work to do, not a place to park it. When the request is done, tak
 | `check_permission` exits 2 (ask) | Ask once for that step. Keep doing everything else. Batch it with other open questions. |
 | `check_permission` exits 1 (deny) | Not a pause. Hand that one step to the user or the pipeline and finish the rest. |
 | Two readings lead to a different data model, public API, or irreversible migration, and the repo cannot settle it | Build what does not depend on the answer, then ask once. |
+| The request is unclear: readings lead to different deliverables, so a wrong guess throws away most of the work, and the chat, repo, `.heyeddi/`, and documented defaults cannot settle it (`@heyeddi-communication` need test) | Build what does not depend on the answer, then ask once: at most 3 questions, each with your recommended answer. Any other gap: write `Reading this as: …`, record it, keep going. |
 | The request is itself a design or discovery conversation ("design", "redesign", "new look", `@heyeddi-design shape`, `@heyeddi-intake`) | The identity gate, brief confirmation, and discovery interview run as written. In a build request they do not stop: see `@taste-penpot` `references/identity-gate.md`. |
 | A secret or login only the user has | Do the rest; list it under **Needs you**. |
 

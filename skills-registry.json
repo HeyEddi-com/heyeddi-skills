@@ -1,5 +1,5 @@
 {
-  "version": "3.11.0",
+  "version": "3.12.0",
   "repository": "https://github.com/HeyEddi-com/heyeddi-skills",
   "install": "npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill '*'",
   "skills": [
@@ -10,6 +10,10 @@
     {
       "name": "heyeddi-orchestrator",
       "description": "Deprecated alias for @heyeddi"
+    },
+    {
+      "name": "heyeddi-communication",
+      "description": "ALWAYS-ON chat style with four modes set in stack.json (direct, explain, audhd, caveman): answer first, facts vs assumptions, ask only on need; decodes other people's messages"
     },
     {
       "name": "heyeddi-product",

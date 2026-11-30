@@ -1,6 +1,6 @@
 # Clarify before act (all HeyEddi skills)
 
-**Date:** 2026-11-23
+**Date:** 2026-11-29
 
 Every skill follows this order when information is missing. It is the "missing information" part of `@heyeddi` `reference/autonomy.md`.
 
@@ -20,6 +20,9 @@ Never guess API field names: sync OpenAPI instead. Never guess routes: read rout
 Only when the repo cannot settle it and a wrong guess is expensive to undo:
 
 - Two readings lead to a different data model, public API, or irreversible migration
+- The request is unclear: readings lead to different deliverables, so a wrong guess throws away most of the work (the `@heyeddi-communication` need test)
+
+Everything else gets one line, `Reading this as: <interpretation>.`, and the work continues. At most 3 questions per ask, each with your recommended answer.
 
 A greenfield stack choice or a message that differs from `product.md` is not a pause: the user's message and the documented default decide; record the choice.
 

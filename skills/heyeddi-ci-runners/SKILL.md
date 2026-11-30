@@ -1,8 +1,8 @@
 ---
 name: heyeddi-ci-runners
 description: "Configure HeyEddi Spot runners: prefer GHA overflow/always with the HEYEDDI_RUNS_ON hook; author sealed eddi-ci.yaml pipeline jobs only for no-GHA or niche checks. Use when wiring runners, pipeline YAML, or Spot CI."
-version: 2.0.1
-product-version: 3.11.0
+version: 2.0.2
+product-version: 3.12.0
 author: HeyEddi-com
 ---
 

@@ -1,8 +1,8 @@
 ---
 name: design-handoff-flutter
 description: "Implements Flutter screens from designer screenshots and handoff notes using Material 3. Two-pass workflow: mockup-brief with Implementation spec, then AppShell + route screens. Use when approved mockups exist for a HeyEddi Flutter app."
-version: 1.1.1
-product-version: 3.11.0
+version: 1.1.2
+product-version: 3.12.0
 author: HeyEddi-com
 paths:
   - "lib/**"

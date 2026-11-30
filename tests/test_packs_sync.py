@@ -29,7 +29,7 @@ def test_ci_pack_is_subset() -> None:
     assert ci <= full
     assert "heyeddi-pr-respond" in ci
     # The CI skills call these for permissions, the gate, setup, and next steps.
-    support = {"heyeddi", "heyeddi-setup", "heyeddi-local-first", "pre-merge-gate", "engineering-excellence", "heyeddi-product"}
+    support = {"heyeddi", "heyeddi-communication", "heyeddi-setup", "heyeddi-local-first", "pre-merge-gate", "engineering-excellence", "heyeddi-product"}
     assert support <= ci
     assert all(n.startswith("heyeddi-ci-") or n in support | {"heyeddi-pr-respond"} for n in ci)
 

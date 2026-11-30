@@ -37,6 +37,9 @@ Setup owns **git/env + agent** prefs. Tech (`frontend`, `backends`, ports, packa
     "taste": "on",
     "penpot": "auto"
   },
+  "communication": {
+    "mode": "direct"
+  },
   "setup": {
     "version": 1,
     "updated": "2026-09-06"
@@ -88,8 +91,9 @@ Protected branches: `main`, `master`, `git.environments.production`, `git.enviro
 |------|--------|
 | `design.taste` | `on` only. `@taste-penpot` always owns look. |
 | `design.penpot` | `auto` (default) \| `on` \| `off` |
+| `communication.mode` | `direct` (default) \| `explain` \| `audhd` \| `caveman`. Chat reply style, `@heyeddi-communication`. The user can switch it for one session in chat. |
 
-Missing keys mean the same as the defaults: taste on, Penpot when connected. `write_setup` fills them. Do not quiz which of the 39 skills to install. `@heyeddi` sees which packs are installed (`heyeddi-skills`, `heyeddi-ci-skills`, `heyeddi-design-skills`).
+Missing keys mean the same as the defaults: taste on, Penpot when connected, `direct` chat replies. `write_setup` fills them. Do not quiz which skills to install. `@heyeddi` sees which packs are installed (`heyeddi-skills`, `heyeddi-ci-skills`, `heyeddi-design-skills`).
 
 ## Backlog and documents (stamped on write, not required to pass verify)
 
