@@ -2,7 +2,7 @@
 name: heyeddi-gtm-outbound
 description: "Plans and drafts one-to-one outbound without getting banned, from the Modern GTM Operator Track book 5: outbound math and offer, triggers and list quality, research without a vendor, message architectures, sequences with stop rules, sender reputation and deliverability (SPF, DKIM, DMARC, ramp, bounce rules), phone and WhatsApp, social DMs, events, and reply ops. Turns last30days signals (a person's post, a company's job posting) into triggered messages with the source link. Writes to .heyeddi/docs/gtm/outbound/ and checks every draft. Never sends: a person sends. Use for cold email, LinkedIn or X messages, outreach sequences, deliverability, or 'message people about X'."
 version: 1.0.0
-product-version: 3.13.0
+product-version: 3.14.0
 author: HeyEddi-com
 ---
 
