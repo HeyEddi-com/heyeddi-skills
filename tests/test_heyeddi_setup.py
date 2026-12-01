@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -170,3 +171,31 @@ def test_defaults_keep_existing_answers(tmp_path: Path) -> None:
     assert stack["git"]["preset"] == "main_dev"
     assert stack["git"]["pr_base"] == "dev"
     assert stack["agent"]["preset"] == "cautious"
+
+
+def _setup(script: str, project: Path, home: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    env = {**os.environ, "HEYEDDI_HOME": str(home)}
+    scripts = Path(__file__).resolve().parent.parent / "skills" / "heyeddi-setup" / "scripts"
+    return subprocess.run([sys.executable, str(scripts / script), "--project-root", str(project), *args],
+                          capture_output=True, text=True, check=False, env=env)
+
+
+def test_worktree_root_reaches_verify_setup_project_then_personal_then_default(tmp_path: Path) -> None:
+    home, project = tmp_path / "home", tmp_path / "shop"
+    project.mkdir()
+    assert _setup("write_setup.py", project, home, "--defaults").returncode == 0
+    out = json.loads(_setup("verify_setup.py", project, home).stdout)["worktrees"]
+    assert out["source"] == "default"
+    assert out["pattern"].endswith("/HeyEddi/worktrees/shop/<topic>")
+    assert str(home / "preferences.json") in out["config"]
+
+    assert _setup("write_setup.py", project, home, "--personal", "--json",
+                  json.dumps({"git.worktree_root": str(tmp_path / "wts")})).returncode == 0
+    out = json.loads(_setup("verify_setup.py", project, home).stdout)["worktrees"]
+    assert (out["source"], out["pattern"]) == ("personal", str(tmp_path / "wts" / "shop" / "<topic>"))
+
+    assert _setup("write_setup.py", project, home, "--json", '{"git.worktree_root": "../trees"}').returncode == 0
+    out = json.loads(_setup("load_setup.py", project, home).stdout)["worktrees"]
+    assert (out["source"], out["root"]) == ("project", str(tmp_path / "trees"))
+
+    assert _setup("write_setup.py", project, home, "--json", '{"git.worktree_root": " "}').returncode != 0

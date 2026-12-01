@@ -8,6 +8,18 @@ Several agent sessions often run at once on one machine, each in its own git wor
 
 Act only on worktrees, branches, and PRs your session owns. Everything else is read-only: you may look and report, never commit, push, merge, rebase, or delete. This holds even when the other work looks finished or abandoned.
 
+## Where worktrees go
+
+Every linked worktree goes at `<root>/<repo>/<topic>`, never next to the repo. The root is `git.worktree_root` from the repo's `.heyeddi/stack.json`, then from `~/.heyeddi/preferences.json`, then `~/Documents/HeyEddi/worktrees`. `<repo>` is the main checkout's folder name.
+
+```bash
+WT=$(python3 $S path --topic fix-login-redirect --plain)
+git worktree add -b fix/login-redirect "$WT" origin/main
+python3 $S claim --path "$WT" --task "fix login redirect"
+```
+
+`path` without `--plain` prints the root, its source, and both config files. `claim` refuses a new worktree outside `<root>/<repo>/` and prints the right place. A worktree that already has a marker keeps working where it is. The session-start hook prints the place too, so no agent has to look for it. `~/.heyeddi/active-workspace.json` records an app's active task, not a setting: don't read the location from it.
+
 ## The marker
 
 `scripts/session_worktree.py` keeps one JSON file per worktree, inside that worktree's git directory (`.git/worktrees/<name>/heyeddi-session.json`; `.git/heyeddi-session.json` in a plain checkout). Git never tracks its own directory, so the marker can't be committed and needs no `.gitignore` entry.
@@ -28,6 +40,7 @@ Ownership moves only with `handoff`: by the owner, or with `--user-approved` aft
 
 ```bash
 S=.agents/skills/heyeddi/scripts/session_worktree.py   # or ~/.claude/skills/heyeddi/scripts/...
+python3 $S path --topic fix-login-redirect --plain                # where the worktree goes
 python3 $S claim --path <worktree> --task "fix login redirect"   # right after git worktree add
 python3 $S claim --path <worktree> --pr <url>                    # after opening the PR
 python3 $S check --path <worktree> --action merge                # before commit/push/merge/rebase/delete
@@ -37,7 +50,7 @@ python3 $S handoff --path <worktree> --to <session> --user-approved
 
 `check` exits 0 when allowed, 1 when blocked, and 2 when the worktree has no marker. On 2, treat it as read-only, keep working, and list it under **Needs you** in the final summary so the user can say whose it is.
 
-`claim` on another session's worktree is refused. To write there, the user has to approve a `handoff`. Otherwise make your own worktree on your own branch.
+`claim` on another session's worktree is refused, and so is a first claim on a worktree in the wrong place. To write there, the user has to approve a `handoff`. Otherwise make your own worktree on your own branch.
 
 ## The guard
 

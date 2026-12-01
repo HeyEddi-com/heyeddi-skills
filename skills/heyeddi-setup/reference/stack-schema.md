@@ -71,6 +71,8 @@ Setup owns **git/env + agent** prefs. Tech (`frontend`, `backends`, ports, packa
 
 Optional: `git.environments.dev` (present on `main_staging_dev`).
 
+Optional: `git.worktree_root`, the folder that holds linked worktrees as `<root>/<repo>/<topic>`. A relative path counts from the main checkout. When unset, the personal value applies, then `~/Documents/HeyEddi/worktrees`. `@heyeddi` `session_worktree.py path --topic <topic>` prints the place, and `claim` refuses a new worktree anywhere else. `verify_setup` prints it under `worktrees` with the two config files it read.
+
 ## Agent permissions (optional; read by `@heyeddi-local-first` `check_permission.py`)
 
 | Path | Values |
@@ -114,10 +116,10 @@ If the user wants gitflow or anything else: set `git.custom_workflow` to a short
 
 ## Personal prefs (`~/.heyeddi/preferences.json`)
 
-One file per person, read by every project. It holds only the keys a person picks once for themselves; today that is `communication.mode`. A project's `stack.json` value wins over it.
+One file per person, read by every project. It holds only the keys a person picks once for themselves: `communication.mode` and `git.worktree_root`. A project's `stack.json` value wins over it.
 
 ```json
-{ "communication": { "mode": "audhd" } }
+{ "communication": { "mode": "audhd" }, "git": { "worktree_root": "~/Documents/HeyEddi/worktrees" } }
 ```
 
 Write it with `write_setup.py --personal --json '{"communication.mode": "audhd"}'`; other keys are refused. `HEYEDDI_HOME` moves the folder (tests use it). `verify_setup` and `load_setup` print the resolved mode and its source: `{"communication": {"mode": "audhd", "source": "personal"}}`.
