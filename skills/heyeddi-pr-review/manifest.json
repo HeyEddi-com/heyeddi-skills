@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi-pr-review",
-  "version": "2.0.4",
+  "version": "2.0.5",
   "tools": [
     {
       "name": "fetch_pr_context",
