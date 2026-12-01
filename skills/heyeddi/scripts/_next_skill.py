@@ -486,7 +486,7 @@ def suggest_next_skill(
         "user_block": format_user_block(next_step),
         "instruction": (
             "If the next step is part of the request, run it now. In a build request, keep going until "
-            "backlog.py next returns no item. Otherwise add one line under Next in the final summary; "
-            "never list leftovers."
+            "backlog.py next returns no item. Otherwise add one line under Next in the final summary. "
+            "Anything from the request you could not finish goes under Needs you with the reason."
         ),
     }

@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi-design",
-  "version": "2.13.6",
+  "version": "2.13.7",
   "tools": [
     {
       "name": "load_design_context",

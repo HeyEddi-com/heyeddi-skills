@@ -1,8 +1,8 @@
 ---
 name: heyeddi-pr-review
 description: "Code-review a submitted PR like a human reviewer: read the committed diff, related call sites, and leave real findings (security, logic, correctness, dangerous practices) as GitHub inline comments on the exact line. Not for lint/pre-commit noise or merge gates (use pre-merge-gate). Not for replying to threads (use heyeddi-pr-respond)."
-version: 2.0.5
-product-version: 3.14.4
+version: 2.0.6
+product-version: 3.14.5
 author: HeyEddi-com
 ---
 
@@ -122,4 +122,4 @@ Never "Approve" in chat while leaving zero GitHub activity. Always submit the re
 python .agents/skills/heyeddi/scripts/suggest_next_skill.py --current-skill heyeddi-pr-review --project-root .
 ```
 
-Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. In a build request, once the request is done, run `python .agents/skills/heyeddi-product/scripts/backlog.py --project-root . next`, build the item it returns through merge below production, and repeat until it returns none. Only new work nobody asked for goes under **Next** in the final summary, in one line; never list leftovers there. See `@heyeddi` `reference/next-skill-handoff.md` and `reference/autonomy.md`.
+Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. What happens after the request is done (backlog, merges, the final summary) follows `@heyeddi` `reference/autonomy.md`. Anything from the request you could not finish goes under **Needs you** with the reason. See `@heyeddi` `reference/next-skill-handoff.md`.

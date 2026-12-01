@@ -27,14 +27,19 @@ def test_bootstrap_does_not_disable_them_again() -> None:
                 assert "disable=True" not in block, name
 
 
-def test_task_complete_section_runs_the_backlog() -> None:
+def test_task_complete_section_points_at_the_autonomy_policy() -> None:
     heading = "## When the task is complete: suggest next skills"
     for skill_md in SKILLS.glob("*/SKILL.md"):
         text = skill_md.read_text(encoding="utf-8")
         if heading in text:
             section = text.split(heading, 1)[1].split("\n## ", 1)[0]
-            assert "backlog.py --project-root . next" in section, skill_md.parent.name
-            assert "Otherwise put" not in section, skill_md.parent.name
+            name = skill_md.parent.name
+            # One autonomy policy (heyeddi reference/autonomy.md, heyeddi-product "Backlog loop"), not 21 copies.
+            assert "backlog.py" not in section and "merge below production" not in section, name
+            assert "reference/autonomy.md" in section, name
+            assert "Otherwise put" not in section, name
+            assert "never list leftovers" not in section, name
+            assert "**Needs you** with the reason" in section, name
 
 
 def test_product_skill_has_the_backlog_loop() -> None:

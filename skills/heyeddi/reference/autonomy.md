@@ -75,5 +75,5 @@ One message at the end, in this order. Leave out empty sections. Every PR, issue
 **Tests:** layers run (unit / integration / frontend), layers skipped and why
 **Assumptions:** defaults you picked and where they are recorded
 **Needs you:** only what you cannot do yourself: batched questions from the pause table, asks from check_permission, denied steps, missing secrets or logins
-**Next:** new work nobody asked for, one line at most. Never leftovers from this request
+**Next:** new work nobody asked for, one line at most. Leftovers from this request are done, or listed under **Needs you** with the reason
 ```

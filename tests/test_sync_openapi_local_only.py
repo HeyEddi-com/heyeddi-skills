@@ -56,3 +56,11 @@ def test_no_urllib_in_sync_openapi_sources() -> None:
         assert "urllib" not in text
         assert "urlopen" not in text
         assert "--url" not in text
+
+
+def test_backend_output_must_stay_inside_the_project(tmp_path: Path) -> None:
+    mod = _load("backend-type-bridger")
+    assert mod.resolve_output_path(tmp_path, "src/types/api.ts") == (tmp_path / "src/types/api.ts").resolve()
+    assert mod.resolve_output_path(tmp_path, "../outside.ts") is None
+    assert mod.resolve_output_path(tmp_path, "/etc/passwd") is None
+    assert mod.resolve_output_path(tmp_path, "src/types/api.json") is None
