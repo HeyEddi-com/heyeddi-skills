@@ -82,3 +82,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** tests/test_audit_leftovers.py fails if the hub ignores .heyeddi/ again or drops a scratch rule.
 
+### 2026-11-30: Update check read third-party skill versions
+
+**Type:** gotcha
+
+**Context:** check_skills_update took the highest version of any skill in the install tree. The third-party last30days skill (4.8.1) sat next to HeyEddi 3.13.0, so the check said up_to_date.
+
+**What bites:** Only product-version counts as the installed hub version; sync-skill-frontmatter stamps it on HeyEddi skills only.
+
+**Consequences:** A skill without product-version is ignored by the update check.
+
