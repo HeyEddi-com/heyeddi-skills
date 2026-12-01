@@ -84,14 +84,15 @@ Covers human reviewers, HeyEddi CI root summaries, inline threads, and discussio
 | CI / tests / ship | not part of review | `@pre-merge-gate --signoff` after threads |
 | GitHub | optional review | **required** threaded replies |
 
-## Artifacts (`.heyeddi/docs/`) - local / gitignored / not for commit
+## Artifacts (system temp folder) - never in the project
 
-These files are **ephemeral session scratch** for agent verify gates. **Do not commit them.** GitHub PR threads (and posted `gh pr review`) are the SSOT.
+Per-PR scratch lives in the system temp folder (the scripts print the paths). Nothing per PR is written under `.heyeddi/docs/`; GitHub holds the durable record. Old `.heyeddi/docs/pr-<N>-*` files from earlier versions are safe to delete.
 
-| File | Workflow | Commit? |
-|------|----------|---------|
-| `pr-<N>-context.json` | Cached fetch_pr_context | No - gitignore |
-| `pr-<N>-ci-*` | **Deprecated** - delete if present | No |
+| File | Workflow | Where |
+|------|----------|-------|
+| `pr-<N>-context.json`, `pr-<N>-review.md` | `@heyeddi-pr-review` | `$TMPDIR/heyeddi/pr-<N>/review-<repo>/` |
+| `pr-<N>-ci-fails*.{json,md}` | `@heyeddi-ci-fails` | `$TMPDIR/heyeddi/pr-<N>/ci-fails-<repo>/` |
+| comment caches | `@heyeddi-pr-respond` | `$TMPDIR/heyeddi/pr-<N>/respond/` |
 
 ## Eval cases
 

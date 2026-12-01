@@ -5,4 +5,4 @@
 - **Review marker**: `<!-- heyeddi-ci-review -->`
 - **Debate**: `/heyeddi ask` / reply on HeyEddi finding; advisory only
 - **Spot runners**: GHA overflow/always and sealed `pipeline:` - shipped; evidence before claims
-- **Ephemeral artifacts**: `.heyeddi/docs/pr-*` session scratch; never commit
+- **Ephemeral artifacts**: per-PR session scratch in the system temp folder, never under `.heyeddi/docs/`

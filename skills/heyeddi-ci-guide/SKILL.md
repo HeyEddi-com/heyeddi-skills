@@ -1,8 +1,8 @@
 ---
 name: heyeddi-ci-guide
 description: Reference for HeyEddi CI commands, authorize-merge auth, feedback via debate + support@, and Spot runners (GHA overflow + sealed pipeline). Use when asking how to work with HeyEddi CI.
-version: 1.1.3
-product-version: 3.14.1
+version: 1.1.4
+product-version: 3.14.2
 author: HeyEddi-com
 ---
 
@@ -80,4 +80,4 @@ None (`tools: []`). This skill is documentation only.
 ## Notes
 
 - Living knobs: always `@heyeddi-ci-config` → `load_policy_contract`
-- Ephemeral `.heyeddi/docs/pr-*` scratch: never commit
+- Per-PR scratch lives in the system temp folder: never write `pr-<N>-*` files under `.heyeddi/docs/`
