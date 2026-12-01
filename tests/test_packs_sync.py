@@ -76,3 +76,10 @@ def test_sync_plugins_link_mode() -> None:
     assert sample.resolve() == (ROOT / "skills" / "heyeddi-ci-config").resolve()
     ci_sample = ROOT / "plugins" / "heyeddi-ci-skills" / "skills" / "heyeddi-pr-respond"
     assert ci_sample.exists()
+
+
+def test_full_pack_version_matches_the_hub() -> None:
+    # CI "Pack / registry consistency" fails when these differ; catch it before the push.
+    hub = json.loads((ROOT / "skills-registry.json").read_text(encoding="utf-8"))["version"]
+    full = json.loads((PACKS / "heyeddi-skills.json").read_text(encoding="utf-8"))["version"]
+    assert full == hub, f"packs/heyeddi-skills.json is {full}, skills-registry.json is {hub}"
