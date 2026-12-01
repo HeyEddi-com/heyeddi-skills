@@ -3,7 +3,8 @@
 
 Reads the branch diff (or --diff-file), finds cost drivers, prices them from
 reference/cost-rates.json (overridable in budget.json), and writes
-.heyeddi/docs/cost-estimate-<date>.md. Never calls a cloud or pricing API: pass a
+.heyeddi/docs/cost-estimate-<date>.md. A change with no cost driver returns
+cost_change false, no budget warnings, and no report: there is nothing to say. Never calls a cloud or pricing API: pass a
 `terraform show -json` plan or an `infracost diff --format json` file to validate.
 """
 from __future__ import annotations
@@ -285,6 +286,15 @@ def estimate_change_cost(
         findings.append(infra_override)
         sources.append("infracost")
 
+    if not findings:
+        # Nothing in the change moves spend: no budget nags, no report file, nothing to mention.
+        return {
+            "ok": True, "cost_change": False, "base": base, "sources": sources,
+            "total_monthly_low": 0, "total_monthly_high": 0, "unknown_count": 0,
+            "firestore_reads_per_day": 0, "findings": [], "budget_findings": [],
+            "approval_recorded": None, "summary_warning": None, "report": None,
+        }
+
     total_low = round(sum(f["low"] or 0 for f in findings), 2)
     total_high = round(sum(f["high"] or 0 for f in findings), 2)
     budget_findings = budget_gate(
@@ -305,6 +315,7 @@ def estimate_change_cost(
 
     result = {
         "ok": not errors,
+        "cost_change": True,
         "base": base,
         "sources": sources,
         "total_monthly_low": total_low,

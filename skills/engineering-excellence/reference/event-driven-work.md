@@ -2,7 +2,7 @@
 
 Timed and background work (retries, timeouts, expiries, queue drains, failure handling) runs when something happens, not on a loop that checks. This keeps the system correct as data grows, recovers what an event misses, and makes idle cost close to nothing.
 
-`check_engineering_plan.py` warns when a plan polls for work (cron, Cloud Scheduler, `setInterval`, "every minute") and names no event path.
+Check your own plan against these rules. No script reads plan text; `estimate_change_cost.py` prices the schedules and polling it finds in the diff.
 
 ## Rules
 

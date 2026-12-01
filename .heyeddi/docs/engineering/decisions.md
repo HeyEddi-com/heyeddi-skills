@@ -112,3 +112,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** Fixed with `git.worktree_root` (stack.json, then ~/.heyeddi/preferences.json, then ~/Documents/HeyEddi/worktrees), layout `<root>/<repo>/<topic>`. `session_worktree.py path` prints it, `claim` refuses a new worktree elsewhere, and the session-start hook prints it with the config file paths. Worktrees that already have a marker keep working where they are.
 
+### 2026-12-01: Gates never match words in plans
+
+**Type:** decision
+
+**Context:** The plan gate flagged plans containing words like listener, realtime, Firestore, cron, LLM, or claude-, so agents raised cost reviews on changes that moved no spend. The cost estimate also warned about budget.json and billing alerts on every run.
+
+**Decision:** check_engineering_plan.py no longer reads plan text; the agent answers its checklist. estimate_change_cost.py measures values in the diff, returns cost_change false with no warnings or report when no detector fires, counts a model name only where code sets the model or calls an API, and now prices CPU and memory size changes.
+
+**Consequences:** A plan that adds cost but whose diff shows nothing (e.g. a console change) relies on the agent stating it. Scripts keep only measurable checks.
+

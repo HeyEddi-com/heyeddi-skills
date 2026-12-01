@@ -63,7 +63,7 @@ The backlog is work to do, not a place to park it. When the request is done, tak
 
 ## Cost
 
-`estimate_change_cost.py` runs after edits and never stops the work. If the plan names a cost driver, put its $/month in the plan and continue. Over budget: keep the change on the branch and make the cost warning the first line of the final summary, with the range, top drivers, and the cheaper option. The merge is the decision point: `@pre-merge-gate` fails an over-budget change until the user approves it (`--approved "<reason>"`). When the user asked to hear about cost before building, warn first and continue only after their answer.
+`estimate_change_cost.py` never stops the work and stays silent when the diff moves no spend. Only when the change moves the bill (more CPU, memory, or instances, scale to zero off, a new managed service, model calls, heavy reads or writes, schedules, polling, bigger runners), put its $/month in the plan and continue. Otherwise say nothing about cost. Over budget: keep the change on the branch and make the cost warning the first line of the final summary, with the range, top drivers, and the cheaper option. The merge is the decision point: `@pre-merge-gate` fails an over-budget change until the user approves it (`--approved "<reason>"`). When the user asked to hear about cost before building, warn first and continue only after their answer.
 
 ## Final summary
 

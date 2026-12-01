@@ -274,5 +274,17 @@
       "high": 0.18
     },
     "note": "Native mode: single region (low) to multi-region (high). First 50k reads/day are free per project."
+  },
+  "vcpu_month": {
+    "low": 3,
+    "high": 62,
+    "note": "One vCPU on Cloud Run per instance: mostly idle with scale to zero (low) to busy all month (high)",
+    "cheaper": "keep the smallest size that meets the latency target; measure before raising it"
+  },
+  "gib_month": {
+    "low": 0.3,
+    "high": 6.5,
+    "note": "One GiB of memory on Cloud Run per instance, same range as vcpu_month",
+    "cheaper": "profile memory use; raise only after an out-of-memory crash"
   }
 }
