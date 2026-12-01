@@ -372,7 +372,8 @@ def audit_url(url: str, report: Report, max_pages: int, fetcher=fetch) -> None:
                 f"Sitemap lists {len(app_pages)} sign-in or app pages: {', '.join(urllib.parse.urlparse(u).path for u in app_pages[:5])}.",
                 "List the marketing pages people search for. Leave sign-in and signed-in routes out, and noindex them.",
             )
-        pages += [u for u in locs if u.rstrip("/") != url.rstrip("/") and u not in off_site]
+        # Sign-in and app pages are flagged above; the page budget goes to pages people search for.
+        pages += [u for u in locs if u.rstrip("/") != url.rstrip("/") and u not in off_site and u not in app_pages]
     else:
         report.add("sitemap-missing", "error", sitemap_url, "No sitemap found.", "Generate sitemap.xml at build time and name it in robots.txt.")
 

@@ -122,12 +122,45 @@ def link_releases(items: list[dict], releases: list[dict], since: str, slug: str
             )
 
 
-def from_git(since: str, cwd: str | None) -> list[dict]:
-    log = run(["git", "log", f"--since={since}", "--first-parent", "--pretty=%H%x09%ad%x09%s", "--date=short"], cwd)
+MERGE_SUBJECT = re.compile(r"^Merge pull request #(\d+) from \S+")
+SQUASH_REF = re.compile(r"\(#(\d+)\)\s*$")
+GITHUB_REMOTE = re.compile(r"github\.com[:/]([^/\s]+/[^/\s]+?)(?:\.git)?/?$")
+
+
+def repo_from_url(url: str) -> str:
+    match = re.match(r"https://github\.com/([^/]+/[^/]+)/", url or "")
+    return match.group(1) if match else ""
+
+
+def origin_slug(cwd: str | None) -> str:
+    try:
+        remote = run(["git", "remote", "get-url", "origin"], cwd).strip()
+    except RuntimeError:
+        return ""
+    match = GITHUB_REMOTE.search(remote)
+    return match.group(1) if match else ""
+
+
+def from_git(since: str, cwd: str | None, limit: int = 200) -> list[dict]:
+    """First-parent history. Merge and squash commits become linked PR items."""
+    log = run(["git", "log", f"--since={since}", "--first-parent", f"--max-count={limit}", "--pretty=%H%x09%ad%x09%s%x09%b%x1e", "--date=short"], cwd)
+    slug = origin_slug(cwd)
     items = []
-    for line in log.splitlines():
-        sha, day, subject = line.split("\t", 2)
-        items.append({"kind": "commit", "id": sha[:12], "title": subject, "url": "", "date": day, "labels": [], "summary": "", "audience": classify(subject, [])})
+    for record in log.split("\x1e"):
+        record = record.strip("\n")
+        if not record:
+            continue
+        sha, day, subject, body = (record.split("\t", 3) + [""])[:4]
+        merge = MERGE_SUBJECT.match(subject)
+        number = int(merge.group(1)) if merge else int(m.group(1)) if (m := SQUASH_REF.search(subject)) else None
+        title = subject
+        if merge:
+            title = next((line.strip() for line in body.splitlines() if line.strip()), subject)
+        url = f"https://github.com/{slug}/pull/{number}" if number and slug else ""
+        item = {"kind": "pr" if number else "commit", "id": number or sha[:12], "title": title, "url": url, "date": day, "labels": [], "summary": "", "audience": classify(title, [])}
+        if number:
+            item["commit"] = sha[:12]
+        items.append(item)
     return items
 
 
@@ -146,11 +179,11 @@ def main(argv: list[str] | None = None) -> int:
     items: list[dict] = []
     try:
         if args.git:
-            items = from_git(args.since, args.project_root)
+            items = from_git(args.since, args.project_root, args.limit)
         else:
             for repo in args.repo or [None]:
                 for item in from_github(repo, args.since, args.limit, args.project_root):
-                    item["repo"] = repo or ""
+                    item["repo"] = repo or repo_from_url(item.get("url", ""))
                     items.append(item)
     except (RuntimeError, FileNotFoundError, subprocess.TimeoutExpired) as exc:
         print(f"could not list shipped work: {exc}. Try --git for local history.", file=sys.stderr)

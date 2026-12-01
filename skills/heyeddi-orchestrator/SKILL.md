@@ -3,7 +3,7 @@ name: heyeddi-orchestrator
 description: "Deprecated alias for @heyeddi. If this skill loads, stop and follow skills/heyeddi/SKILL.md (installed as @heyeddi). Same router: design talk goes to @taste-penpot then @heyeddi-design; Vue UI follows @vue-design-system."
 deprecated: true
 version: 1.0.2
-product-version: 3.14.2
+product-version: 3.14.3
 author: HeyEddi-com
 ---
 

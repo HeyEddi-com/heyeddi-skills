@@ -39,6 +39,16 @@ PROVIDERS = {
     "umami": re.compile(r"umami", re.I),
     "firebase-analytics": re.compile(r"firebase/analytics|getAnalytics\(|firebase_analytics"),
 }
+NOT_FLOW_ROUTE = re.compile(r"^/(api/)?(ops|admin|internal)(/|$)", re.I)
+TEST_FILE = re.compile(r"(^|/)(tests?|__tests__|e2e|spec)/|(^|/)test_[^/]*$|\.(spec|test)\.[a-z]+$", re.I)
+PARAM = re.compile(r"\{[^}]*\}|:[A-Za-z_]\w*\*?|\[[^\]]*\]")
+
+
+def is_flow_route(route: str) -> bool:
+    """Admin routes and path parameters (such as {github_login}) are not signup steps."""
+    return not NOT_FLOW_ROUTE.search(route) and bool(FLOW_WORDS.search(PARAM.sub("", route)))
+
+
 PAGE_DIRS = ("pages", "src/pages", "app/routes", "src/routes", "src/app")
 
 
@@ -61,7 +71,7 @@ def scan(root: Path) -> dict:
             text = path.read_text(errors="ignore")
         except OSError:
             continue
-        if FLOW_WORDS.search(rel):
+        if FLOW_WORDS.search(rel) and not TEST_FILE.search(rel):
             flow_files.append(rel)
         for pattern in ROUTE_PATTERNS:
             for match in pattern.finditer(text):
@@ -79,7 +89,7 @@ def scan(root: Path) -> dict:
                 if page.is_file() and page.suffix in CODE_SUFFIXES:
                     route = "/" + str(page.relative_to(base).with_suffix("")).replace("index", "").strip("/")
                     routes.setdefault(route, []).append(str(page.relative_to(root)))
-    flow_routes = sorted(r for r in routes if FLOW_WORDS.search(r))
+    flow_routes = sorted(r for r in routes if is_flow_route(r))
     gaps = []
     if not providers:
         gaps.append("No analytics provider found: activation cannot be measured yet.")
