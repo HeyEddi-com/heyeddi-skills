@@ -66,12 +66,12 @@ def main() -> int:
             mode, source = "direct", "default"
         result = {"communication": {"mode": mode, "source": source}}
     else:
-      try:
-        out = subprocess.run([sys.executable, str(VERIFY), "--check", "--project-root", str(root)], capture_output=True, text=True, timeout=20)
-        result = json.loads(out.stdout)
-      except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError) as exc:
-        emit(f"HeyEddi session start: verify_setup failed ({exc}). Run it yourself before the first git action.")
-        return 0
+        try:
+            out = subprocess.run([sys.executable, str(VERIFY), "--check", "--project-root", str(root)], capture_output=True, text=True, timeout=20)
+            result = json.loads(out.stdout)
+        except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError) as exc:
+            emit(f"HeyEddi session start: verify_setup failed ({exc}). Run it yourself before the first git action.")
+            return 0
 
     comm = result.get("communication") or {}
     mode = comm.get("mode", "direct")
