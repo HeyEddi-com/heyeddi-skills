@@ -33,6 +33,7 @@ def test_install_skills_root_from_scripts_dir() -> None:
 
 
 def test_ensure_heyeddi_writes_minimal_index(tmp_path: Path) -> None:
+    (tmp_path / ".git").mkdir()
     result = ensure_heyeddi(tmp_path, once_per_process=False)
     assert result is not None
     assert result.get("status") == "ok"

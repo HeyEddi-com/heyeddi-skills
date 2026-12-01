@@ -1,7 +1,7 @@
 ---
 name: heyeddi-handoff
 description: "Implements screens from briefs, wireframes, or designer screenshots. Vue 3 with Quasar shells and PrimeVue Aura. Two-pass for PNGs; single-pass from confirmed brief.md. Chains to @vue-design-system and @visual-auditor."
-version: 1.4.4
+version: 1.4.5
 product-version: 3.14.3
 author: HeyEddi-com
 ---
