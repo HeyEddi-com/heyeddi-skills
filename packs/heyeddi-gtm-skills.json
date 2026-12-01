@@ -3,7 +3,7 @@
   "displayName": "HeyEddi GTM Skills",
   "description": "Go-to-market from the Modern GTM books plus site visibility: GTM packet, search and AI-answer visibility, content from shipped work, leads, outbound drafts, growth, and GTM agents.",
   "plugin": "heyeddi-gtm-skills",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "skills": [
     "heyeddi-gtm",
     "heyeddi-site-visibility",

@@ -542,3 +542,89 @@ def test_the_router_sends_gtm_requests_to_the_pack(tmp_path, prompt, skill):
     catalog = load_skill_script("heyeddi", "_catalog")
     result = catalog.suggest_skills(tmp_path, prompt, hub_root=ROOT, limit=3, refresh_index=True)
     assert result["suggestions"][0]["skill"] == skill, result["suggestions"]
+
+
+# fixes from the 2026-11-30 trial run
+
+
+def test_the_page_budget_skips_sign_in_and_app_pages():
+    pages = {
+        "https://x.com/robots.txt": (200, "User-agent: *\nAllow: /\nSitemap: https://x.com/sitemap.xml\n"),
+        "https://x.com/llms.txt": (404, ""),
+        "https://x.com/sitemap.xml": (200, "<urlset><url><loc>https://x.com/app</loc></url><url><loc>https://x.com/dashboard</loc></url><url><loc>https://x.com/pricing</loc></url></urlset>"),
+    }
+    asked = []
+
+    def fake(url):
+        asked.append(url)
+        return pages.get(url, (200, GOOD_PAGE))
+
+    report = site.Report()
+    site.audit_url("https://x.com/", report, max_pages=2, fetcher=fake)
+    assert "https://x.com/pricing" in asked
+    assert "https://x.com/app" not in asked and "https://x.com/dashboard" not in asked
+    assert "sitemap-app-pages" in ids(report)
+
+
+def _git(cwd, *args):
+    import subprocess
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=cwd, check=True, capture_output=True)
+
+
+def _repo_with_merges(tmp_path, count):
+    _git(tmp_path, "init", "-q", "-b", "main")
+    _git(tmp_path, "remote", "add", "origin", "git@github.com:Org/repo.git")
+    _git(tmp_path, "commit", "-q", "--allow-empty", "-m", "chore: start")
+    for n in range(1, count + 1):
+        _git(tmp_path, "checkout", "-q", "-b", f"feat/f{n}")
+        _git(tmp_path, "commit", "-q", "--allow-empty", "-m", f"work {n}")
+        _git(tmp_path, "checkout", "-q", "main")
+        _git(tmp_path, "merge", "-q", "--no-ff", f"feat/f{n}", "-m", f"Merge pull request #{n} from Org/feat/f{n}\n\nfeat: shipped thing {n}")
+    return tmp_path
+
+
+def test_git_mode_respects_the_limit(tmp_path, capsys):
+    _repo_with_merges(tmp_path, 4)
+    assert shipped.main(["--git", "--project-root", str(tmp_path), "--since", "2000-01-01", "--limit", "2", "--all"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["count"] == 2 and len(data["items"]) == 2
+
+
+def test_git_mode_turns_merge_commits_into_linked_prs(tmp_path, capsys):
+    _repo_with_merges(tmp_path, 1)
+    assert shipped.main(["--git", "--project-root", str(tmp_path), "--since", "2000-01-01"]) == 0
+    item = json.loads(capsys.readouterr().out)["items"][0]
+    assert item["kind"] == "pr" and item["id"] == 1
+    assert item["title"] == "feat: shipped thing 1"
+    assert item["url"] == "https://github.com/Org/repo/pull/1"
+    assert item["audience"] == "user"
+
+
+def test_squash_commits_with_a_pr_number_get_its_link(tmp_path, capsys):
+    _git(tmp_path, "init", "-q", "-b", "main")
+    _git(tmp_path, "remote", "add", "origin", "https://github.com/Org/repo.git")
+    _git(tmp_path, "commit", "-q", "--allow-empty", "-m", "fix: a bug (#7)")
+    assert shipped.main(["--git", "--project-root", str(tmp_path), "--since", "2000-01-01"]) == 0
+    item = json.loads(capsys.readouterr().out)["items"][0]
+    assert item["url"] == "https://github.com/Org/repo/pull/7" and item["title"] == "fix: a bug (#7)"
+
+
+def test_github_items_name_their_repo_without_the_repo_flag():
+    assert shipped.repo_from_url("https://github.com/Org/repo/pull/3") == "Org/repo"
+    assert shipped.repo_from_url("") == ""
+
+
+def test_growth_scan_leaves_admin_routes_params_and_tests_out_of_the_flow(tmp_path):
+    (tmp_path / "main.py").write_text(
+        "@app.post('/api/ops/customers/{workspace_id}/invites')\n"
+        "@app.get('/api/projects/{project_id}/people/authors/{github_login}')\n"
+        "@app.get('/api/invites/{token}/accept')\n"
+    )
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "test_trial.py").write_text("x = 1")
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "LoginView.vue").write_text("<template/>")
+    (tmp_path / "src" / "Login.spec.ts").write_text("x")
+    result = growth.scan(tmp_path)
+    assert result["flow_routes"] == ["/api/invites/{token}/accept"]
+    assert result["flow_files"] == ["src/LoginView.vue"]
