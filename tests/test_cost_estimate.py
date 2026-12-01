@@ -384,3 +384,10 @@ def test_commented_out_cost_is_ignored(tmp_path: Path) -> None:
     diff = _diff("src/views/Old.vue", added=["// onSnapshot(collection(db, 'posts'), cb)", "# min_instances = 5"])
     diff += _diff("infra/old.tf", added=['# resource "google_container_cluster" "c" {'])
     assert estimate_change_cost(tmp_path, diff_text=diff)["findings"] == []
+
+
+def test_api_call_in_the_file_does_not_count_models_on_other_lines(tmp_path: Path) -> None:
+    _init(tmp_path)
+    added = ['TRIED = ["claude-opus-5-5"]', "client.messages.create(", '    model="claude-haiku-5-5",']
+    result = estimate_change_cost(tmp_path, diff_text=_diff("app/ai.py", added=added))
+    assert [f["message"].split(":")[0] for f in result["findings"]] == ["calls claude-haiku-5-5"]

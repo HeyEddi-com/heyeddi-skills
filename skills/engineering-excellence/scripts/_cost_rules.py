@@ -137,9 +137,8 @@ def _model_rate(model: str, rates: dict) -> dict | None:
 
 def _models(lines: list[str]) -> set[str]:
     found: set[str] = set()
-    calls_api = any(MODEL_CALL.search(line) for line in lines)
     for line in lines:
-        if not (calls_api or MODEL_SETTING.search(line)):
+        if not (MODEL_CALL.search(line) or MODEL_SETTING.search(line)):
             continue
         found.update(m.group(0) for m in CLAUDE_MODEL.finditer(line))
         found.update(m.group(1) for m in OTHER_MODEL.finditer(line))
