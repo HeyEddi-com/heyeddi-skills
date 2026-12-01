@@ -31,6 +31,16 @@ def resolve_openapi_path(root: Path, relative: str) -> Path | None:
     return candidate
 
 
+def resolve_output_path(root: Path, relative: str) -> Path | None:
+    """Return the output path only for a .ts file under the project root."""
+    candidate = (root / relative).resolve()
+    try:
+        candidate.relative_to(root.resolve())
+    except ValueError:
+        return None
+    return candidate if candidate.suffix == ".ts" else None
+
+
 def safe_name(name: str) -> str:
     return re.sub(r"[^a-zA-Z0-9_]", "", name)
 
@@ -117,7 +127,7 @@ def main() -> None:
         default="openapi.json",
         help="Path relative to project root (default: openapi.json)",
     )
-    parser.add_argument("--output", default="src/types/api.ts")
+    parser.add_argument("--output", default="src/types/api.ts", help="A .ts file under the project root.")
     args = parser.parse_args()
     root = resolve_project_root(args.project_root)
 
@@ -140,7 +150,9 @@ def main() -> None:
         fail_json({"error": f"invalid openapi JSON: {exc}", "source": str(openapi_path)})
 
     schemas = spec.get("components", {}).get("schemas", {})
-    out_file = root / args.output
+    out_file = resolve_output_path(root, args.output)
+    if out_file is None:
+        fail_json({"error": "--output must be a .ts file inside the project root", "output": args.output})
     out_file.parent.mkdir(parents=True, exist_ok=True)
 
     parts = [
