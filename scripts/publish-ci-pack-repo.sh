@@ -57,6 +57,8 @@ for name in "${SKILL_NAMES[@]}"; do
 done
 
 cp -a "${REPO_ROOT}/LICENSE" "${OUT_DIR}/LICENSE"
+# HeyEddi Reviewer policy: the release sync deletes files this script does not write.
+cp -a "${REPO_ROOT}/eddi-ci.yaml" "${OUT_DIR}/eddi-ci.yaml"
 
 # skills.sh grouping for CI pack only
 python3 - "$OUT_DIR" "${SKILL_NAMES[@]}" <<'PY'
