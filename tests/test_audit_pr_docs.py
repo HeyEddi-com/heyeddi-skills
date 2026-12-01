@@ -52,6 +52,9 @@ def test_merge_rule_is_not_garbled() -> None:
         ("scripts/publish-ci-pack-repo.sh", r"PLACEHOLDER|fail-closed|default asks for"),
         ("README.md", r"diff, product, docs, engineering, tests"),
         ("docs/team-cheat-sheet.md", r"committed diff, product, docs, eng, tests"),
+        ("skills/heyeddi-pr-review/SKILL.md", r"Scratch under `\.heyeddi/docs/pr-"),
+        ("skills/project-engineering/scaffold/heyeddi/docs/README.md", r"pr-42-"),
+        ("docs/heyeddi-folder.md", r"pr-42-tracking"),
     ],
 )
 def test_stale_text_is_gone(rel: str, gone: str) -> None:

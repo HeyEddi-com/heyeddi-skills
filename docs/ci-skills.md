@@ -37,7 +37,7 @@ Human + HeyEddi CI reviews: `@heyeddi-pr-respond` only (one skill).
 ## Rules
 
 - Below production, merge once `@pre-merge-gate --signoff` exits 0. A production merge takes **authorize merge** in the current turn
-- Never commit `.heyeddi/docs/pr-*` scratch (gitignored; GitHub is SSOT)
+- Never write `pr-<N>-*` scratch under `.heyeddi/docs/`: it lives in the system temp folder; GitHub is SSOT
 - Never invent knobs - `load_policy_contract`
 - Feedback: debate / `support@heyeddi.com` (no FP API yet)
 - Runners: Spot is shipped; claim execution only with Check/Spot evidence

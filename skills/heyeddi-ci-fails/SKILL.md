@@ -1,8 +1,8 @@
 ---
 name: heyeddi-ci-fails
 description: "Diagnose and fix failing GitHub Checks on PR work by default: fetch evidence, write ephemeral ci-fails report, apply fixes, verify locally. Run automatically: do not wait for user to ask. Never merge without authorize merge. Companion to /heyeddi fails."
-version: 1.1.3
-product-version: 3.14.1
+version: 1.1.4
+product-version: 3.14.2
 author: HeyEddi-com
 ---
 

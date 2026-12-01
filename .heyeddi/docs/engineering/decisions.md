@@ -92,3 +92,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** A skill without product-version is ignored by the update check.
 
+### 2026-11-30: PR review wrote per-PR files into .heyeddi/docs
+
+**Type:** gotcha
+
+**Context:** @heyeddi-pr-review cached pr-<N>-context.json and wrote pr-<N>-review.md under .heyeddi/docs/, and its SKILL.md allowed pr-<N>-* scratch there, so agents also left pr-<N>-audit/drift/gate files.
+
+**What bites:** All per-PR scratch lives in the system temp folder ($TMPDIR/heyeddi/pr-<N>/review-<repo>/), like ci-fails and pr-respond. Docs forbid pr-<N>-* files under .heyeddi/docs/.
+
+**Consequences:** Document follow-ups in next audit.
+

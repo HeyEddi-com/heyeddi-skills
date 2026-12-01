@@ -1,8 +1,8 @@
 ---
 name: heyeddi-pr-review
 description: "Code-review a submitted PR like a human reviewer: read the committed diff, related call sites, and leave real findings (security, logic, correctness, dangerous practices) as GitHub inline comments on the exact line. Not for lint/pre-commit noise or merge gates (use pre-merge-gate). Not for replying to threads (use heyeddi-pr-respond)."
-version: 2.0.3
-product-version: 3.14.1
+version: 2.0.4
+product-version: 3.14.2
 author: HeyEddi-com
 ---
 
@@ -63,7 +63,7 @@ post_inline_review --pr <N> --findings-file <json>   → GitHub review with line
 verify_inline_review --pr <N> --check               → every finding has a posted line comment
 ```
 
-Scratch under `.heyeddi/docs/pr-<N>-*` is optional and **never committed**. Durable record = GitHub.
+Scratch (`pr-<N>-context.json`, `pr-<N>-review.md`) lives in the system temp folder; the scripts print the paths. Never write `pr-<N>-*` files (review, audit, drift, gate) under `.heyeddi/docs/`. Durable record = GitHub.
 
 ### Finding body shape (each inline comment)
 

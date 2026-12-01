@@ -7,12 +7,6 @@
 | Kind | Examples | Commit? |
 |------|----------|---------|
 | **Durable product docs** | `product.md`, `.heyeddi/docs/product/**`, design briefs you keep | Yes, when they are real project docs |
-| **Ephemeral PR scratch** | `pr-<N>-tracking.md`, `pr-<N>-replies.md`, `pr-<N>-posted.json`, `pr-<N>-comments.json`, `pr-<N>-context.json`, `pr-<N>-review.md`, `pr-<N>-ci-*` | **No** — gitignore; GitHub is SSOT |
+| **Per-PR scratch** | `pr-<N>-context.json`, `pr-<N>-review.md`, `pr-<N>-ci-*` | **Never here**: skills write it to the system temp folder; GitHub is SSOT. Delete old `pr-<N>-*` files you find in this folder |
 
-Skills write ephemeral files so verify gates can run in the current agent turn. Agents must **not** `git add` them.
-
-## Examples (ephemeral)
-
-- `pr-42-tracking.md`
-- `pr-42-replies.md`
-- `pr-42-ci-fails.md`
+Dated gate reports (`engineering-audit-*.md`, `cost-estimate-*.md`) are ephemeral too: agents must **not** `git add` them.
