@@ -208,21 +208,39 @@ def verify_file(path: Path, root: Path) -> list[dict]:
     return scan_text(text, rel)
 
 
-def verify_project(root: Path, extra_globs: list[str] | None = None) -> dict:
+def verify_project(
+    root: Path, extra_globs: list[str] | None = None, only_files: list[str] | None = None
+) -> dict:
+    """Scan the project. With `only_files`, only issues in those files count against `ok`.
+
+    Issues in other files are still counted (`repo_issue_count`) so the totals stay visible.
+    """
     files = collect_scan_files(root, extra_globs)
     issues: list[dict] = []
     for path in files:
         issues.extend(verify_file(path, root))
-    dash_count = sum(1 for issue in issues if issue["type"] == "dash")
-    filler_count = sum(1 for issue in issues if issue["type"] in {"word", "phrase"})
-    return {
-        "ok": not issues,
-        "files_scanned": len(files),
-        "issue_count": len(issues),
-        "dash_count": dash_count,
-        "filler_count": filler_count,
-        "issues": issues,
-    }
+    result: dict = {"files_scanned": len(files)}
+    if only_files is not None:
+        keep = {Path(name).as_posix() for name in only_files}
+        result.update(
+            {
+                "scope": "only_files",
+                "only_file_count": len(keep),
+                "repo_issue_count": len(issues),
+                "repo_dash_count": sum(1 for issue in issues if issue["type"] == "dash"),
+            }
+        )
+        issues = [issue for issue in issues if Path(issue["source"]).as_posix() in keep]
+    result.update(
+        {
+            "ok": not issues,
+            "issue_count": len(issues),
+            "dash_count": sum(1 for issue in issues if issue["type"] == "dash"),
+            "filler_count": sum(1 for issue in issues if issue["type"] in {"word", "phrase"}),
+            "issues": issues,
+        }
+    )
+    return result
 
 
 def main() -> None:
@@ -237,11 +255,19 @@ def main() -> None:
         help="Extra glob under project root (repeatable). Use for manuscripts, docs, chapters, etc.",
     )
     parser.add_argument("--check", action="store_true", help="Exit 1 if violations found")
+    parser.add_argument(
+        "--files",
+        nargs="*",
+        default=None,
+        metavar="PATH",
+        help="Opt-in: only issues in these project-relative files fail --check; "
+        "issues elsewhere are reported as repo_issue_count",
+    )
     args = parser.parse_args()
 
     root = resolve_project_root(args.project_root)
     extra = args.glob or None
-    result = verify_project(root, extra)
+    result = verify_project(root, extra, args.files)
     emit(result)
 
     if args.check and not result.get("ok"):

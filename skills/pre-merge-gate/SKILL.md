@@ -1,8 +1,8 @@
 ---
 name: pre-merge-gate
 description: "Ship gate after review→respond: setup, stack tests/build/analyze, engineering + prose, optional UI contrast, and with --signoff/--pr also git-clean, CI checks, and unresolved review threads. Any FAIL exits 1. Use before claiming merge-ready or merging to main."
-version: 2.1.3
-product-version: 3.14.5
+version: 2.2.0
+product-version: 3.15.0
 author: HeyEddi-com
 ---
 
@@ -72,8 +72,8 @@ The script **exits 1** if any check is `FAIL`. Do not treat a markdown `BLOCKED`
 | backend-pytest / backend-f821 | `backend/` present |
 | dart-analyze / flutter-test | `pubspec.yaml` present |
 | duplicate-ui | skill installed |
-| prose-audit | defaults + changed `*.md` globs from PR/diff |
-| engineering-audit | `@engineering-excellence --check` |
+| prose-audit | defaults + changed `*.md` globs from PR/diff; fails only on issues in changed files (see below) |
+| engineering-audit | `@engineering-excellence --check`; fails only on errors in changed files (see below) |
 | cost-estimate | `@engineering-excellence estimate_change_cost --check` (over budget → FAIL until the user approves, then pass `--cost-approved "<reason>"`) |
 | contrast-audit | product routes (see visual rules) |
 
@@ -86,7 +86,7 @@ The script **exits 1** if any check is `FAIL`. Do not treat a markdown `BLOCKED`
 | pr-checks | `gh pr checks` failing/pending → FAIL. No checks reported passes only when the repo configures no CI |
 | pr-review-threads | unresolved review threads → FAIL (run respond), except those declined as below |
 | signoff-emergency-skips | `--skip-backend` / setup / engineering / cost → FAIL |
-| visual | with a frontend, routes, and `.heyeddi/product.md`: missing Playwright or no reachable app → FAIL (not silent SKIP) |
+| visual | with a frontend, routes, and `.heyeddi/product.md`: no reachable app → FAIL. No Python with Playwright → FAIL when the PR changes UI files, SKIP with the reason when it does not |
 
 ### Declined threads
 
@@ -100,9 +100,15 @@ Run `gh pr checks <N> --watch` in the background until they finish, then rerun t
 
 With `uv.lock` / `[tool.uv]` or `poetry.lock` / `[tool.poetry]` (in `backend/` or the root), pytest and ruff run through `uv run` / `poetry run`. Install missing dependencies with the same tool. Otherwise `backend/.venv` or the system Python is used.
 
+### Changed files only
+
+The prose and engineering audits still scan the whole repo, but only findings in files the PR changes block the merge. The rest shows as `repo-wide N (info)` in the row. Changed means the PR's file list (`gh pr diff --name-only`), or without a PR everything that differs from the merge base with the branch PRs target (`git.pr_base` or `git.default_branch` in `.heyeddi/stack.json`, else `origin/HEAD`, else main or master), including uncommitted and untracked files. Gate reports and auto-sync files do not count. Editing a file that already breaks a rule, such as a file over 800 lines, still fails: fix it while you are there. When git cannot tell what changed, the whole repo is judged. `--all-files` restores whole-repo judging.
+
+Run on their own, `verify_prose.py` and `audit_engineering.py` judge the whole repo. Pass `--files <path>...` to judge only those files.
+
 ### Visual audit
 
-SKIP when there is no frontend or `.heyeddi/product.md` lists no routes. With `DEV_SERVER_URL` set, that server is audited. Otherwise the gate starts `npm run dev` on a free port and stops it afterwards. A frontend without an `npm run dev` script (Flutter web): start it yourself, set `DEV_SERVER_URL`, and stop it when done.
+SKIP when there is no frontend or `.heyeddi/product.md` lists no routes. The audit runs with the first Python that can import Playwright: `$HEYEDDI_PLAYWRIGHT_PYTHON`, the Python running the gate, the project `.venv`, the project Poetry environment, then `python3` and `python` on PATH. The probe runs in the project folder, so a pyenv shim picks the project's version. With `DEV_SERVER_URL` set, that server is audited. Otherwise the gate starts `npm run dev` on a free port and stops it afterwards. A frontend without an `npm run dev` script (Flutter web): start it yourself, set `DEV_SERVER_URL`, and stop it when done.
 
 ### Approved cost
 
@@ -112,6 +118,8 @@ Only after the user approved the spend: `pre_merge_gate.py --signoff --cost-appr
 
 - `--cost-approved "<reason>"`: pass the user's cost approval to `estimate_change_cost --approved`
 
+- `--all-files`: prose and engineering audits fail on findings anywhere in the repo, as before
+- `--base <ref>`: without a PR, judge files changed since the merge base with `<ref>` (for example `origin/dev` when PRs target dev)
 - `--skip-duplicate-ui`, `--skip-prose-audit`, `--skip-visual-audit`, `--skip-flutter`, `--skip-git-clean`
 - Emergency only (blocked under sign-off): `--skip-backend`, `--skip-engineering-audit`, `--skip-setup-audit`, `--skip-cost-estimate`
 - `--no-pr` with `--signoff`: local sign-off without PR/CI/thread checks (still git-clean + emergency ban)

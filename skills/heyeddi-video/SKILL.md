@@ -2,7 +2,7 @@
 name: heyeddi-video
 description: "Makes finished videos locally with HyperFrames: cartoons and character stories, product launches, explainers, data stories, vertical social clips with captions, and kinetic type. Use when asked to make, animate, or render a video, promo, reel, story, or cartoon. Rides on the official HyperFrames skills for craft and adds local-only rendering, truth rules, and a verified finished file. Not for UI motion inside an app (motion-physics) or for posting to social networks."
 version: 1.0.1
-product-version: 3.14.5
+product-version: 3.15.0
 author: HeyEddi-com
 ---
 
