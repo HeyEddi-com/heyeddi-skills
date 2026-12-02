@@ -21,10 +21,20 @@ MIN_INSTANCES = re.compile(
 CPU_ALWAYS = re.compile(
     r"(cpu_idle\s*=\s*false|cpu-throttling[\"']?\s*:\s*[\"']?false|--no-cpu-throttling)"
 )
+CPU_SIZE = re.compile(r"""(?:--cpu[= ]|\bcpus?["']?\s*[:=]\s*)["']?(\d+(?:\.\d+)?)(m?)["']?(?![\w.])""")
+MEMORY_SIZE = re.compile(
+    r"""(?:--memory[= ]|\bmemory["']?\s*[:=]\s*)["']?(\d+(?:\.\d+)?)\s*(Mi|Gi|MiB|GiB|M|G)\b"""
+)
 CLAUDE_MODEL = re.compile(r"\bclaude-(fable|mythos|opus|sonnet|haiku)-\d+(?:-\d+)?\b")
 OTHER_MODEL = re.compile(r"\b(gpt-[\w.]+(?:-[\w.]+)*|gemini-[\w.]+(?:-[\w.]+)*)\b")
 CRON = re.compile(r"(?:schedule|cron)\s*[:=]\s*[\"']([^\"']+)[\"']")
 RUNS_ON = re.compile(r"runs-on\s*:\s*(.+)")
+# A model name counts only where code picks the model or calls a model API, not in a comment or a list.
+MODEL_SETTING = re.compile(r"""\bmodel(?:_?(?:id|name))?["']?\s*[:=]""", re.I)
+MODEL_CALL = re.compile(
+    r"(messages\.create|chat\.completions|responses\.create|generate_?content|\.invoke\(|"
+    r"\bAnthropic\(|\bOpenAI\(|GenerativeModel\()"
+)
 
 
 
@@ -81,6 +91,42 @@ def always_on_compute(path: str, added: list[str], removed: list[str], rates: di
     return out
 
 
+def _vcpus(lines: list[str]) -> float:
+    total = 0.0
+    for line in lines:
+        for value, milli in CPU_SIZE.findall(line):
+            total += float(value) / (1000 if milli else 1)
+    return total
+
+
+def _gib(lines: list[str]) -> float:
+    total = 0.0
+    for line in lines:
+        for value, unit in MEMORY_SIZE.findall(line):
+            total += float(value) / (1024 if unit.startswith("M") else 1)
+    return total
+
+
+def compute_size(path: str, added: list[str], removed: list[str], rates: dict, _a: dict) -> list[dict]:
+    """More (or fewer) vCPUs or GiB per instance in deploy config: priced per instance."""
+    if _skip(path) or not path.endswith(CONFIG_EXT):
+        return []
+    out: list[dict] = []
+    for label, unit, delta, key in (
+        ("CPU", "vCPU", _vcpus(added) - _vcpus(removed), "vcpu_month"),
+        ("memory", "GiB", _gib(added) - _gib(removed), "gib_month"),
+    ):
+        if abs(delta) < 1e-9:
+            continue
+        row = rates[key]
+        out.append(_finding(
+            "compute-size", path, f"{label} per instance changes by {delta:+g} {unit}",
+            low=delta * row["low"], high=delta * row["high"], confidence="low",
+            cheaper=row["cheaper"] if delta > 0 else "", severity="warn" if delta > 0 else "info",
+        ))
+    return out
+
+
 def _model_rate(model: str, rates: dict) -> dict | None:
     exact = rates.get("llm_per_mtok", {}).get(model)
     if exact:
@@ -92,6 +138,8 @@ def _model_rate(model: str, rates: dict) -> dict | None:
 def _models(lines: list[str]) -> set[str]:
     found: set[str] = set()
     for line in lines:
+        if not (MODEL_CALL.search(line) or MODEL_SETTING.search(line)):
+            continue
         found.update(m.group(0) for m in CLAUDE_MODEL.finditer(line))
         found.update(m.group(1) for m in OTHER_MODEL.finditer(line))
     return found
@@ -225,7 +273,7 @@ def polling(path: str, added: list[str], _r: list[str], rates: dict, a: dict) ->
     return out
 
 
-DETECTORS = (terraform_resources, always_on_compute, llm_calls, schedules, ci_runners, polling, firestore_usage)
+DETECTORS = (terraform_resources, always_on_compute, compute_size, llm_calls, schedules, ci_runners, polling, firestore_usage)
 
 
 COMMENT_LINE = ("#", "//", "/*", "*", "<!--")

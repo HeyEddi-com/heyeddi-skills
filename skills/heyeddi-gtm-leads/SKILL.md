@@ -2,7 +2,7 @@
 name: heyeddi-gtm-leads
 description: "Builds lead lists an agent can research and a human can trust, from the Modern GTM Operator Track book 1: an ICP card with checkable lines, a lead schema with allowed and forbidden sources, a hand-labelled gold set, agent goal and stop rules, a find and enrich loop, scoring with a review queue, evals, and weekly ops. Imports public signals from last30days research (posts, job postings) as triggers. Writes to .heyeddi/docs/gtm/leads/. Drafts and lists only: never sends, never buys data, never scrapes against a site's terms. Use for 'find leads', 'build a prospect list', 'who should we sell to first', or a lead-gen agent."
 version: 1.0.0
-product-version: 3.16.0
+product-version: 3.17.0
 author: HeyEddi-com
 ---
 

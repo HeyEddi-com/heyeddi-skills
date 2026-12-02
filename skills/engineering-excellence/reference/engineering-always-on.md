@@ -16,7 +16,7 @@ Every implementation plan must pass:
 
    ```bash
    python .agents/skills/engineering-excellence/scripts/check_engineering_plan.py \
-     --project-root . --check [--plan-file path/to/plan.md]
+     --project-root . --check
    ```
 
 4. Reject or rewrite plans that add abstractions without a second call site, duplicate UI/API helpers, or fatten routers/views with business rules
@@ -35,13 +35,14 @@ python .agents/skills/engineering-excellence/scripts/audit_engineering.py \
 - Update `architecture.md` / reuse rows when modules change
 - `append_decision` for non-obvious trade-offs
 
-### 3. Cost estimate (after edits; never stops the work)
+### 3. Cost estimate (only when the change moves the bill; never stops the work)
 
 ```bash
 python .agents/skills/engineering-excellence/scripts/estimate_change_cost.py --project-root .
 ```
 
 - Prices the cost drivers in the diff against `.heyeddi/docs/engineering/budget.json`
+- No driver in the diff: `cost_change: false`, no warnings, no report. Say nothing about cost
 - Over budget: keep the change on the branch; `summary_warning` is the first line of the final summary
 - `@pre-merge-gate` runs it with `--check`: over budget blocks the merge until the user approves (`--approved "<reason>"`)
 - Full rules: `budget-gate.md`
@@ -62,5 +63,5 @@ python .agents/skills/engineering-excellence/scripts/estimate_change_cost.py --p
 | Severity | Examples | Gate |
 |----------|----------|------|
 | **error** | Missing required engineering doc files; extreme oversized modules; change over budget | Fails `--check` |
-| **warn** | Large files, fat handlers, stub docs, cost driver with no $ in the plan, change over the warn line | Advisory |
+| **warn** | Large files, fat handlers, stub docs, change over the warn line | Advisory |
 | **info** | Abstraction name hints, missing smoke specs | Advisory |

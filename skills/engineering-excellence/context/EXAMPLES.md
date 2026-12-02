@@ -5,7 +5,6 @@
 
 ```bash
 python scripts/check_engineering_plan.py --project-root . --check
-python scripts/check_engineering_plan.py --project-root . --check --plan-file plan.md
 ```
 
 ## Init docs

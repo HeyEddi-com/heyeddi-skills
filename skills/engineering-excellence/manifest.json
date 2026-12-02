@@ -1,6 +1,6 @@
 {
   "skill": "engineering-excellence",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "tools": [
     {
       "name": "init_engineering_docs",
@@ -49,7 +49,7 @@
     },
     {
       "name": "estimate_change_cost",
-      "description": "Always-on cost gate: price cost drivers in the diff (infra, LLM calls, schedules, CI, polling), compare to budget.json, write cost-estimate report.",
+      "description": "Cost gate: price the cost drivers in the diff (infra, CPU and memory sizes, model calls, schedules, CI, polling, Firestore reads) against budget.json. Silent, with no report, when nothing moves spend.",
       "parameters": {
         "type": "object",
         "properties": {

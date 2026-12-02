@@ -1,8 +1,8 @@
 ---
 name: engineering-excellence
 description: "ALWAYS-ON: audits plans and code for KISS, YAGNI, DRY, SOLID, testability, and run cost against a budget; maintains .heyeddi/docs/engineering/. Use on every chat that plans or changes code, before merge, refactor, ADRs, or reuse-catalog work. Not for visual UX (ux-flow-auditor) or full CI (pre-merge-gate includes this audit)."
-version: 1.7.0
-product-version: 3.16.0
+version: 1.8.0
+product-version: 3.17.0
 author: HeyEddi-com
 ---
 
@@ -23,7 +23,7 @@ Simple solutions that scale: documented so the next agent does not over-build or
 - Before adding abstractions: check reuse catalog
 - Refactor / architecture review: KISS, YAGNI, SOLID
 - User asks: "don't over-engineer", "document the system", "engineering notes"
-- A change adds infra, LLM calls, schedules, CI jobs, or polling: estimate its monthly cost
+- A change moves the bill (more CPU, memory, or instances, scale to zero off, new managed service, model calls, heavy reads or writes, schedules, polling, bigger CI runners): estimate its monthly cost
 - A change adds retries, timeouts, expiries, queues, or background jobs: follow `reference/event-driven-work.md`
 - User asks: "what will this cost", "stay on budget", "cheaper option"
 
@@ -44,26 +44,26 @@ append_decision         → ADR, gotcha, or how-it-works note (--type)
 
 ## Instructions
 
-1. **Plan gate (every chat before coding):** `python scripts/check_engineering_plan.py --project-root <root> --check` (add `--plan-file` when a written plan exists).
+1. **Plan gate (every chat before coding):** `python scripts/check_engineering_plan.py --project-root <root> --check` It checks the engineering docs and prints the checklist. It never reads plan text: you answer the checklist yourself.
 2. **First time in project:** `python scripts/init_engineering_docs.py --project-root <root>`
 3. **While coding:** read `reuse-catalog.md` before new components/composables/services
 4. **After meaningful change:** update `architecture.md` module map and add reuse rows
 5. **Non-obvious trade-off:** `append_decision.py --title … --context … --decision …`
 6. **Change gate (every chat after edits):** `audit_engineering.py --check` (errors fail; warns advisory). Use `--strict` only when the user asks for warn-blocking. `--files <path>...` judges only those files (errors elsewhere are reported as `repo_error_count`); `@pre-merge-gate` passes the PR's changed files.
-7. **Cost estimate (every chat after edits):** `estimate_change_cost.py --project-root <root>`. It never stops the work. Over budget: keep the change on the branch and make `summary_warning` the first line of the final summary. `@pre-merge-gate` runs it with `--check` and blocks the merge until the user approves (`--approved "<their reason>"` writes an ADR). Detail: `reference/budget-gate.md`.
+7. **Cost estimate (only when the change moves the bill):** `estimate_change_cost.py --project-root <root>`. It measures the diff (min instances, CPU and memory sizes, Terraform resources, model calls, schedules, polling, Firestore reads) and returns `cost_change: false` with no report when nothing moves spend. It never stops the work. Over budget: keep the change on the branch and make `summary_warning` the first line of the final summary. `@pre-merge-gate` runs it with `--check` and blocks the merge until the user approves (`--approved "<their reason>"` writes an ADR). Detail: `reference/budget-gate.md`.
 
 ## Principles (how we enforce)
 
 | Principle | Skill behavior |
 |-----------|----------------|
 | **KISS** | Warn on oversized files; **error** when extreme; prefer flat modules |
-| **YAGNI** | Flag abstraction names without clear reuse; plan gate errors on new Factory/Manager without reuse cite |
+| **YAGNI** | Flag abstraction names without clear reuse in the code audit; for plans, the agent checks reuse-catalog itself |
 | **DRY** | Maintain `reuse-catalog.md`; chain `@no-duplicate-ui` for UI |
 | **SOLID** | Warn on fat routers; views thin, services fat |
 | **Testable** | Note views missing smoke specs |
-| **Reliability** | Timed work wakes up at its due time, failures arrive as events, queries read live rows only, one bounded backstop. Plan gate warns on polling with no event path. Detail: `reference/event-driven-work.md` |
+| **Reliability** | Timed work wakes up at its due time, failures arrive as events, queries read live rows only, one bounded backstop. The agent checks plans against it. Detail: `reference/event-driven-work.md` |
 | **CI hardening** | The audit warns on actions not pinned by commit SHA, no `permissions` block, a download piped into a shell, and a pipe without `pipefail` |
-| **Budget** | Price each cost driver in the diff, including Firestore reads per day; plan gate warns when a plan adds one with no $/month; over budget or over the reads limit fails |
+| **Budget** | Price each cost driver in the diff, including Firestore reads per day; silent when the diff moves no spend; over budget or over the reads limit fails |
 
 ## `.heyeddi/` outputs
 
