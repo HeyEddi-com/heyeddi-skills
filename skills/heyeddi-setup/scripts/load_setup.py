@@ -3,11 +3,20 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 from pathlib import Path
 from typing import Any
 
 from _skill_cli import emit, fail, resolve_project_root
-from _stack_schema import load_personal_prefs, missing_paths, questions_with_state, resolve_communication_mode
+from _stack_schema import (
+    get_path,
+    load_personal_prefs,
+    missing_paths,
+    personal_prefs_path,
+    questions_with_state,
+    resolve_communication_mode,
+    resolve_worktree_root,
+)
 
 
 def stack_path(root: Path) -> Path:
@@ -32,6 +41,35 @@ def communication(data: dict[str, Any]) -> dict[str, str]:
     return {"mode": mode, "source": source}
 
 
+def worktrees(root: Path, data: dict[str, Any]) -> dict[str, Any]:
+    """Where this repo's worktrees go, so no agent has to guess or hunt for it."""
+    base, source = resolve_worktree_root(data, load_personal_prefs())
+    folder = Path(base).expanduser()
+    main = main_checkout(root)
+    if not folder.is_absolute():
+        folder = main / folder
+    return {
+        "enabled": get_path(data, "git.worktrees") is True,
+        "root": str(folder.resolve()),
+        "source": source,
+        "pattern": str(folder.resolve() / main.name / "<topic>"),
+        "config": [str(stack_path(main)), str(personal_prefs_path())],
+    }
+
+
+def main_checkout(root: Path) -> Path:
+    """The main working tree, also when the session runs inside a linked worktree."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+            capture_output=True, text=True, timeout=5, check=True,
+        ).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return root
+    common = Path(out)
+    return common.parent if common.name == ".git" else root
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Load stack.json setup status")
     parser.add_argument("--project-root", default=".")
@@ -47,6 +85,7 @@ def main() -> None:
             "missing": missing,
             "stack": data,
             "communication": communication(data),
+            "worktrees": worktrees(root, data),
             "questions_pending": questions_with_state(data, missing_only=True),
         }
     )

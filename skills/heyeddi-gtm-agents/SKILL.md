@@ -2,7 +2,7 @@
 name: heyeddi-gtm-agents
 description: "Designs and ships a GTM agent or a team of agents for a real business, from the Modern GTM Operator Track books 2 and 4: production-worthy job test, single vs multi-agent, roles and RACI, handoff contracts, shared memory, critic and red team, eval harness, human gates and permissions, environments, observability, incidents, and a portfolio with kill criteria. Writes the design to .heyeddi/docs/gtm/agents/<name>/ and, when asked to build, builds the vertical slice with its eval cases first. Use for 'build an agent that finds leads / writes posts / triages replies', multi-agent GTM workflows, or hardening an agent that already runs."
 version: 1.0.0
-product-version: 3.15.0
+product-version: 3.16.0
 author: HeyEddi-com
 ---
 

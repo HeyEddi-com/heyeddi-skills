@@ -102,3 +102,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** Document follow-ups in next audit.
 
+### 2026-12-01: No setting named where worktrees go
+
+**Type:** gotcha
+
+**Context:** Rules said to use a worktree and claim it, but no rule, stack.json key, or hook named the folder. The only hint was ~/.heyeddi/active-workspace.json, which records an app's active task. An agent put a worktree next to the repo and claim accepted it.
+
+**What bites:** With no named place, an agent falls back to git's habit of `../<repo>-<topic>`, and nothing stops it.
+
+**Consequences:** Fixed with `git.worktree_root` (stack.json, then ~/.heyeddi/preferences.json, then ~/Documents/HeyEddi/worktrees), layout `<root>/<repo>/<topic>`. `session_worktree.py path` prints it, `claim` refuses a new worktree elsewhere, and the session-start hook prints it with the config file paths. Worktrees that already have a marker keep working where they are.
+

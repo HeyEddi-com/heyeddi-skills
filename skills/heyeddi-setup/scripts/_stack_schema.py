@@ -24,7 +24,9 @@ PENPOT_MODES = ("auto", "on", "off")
 # Chat reply style, one file each in @heyeddi-communication reference/modes/.
 COMMUNICATION_MODES = ("direct", "explain", "audhd", "caveman")
 # Keys a person may set once for every project in ~/.heyeddi/preferences.json.
-PERSONAL_KEYS = ("communication.mode",)
+PERSONAL_KEYS = ("communication.mode", "git.worktree_root")
+# Where linked worktrees go: <root>/<repo>/<topic>. heyeddi session_worktree.py enforces it.
+DEFAULT_WORKTREE_ROOT = "~/Documents/HeyEddi/worktrees"
 
 # Env maps for presets (always include production + staging).
 PRESET_ENVIRONMENTS: dict[str, dict[str, str]] = {
@@ -256,6 +258,10 @@ def validate_value(path: str, value: Any) -> str | None:
         if not isinstance(value, bool):
             return "git.worktrees must be true or false"
         return None
+    if path == "git.worktree_root":
+        if not isinstance(value, str) or not value.strip():
+            return "git.worktree_root must be a folder path, for example ~/Documents/HeyEddi/worktrees"
+        return None
     if path == "git.custom_workflow":
         if value is None:
             return None
@@ -446,6 +452,18 @@ def resolve_communication_mode(stack: dict[str, Any], personal: dict[str, Any]) 
         if mode in COMMUNICATION_MODES:
             return mode, source
     return "direct", "default"
+
+
+def resolve_worktree_root(stack: dict[str, Any], personal: dict[str, Any]) -> tuple[str, str]:
+    """(root, source) for linked worktrees: the project's stack.json, then the personal default, then the built-in one.
+
+    Same order as heyeddi session_worktree.py worktree_root(), which also adds the repo folder.
+    """
+    for source, data in (("project", stack), ("personal", personal)):
+        root = get_path(data, "git.worktree_root")
+        if isinstance(root, str) and root.strip():
+            return root.strip(), source
+    return DEFAULT_WORKTREE_ROOT, "default"
 
 
 def detected_defaults(default_branch: str) -> dict[str, Any]:

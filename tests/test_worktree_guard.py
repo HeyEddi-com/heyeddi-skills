@@ -30,8 +30,12 @@ def trees(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path]:
     for key in list(os.environ):
         if key.startswith("GIT_"):
             monkeypatch.delenv(key, raising=False)
-    main, owned = tmp_path / "main", tmp_path / "owned"
+    main, owned = tmp_path / "main", tmp_path / "wts" / "main" / "owned"
     main.mkdir()
+    home = tmp_path / "heyeddi-home"
+    home.mkdir()
+    (home / "preferences.json").write_text(json.dumps({"git": {"worktree_root": str(tmp_path / "wts")}}))
+    monkeypatch.setenv("HEYEDDI_HOME", str(home))
     _git(main, "init", "-q", "-b", "main")
     _git(main, "commit", "-qm", "base", "--allow-empty")
     _git(main, "worktree", "add", "-q", "-b", "feature", str(owned))
@@ -127,5 +131,21 @@ def test_install_adds_the_session_start_index_once(tmp_path: Path) -> None:
         guard.install(tmp_path)
     data = json.loads((tmp_path / "settings.json").read_text())
     commands = [h["command"] for e in data["hooks"]["SessionStart"] for h in e["hooks"]]
-    assert len(commands) == 1 and commands[0].endswith('context_index.py" --hook')
+    assert len(commands) == 2 and commands[0].endswith('context_index.py" --hook')
+    assert commands[1].endswith('heyeddi_session_start.py"')
     assert (tmp_path / "hooks" / "context_index.py").is_file()
+    assert (tmp_path / "hooks" / "heyeddi_session_start.py").is_file()
+
+
+def test_session_start_names_the_worktree_place_and_config_files(trees: tuple[Path, Path], tmp_path: Path) -> None:
+    main, _ = trees
+    (main / "AGENTS.md").write_text("x\n")
+    proc = subprocess.run(
+        [sys.executable, str(SCRIPTS / "heyeddi_session_start.py")], input=json.dumps({"cwd": str(main)}),
+        capture_output=True, text=True, env={**os.environ}, check=True,
+    )
+    text = json.loads(proc.stdout)["hookSpecificOutput"]["additionalContext"]
+    assert f"Worktrees go at {tmp_path / 'wts' / 'main' / '<topic>'}" in text
+    assert "source: personal" in text
+    assert "session_worktree.py path" in text
+    assert str(main / ".heyeddi" / "stack.json") in text

@@ -12,7 +12,13 @@ as a contributor (``claim --user-approved``). ``worktree_guard.py`` enforces
 this as a Claude Code hook.
 Ownership moves only with ``handoff`` (by the owner, or with ``--user-approved``).
 
+Where worktrees go: ``<root>/<repo>/<topic>``. The root is ``git.worktree_root``
+from the repo's ``.heyeddi/stack.json``, then from ``~/.heyeddi/preferences.json``,
+then ``~/Documents/HeyEddi/worktrees``. ``path --topic T`` prints the location;
+``claim`` refuses a new worktree anywhere else.
+
 Usage:
+  session_worktree.py path    [--path REPO] --topic TOPIC [--plain]
   session_worktree.py claim   [--path P] [--task TEXT] [--pr URL] [--session ID]
   session_worktree.py check   [--path P] --action ACTION [--session ID]
   session_worktree.py handoff [--path P] --to ID [--session ID] [--user-approved]
@@ -43,6 +49,7 @@ SESSION_ENV_VARS = ("HEYEDDI_SESSION_ID", "CLAUDE_CODE_SESSION_ID")
 OWNER_ONLY_ACTIONS = frozenset({"merge", "delete", "force-push", "rebase", "handoff"})
 WRITE_ACTIONS = frozenset({"commit", "push"})
 ACTIONS = sorted(OWNER_ONLY_ACTIONS | WRITE_ACTIONS)
+DEFAULT_WORKTREE_ROOT = "~/Documents/HeyEddi/worktrees"
 
 
 def _now() -> str:
@@ -60,6 +67,76 @@ def _git(path: Path, *args: str) -> str:
         env=env,
     )
     return proc.stdout.strip()
+
+
+def _read_json(path: Path) -> dict[str, Any]:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def personal_prefs_path() -> Path:
+    base = os.environ.get("HEYEDDI_HOME") or str(Path.home() / ".heyeddi")
+    return Path(base).expanduser() / "preferences.json"
+
+
+def main_checkout(path: Path) -> Path:
+    """The repo's main working tree, also when ``path`` is a linked worktree."""
+    common = Path(_git(path, "rev-parse", "--path-format=absolute", "--git-common-dir"))
+    return common.parent if common.name == ".git" else common
+
+
+def worktree_root(repo: Path) -> dict[str, str]:
+    """Where this repo's worktrees go, and which file said so."""
+    main = main_checkout(repo)
+    stack = main / ".heyeddi" / "stack.json"
+    prefs = personal_prefs_path()
+    root, source = DEFAULT_WORKTREE_ROOT, "default"
+    for name, file in (("project", stack), ("personal", prefs)):
+        value = (_read_json(file).get("git") or {}).get("worktree_root")
+        if isinstance(value, str) and value.strip():
+            root, source = value.strip(), name
+            break
+    base = Path(root).expanduser()
+    if not base.is_absolute():
+        base = main / base
+    return {
+        "root": str(base.resolve()),
+        "source": source,
+        "repo": main.name,
+        "dir": str(base.resolve() / main.name),
+        "stack_json": str(stack),
+        "preferences_json": str(prefs),
+    }
+
+
+def worktree_path(repo: Path, topic: str) -> dict[str, str]:
+    slug = topic.strip().replace("/", "-").replace(" ", "-")
+    if not slug or slug in (".", ".."):
+        raise SystemExit("--topic needs a name, for example fix-login-redirect")
+    info = worktree_root(repo)
+    return {**info, "path": str(Path(info["dir"]) / slug)}
+
+
+def location_error(worktree: Path) -> dict[str, str] | None:
+    """A linked worktree outside ``<root>/<repo>/`` gets the reason and the right place."""
+    git_dir = Path(_git(worktree, "rev-parse", "--absolute-git-dir"))
+    common = Path(_git(worktree, "rev-parse", "--path-format=absolute", "--git-common-dir"))
+    if git_dir.resolve() == common.resolve():
+        return None  # the main checkout is wherever the user cloned it
+    info = worktree_root(worktree)
+    top = Path(_git(worktree, "rev-parse", "--show-toplevel")).resolve()
+    if top.parent == Path(info["dir"]):
+        return None
+    return {
+        "reason": f"worktrees for {info['repo']} go in {info['dir']}/<topic> "
+        f"(git.worktree_root, source: {info['source']}). Remove this one with "
+        f"`git worktree remove {top}` and add it again at {Path(info['dir']) / top.name}. "
+        "To use another place, set git.worktree_root in .heyeddi/stack.json or ~/.heyeddi/preferences.json",
+        "expected": str(Path(info["dir"]) / top.name),
+    }
 
 
 def resolve_session(explicit: str | None) -> str:
@@ -149,6 +226,10 @@ def claim(
                 "reason": "another session owns this worktree. Make your own, or pass "
                 "--user-approved only after the user asks you to work in this one",
             }
+        if marker is None:
+            wrong = location_error(worktree)
+            if wrong:
+                return {"ok": False, **wrong}
         return _claim(worktree, session, task=task, pr=pr)
 
 
@@ -263,10 +344,13 @@ def list_worktrees(any_path: Path, session: str | None) -> list[dict[str, Any]]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="cmd", required=True)
-    for name in ("claim", "check", "handoff", "list"):
+    for name in ("path", "claim", "check", "handoff", "list"):
         p = sub.add_parser(name)
         p.add_argument("--path", default=".")
         p.add_argument("--session")
+        if name == "path":
+            p.add_argument("--topic", required=True)
+            p.add_argument("--plain", action="store_true", help="Print only the path")
         if name == "claim":
             p.add_argument("--task")
             p.add_argument("--pr")
@@ -279,6 +363,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     path = Path(args.path).resolve()
 
+    if args.cmd == "path":
+        info = worktree_path(path, args.topic)
+        print(info["path"] if args.plain else json.dumps(info, indent=2))
+        return 0
     if args.cmd == "list":
         session = args.session
         if session is None:
