@@ -2,7 +2,7 @@
 name: heyeddi-gtm
 description: "Go-to-market operating system for any product repo and its website, from the Modern GTM book series: motion, ICP and Dunford positioning, evidence log, scoreboard (WIG, lag, lead, quality), offer, pricing, channels, founder-led sales, weekly cadence, AI policy, one-pager and 90-day plan, written to .heyeddi/docs/gtm/. Drafts from the repo and site, marks every unproven claim as an assumption, and never invents customers or numbers. Also routes to the pack's other skills: site visibility, content, leads, outbound, growth, GTM agents. Use for GTM, positioning, ICP, launch plan, pricing, 'how do we get customers', or 'who is this for'."
 version: 1.0.0
-product-version: 3.15.0
+product-version: 3.15.1
 author: HeyEddi-com
 ---
 
