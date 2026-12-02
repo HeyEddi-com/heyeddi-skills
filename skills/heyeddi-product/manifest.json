@@ -1,6 +1,7 @@
 {
   "skill": "heyeddi-product",
-  "version": "1.0.5",
+  "version": "1.1.0",
+  "settings": ["backlog.provider", "backlog.mcp.server", "backlog.mcp.project", "docs.provider", "docs.keep", "docs.location", "docs.mcp.server", "docs.mcp.space"],
   "tools": [
     {
       "name": "backlog",

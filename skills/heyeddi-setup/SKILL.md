@@ -1,8 +1,8 @@
 ---
 name: heyeddi-setup
 description: "ALWAYS-ON prefs: ensures `.heyeddi/stack.json` holds git/env prefs and the agent permission preset. Missing prefs are filled with write_setup --defaults (no questions) so work never stops; the interview runs only when the user asks. Asks env layout, custom workflow escape hatch, worktrees, agent preset (cautious / balanced / autonomous). Tech stack is discovered by other skills. Use when setup is incomplete or the user says setup, preferences, or heyeddi-setup."
-version: 1.3.0
-product-version: 3.17.0
+version: 1.4.0
+product-version: 3.18.0
 author: HeyEddi-com
 paths:
   - ".heyeddi/stack.json"
@@ -29,7 +29,11 @@ python .agents/skills/heyeddi-setup/scripts/verify_setup.py --project-root . --c
 ```
 
 - **Exit 0**: honor prefs in `stack.json`
-- **Exit 1**: run `write_setup.py --project-root . --defaults`. It keeps every answer already in the file and fills the rest from the repo: trunk on the default branch, `balanced` agent preset. No questions. Keep working.
+- **Exit 1, `missing`**: run `write_setup.py --project-root . --defaults`. It keeps every answer already in the file and fills the rest from the repo: trunk on the default branch, `balanced` agent preset. No questions. Keep working.
+- **Exit 1, `invalid`**: the message names the key, the value, and what is allowed. Set a valid value with `write_setup.py --json '{"<key>": <value>}'`; take the default when the user never chose one. Every write path refuses invalid values.
+- `unknown` lists keys in `stack.json` that no skill reads. Report them; they do not fail the check.
+
+Each skill checks the keys it reads when it activates (`scripts/_skill_settings.py`, listed in its `manifest.json` `settings`). `verify_setup.py --skill <name>` shows one skill's keys and `--all` shows every key, each with its value and source (`project`, `personal`, `git`, `default`). Registry and rules: `reference/stack-schema.md`.
 
 Permissions (commit, push, PR, merge, release, env reads and writes) are decided by `@heyeddi-local-first` `check_permission.py`, which reads `agent.preset` and `agent.permissions`.
 

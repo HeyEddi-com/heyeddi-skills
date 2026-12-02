@@ -14,6 +14,7 @@ _COLLIDING = frozenset(
         "_heyeddi_paths",
         "_product_schema",
         "_skill_cli",
+        "_skill_settings",
         "_contrast_math",
         "verify_intake",
         "verify_theme",

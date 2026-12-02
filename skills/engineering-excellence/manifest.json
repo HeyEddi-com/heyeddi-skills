@@ -1,6 +1,7 @@
 {
   "skill": "engineering-excellence",
-  "version": "1.8.0",
+  "version": "1.9.0",
+  "settings": ["git.pr_base"],
   "tools": [
     {
       "name": "init_engineering_docs",

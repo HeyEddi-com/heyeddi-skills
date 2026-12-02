@@ -1,12 +1,14 @@
 ---
 name: heyeddi-design
 description: "Product design partner for @taste-penpot. Use on design, UI, look, polish, or handoff AFTER taste locks identity (identity gate: designer thinking in .heyeddi/, then 3-5 What/Why/How options when unset) and the look. Records personas, route job, and tokens into .heyeddi/design.md, then hands off to @heyeddi-handoff or @design-handoff-flutter. Does not invent a second palette, type system, or multi-step aesthetic. Blocks handoff unless taste layout hard gates pass (no text-wall, hifi.html when MCP cannot Flex, visual QA). Screenshot gate still applies before done."
-version: 2.13.8
-product-version: 3.17.0
+version: 2.14.0
+product-version: 3.18.0
 author: HeyEddi-com
 ---
 
 # HeyEddi Design
+
+**Settings (on activation):** run `python3 .agents/skills/heyeddi-design/scripts/_skill_settings.py --project-root .` and use the values it prints (`design.penpot`, `frontend`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 **Stack-agnostic UI design** for HeyEddi apps: discovery, briefs, critique, and design-system documentation. **Implementation** (Vue, Flutter, CSS in components) belongs to stack skills: see `reference/implement-routing.md`.
 

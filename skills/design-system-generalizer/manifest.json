@@ -1,6 +1,7 @@
 {
   "skill": "design-system-generalizer",
-  "version": "1.0.3",
+  "version": "1.1.0",
+  "settings": ["frontend", "web_port"],
   "tools": [
     {
       "name": "scan_patterns",

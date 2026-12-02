@@ -1,12 +1,14 @@
 ---
 name: heyeddi-local-first
 description: "ALWAYS-ON permission and local-first gate for every agent. check_permission.py decides allow / ask / deny for commit, push, PR, merge, release, and dev / staging / prod reads and writes from the agent preset in .heyeddi/stack.json (default balanced). terraform plan is allowed and must be summarized. Use before any git write, gh write, publish, database client, infra, Terraform, gcloud, Firebase, Kubernetes, or Google account change."
-version: 1.1.2
-product-version: 3.17.0
+version: 1.2.0
+product-version: 3.18.0
 author: HeyEddi-com
 ---
 
 # Local first
+
+**Settings (on activation):** run `python3 .agents/skills/heyeddi-local-first/scripts/_skill_settings.py --project-root .` and use the values it prints (`agent.preset`, `agent.permissions`, `git.default_branch`, `git.environments.production`, `git.environments.staging`, `git.environments.dev`, `targets`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 **Always on** for every agent that loads HeyEddi skills (Cursor, Claude, Codex, Cloud Run, or any other host). Edit code and Terraform in the repo. `check_permission.py` alone decides what may run against a live system. A cheap read runs in every environment under every preset. A costly read asks once. Writes, infrastructure changes, and production changes stay gated: under `balanced`, dev writes run, staging writes ask once, and prod writes are denied.
 

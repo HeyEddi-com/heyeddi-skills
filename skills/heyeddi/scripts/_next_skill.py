@@ -31,7 +31,7 @@ DEFAULT_NEXT: dict[str, dict[str, str]] = {
     },
     "heyeddi": {
         "skill": "heyeddi-setup",
-        "prompt": "@heyeddi-setup run `write_setup.py --defaults` (no questions) to record stack + git/tools/agent prefs in .heyeddi/stack.json",
+        "prompt": "@heyeddi-setup run `write_setup.py --defaults` (no questions) to record stack + git and agent prefs in .heyeddi/stack.json",
         "why": "Working prefs should exist before intake or scaffold.",
     },
     "heyeddi-setup": {

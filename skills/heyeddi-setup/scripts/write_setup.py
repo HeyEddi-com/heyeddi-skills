@@ -21,6 +21,7 @@ from _stack_schema import (
     stamp_setup,
     validate_value,
 )
+from _skill_settings import KEYS, LEGACY, leaves, get_path
 from load_setup import load_stack, stack_path
 
 
@@ -66,6 +67,17 @@ def _git_default_branch(root: Path) -> str:
     return local[0] if len(local) == 1 and not remote else "main"
 
 
+def invalid_values(stack: dict[str, Any]) -> list[str]:
+    """Every registered or legacy key in `stack` with a bad value. Every write path runs this."""
+    out = []
+    for key in leaves(stack):
+        if key in KEYS or key in LEGACY:
+            problem = validate_value(key, get_path(stack, key))
+            if problem:
+                out.append(problem)
+    return out
+
+
 def write_personal(answers: dict[str, Any], *, dry_run: bool) -> None:
     prefs = load_personal_prefs()
     for key, value in answers.items():
@@ -108,7 +120,7 @@ def main() -> None:
     parser.add_argument(
         "--personal",
         action="store_true",
-        help="Write --json into ~/.heyeddi/preferences.json, the default for every project (communication.mode only)",
+        help="Write --json into ~/.heyeddi/preferences.json, the default for every project (person keys: communication.mode, git.worktree_root)",
     )
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
@@ -125,7 +137,7 @@ def main() -> None:
         args.merge_stack = True
     patch = _parse_json(args.json)
 
-    nested_keys = {"git", "agent", "setup", "design", "communication", "backlog", "docs", "frontend", "backends", "tools"}
+    nested_keys = {"git", "agent", "setup", "design", "communication", "backlog", "docs", "frontend", "backends", "targets"}
     answer_like = bool(patch) and all(
         isinstance(k, str)
         and (
@@ -165,6 +177,9 @@ def main() -> None:
         updated = stamp_setup(updated)
     except ValueError as exc:
         fail(str(exc))
+    problems = invalid_values(updated)
+    if problems:
+        fail("refusing to write invalid settings: " + "; ".join(problems))
 
     path = stack_path(root)
     missing = missing_paths(updated)

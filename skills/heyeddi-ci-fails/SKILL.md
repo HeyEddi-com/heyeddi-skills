@@ -1,12 +1,14 @@
 ---
 name: heyeddi-ci-fails
 description: "Diagnose and fix failing GitHub Checks on PR work by default: fetch evidence, write ephemeral ci-fails report, apply fixes, verify locally. Run automatically: do not wait for user to ask. Never merge without authorize merge. Companion to /heyeddi fails."
-version: 1.1.5
-product-version: 3.17.0
+version: 1.2.0
+product-version: 3.18.0
 author: HeyEddi-com
 ---
 
 # HeyEddi CI Fails
+
+**Settings (on activation):** run `python3 .agents/skills/heyeddi-ci-fails/scripts/_skill_settings.py --project-root .` and use the values it prints (`git.pr_base`, `git.default_branch`, `git.environments.production`, `git.environments.staging`, `git.environments.dev`, `agent.preset`, `agent.permissions`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 Local agent counterpart to App `/heyeddi fails`: fetch failing Checks, write a diagnosis report, **fix actionable failures**, verify with evidenced commands. **Stack-agnostic** (log-driven).
 

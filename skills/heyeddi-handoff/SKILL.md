@@ -1,12 +1,14 @@
 ---
 name: heyeddi-handoff
 description: "Implements screens from briefs, wireframes, or designer screenshots. Vue 3 with Quasar shells and PrimeVue Aura. Two-pass for PNGs; single-pass from confirmed brief.md. Chains to @vue-design-system and @visual-auditor."
-version: 1.4.6
-product-version: 3.17.0
+version: 1.5.0
+product-version: 3.18.0
 author: HeyEddi-com
 ---
 
 # HeyEddi Handoff
+
+**Settings (on activation):** run `python3 .agents/skills/heyeddi-handoff/scripts/_skill_settings.py --project-root .` and use the values it prints (`frontend`, `web_port`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 **Vue implementation** from confirmed design artifacts: mockup-brief + PNGs **or** `brief.md` + wireframes from `@heyeddi-design shape`. See `reference/handoff-to-code.md` and `heyeddi-design/reference/implement-routing.md`.
 

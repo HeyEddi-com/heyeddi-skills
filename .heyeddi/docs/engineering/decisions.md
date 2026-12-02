@@ -122,3 +122,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** A plan that adds cost but whose diff shows nothing (e.g. a console change) relies on the agent stating it. Scripts keep only measurable checks.
 
+### 2026-12-02: Each skill checks its own settings from one key registry
+
+**Type:** decision
+
+**Context:** Skills read stack.json keys each in their own way. Setup rejected keys that scripts read (read_costly, targets). A worktree without stack.json gave different answers per script. Agents guessed values nobody printed.
+
+**Decision:** templates/skill/scripts/_skill_settings.py holds every key once (type, allowed values, default, person or project). Each skill lists its keys in manifest.json settings and runs its copy on activation: value plus source, exit 1 only on an invalid value, never writes. heyeddi-setup validates through the same registry on every write path.
+
+**Consequences:** Copies must match the template byte for byte (test). New keys go in KEYS first; a manifest naming an unregistered key fails the tests.
+

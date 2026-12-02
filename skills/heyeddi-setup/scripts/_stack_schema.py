@@ -12,19 +12,21 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+import _skill_settings
+
 SETUP_SCHEMA_VERSION = 1
 
 GIT_PRESETS = ("main_staging_dev", "main_dev", "custom")
 ASK_AUTO = ("ask", "auto")
 AGENT_PRESETS = ("cautious", "balanced", "autonomous")
 PERMISSION_LEVELS = ("auto", "ask", "deny")
-PERMISSION_ACTIONS = ("commit", "push", "push_protected", "pr", "merge", "release")
+PERMISSION_ACTIONS = _skill_settings.PERMISSION_ACTIONS
 PERMISSION_ENVS = ("dev", "staging", "prod")
 PENPOT_MODES = ("auto", "on", "off")
 # Chat reply style, one file each in @heyeddi-communication reference/modes/.
 COMMUNICATION_MODES = ("direct", "explain", "audhd", "caveman")
 # Keys a person may set once for every project in ~/.heyeddi/preferences.json.
-PERSONAL_KEYS = ("communication.mode", "git.worktree_root")
+PERSONAL_KEYS = _skill_settings.PERSON_KEYS
 # Where linked worktrees go: <root>/<repo>/<topic>. heyeddi session_worktree.py enforces it.
 DEFAULT_WORKTREE_ROOT = "~/Documents/HeyEddi/worktrees"
 
@@ -225,96 +227,12 @@ DEFAULT_DOCS = ["README.md", ".heyeddi/product.md", ".heyeddi/docs/"]
 
 
 def validate_value(path: str, value: Any) -> str | None:
-    if path == "backlog.provider":
-        return None if value in BACKLOG_PROVIDERS else f"backlog.provider must be one of {BACKLOG_PROVIDERS}"
-    if path in ("backlog.mcp.server", "backlog.mcp.project"):
-        return None if isinstance(value, str) and value.strip() else f"{path} must be a non-empty string"
-    if path == "docs.provider":
-        return None if value in DOCS_PROVIDERS else f"docs.provider must be one of {DOCS_PROVIDERS}"
-    if path in ("docs.location", "docs.mcp.server", "docs.mcp.space"):
-        return None if isinstance(value, str) and value.strip() else f"{path} must be a non-empty string"
-    if path == "docs.keep":
-        ok = isinstance(value, list) and all(isinstance(v, str) and v for v in value)
-        return None if ok else "docs.keep must be a list of paths"
-    if path == "git.preset":
-        if value not in GIT_PRESETS:
-            return f"git.preset must be one of {GIT_PRESETS}"
-        return None
-    if path in ("git.default_branch", "git.pr_base"):
-        if not isinstance(value, str) or not value.strip():
-            return f"{path} must be a non-empty string"
-        return None
-    if path == "git.environments.production" or path == "git.environments.staging":
-        if not isinstance(value, str) or not value.strip():
-            return f"{path} must be a non-empty branch name"
-        return None
-    if path == "git.environments.dev":
-        if value is None:
-            return None
-        if not isinstance(value, str) or not value.strip():
-            return "git.environments.dev must be a non-empty branch name when set"
-        return None
-    if path == "git.worktrees":
-        if not isinstance(value, bool):
-            return "git.worktrees must be true or false"
-        return None
-    if path == "git.worktree_root":
-        if not isinstance(value, str) or not value.strip():
-            return "git.worktree_root must be a folder path, for example ~/Documents/HeyEddi/worktrees"
-        return None
-    if path == "git.custom_workflow":
-        if value is None:
-            return None
-        if not isinstance(value, str):
-            return "git.custom_workflow must be null or a string"
-        return None
-    if path in ("agent.commit", "agent.push"):
-        if value not in ASK_AUTO:
-            return f"{path} must be ask or auto"
-        return None
-    if path == "agent.preset":
-        if value not in AGENT_PRESETS:
-            return f"agent.preset must be one of {AGENT_PRESETS}"
-        return None
-    if path == "agent.permissions":
-        return validate_permissions(value)
-    if path == "design.taste":
-        if value != "on":
-            return "design.taste stays on"
-        return None
-    if path == "design.penpot":
-        if value not in PENPOT_MODES:
-            return f"design.penpot must be one of {PENPOT_MODES}"
-        return None
-    if path == "communication.mode":
-        if value not in COMMUNICATION_MODES:
-            return f"communication.mode must be one of {COMMUNICATION_MODES}"
-        return None
-    if path == "setup.version":
-        # bool is a subclass of int; reject True/False explicitly
-        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-            return "setup.version must be a positive int"
-        return None
-    if path == "setup.updated":
-        if not isinstance(value, str) or not value.strip():
-            return "setup.updated must be a non-empty date string"
-        return None
-    return f"unknown path: {path}"
+    """None when valid. The rules live once in _skill_settings.KEYS, shared by every skill."""
+    return _skill_settings.validate(path, value)
 
 
 def validate_permissions(value: Any) -> str | None:
-    if not isinstance(value, dict):
-        return "agent.permissions must be an object"
-    for key, level in value.items():
-        if key in ("read", "write"):
-            if not isinstance(level, dict):
-                return f"agent.permissions.{key} must map dev/staging/prod to a level"
-            for env, env_level in level.items():
-                if env not in PERMISSION_ENVS or env_level not in PERMISSION_LEVELS:
-                    return f"agent.permissions.{key}.{env} must be one of {PERMISSION_LEVELS}"
-        elif key not in PERMISSION_ACTIONS or level not in PERMISSION_LEVELS:
-            return f"agent.permissions.{key} must be one of {PERMISSION_LEVELS}"
-    return None
+    return validate_value("agent.permissions", value)
 
 
 def missing_paths(data: dict[str, Any]) -> list[str]:

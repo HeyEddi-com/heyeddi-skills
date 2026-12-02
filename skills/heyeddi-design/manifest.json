@@ -1,6 +1,7 @@
 {
   "skill": "heyeddi-design",
-  "version": "2.13.8",
+  "version": "2.14.0",
+  "settings": ["design.penpot", "frontend"],
   "tools": [
     {
       "name": "load_design_context",

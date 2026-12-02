@@ -1,8 +1,19 @@
 # stack.json prefs schema (@heyeddi-setup)
 
-**Date:** 2026-09-08
+**Date:** 2026-12-02
 
-Setup owns **git/env + agent** prefs. Tech (`frontend`, `backends`, ports, package manager, CI) may live in the same file but is filled by other skills.
+Setup owns **git/env + agent** prefs. Tech keys (`frontend`, `backends`, `api_port`, `web_port`) live in the same file and are filled by the scaffold skills.
+
+Every key is listed once in `scripts/_skill_settings.py` `KEYS`: its type, allowed values, default, and whether a person may set it. `write_setup` refuses an invalid value on every write path (`--json`, `--merge-stack`, `--defaults`). `verify_setup --check` fails on a missing required key or any invalid value, and lists keys nobody reads under `unknown`.
+
+## Each skill checks its own settings
+
+A skill names the keys it reads in its `manifest.json` `settings` list. On activation it runs its copy of `scripts/_skill_settings.py --project-root .`, which prints each key's value and source: `project` (stack.json), `personal` (preferences.json), `git`, or `default`. A missing key is never an error. Exit 1 names an invalid value and the file that holds it. Nothing is written.
+
+- `verify_setup.py --skill <name>`: the same output for one installed skill.
+- `verify_setup.py --all`: every key in stack.json with its source.
+- Inside a linked worktree with no stack.json of its own, every reader uses the main checkout's copy.
+- The template is `templates/skill/scripts/_skill_settings.py`. Every copy must match it byte for byte; a test checks this.
 
 ## Example (complete prefs)
 
@@ -95,6 +106,15 @@ Protected branches: `main`, `master`, `git.environments.production`, `git.enviro
 | `design.penpot` | `auto` (default) \| `on` \| `off` |
 | `communication.mode` | `direct` \| `explain` \| `audhd` \| `caveman`. Chat reply style, `@heyeddi-communication`. Optional: when unset, the personal default applies. `--defaults` never writes it. |
 
+## Tech keys (filled by scaffolds, validated by setup)
+
+| Path | Values |
+|------|--------|
+| `frontend` | `vue` \| `flutter` |
+| `backends` | list of `fastapi`, `firebase` (legacy single `backend` is accepted) |
+| `api_port` | port 1-65535; default `8090` |
+| `web_port` | port 1-65535; unset means the dev server's own default |
+
 Missing keys mean the same as the defaults: taste on, Penpot when connected, the personal chat mode or `direct`. `write_setup` fills them. Do not quiz which skills to install. `@heyeddi` sees which packs are installed (`heyeddi-skills`, `heyeddi-ci-skills`, `heyeddi-design-skills`).
 
 ## Backlog and documents (stamped on write, not required to pass verify)
@@ -116,7 +136,7 @@ If the user wants gitflow or anything else: set `git.custom_workflow` to a short
 
 ## Personal prefs (`~/.heyeddi/preferences.json`)
 
-One file per person, read by every project. It holds only the keys a person picks once for themselves: `communication.mode` and `git.worktree_root`. A project's `stack.json` value wins over it.
+One file per person, read by every project. It holds only the keys a person picks once for themselves (`scope: person` in `KEYS`): `communication.mode` and `git.worktree_root`. A project's `stack.json` value wins over it.
 
 ```json
 { "communication": { "mode": "audhd" }, "git": { "worktree_root": "~/Documents/HeyEddi/worktrees" } }

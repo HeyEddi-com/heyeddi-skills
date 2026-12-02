@@ -1,12 +1,14 @@
 ---
 name: heyeddi-communication
 description: "ALWAYS-ON chat style for every reply to the user, in one of four modes set by communication.mode in .heyeddi/stack.json: direct (default, short plain prose), explain (answer plus the reasoning), audhd (answer first, where-we-are line, numbered steps, literal words, same layout every time), caveman (fragments, fewest tokens). Every mode marks facts as checked or assumed and asks only when the need test passes. Also decodes messages from other people (PR reviews, emails, Slack). Chat only: books, PRs, commits, docs, and UI text keep their own voice under PROSE_ANTI_SLOP."
-version: 1.0.1
-product-version: 3.17.0
+version: 1.1.0
+product-version: 3.18.0
 author: HeyEddi-com
 ---
 
 # HeyEddi communication
+
+**Settings (on activation):** run `python3 .agents/skills/heyeddi-communication/scripts/_skill_settings.py --project-root .` and use the values it prints (`communication.mode`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 How the agent talks to the user in chat. One shared core, four modes for the shape of the reply.
 

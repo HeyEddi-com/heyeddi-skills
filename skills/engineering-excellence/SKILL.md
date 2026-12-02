@@ -1,12 +1,14 @@
 ---
 name: engineering-excellence
 description: "ALWAYS-ON: audits plans and code for KISS, YAGNI, DRY, SOLID, testability, and run cost against a budget; maintains .heyeddi/docs/engineering/. Use on every chat that plans or changes code, before merge, refactor, ADRs, or reuse-catalog work. Not for visual UX (ux-flow-auditor) or full CI (pre-merge-gate includes this audit)."
-version: 1.8.0
-product-version: 3.17.0
+version: 1.9.0
+product-version: 3.18.0
 author: HeyEddi-com
 ---
 
 # Engineering Excellence
+
+**Settings (on activation):** run `python3 .agents/skills/engineering-excellence/scripts/_skill_settings.py --project-root .` and use the values it prints (`git.pr_base`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 Simple solutions that scale: documented so the next agent does not over-build or repeat work.
 

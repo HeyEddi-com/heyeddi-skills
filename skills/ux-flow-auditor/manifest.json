@@ -1,6 +1,7 @@
 {
   "skill": "ux-flow-auditor",
-  "version": "1.0.3",
+  "version": "1.1.0",
+  "settings": ["frontend", "web_port"],
   "tools": [
     {
       "name": "init_ux_flows",

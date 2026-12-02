@@ -240,6 +240,34 @@ def test_cli_check_reads_git_diff(tmp_path: Path) -> None:
     assert payload["findings"][0]["file"] == "infra/db.tf"
 
 
+
+def test_diff_base_follows_stack_pr_base(tmp_path: Path) -> None:
+    """A branch cut from dev is diffed against dev, not main: main's history is not this change."""
+    if shutil.which("git") is None:
+        pytest.skip("git not installed")
+    _init(tmp_path, {"change_error_monthly": 50})
+    (tmp_path / ".heyeddi" / "stack.json").write_text(json.dumps({"git": {"pr_base": "dev"}}))
+
+    def git(*args: str) -> None:
+        subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
+
+    ident = ["-c", "user.email=t@example.com", "-c", "user.name=t"]
+    git("init", "-q", "-b", "main")
+    git(*ident, "commit", "-q", "--allow-empty", "-m", "init")
+    git("checkout", "-q", "-b", "dev")
+    (tmp_path / "infra").mkdir()
+    (tmp_path / "infra" / "db.tf").write_text('resource "google_sql_database_instance" "db" {\n}\n')
+    git("add", "infra")
+    git(*ident, "commit", "-q", "-m", "db already on dev")
+    git("checkout", "-q", "-b", "feat")
+    proc = subprocess.run(
+        [sys.executable, str(ENG_SCRIPTS / "estimate_change_cost.py"), "--project-root", str(tmp_path)],
+        cwd=str(ENG_SCRIPTS), capture_output=True, text=True,
+    )
+    payload = json.loads(proc.stdout)
+    assert payload["base"] == "dev"
+    assert payload["cost_change"] is False
+
 PRE_MERGE = ROOT / "skills" / "pre-merge-gate" / "scripts" / "pre_merge_gate.py"
 QUIET = ["--skip-backend", "--skip-duplicate-ui", "--skip-prose-audit", "--skip-visual-audit",
          "--skip-setup-audit", "--skip-engineering-audit"]
