@@ -1,6 +1,6 @@
 {
   "skill": "engineering-excellence",
-  "version": "1.6.3",
+  "version": "1.7.0",
   "tools": [
     {
       "name": "init_engineering_docs",

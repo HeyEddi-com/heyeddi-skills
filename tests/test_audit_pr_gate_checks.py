@@ -151,11 +151,13 @@ def _visual(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, output: str = '{"st
     gate = _gate()
     seen: list = []
 
-    def fake(root, skill, script, extra):
+    def fake(root, skill, script, extra, python=None):
         seen.append((extra[1], os.environ.get("DEV_SERVER_URL")))
         return output
 
     monkeypatch.setattr(gate, "run_skill_script", fake)
+    # Playwright lookup is covered in test_gate_changed_files.py; here it is always found.
+    monkeypatch.setattr(gate, "playwright_python", lambda root: sys.executable)
     rows: list = []
     gate.run_visual_checks(tmp_path, rows, require=True)
     return rows, seen

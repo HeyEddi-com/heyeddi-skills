@@ -1,8 +1,8 @@
 ---
 name: engineering-excellence
 description: "ALWAYS-ON: audits plans and code for KISS, YAGNI, DRY, SOLID, testability, and run cost against a budget; maintains .heyeddi/docs/engineering/. Use on every chat that plans or changes code, before merge, refactor, ADRs, or reuse-catalog work. Not for visual UX (ux-flow-auditor) or full CI (pre-merge-gate includes this audit)."
-version: 1.6.3
-product-version: 3.14.5
+version: 1.7.0
+product-version: 3.15.0
 author: HeyEddi-com
 ---
 
@@ -49,7 +49,7 @@ append_decision         → ADR, gotcha, or how-it-works note (--type)
 3. **While coding:** read `reuse-catalog.md` before new components/composables/services
 4. **After meaningful change:** update `architecture.md` module map and add reuse rows
 5. **Non-obvious trade-off:** `append_decision.py --title … --context … --decision …`
-6. **Change gate (every chat after edits):** `audit_engineering.py --check` (errors fail; warns advisory). Use `--strict` only when the user asks for warn-blocking.
+6. **Change gate (every chat after edits):** `audit_engineering.py --check` (errors fail; warns advisory). Use `--strict` only when the user asks for warn-blocking. `--files <path>...` judges only those files (errors elsewhere are reported as `repo_error_count`); `@pre-merge-gate` passes the PR's changed files.
 7. **Cost estimate (every chat after edits):** `estimate_change_cost.py --project-root <root>`. It never stops the work. Over budget: keep the change on the branch and make `summary_warning` the first line of the final summary. `@pre-merge-gate` runs it with `--check` and blocks the merge until the user approves (`--approved "<their reason>"` writes an ADR). Detail: `reference/budget-gate.md`.
 
 ## Principles (how we enforce)

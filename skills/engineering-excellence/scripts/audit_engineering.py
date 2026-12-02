@@ -238,18 +238,37 @@ def _write_report(root: Path, findings: list[dict]) -> Path:
     return report
 
 
-def audit_engineering(root: Path) -> dict:
+def audit_engineering(root: Path, only_files: list[str] | None = None) -> dict:
+    """Audit the project. With `only_files`, only errors in those files make `ok` false.
+
+    The report and `findings` still cover the whole project; `repo_error_count` counts every error.
+    """
     findings = _scan_src(root) + scan_ci(root) + _check_docs(root)
     errors = [f for f in findings if f["severity"] == "error"]
     warns = [f for f in findings if f["severity"] == "warn"]
     report = _write_report(root, findings)
-    return {
+    result = {
         "ok": not errors,
         "finding_count": len(findings),
         "warn_count": len(warns),
+        "error_count": len(errors),
         "report": str(report.relative_to(root)),
         "findings": findings,
     }
+    if only_files is not None:
+        keep = {Path(name).as_posix() for name in only_files}
+        blocking = [f for f in errors if Path(f["file"]).as_posix() in keep]
+        result.update(
+            {
+                "ok": not blocking,
+                "scope": "only_files",
+                "only_file_count": len(keep),
+                "error_count": len(blocking),
+                "repo_error_count": len(errors),
+                "blocking_errors": blocking,
+            }
+        )
+    return result
 
 
 def main() -> None:
@@ -257,13 +276,23 @@ def main() -> None:
     parser.add_argument("--project-root", default=None)
     parser.add_argument("--check", action="store_true", help="Exit 1 on error-severity findings")
     parser.add_argument("--strict", action="store_true", help="Exit 1 on any warn+ finding")
+    parser.add_argument(
+        "--files",
+        nargs="*",
+        default=None,
+        metavar="PATH",
+        help="Opt-in: only error findings in these project-relative files fail --check; "
+        "errors elsewhere are reported as repo_error_count",
+    )
     args = parser.parse_args()
     root = resolve_project_root(args.project_root)
-    result = audit_engineering(root)
+    result = audit_engineering(root, args.files)
     emit(json.dumps(result, indent=2))
 
     if args.check and not result.get("ok"):
-        fail("Engineering audit failed: see report")
+        blocking = result.get("blocking_errors") or [f for f in result["findings"] if f["severity"] == "error"]
+        preview = "; ".join(f"{f['file']}: {f['message']}" for f in blocking[:3])
+        fail(f"Engineering audit failed: {len(blocking)} error(s). {preview}")
     if args.strict and result.get("warn_count", 0) > 0:
         fail(f"Engineering audit: {result['warn_count']} warning(s): see {result['report']}")
 
