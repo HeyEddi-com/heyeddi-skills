@@ -1,6 +1,6 @@
 # HeyEddi skills index
 
-Generated: `2026-12-02T18:37:26Z` (minimal auto-sync)
+Generated: `2026-12-03T03:12:28Z` (minimal auto-sync)
 
 | Skill | Version |
 |-------|---------|
@@ -15,12 +15,12 @@ Generated: `2026-12-02T18:37:26Z` (minimal auto-sync)
 | `fancy-ui-craft` | 1.0.3 |
 | `flutter-engineering` | 1.1.0 |
 | `flutter-patterns` | 1.0.3 |
-| `heyeddi` | 3.8.0 |
+| `heyeddi` | 3.9.0 |
 | `heyeddi-ci-config` | 1.2.3 |
 | `heyeddi-ci-fails` | 1.2.0 |
 | `heyeddi-ci-guide` | 1.2.0 |
 | `heyeddi-ci-runners` | 2.0.3 |
-| `heyeddi-communication` | 1.1.0 |
+| `heyeddi-communication` | 1.2.0 |
 | `heyeddi-design` | 2.14.0 |
 | `heyeddi-gtm` | 1.0.0 |
 | `heyeddi-gtm-agents` | 1.0.0 |
@@ -42,7 +42,7 @@ Generated: `2026-12-02T18:37:26Z` (minimal auto-sync)
 | `layout-morph` | 1.0.3 |
 | `motion-physics` | 1.0.4 |
 | `no-duplicate-ui` | 1.0.2 |
-| `pre-merge-gate` | 2.3.0 |
+| `pre-merge-gate` | 2.4.0 |
 | `primevue-aura` | 1.0.4 |
 | `primevue-openprops-architect` | 1.0.3 |
 | `project-engineering` | 1.2.0 |

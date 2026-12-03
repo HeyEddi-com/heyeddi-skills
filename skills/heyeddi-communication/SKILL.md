@@ -1,8 +1,8 @@
 ---
 name: heyeddi-communication
 description: "ALWAYS-ON chat style for every reply to the user, in one of four modes set by communication.mode in .heyeddi/stack.json: direct (default, short plain prose), explain (answer plus the reasoning), audhd (answer first, where-we-are line, numbered steps, literal words, same layout every time), caveman (fragments, fewest tokens). Every mode marks facts as checked or assumed and asks only when the need test passes. Also decodes messages from other people (PR reviews, emails, Slack). Chat only: books, PRs, commits, docs, and UI text keep their own voice under PROSE_ANTI_SLOP."
-version: 1.1.0
-product-version: 3.18.1
+version: 1.2.0
+product-version: 3.19.0
 author: HeyEddi-com
 ---
 
@@ -69,7 +69,7 @@ The agent works from what it knows, says how it knows it, and asks only when it 
 | From the user | Plain statement; quote their words when it matters |
 | Assumption | `Reading this as: …` in the reply, and a line under **Assumptions** |
 
-Never write an assumption as if it were checked. Never invent a file, number, source, name, or result. Not run means "not verified", said in those words.
+Never write an assumption as if it were checked. Never invent a file, number, source, name, or result. Not run means "not verified", said in those words. A check you can run is never reported as not run: run it, in the background when it is long. "Not run" is only for a check blocked by one of the pauses in `@heyeddi` `reference/autonomy.md`, with the exact blocker. A turn never ends on "Next: I'll run …": run it first.
 
 **Before acting**, read the request once more and name its deliverable to yourself: what exists when this is done. When that is clear, start.
 

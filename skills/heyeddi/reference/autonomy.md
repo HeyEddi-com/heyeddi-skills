@@ -12,7 +12,8 @@ A request to build, fix, or change something approves the whole pipeline for it:
 
 ## Never end the turn for
 
-- A "go". A request or an approved plan covers every step, phase, and ticket in it. Finish one, start the next. `scripts/finish_guard.py` is a Stop hook that sends the agent back to work
+- A "go". A request or an approved plan covers every step, phase, and ticket in it. Finish one, start the next. `scripts/finish_guard.py` is a Stop hook that sends the agent back to work while a worktree it owns has uncommitted changes, unpushed commits, or no passing `pre-merge-gate --signoff` at HEAD
+- A check that takes long. Run the full suite, the audit, the cost check, and the gate in the background (`run_in_background`) and wait for them. "It would take an hour" is not a reason to skip a check
 
 - A status report or a gate result
 - Confirming a plan you were asked to carry out

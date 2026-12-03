@@ -1,6 +1,6 @@
 {
   "skill": "pre-merge-gate",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "settings": ["git.pr_base", "git.default_branch", "git.environments.production"],
   "tools": [
     {

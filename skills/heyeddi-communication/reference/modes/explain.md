@@ -21,5 +21,5 @@ The coherence test failed because the skill had a sentence the test reads as a n
 
 **What I changed.** I reworded the line to point at the need test, which now lives in the pause table as its own row. The other option was adding the skill to the test's allowlist; I did not, because then any later edit to the skill could add stops unchecked.
 
-Next: running the engineering audit, then opening the PR.
+Running the engineering audit now, then opening the PR (mid-turn: the tool call follows in this message).
 ```
