@@ -48,24 +48,6 @@ def test_plan_gate_passes_after_init(tmp_path: Path) -> None:
     assert "reuse-catalog.md" in " ".join(result["checklist"])
 
 
-def test_plan_gate_errors_on_yagni_smell_without_reuse(tmp_path: Path) -> None:
-    _init_docs(tmp_path)
-    plan = "Add a UserManagerFactory and AbstractBaseService for future scale."
-    result = check_engineering_plan(tmp_path, plan_text=plan, plan_label="plan.md")
-    assert result["ok"] is False
-    assert any(f["principle"] == "YAGNI" and f["severity"] == "error" for f in result["findings"])
-
-
-def test_plan_gate_allows_abstraction_when_reuse_cited(tmp_path: Path) -> None:
-    _init_docs(tmp_path)
-    plan = (
-        "Extend existing useUsers composable (reuse-catalog). "
-        "No new Factory; YAGNI: second call site already exists."
-    )
-    result = check_engineering_plan(tmp_path, plan_text=plan, plan_label="plan.md")
-    assert result["ok"] is True
-
-
 def test_audit_errors_when_engineering_docs_missing(tmp_path: Path) -> None:
     (tmp_path / "src").mkdir()
     result = audit_engineering(tmp_path)
@@ -241,26 +223,22 @@ def test_implementers_mention_engineering_gate(skill_name: str) -> None:
     )
 
 
-def test_plan_gate_warns_on_polling_without_event_path(tmp_path: Path) -> None:
-    _init_docs(tmp_path)
-    plan = "Add a Cloud Scheduler cron that runs every minute to find due retries. Cost: $1/month."
-    result = check_engineering_plan(tmp_path, plan, "plan.md")
-    rel = [f for f in result["findings"] if f["principle"] == "Reliability"]
-    assert rel and rel[0]["severity"] == "warn"
-    assert result["ok"]
-
-
-def test_plan_gate_accepts_polling_with_event_path_and_backstop(tmp_path: Path) -> None:
-    _init_docs(tmp_path)
-    plan = (
-        "Each retry schedules a Cloud Tasks wake-up at its due time. "
-        "A cron backstop every 15 minutes catches lost tasks. Cost: $1/month."
-    )
-    result = check_engineering_plan(tmp_path, plan, "plan.md")
-    assert not [f for f in result["findings"] if f["principle"] == "Reliability"]
-
-
 def test_plan_gate_checklist_names_event_driven_rules(tmp_path: Path) -> None:
     _init_docs(tmp_path)
     result = check_engineering_plan(tmp_path, None, "plan.md")
     assert any("event-driven-work.md" in item for item in result["checklist"])
+
+
+@pytest.mark.parametrize("plan", [
+    "Add a UserManagerFactory and AbstractBaseService for future scale.",
+    "Add a Cloud Scheduler cron that runs every minute. Uses claude-opus-5-5 and a Firestore listener.",
+    "Fix the click listener on the realtime badge.",
+])
+def test_plan_gate_never_judges_plan_words(tmp_path: Path, plan: str) -> None:
+    # Words are the agent's to judge from the checklist; a script matching them only adds noise.
+    _init_docs(tmp_path)
+    result = check_engineering_plan(tmp_path, plan_text=plan, plan_label="plan.md")
+    assert result["ok"] is True
+    assert result["findings"] == []
+    assert any("move the bill" in item for item in result["checklist"])
+

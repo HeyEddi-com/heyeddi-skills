@@ -231,7 +231,8 @@ def install(claude_dir: Path) -> None:
     hooks = claude_dir / "hooks"
     hooks.mkdir(parents=True, exist_ok=True)
     here = Path(__file__).resolve().parent
-    for name in ("worktree_guard.py", "session_worktree.py", "finish_guard.py", "context_index.py"):
+    for name in ("worktree_guard.py", "session_worktree.py", "finish_guard.py", "context_index.py",
+                 "heyeddi_session_start.py"):
         shutil.copy2(here / name, hooks / name)
     settings = claude_dir / "settings.json"
     data = json.loads(settings.read_text(encoding="utf-8")) if settings.is_file() else {}
@@ -249,6 +250,9 @@ def install(claude_dir: Path) -> None:
     recall = f'python3 "{hooks / "context_index.py"}" --hook'
     if not any(h.get("command") == recall for e in starts for h in e.get("hooks", [])):
         starts.append({"hooks": [{"type": "command", "command": recall}]})
+    begin = f'python3 "{hooks / "heyeddi_session_start.py"}"'
+    if not any(h.get("command") == begin for e in starts for h in e.get("hooks", [])):
+        starts.append({"hooks": [{"type": "command", "command": begin, "timeout": 30}]})
     settings.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 

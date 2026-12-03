@@ -1,8 +1,8 @@
 ---
 name: backend-type-bridger
 description: Syncs a local FastAPI OpenAPI file to TypeScript types and reads Firestore schema hints. Use when writing Vue composables against FastAPI or Firebase backends.
-version: 1.0.4
-product-version: 3.15.1
+version: 1.1.0
+product-version: 3.18.1
 author: HeyEddi-com
 paths:
   - "**/composables/**"
@@ -11,6 +11,8 @@ paths:
 ---
 
 # Backend Type Bridger
+
+**Settings (on activation):** run `python3 .agents/skills/backend-type-bridger/scripts/_skill_settings.py --project-root .` and use the values it prints (`api_port`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 ## When to use
 

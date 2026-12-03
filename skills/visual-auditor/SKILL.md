@@ -1,12 +1,14 @@
 ---
 name: visual-auditor
 description: "ALWAYS use after design/implement for screenshot QA: capture, contrast, fix, document. Mandatory after handoff. Fast widths 375/768/1440; before flagship done use --preset done (375/430/768/1024/1440/1920). Auto-fix: never report-only unless user says audit-only. Edges must read on the plane."
-version: 3.3.7
-product-version: 3.15.1
+version: 3.4.1
+product-version: 3.18.1
 author: HeyEddi-com
 ---
 
 # Visual Auditor
+
+**Settings (on activation):** run `python3 .agents/skills/visual-auditor/scripts/_skill_settings.py --project-root .` and use the values it prints (`frontend`, `web_port`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 **See the UI. Compare to spec. Fix. Document. Re-verify.**
 

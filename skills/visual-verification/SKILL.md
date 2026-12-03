@@ -1,12 +1,14 @@
 ---
 name: visual-verification
 description: "Visual self-correction for Vue UI through the Playwright MCP. After a layout or dashboard change, screenshot the Vite dev server and fix overlap, wrap, padding, and unstyled type before done. Uses browser_navigate, browser_resize, and browser_take_screenshot. Not Puppeteer. Not a substitute for @visual-auditor's recorded review."
-version: 1.0.5
-product-version: 3.15.1
+version: 1.1.0
+product-version: 3.18.1
 author: HeyEddi-com
 ---
 
 # Visual Verification Loop
+
+**Settings (on activation):** run `python3 .agents/skills/visual-verification/scripts/_skill_settings.py --project-root .` and use the values it prints (`frontend`, `web_port`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 `@primevue/mcp` and `@quasar/mcp` understand component code. They do not render pixels. This skill uses the **Playwright MCP** (`@playwright/mcp`) so the agent can see the live Vite page and fix what it sees. If the MCP is not available, screenshot with the Playwright package instead (`npm install -D playwright && npx playwright install chromium`); a missing MCP is never a stop.
 

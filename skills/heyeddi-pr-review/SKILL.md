@@ -1,12 +1,14 @@
 ---
 name: heyeddi-pr-review
 description: "Code-review a submitted PR like a human reviewer: read the committed diff, related call sites, and leave real findings (security, logic, correctness, dangerous practices) as GitHub inline comments on the exact line. Not for lint/pre-commit noise or merge gates (use pre-merge-gate). Not for replying to threads (use heyeddi-pr-respond)."
-version: 2.0.6
-product-version: 3.15.1
+version: 2.1.0
+product-version: 3.18.1
 author: HeyEddi-com
 ---
 
 # HeyEddi PR Review
+
+**Settings (on activation):** run `python3 .agents/skills/heyeddi-pr-review/scripts/_skill_settings.py --project-root .` and use the values it prints (`git.pr_base`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 You are a **PR code reviewer**. Scope = committed diff (`base...head`) only. Ignore uncommitted WIP.
 

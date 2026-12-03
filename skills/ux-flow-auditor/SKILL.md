@@ -1,12 +1,14 @@
 ---
 name: ux-flow-auditor
 description: "Traces user task flows with Playwright: click depth, step success, friction: and writes reports to .heyeddi/docs/ux-flows/. Use when measuring ease of use, clicks to complete a task, or onboarding friction. Not for static visual critique (use heyeddi-design critique) or layout screenshots (use visual-auditor)."
-version: 1.0.3
-product-version: 3.15.1
+version: 1.1.0
+product-version: 3.18.1
 author: HeyEddi-com
 ---
 
 # UX Flow Auditor
+
+**Settings (on activation):** run `python3 .agents/skills/ux-flow-auditor/scripts/_skill_settings.py --project-root .` and use the values it prints (`frontend`, `web_port`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 Task-oriented UX: how many clicks to achieve a goal, where users get stuck. Web flows also follow `@heyeddi` `reference/browser-platform.md` (`legacy-scan` on the files in the flow, Chrome DevTools on localhost for motion and long tasks). Playwright remains the click trace.
 

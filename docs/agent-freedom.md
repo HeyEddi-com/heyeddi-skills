@@ -41,13 +41,14 @@ Written rules can be ignored. Claude Code hooks enforce the ones that matter mos
 python3 skills/heyeddi/scripts/worktree_guard.py --install
 ```
 
-This copies four scripts into `~/.claude/hooks/` and registers them in `~/.claude/settings.json`. Run it again after an update. The `SessionStart` hook arrived in hub v3.8.28.
+This copies five scripts into `~/.claude/hooks/` and registers them in `~/.claude/settings.json`. Run it again after an update. The `SessionStart` hook arrived in hub v3.8.28.
 
 | Hook | Event | Does |
 |------|-------|------|
 | `worktree_guard.py` | `PreToolUse` | Denies file edits and shell writes in a worktree another session owns, and edits to the marker. Asks you before any `--user-approved` call |
 | `finish_guard.py` | `Stop` | Blocks, once, a turn that ends waiting for a "go". A second stop goes through, so real questions reach you |
 | `context_index.py` | `SessionStart` | Adds the index of the project's decisions and gotchas ([context recall](../skills/heyeddi/reference/context-recall.md)). Reads only |
+| `heyeddi_session_start.py` | `SessionStart` | Runs `verify_setup --check` and adds the chat mode, setup state, where worktrees go (`git.worktree_root`), and the config files it read. Reads only |
 
 Limits:
 

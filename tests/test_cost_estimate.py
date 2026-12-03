@@ -1,4 +1,4 @@
-"""Cost gate: estimate_change_cost detectors, budget gate, validation inputs, plan smell."""
+"""Cost gate: estimate_change_cost detectors, budget gate, validation inputs."""
 from __future__ import annotations
 
 import json
@@ -14,7 +14,6 @@ ENG_SCRIPTS = ROOT / "skills" / "engineering-excellence" / "scripts"
 sys.path.insert(0, str(ENG_SCRIPTS))
 
 from _cost_rules import cron_runs_per_month  # noqa: E402
-from check_engineering_plan import check_engineering_plan  # noqa: E402
 from estimate_change_cost import estimate_change_cost, parse_diff  # noqa: E402
 
 
@@ -152,11 +151,44 @@ def test_monthly_limit_uses_current_spend(tmp_path: Path) -> None:
     assert any("monthly_limit" in b["message"] for b in result["budget_findings"])
 
 
-def test_missing_budget_warns_but_passes(tmp_path: Path) -> None:
-    result = estimate_change_cost(tmp_path, diff_text="")
-    assert result["ok"] is True
-    assert result["summary_warning"] is None
-    assert any("No budget.json" in b["message"] for b in result["budget_findings"])
+def test_missing_budget_warns_only_when_spend_moves(tmp_path: Path) -> None:
+    quiet = estimate_change_cost(tmp_path, diff_text="")
+    assert quiet["ok"] is True and quiet["cost_change"] is False
+    assert quiet["budget_findings"] == [] and quiet["report"] is None
+    assert not (tmp_path / ".heyeddi" / "docs").exists()
+
+    moved = estimate_change_cost(tmp_path, diff_text=_diff("deploy/service.yaml", added=["minScale: 1"]))
+    assert moved["cost_change"] is True
+    assert any("No budget.json" in b["message"] for b in moved["budget_findings"])
+
+
+def test_ordinary_change_is_silent(tmp_path: Path) -> None:
+    _init(tmp_path)
+    diff = _diff("web/src/Badge.vue", added=["el.addEventListener('click', onClick)", "// realtime badge"])
+    diff += _diff("app/prompts.py", added=['"""Works with claude-opus-5-5 or claude-haiku-5-5."""'])
+    diff += _diff("deploy/service.yaml", added=["cpu: 1"], removed=["cpu: 1"])
+    result = estimate_change_cost(tmp_path, diff_text=diff)
+    assert result["cost_change"] is False and result["findings"] == []
+
+
+def test_model_counts_when_code_calls_the_api(tmp_path: Path) -> None:
+    _init(tmp_path)
+    added = ["client.messages.create(", '    model="claude-haiku-5-5",']
+    assert _drivers(estimate_change_cost(tmp_path, diff_text=_diff("app/ai.py", added=added))) == ["llm"]
+
+
+@pytest.mark.parametrize("added,removed,word,sign", [
+    (["--cpu 4"], ["--cpu 1"], "CPU", 1),
+    (['cpu: "2000m"'], ['cpu: "1"'], "CPU", 1),
+    (["memory: 4Gi"], ["memory: 512Mi"], "memory", 1),
+    (['memory = "512Mi"'], ['memory = "2Gi"'], "memory", -1),
+])
+def test_cpu_and_memory_size_changes_are_priced(tmp_path: Path, added, removed, word, sign) -> None:
+    _init(tmp_path)
+    result = estimate_change_cost(tmp_path, diff_text=_diff("infra/run.tf", added=added, removed=removed))
+    [finding] = [f for f in result["findings"] if f["driver"] == "compute-size"]
+    assert finding["message"].startswith(word)
+    assert (finding["high"] > 0) == (sign > 0)
 
 
 def test_terraform_plan_replaces_diff_guess(tmp_path: Path) -> None:
@@ -208,16 +240,33 @@ def test_cli_check_reads_git_diff(tmp_path: Path) -> None:
     assert payload["findings"][0]["file"] == "infra/db.tf"
 
 
-def test_plan_gate_warns_on_cost_driver_without_estimate(tmp_path: Path) -> None:
-    _init(tmp_path)
-    bare = check_engineering_plan(tmp_path, "Add Cloud SQL and set min instances to 1.", "plan.md")
-    assert bare["ok"] is True
-    assert any(f["principle"] == "Budget" for f in bare["findings"])
-    costed = check_engineering_plan(
-        tmp_path, "Add Cloud SQL (~$10/month, budget ok; rejected AlloyDB).", "plan.md"
-    )
-    assert not any(f["principle"] == "Budget" for f in costed["findings"])
 
+def test_diff_base_follows_stack_pr_base(tmp_path: Path) -> None:
+    """A branch cut from dev is diffed against dev, not main: main's history is not this change."""
+    if shutil.which("git") is None:
+        pytest.skip("git not installed")
+    _init(tmp_path, {"change_error_monthly": 50})
+    (tmp_path / ".heyeddi" / "stack.json").write_text(json.dumps({"git": {"pr_base": "dev"}}))
+
+    def git(*args: str) -> None:
+        subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
+
+    ident = ["-c", "user.email=t@example.com", "-c", "user.name=t"]
+    git("init", "-q", "-b", "main")
+    git(*ident, "commit", "-q", "--allow-empty", "-m", "init")
+    git("checkout", "-q", "-b", "dev")
+    (tmp_path / "infra").mkdir()
+    (tmp_path / "infra" / "db.tf").write_text('resource "google_sql_database_instance" "db" {\n}\n')
+    git("add", "infra")
+    git(*ident, "commit", "-q", "-m", "db already on dev")
+    git("checkout", "-q", "-b", "feat")
+    proc = subprocess.run(
+        [sys.executable, str(ENG_SCRIPTS / "estimate_change_cost.py"), "--project-root", str(tmp_path)],
+        cwd=str(ENG_SCRIPTS), capture_output=True, text=True,
+    )
+    payload = json.loads(proc.stdout)
+    assert payload["base"] == "dev"
+    assert payload["cost_change"] is False
 
 PRE_MERGE = ROOT / "skills" / "pre-merge-gate" / "scripts" / "pre_merge_gate.py"
 QUIET = ["--skip-backend", "--skip-duplicate-ui", "--skip-prose-audit", "--skip-visual-audit",
@@ -363,3 +412,10 @@ def test_commented_out_cost_is_ignored(tmp_path: Path) -> None:
     diff = _diff("src/views/Old.vue", added=["// onSnapshot(collection(db, 'posts'), cb)", "# min_instances = 5"])
     diff += _diff("infra/old.tf", added=['# resource "google_container_cluster" "c" {'])
     assert estimate_change_cost(tmp_path, diff_text=diff)["findings"] == []
+
+
+def test_api_call_in_the_file_does_not_count_models_on_other_lines(tmp_path: Path) -> None:
+    _init(tmp_path)
+    added = ['TRIED = ["claude-opus-5-5"]', "client.messages.create(", '    model="claude-haiku-5-5",']
+    result = estimate_change_cost(tmp_path, diff_text=_diff("app/ai.py", added=added))
+    assert [f["message"].split(":")[0] for f in result["findings"]] == ["calls claude-haiku-5-5"]

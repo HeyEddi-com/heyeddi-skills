@@ -102,3 +102,33 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** Document follow-ups in next audit.
 
+### 2026-12-01: No setting named where worktrees go
+
+**Type:** gotcha
+
+**Context:** Rules said to use a worktree and claim it, but no rule, stack.json key, or hook named the folder. The only hint was ~/.heyeddi/active-workspace.json, which records an app's active task. An agent put a worktree next to the repo and claim accepted it.
+
+**What bites:** With no named place, an agent falls back to git's habit of `../<repo>-<topic>`, and nothing stops it.
+
+**Consequences:** Fixed with `git.worktree_root` (stack.json, then ~/.heyeddi/preferences.json, then ~/Documents/HeyEddi/worktrees), layout `<root>/<repo>/<topic>`. `session_worktree.py path` prints it, `claim` refuses a new worktree elsewhere, and the session-start hook prints it with the config file paths. Worktrees that already have a marker keep working where they are.
+
+### 2026-12-01: Gates never match words in plans
+
+**Type:** decision
+
+**Context:** The plan gate flagged plans containing words like listener, realtime, Firestore, cron, LLM, or claude-, so agents raised cost reviews on changes that moved no spend. The cost estimate also warned about budget.json and billing alerts on every run.
+
+**Decision:** check_engineering_plan.py no longer reads plan text; the agent answers its checklist. estimate_change_cost.py measures values in the diff, returns cost_change false with no warnings or report when no detector fires, counts a model name only where code sets the model or calls an API, and now prices CPU and memory size changes.
+
+**Consequences:** A plan that adds cost but whose diff shows nothing (e.g. a console change) relies on the agent stating it. Scripts keep only measurable checks.
+
+### 2026-12-02: Each skill checks its own settings from one key registry
+
+**Type:** decision
+
+**Context:** Skills read stack.json keys each in their own way. Setup rejected keys that scripts read (read_costly, targets). A worktree without stack.json gave different answers per script. Agents guessed values nobody printed.
+
+**Decision:** templates/skill/scripts/_skill_settings.py holds every key once (type, allowed values, default, person or project). Each skill lists its keys in manifest.json settings and runs its copy on activation: value plus source, exit 1 only on an invalid value, never writes. heyeddi-setup validates through the same registry on every write path.
+
+**Consequences:** Copies must match the template byte for byte (test). New keys go in KEYS first; a manifest naming an unregistered key fails the tests.
+

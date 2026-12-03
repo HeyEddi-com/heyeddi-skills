@@ -1,8 +1,8 @@
 ---
 name: heyeddi-intake
 description: "Translates vague user prompts into HeyEddi product docs (personas, route intent, voice), route-specific handoff artifacts (wireframes, user mockups, or briefs), and skill-routing under .heyeddi/. Use first on new projects before @heyeddi-design, @heyeddi-handoff, or @flutter-engineering. Never hand-write product.md: use write_product."
-version: 1.3.6
-product-version: 3.15.1
+version: 1.4.0
+product-version: 3.18.1
 author: HeyEddi-com
 paths:
   - ".heyeddi/**"
@@ -10,6 +10,8 @@ paths:
 ---
 
 # HeyEddi Intake
+
+**Settings (on activation):** run `python3 .agents/skills/heyeddi-intake/scripts/_skill_settings.py --project-root .` and use the values it prints (`frontend`, `design.penpot`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 **Upstream intake agent**: turns vague user language into `.heyeddi/product.md`, handoff artifacts, and skill routing for downstream HeyEddi skills.
 

@@ -98,4 +98,6 @@ Pick these unless the plan says why not:
 
 ## Plan gate
 
-`check_engineering_plan.py` warns when a plan names a cost driver (min instances, GKE, Cloud SQL, Redis, NAT, cron, polling, Firestore listeners, LLM, GPU, larger runners) and gives no cost line. Add the $/month and the cheaper option you rejected.
+No script reads plan text: matching words like `listener` or `Firestore` flagged plans that changed no spend. The agent decides from the checklist whether the change moves the bill (more CPU, memory, or instances, scale to zero off, a new managed service, model calls, far more reads or writes, schedules, polling, bigger runners). When it does, the plan states the $/month and the cheaper option it rejected. When it does not, the plan says nothing about cost.
+
+`estimate_change_cost.py` returns `cost_change: false`, no budget warnings, and no report file when no detector fires. A model name counts only where code sets the model or calls a model API.
