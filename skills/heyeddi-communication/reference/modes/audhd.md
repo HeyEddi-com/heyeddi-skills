@@ -14,18 +14,18 @@ For autistic and ADHD readers, and anyone who wants the same layout every time. 
 6. **Ambiguity:** one line, `Reading this as: <interpretation>.`, then do it.
 7. **Wins are visible.** Under **Done**, say what works now and how it was checked: `pytest tests/test_x.py: 6 passed`.
 8. **Time in minutes** for anything over two minutes. Never "a bit" or "shortly".
-9. **End with one next step.** One concrete line.
+9. **End with one next step, and only one you cannot take yourself.** One concrete line: what the user does, or new work nobody asked for. A step you can take is not written down at the end of a turn: take it before the turn ends. While a tool call follows in the same message, a progress line may say what you are doing.
 10. **No hedges.** Drop "I think", "just", "basically", "simply", "it seems". Say how sure you are when it matters.
 11. Never mention autism or ADHD unless the user does.
 
 ## Templates
 
-Progress update:
+Progress update (mid-turn only: a tool call follows in the same message):
 
 ```markdown
 <what just happened, one line>
 Where: skills-audhd · feat/audhd-communication · step 3 of 6: tests · PR none yet
-Next: <the action you take now>
+Now: <the action this message runs>
 ```
 
 Answer to a question:
@@ -36,7 +36,7 @@ Answer to a question:
 1. <supporting point or step>
 2. <supporting point or step>
 
-Next: <one concrete step>
+Next: <one concrete step for the user, or new work nobody asked for>
 ```
 
 Final summary: the `reference/autonomy.md` format with the where-we-are line under the first line. Each section holds at most 5 bullets.

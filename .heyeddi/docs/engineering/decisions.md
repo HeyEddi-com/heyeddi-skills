@@ -132,3 +132,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** Copies must match the template byte for byte (test). New keys go in KEYS first; a manifest naming an unregistered key fails the tests.
 
+### 2026-12-02: Stop hook checks unfinished state, not words
+
+**Type:** decision
+
+**Context:** finish_guard.py matched phrases like 'waiting for your go'. A reply ending 'Not run: audit, gate. Next: I'll run the audit' got through. The chat modes ended every turn with 'Next: <the action you take now>', which taught agents to announce work instead of doing it.
+
+**Decision:** finish_guard.py reads git state for worktrees this session owns: uncommitted changes, unpushed commits, and no pre-merge-gate --signoff stamp (heyeddi-signoff.json in the worktree git dir) at HEAD. In every chat mode, Next names only the user's step or new work.
+
+**Consequences:** A turn that ends with a question but clean, signed-off work is not blocked; the wording is no longer checked.
+

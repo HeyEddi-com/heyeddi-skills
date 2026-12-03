@@ -46,7 +46,7 @@ This copies five scripts into `~/.claude/hooks/` and registers them in `~/.claud
 | Hook | Event | Does |
 |------|-------|------|
 | `worktree_guard.py` | `PreToolUse` | Denies file edits and shell writes in a worktree another session owns, and edits to the marker. Asks you before any `--user-approved` call |
-| `finish_guard.py` | `Stop` | Blocks, once, a turn that ends waiting for a "go". A second stop goes through, so real questions reach you |
+| `finish_guard.py` | `Stop` | Blocks, once, a turn that ends while a worktree this session owns has uncommitted changes, unpushed commits, or no passing `pre-merge-gate --signoff` at HEAD. It reads git state and the gate's stamp, never the wording. A second stop goes through, so real questions reach you |
 | `context_index.py` | `SessionStart` | Adds the index of the project's decisions and gotchas ([context recall](../skills/heyeddi/reference/context-recall.md)). Reads only |
 | `heyeddi_session_start.py` | `SessionStart` | Runs `verify_setup --check` and adds the chat mode, setup state, where worktrees go (`git.worktree_root`), and the config files it read. Reads only |
 
@@ -55,7 +55,7 @@ Limits:
 - A path that a script builds while it runs is invisible to `worktree_guard.py`.
 - A checkout with no session marker is not protected.
 - The hooks are Claude Code only. Cursor and other hosts get the written rules.
-- `finish_guard.py` matches English phrases, so a new wording can get past it.
+- `finish_guard.py` checks only worktrees whose session marker names this session as owner.
 
 To remove them, delete their three entries from `~/.claude/settings.json`.
 

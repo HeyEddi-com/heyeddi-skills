@@ -778,6 +778,27 @@ def build_report(
     return "\n".join(lines), payload, code
 
 
+SIGNOFF_STAMP = "heyeddi-signoff.json"
+
+
+def write_signoff_stamp(root: Path) -> None:
+    """Record the HEAD a passing sign-off ran on, next to the session marker (git never tracks it).
+
+    The heyeddi Stop hook (finish_guard.py) reads it: no stamp at HEAD means the work is not finished.
+    """
+    try:
+        head = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=10)
+        git_dir = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--absolute-git-dir"], capture_output=True, text=True, timeout=10
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return
+    if head.returncode or git_dir.returncode:
+        return
+    stamp = {"head": head.stdout.strip(), "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    (Path(git_dir.stdout.strip()) / SIGNOFF_STAMP).write_text(json.dumps(stamp) + "\n", encoding="utf-8")
+
+
 def run_cost_estimate(root: Path, approved: str | None) -> str:
     """Run the cost check. An approval already recorded in decisions.md is not appended again."""
     cost_args = ["--check"]
@@ -972,6 +993,8 @@ def main() -> None:
         emit(md + "\n\n```json\n" + json.dumps(payload, indent=2) + "\n```")
     else:
         emit(md)
+    if signoff and code == 0:
+        write_signoff_stamp(root)
     if code:
         sys.exit(code)
 
