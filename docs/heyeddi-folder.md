@@ -17,7 +17,7 @@ We publish **free, open [Cursor Agent Skills](https://github.com/HeyEddi-com/hey
 ```
 .heyeddi/
 ├── README.md          # HeyEddi intro (agents + humans workspace), free skills, folder guide
-├── stack.json         # stack + prefs (frontend/backends/ports + git/tools/agent/setup) - @heyeddi-setup
+├── stack.json         # stack + prefs (frontend/backends/ports + git/agent/design/backlog/setup) - @heyeddi-setup
 ├── product.md         # Users, routes, acceptance criteria
 ├── skills-index.json  # Cached skill catalog (@heyeddi)
 ├── skills-index.md    # Human-readable catalog table
@@ -42,7 +42,7 @@ We publish **free, open [Cursor Agent Skills](https://github.com/HeyEddi-com/hey
 
 ## Conventions
 
-1. **`@heyeddi-setup`** ensures `.heyeddi/stack.json` has stack **and** working prefs (git, tools, agent). Re-run to update. Other agents read this file before commit/push/CI.
+1. **`@heyeddi-setup`** ensures `.heyeddi/stack.json` has stack **and** working prefs (git, agent, design, backlog, docs). Re-run to update. Other agents read this file before commit/push/CI.
 2. **`scaffold_stack`** (via `@project-engineering` for Vue or `@flutter-engineering` for Flutter) creates `.heyeddi/` if missing, including `README.md`.
 3. **`@heyeddi-intake`** (greenfield) writes `product.md`, optional mockups/briefs, and `docs/intake/skill-routing.json` before other skills.
 4. **`@heyeddi-product`** reviews intake, writes feature specs (stories + AC), delegates UX/design/engineering research, and synthesizes review plans under `docs/product/`.

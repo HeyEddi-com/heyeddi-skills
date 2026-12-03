@@ -1,12 +1,14 @@
 ---
 name: heyeddi-ci-guide
 description: Reference for HeyEddi CI commands, authorize-merge auth, feedback via debate + support@, and Spot runners (GHA overflow + sealed pipeline). Use when asking how to work with HeyEddi CI.
-version: 1.1.4
-product-version: 3.17.0
+version: 1.2.0
+product-version: 3.18.0
 author: HeyEddi-com
 ---
 
 # HeyEddi CI Guide
+
+**Settings (on activation):** run `python3 .agents/skills/heyeddi-ci-guide/scripts/_skill_settings.py --project-root .` and use the values it prints (`git.environments.production`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 Short reference for agents and humans working with **HeyEddi CI**. Depth lives in `reference/commands.md`.
 

@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from _skill_cli import emit, fail, resolve_project_root
+from _skill_settings import find_stack
 from _stack_schema import (
     get_path,
     load_personal_prefs,
@@ -20,7 +21,8 @@ from _stack_schema import (
 
 
 def stack_path(root: Path) -> Path:
-    return root / ".heyeddi" / "stack.json"
+    """The stack.json in use: nearest walking up, else the main checkout's; a new one goes at the root."""
+    return find_stack(root) or root / ".heyeddi" / "stack.json"
 
 
 def load_stack(root: Path) -> dict[str, Any]:

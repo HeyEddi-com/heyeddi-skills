@@ -1,6 +1,7 @@
 {
   "skill": "visual-auditor",
-  "version": "3.3.6",
+  "version": "3.4.0",
+  "settings": ["frontend", "web_port"],
   "tools": [
     {
       "name": "load_visual_context",

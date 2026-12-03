@@ -19,6 +19,7 @@ from pathlib import Path
 from _cost_rules import detect
 from _heyeddi_paths import engineering_docs_dir, skill_docs_dir
 from _skill_cli import emit, fail, resolve_project_root
+from _skill_settings import resolve as settings_resolve
 
 RATES_FILE = Path(__file__).resolve().parents[1] / "reference" / "cost-rates.json"
 BASE_CANDIDATES = ("origin/main", "main", "origin/master", "master")
@@ -84,11 +85,20 @@ def _git(root: Path, *args: str) -> str | None:
     return proc.stdout if proc.returncode == 0 else None
 
 
+def pr_base_refs(root: Path) -> tuple[str, ...]:
+    """origin/<git.pr_base> and <git.pr_base> from stack.json, so a dev-based PR is not diffed against main."""
+    found = settings_resolve(root, ["git.pr_base"])["settings"].get("git.pr_base", {})
+    if found.get("source") != "project":
+        return ()
+    name = str(found["value"])
+    return (f"origin/{name}", name)
+
+
 def git_diff(root: Path, base: str | None) -> tuple[str, str | None]:
     """Diff of the working tree against the merge base, plus untracked files as added."""
     if _git(root, "rev-parse", "--is-inside-work-tree") is None:
         return "", None
-    candidates = (base,) if base else BASE_CANDIDATES
+    candidates = (base,) if base else (*pr_base_refs(root), *BASE_CANDIDATES)
     ref = next((c for c in candidates if _git(root, "rev-parse", "--verify", "--quiet", c)), None)
     if ref is None:
         return "", None
@@ -360,7 +370,7 @@ def _read_json(path: str | None) -> dict | None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Estimate the monthly run cost of a change")
     parser.add_argument("--project-root", default=None)
-    parser.add_argument("--base", default=None, help="Git ref to diff against (default origin/main, main)")
+    parser.add_argument("--base", default=None, help="Git ref to diff against (default origin/<git.pr_base> from stack.json, then origin/main, main)")
     parser.add_argument("--diff-file", default=None, help="Unified diff to read instead of git")
     parser.add_argument("--terraform-plan-json", default=None, help="Output of terraform show -json plan.out")
     parser.add_argument("--infracost-json", default=None, help="Output of infracost diff --format json")

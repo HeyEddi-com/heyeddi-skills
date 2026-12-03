@@ -1,12 +1,14 @@
 ---
 name: heyeddi-product
 description: "Product leadership: user stories, acceptance criteria, backlog, end-to-end reviews. Verifies the product works and is useful; delegates UX flow, design critique, visual contrast, and engineering audits; synthesizes plans and change recommendations. Use after @heyeddi-intake, before ship, or when the user asks for PM review, user stories, acceptance criteria, or \"is this feature good enough?\""
-version: 1.0.5
-product-version: 3.17.0
+version: 1.1.0
+product-version: 3.18.0
 author: HeyEddi-com
 ---
 
 # HeyEddi Product
+
+**Settings (on activation):** run `python3 .agents/skills/heyeddi-product/scripts/_skill_settings.py --project-root .` and use the values it prints (`backlog.provider`, `backlog.mcp.server`, `backlog.mcp.project`, `docs.provider`, `docs.keep`, `docs.location`, `docs.mcp.server`, `docs.mcp.space`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 **Product leadership for HeyEddi apps**: user stories, acceptance criteria, backlog, and end-to-end reviews. Answers why & what, plus **does it work, is it useful, would something else be better?**
 

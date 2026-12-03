@@ -1,8 +1,8 @@
 ---
 name: flutter-engineering
 description: "Ensures HeyEddi Flutter projects have the right engineering stack: Flutter (Riverpod, go_router, Material 3), FastAPI backend, or Firebase tooling. Audits gaps, scaffolds as needed, runs flutter test/analyze, documents local dev servers. Use when frontend is Flutter or before design/feature work on a HeyEddi mobile/web app."
-version: 1.0.4
-product-version: 3.17.0
+version: 1.1.0
+product-version: 3.18.0
 author: HeyEddi-com
 paths:
   - "pubspec.yaml"
@@ -15,6 +15,8 @@ paths:
 ---
 
 # Flutter Engineering
+
+**Settings (on activation):** run `python3 .agents/skills/flutter-engineering/scripts/_skill_settings.py --project-root .` and use the values it prints (`frontend`, `backends`, `api_port`, `web_port`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 Baseline **Flutter engineering** for HeyEddi apps. Detects which stacks apply and adds the correct tooling: Vue projects should use `@project-engineering` instead.
 

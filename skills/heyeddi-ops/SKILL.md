@@ -1,12 +1,14 @@
 ---
 name: heyeddi-ops
 description: "Operating documents for a system: threat model with accepted risks, runbook (setup, verify, failure, rotation, rollback, teardown) and blameless incident lessons under .heyeddi/docs/ops/. Use for infrastructure changes, a new hosted service, a leaked secret, a production failure, or a teardown. Not for code audits (engineering-excellence) or merge checks (pre-merge-gate)."
-version: 1.0.1
-product-version: 3.17.0
+version: 1.1.0
+product-version: 3.18.0
 author: HeyEddi-com
 ---
 
 # HeyEddi Ops
+
+**Settings (on activation):** run `python3 .agents/skills/heyeddi-ops/scripts/_skill_settings.py --project-root .` and use the values it prints (`targets`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 Write down how a system is protected, run, recovered and removed, before someone needs it.
 

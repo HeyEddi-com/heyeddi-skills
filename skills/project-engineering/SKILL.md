@@ -1,8 +1,8 @@
 ---
 name: project-engineering
 description: "Ensures HeyEddi projects have the right engineering stack: Vue (Vite/Vitest), FastAPI backend, or Firebase tooling. Audits gaps, scaffolds as needed, installs deps, runs tests, documents local dev servers. Use when the repo is thin or before design/feature work on any HeyEddi app."
-version: 1.1.5
-product-version: 3.17.0
+version: 1.2.0
+product-version: 3.18.0
 author: HeyEddi-com
 paths:
   - "package.json"
@@ -15,6 +15,8 @@ paths:
 ---
 
 # Project Engineering
+
+**Settings (on activation):** run `python3 .agents/skills/project-engineering/scripts/_skill_settings.py --project-root .` and use the values it prints (`frontend`, `backends`, `api_port`, `web_port`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 Baseline **code engineering** for HeyEddi **Vue** apps. For **Flutter** frontends use `@flutter-engineering` instead. Detects which stacks apply and adds the **correct tooling**: not one-size-fits-all.
 
