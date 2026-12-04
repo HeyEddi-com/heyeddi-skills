@@ -318,21 +318,23 @@ def run_pr_checks(
     st = status_from_output(checks)
     if st == "PASS" and re.search(r"\b(fail|pending|cancel)\b", checks, re.I):
         st = "FAIL"
-    watch = f"`gh pr checks {pr} --watch`"
+    # pr_checks_wait.py exits on the first failure and waits for checks to register after a push.
+    wait_cmd = f"python3 {Path(__file__).resolve().with_name('pr_checks_wait.py')} --pr {pr}"
+    watch = f"`{wait_cmd}` in the background"
     if checks.strip() in {"", "(success, no output)"}:
         # No checks configured — soft pass with note
         rows.append(("pr-checks", "PASS", "no PR checks reported"))
     elif "no checks reported" in checks:
         if has_ci_config(root):
-            note = f"CI is configured but no checks reported; run {watch} once they register, then rerun"
+            note = f"CI is configured but no checks reported; run {watch} (it waits for them to register), then rerun"
             rows.append(("pr-checks", "FAIL", note))
         else:
             rows.append(("pr-checks", "PASS", "no checks reported and the repo configures no CI"))
     elif st == "FAIL" and (checks.startswith("[exit 8]") or re.search(r"\bpending\b", checks)):
-        rows.append(("pr-checks", st, f"checks pending: run {watch}, then rerun the gate. {checks}"[:200]))
+        rows.append(("pr-checks", st, f"checks pending: run {watch}, then rerun the gate. {checks}"[:320]))
     elif st == "PASS" and re.search(r"(?m)^HeyEddi Reviewer\tskipping\b", checks):
         # Seen when the automatic review cap is used up: the newest commit was never read.
-        note = f"HeyEddi Reviewer skipped the latest commit: comment `/heyeddi review` on PR {pr}, then {watch}"
+        note = f"HeyEddi Reviewer skipped the latest commit: comment `/heyeddi review` on PR {pr}, then run `{wait_cmd} --include-reviewer` in the background"
         rows.append(("pr-checks", "FAIL", note))
     else:
         rows.append(("pr-checks", st, checks[:200]))

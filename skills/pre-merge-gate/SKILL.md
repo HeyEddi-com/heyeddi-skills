@@ -1,8 +1,8 @@
 ---
 name: pre-merge-gate
 description: "Ship gate after review→respond: setup, stack tests/build/analyze, engineering + prose, optional UI contrast, and with --signoff/--pr also git-clean, CI checks, and unresolved review threads. Any FAIL exits 1. Use before claiming merge-ready or merging to main."
-version: 2.4.0
-product-version: 3.19.0
+version: 2.5.0
+product-version: 3.20.0
 author: HeyEddi-com
 ---
 
@@ -96,7 +96,18 @@ An unresolved thread passes only when its last reply is the PR author's and star
 
 ### Pending checks
 
-Run `gh pr checks <N> --watch` in the background until they finish, then rerun the gate.
+Run `python3 scripts/pr_checks_wait.py --pr <N>` (this skill's folder) in the background, then rerun the gate. Never use `gh pr checks --watch`: it waits for every check, so a queued HeyEddi Reviewer hides a failed job for half an hour, and right after a push it prints "no checks reported" and exits 0. Never pipe a watcher through `tail` or `grep`; its last line is the result.
+
+| Exit | Last line | Meaning |
+|------|-----------|---------|
+| 0 | `PASSED` | every check on the PR head passed (zero checks pass only when the repo has no workflows) |
+| 1 | `FAILED` | first failed, cancelled, or timed-out check, printed the moment it happens with its URL and `gh run view <id> --log-failed` |
+| 2 | `ERROR` | `gh` failed or the PR could not be resolved |
+| 3 | `TIMEOUT` | checks still running after `--timeout-min` (default 30) |
+| 4 | `NO_CHECKS` | no check appeared for the PR head within 5 minutes: push, or check that the workflows run for this branch |
+| 5 | `REVIEWER_TIMEOUT` | with `--include-reviewer`: every other check passed and HeyEddi Reviewer is still pending after `--reviewer-timeout-min` (default 20) |
+
+HeyEddi Reviewer is not waited for unless you pass `--include-reviewer`. The script waits while your local branch is ahead of the PR head, so it never reports on the previous commit. Flags: `--pr` (default: the current branch's PR), `--repo owner/name`, `--timeout-min`, `--reviewer-timeout-min`, `--include-reviewer`.
 
 ### Backend runner
 

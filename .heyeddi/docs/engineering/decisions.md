@@ -142,3 +142,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** A turn that ends with a question but clean, signed-off work is not blocked; the wording is no longer checked.
 
+### 2026-12-04: gh pr checks --watch hides early CI failures
+
+**Type:** gotcha
+
+**Context:** On heyeddi-api-gateway PR 146 and heyeddi-infra PR 29 the tests job failed while HeyEddi Reviewer stayed queued for 30+ minutes. gh pr checks --watch returns only when every check finishes, so the failure was never reported. Run right after git push it prints no checks reported and exits 0. Agents also piped it through tail, hiding the output.
+
+**What bites:** pre-merge-gate/scripts/pr_checks_wait.py polls the check runs and commit statuses of the PR head SHA. It exits 1 on the first failed, cancelled, or timed-out check, waits up to 5 minutes for checks to register (and while the local branch is ahead of the PR head), and ignores HeyEddi Reviewer unless --include-reviewer is passed, with its own timeout. pre-merge-gate, heyeddi-pr-respond and heyeddi-ci-fails point at it.
+
+**Consequences:** Zero checks pass only when the repo has no active workflows. Exit codes: 0 passed, 1 failed, 2 gh error, 3 timeout, 4 no checks, 5 reviewer still pending. The script is not a manifest tool: it blocks for up to 30 minutes, which does not fit the smoke run.
+

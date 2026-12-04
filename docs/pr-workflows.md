@@ -56,7 +56,7 @@ Covers human reviewers, HeyEddi CI root summaries, inline threads, and discussio
 2. Tracking in chat (every inventory item)
 3. Fix vs decline each item; commit + push before Fixed replies. Valid but out of scope: its own branch and PR
 4. `post_thread_replies --replies-text` + `verify_response --use-inventory --live`. Fixed replies resolve their thread; every other reply starts with `**Declined:** <reason>`
-5. `gh pr checks <N> --watch`; read failures with `gh run view <run-id> --log-failed`, fix, push, watch again
+5. `python3 <pre-merge-gate>/scripts/pr_checks_wait.py --pr <N>` in the background (exits 1 on the first failed check; never `gh pr checks --watch`, never piped through `tail`); read failures with `gh run view <run-id> --log-failed`, fix, push, wait again
 6. Below production, merge once `@pre-merge-gate --signoff` exits 0. A production merge takes **authorize merge** in the current turn
 
 ### Example prompt

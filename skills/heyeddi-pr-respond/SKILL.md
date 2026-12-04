@@ -1,8 +1,8 @@
 ---
 name: heyeddi-pr-respond
 description: "Respond to all PR review feedback: human reviewers, @heyeddi-pr-review inline findings, HeyEddi CI. Same GitHub user who left the review is fine. Auto-fix, commit+push, in-thread replies, CI check first. Not the reviewer skill (use heyeddi-pr-review) and not the merge gate (use pre-merge-gate)."
-version: 2.5.0
-product-version: 3.19.0
+version: 2.5.1
+product-version: 3.20.0
 author: HeyEddi-com
 ---
 
@@ -134,8 +134,8 @@ post_thread_replies --pr <N> --replies-text '...'   → also resolves threads wh
 → on any resolve_errors entry: resolve that thread (MCP resolve_review_thread)
 verify_response --pr <N> --replies-text '...' --use-inventory --live --check
 → optional one Summary after verify
-gh pr checks <N> --watch                  → run in the background until every check finishes
-gh run view <run-id> --log-failed         → read each failure; fix, commit, push, watch again
+pr_checks_wait.py --pr <N>                → (.agents/skills/pre-merge-gate/scripts/) in the background; exits 1 on the first failed check
+gh run view <run-id> --log-failed         → read each failure; fix, commit, push, wait again
 gh run rerun <run-id> --failed            → flaky or infrastructure failure with no code cause (once, then treat it as real)
 pre_merge_gate.py --signoff --project-root .  → (.agents/skills/pre-merge-gate/scripts/) fix every FAIL and rerun
 assert_no_merge --check --base <baseRefName> --planned-command "gh pr merge <N>" --project-root .
@@ -143,6 +143,8 @@ gh pr merge <N> --merge                   → base below production: run it. Pro
 ```
 
 Merge into dev / test / staging yourself once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's **authorize merge** in the current turn; never run it earlier.
+
+Wait for CI with `pr_checks_wait.py`, never `gh pr checks --watch` (it waits for every check, so a queued HeyEddi Reviewer hides a failed job, and it exits 0 with "no checks reported" right after a push). Never pipe a watcher through `tail` or `grep`: its last line is the result.
 
 ## HeyEddi CI false positives
 

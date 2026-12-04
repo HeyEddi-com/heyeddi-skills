@@ -11,6 +11,8 @@ from typing import Any
 from _skill_cli import degraded, emit, gh_status, resolve_project_root, run_command
 from _ci_temp import ci_temp_dir
 
+# Sibling skill's watcher: exits on the first failed check (unlike `gh pr checks --watch`).
+WAIT_SCRIPT = Path(__file__).resolve().parents[2] / "pre-merge-gate" / "scripts" / "pr_checks_wait.py"
 FAILED_STATES = {"FAILURE", "FAILED", "ERROR", "CANCELLED", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE"}
 
 
@@ -142,7 +144,7 @@ def main() -> None:
                 "pending_count": len(pending),
                 "pending": pending,
                 "green": not failing and not pending,
-                "next": f"gh pr checks {args.pr} --watch" if pending else None,
+                "next": f"python3 {WAIT_SCRIPT} --pr {args.pr}" if pending else None,
                 "head_sha": head,
             },
             indent=2,
