@@ -1,8 +1,8 @@
 ---
 name: heyeddi-ci-fails
 description: "Diagnose and fix failing GitHub Checks on PR work by default: fetch evidence, write ephemeral ci-fails report, apply fixes, verify locally. Run automatically: do not wait for user to ask. Never merge without authorize merge. Companion to /heyeddi fails."
-version: 1.2.0
-product-version: 3.19.0
+version: 1.2.1
+product-version: 3.19.1
 author: HeyEddi-com
 ---
 
@@ -41,8 +41,8 @@ write_ci_fails_report --pr <N> --force
 apply fixes when diagnosis identifies actionable failures (default: do not ask)
 discover_and_verify [--run]
 → commit + push to PR branch when fixes applied
-gh pr checks <N> --watch                  → run in the background until every check finishes
-gh run view <run-id> --log-failed         → read each failure; fix, commit, push, watch again
+watch_checks --pr <N>                 → background; its JSON is the result: green, failed (names, links, log tail), pending, none, moved
+gh run view <run-id> --log-failed         → more of a failure than the log tail; fix, commit, push, watch again
 gh run rerun <run-id> --failed            → flaky or infrastructure failure with no code cause (once, then treat it as real)
 → @heyeddi-pr-respond when the PR has review feedback; then ship:
 pre_merge_gate.py --signoff --project-root .  → (.agents/skills/pre-merge-gate/scripts/) fix every FAIL and rerun
@@ -64,6 +64,7 @@ Also tell the user they can comment `/heyeddi fails` on the PR for hosted App an
 | Tool | Purpose |
 |------|---------|
 | `fetch_failing_checks` | Read-only failing Checks rollup |
+| `watch_checks` | Wait for a PR's checks (15 minutes at most) and return green, failed with log tail, pending, none, or moved |
 | `write_ci_fails_report` | Write `pr-<N>-ci-fails.md` |
 | `discover_and_verify` | Evidenced verify after fixes |
 | `assert_no_merge` | Check right before a merge: production needs authorize merge |

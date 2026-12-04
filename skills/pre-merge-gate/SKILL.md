@@ -1,8 +1,8 @@
 ---
 name: pre-merge-gate
 description: "Ship gate after review→respond: setup, stack tests/build/analyze, engineering + prose, optional UI contrast, and with --signoff/--pr also git-clean, CI checks, and unresolved review threads. Any FAIL exits 1. Use before claiming merge-ready or merging to main."
-version: 2.4.0
-product-version: 3.19.0
+version: 2.4.1
+product-version: 3.19.1
 author: HeyEddi-com
 ---
 
@@ -49,7 +49,7 @@ The script **exits 1** if any check is `FAIL`. Do not treat a markdown `BLOCKED`
 
 2. Local-only smoke (no PR/CI/thread checks): omit `--signoff` / `--pr`.
 3. Read the report: each check is PASS/FAIL/SKIP. Optional `--json` appends a machine payload.
-4. Fix FAILs and re-run until exit 0.
+4. Fix FAILs and re-run until exit 0. Stop after 3 tries on the same FAIL and report it under **Needs you** (`@heyeddi` `reference/bounded-waits.md`).
 
 **Eval / harness:** use `--skip-visual-audit` when Playwright is unavailable in the agent turn.
 
@@ -96,7 +96,7 @@ An unresolved thread passes only when its last reply is the PR author's and star
 
 ### Pending checks
 
-Run `gh pr checks <N> --watch` in the background until they finish, then rerun the gate.
+Run `@heyeddi-ci-fails` `watch_checks --pr <N>` in the background and read its JSON result, then rerun the gate. A `pending` or `none` outcome goes under **Needs you** with the check names. Rules: `@heyeddi` `reference/bounded-waits.md`.
 
 ### Backend runner
 

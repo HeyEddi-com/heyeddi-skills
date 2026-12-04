@@ -64,7 +64,7 @@ def test_stale_text_is_gone(rel: str, gone: str) -> None:
 @pytest.mark.parametrize("rel", ["skills/heyeddi-ci-fails/SKILL.md", "skills/heyeddi-pr-respond/SKILL.md"])
 def test_pipelines_run_to_green_and_merge(rel: str) -> None:
     text = _read(rel)
-    for needed in ("gh pr checks <N> --watch", "gh run view", "--log-failed", "gh run rerun",
+    for needed in ("watch_checks --pr <N>", "gh run view", "--log-failed", "gh run rerun",
                    "pre_merge_gate.py --signoff", "gh pr merge <N>"):
         assert needed in text, f"{rel}: {needed}"
 

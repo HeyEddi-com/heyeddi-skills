@@ -318,7 +318,7 @@ def run_pr_checks(
     st = status_from_output(checks)
     if st == "PASS" and re.search(r"\b(fail|pending|cancel)\b", checks, re.I):
         st = "FAIL"
-    watch = f"`gh pr checks {pr} --watch`"
+    watch = f"`watch_checks --pr {pr}`"
     if checks.strip() in {"", "(success, no output)"}:
         # No checks configured — soft pass with note
         rows.append(("pr-checks", "PASS", "no PR checks reported"))

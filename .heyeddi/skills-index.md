@@ -1,6 +1,6 @@
 # HeyEddi skills index
 
-Generated: `2026-12-03T03:12:28Z` (minimal auto-sync)
+Generated: `2026-12-04T20:50:13Z` (minimal auto-sync)
 
 | Skill | Version |
 |-------|---------|
@@ -15,10 +15,10 @@ Generated: `2026-12-03T03:12:28Z` (minimal auto-sync)
 | `fancy-ui-craft` | 1.0.3 |
 | `flutter-engineering` | 1.1.0 |
 | `flutter-patterns` | 1.0.3 |
-| `heyeddi` | 3.9.0 |
+| `heyeddi` | 3.9.1 |
 | `heyeddi-ci-config` | 1.2.3 |
-| `heyeddi-ci-fails` | 1.2.0 |
-| `heyeddi-ci-guide` | 1.2.0 |
+| `heyeddi-ci-fails` | 1.2.1 |
+| `heyeddi-ci-guide` | 1.2.1 |
 | `heyeddi-ci-runners` | 2.0.3 |
 | `heyeddi-communication` | 1.2.0 |
 | `heyeddi-design` | 2.14.0 |
@@ -33,7 +33,7 @@ Generated: `2026-12-03T03:12:28Z` (minimal auto-sync)
 | `heyeddi-local-first` | 1.2.0 |
 | `heyeddi-ops` | 1.1.0 |
 | `heyeddi-orchestrator` | 1.0.2 |
-| `heyeddi-pr-respond` | 2.5.0 |
+| `heyeddi-pr-respond` | 2.5.1 |
 | `heyeddi-pr-review` | 2.1.0 |
 | `heyeddi-product` | 1.1.0 |
 | `heyeddi-setup` | 1.4.0 |
@@ -42,14 +42,14 @@ Generated: `2026-12-03T03:12:28Z` (minimal auto-sync)
 | `layout-morph` | 1.0.3 |
 | `motion-physics` | 1.0.4 |
 | `no-duplicate-ui` | 1.0.2 |
-| `pre-merge-gate` | 2.4.0 |
+| `pre-merge-gate` | 2.4.1 |
 | `primevue-aura` | 1.0.4 |
 | `primevue-openprops-architect` | 1.0.3 |
-| `project-engineering` | 1.2.0 |
+| `project-engineering` | 1.2.1 |
 | `quasar-foundation` | 1.0.4 |
 | `taste-penpot` | 1.8.0 |
 | `ux-flow-auditor` | 1.1.0 |
 | `verify-build` | 1.0.3 |
-| `visual-auditor` | 3.4.0 |
+| `visual-auditor` | 3.4.1 |
 | `visual-verification` | 1.1.0 |
 | `vue-design-system` | 1.0.6 |

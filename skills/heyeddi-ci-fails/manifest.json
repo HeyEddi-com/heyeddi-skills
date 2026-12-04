@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi-ci-fails",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "settings": ["git.pr_base", "git.default_branch", "git.environments.production", "git.environments.staging", "git.environments.dev", "agent.preset", "agent.permissions"],
   "tools": [
     {
@@ -16,6 +16,21 @@
         "required": ["pr", "project_root"]
       },
       "script": "scripts/fetch_failing_checks.py",
+      "readonly": true
+    },
+    {
+      "name": "watch_checks",
+      "description": "Wait for a PR's checks (15 minutes at most) and return green, failed with log tail, pending, none, or moved.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "pr": { "type": "integer" },
+          "project_root": { "type": "string" },
+          "timeout": { "type": "integer" }
+        },
+        "required": ["pr", "project_root"]
+      },
+      "script": "scripts/watch_checks.py",
       "readonly": true
     },
     {

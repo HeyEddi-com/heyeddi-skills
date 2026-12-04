@@ -1,8 +1,8 @@
 ---
 name: heyeddi-ci-guide
 description: Reference for HeyEddi CI commands, authorize-merge auth, feedback via debate + support@, and Spot runners (GHA overflow + sealed pipeline). Use when asking how to work with HeyEddi CI.
-version: 1.2.0
-product-version: 3.19.0
+version: 1.2.1
+product-version: 3.19.1
 author: HeyEddi-com
 ---
 
@@ -29,7 +29,7 @@ Human PR review stays on `@heyeddi-pr-review` / `@heyeddi-pr-respond`.
 On any PR work (open PR, PR branch, review request):
 
 1. **Always** run `@heyeddi-ci-fails` first: fetch failing Checks, diagnose, fix actionable failures, commit + push
-2. **Always** run `@heyeddi-pr-respond`: fix all review items, commit + push, post every reply in-thread, watch checks until green, run the gate, merge below production
+2. **Always** run `@heyeddi-pr-respond`: fix all review items, commit + push, post every reply in-thread, watch checks until green or the 15-minute deadline (`@heyeddi` `reference/bounded-waits.md`), run the gate, merge below production
 3. **Never** ask "do you want me to fix?" or "should I comment on threads?": that is always the default
 4. **Never** skip CI because the user did not mention it
 5. Merge into dev / test / staging yourself once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's **authorize merge** in the current turn; never run it earlier.

@@ -1,8 +1,8 @@
 ---
 name: heyeddi-pr-respond
 description: "Respond to all PR review feedback: human reviewers, @heyeddi-pr-review inline findings, HeyEddi CI. Same GitHub user who left the review is fine. Auto-fix, commit+push, in-thread replies, CI check first. Not the reviewer skill (use heyeddi-pr-review) and not the merge gate (use pre-merge-gate)."
-version: 2.5.0
-product-version: 3.19.0
+version: 2.5.1
+product-version: 3.19.1
 author: HeyEddi-com
 ---
 
@@ -33,7 +33,7 @@ On any PR work, **do not ask** whether to fix findings, check CI, or post thread
 2. **Fix** valid review items automatically
 3. **Commit + push** automatically
 4. **Post** every reply in-thread automatically
-5. **Finish**: watch checks until green, run the pre-merge gate, merge. Merge into dev / test / staging yourself once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's **authorize merge** in the current turn; never run it earlier.
+5. **Finish**: watch checks with `watch_checks` until green or the 15-minute deadline, run the pre-merge gate, merge. Merge into dev / test / staging yourself once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's **authorize merge** in the current turn; never run it earlier.
 
 ## No project scratch files
 
@@ -134,7 +134,7 @@ post_thread_replies --pr <N> --replies-text '...'   → also resolves threads wh
 → on any resolve_errors entry: resolve that thread (MCP resolve_review_thread)
 verify_response --pr <N> --replies-text '...' --use-inventory --live --check
 → optional one Summary after verify
-gh pr checks <N> --watch                  → run in the background until every check finishes
+watch_checks --pr <N>                 → background; its JSON is the result: green, failed (names, links, log tail), pending, none, moved
 gh run view <run-id> --log-failed         → read each failure; fix, commit, push, watch again
 gh run rerun <run-id> --failed            → flaky or infrastructure failure with no code cause (once, then treat it as real)
 pre_merge_gate.py --signoff --project-root .  → (.agents/skills/pre-merge-gate/scripts/) fix every FAIL and rerun
