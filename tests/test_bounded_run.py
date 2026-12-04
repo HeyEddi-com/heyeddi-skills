@@ -77,3 +77,45 @@ def test_cli_exit_codes_and_json() -> None:
         capture_output=True, text=True,
     )
     assert slow.returncode == 2 and json.loads(slow.stdout)["outcome"] == "timeout"
+
+
+def _alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+def test_a_child_that_ignores_sigterm_is_killed_after_the_leader_exits(tmp_path: Path) -> None:
+    pid_file = tmp_path / "stubborn.pid"
+    child = "import signal,time; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(120)"
+    leader = (
+        "import subprocess,sys,time,signal\n"
+        f"p=subprocess.Popen([sys.executable,'-c',{child!r}])\n"
+        f"open({str(pid_file)!r},'w').write(str(p.pid))\n"
+        "signal.signal(signal.SIGTERM, lambda *a: sys.exit(0))\n"
+        "time.sleep(120)\n"
+    )
+    result = _mod().run(_py(leader), timeout_s=2, name="t")
+    assert result["outcome"] == "timeout"
+    pid = int(pid_file.read_text())
+    time.sleep(0.5)
+    assert not _alive(pid), "a child that ignores SIGTERM outlived the deadline"
+
+
+def test_interrupting_bounded_run_kills_the_command(tmp_path: Path) -> None:
+    import signal as sig
+
+    pid_file = tmp_path / "job.pid"
+    job = f"import os,time; open({str(pid_file)!r},'w').write(str(os.getpid())); time.sleep(120)"
+    proc = subprocess.Popen([sys.executable, str(SCRIPT), "--timeout", "100", "--", sys.executable, "-c", job])
+    for _ in range(100):
+        if pid_file.exists() and pid_file.read_text():
+            break
+        time.sleep(0.1)
+    pid = int(pid_file.read_text())
+    proc.send_signal(sig.SIGTERM)
+    proc.wait(timeout=15)
+    time.sleep(0.5)
+    assert not _alive(pid), "the job outlived bounded_run"

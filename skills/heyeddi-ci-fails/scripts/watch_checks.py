@@ -125,7 +125,7 @@ def watch(
     }
     result["next"] = {
         "green": "Run pre_merge_gate.py --signoff.",
-        "failed": "Read log_tail and the check links, fix the cause, commit, push, and run watch_checks again. Stop after 3 tries on the same failure.",
+        "failed": "Read log_tail and the check links, fix the cause, commit, push, and run watch_checks again. A check with no log_tail (for example HeyEddi Reviewer) explains itself in the PR reviews and inline comments: read those. Stop after 3 tries on the same failure.",
         "pending": "Rerun a check that never started once (gh run rerun <run-id> --failed). If it is still pending, list the pending checks under Needs you.",
         "none": "CI is configured but no check registered: confirm the workflow triggers on this PR, then list it under Needs you.",
         "moved": "A new commit arrived while waiting. Run watch_checks again for the new head.",

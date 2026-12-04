@@ -47,18 +47,39 @@ def _tail(path: Path) -> str:
     return "\n".join(text.splitlines()[-TAIL_LINES:])[-TAIL_CHARS:]
 
 
+def _group_alive(pgid: int) -> bool:
+    try:
+        os.killpg(pgid, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
 def _stop(proc: subprocess.Popen) -> None:
-    """End the whole process group: a shell or npm leaves children that would outlive the parent."""
-    for sig, wait_s in ((signal.SIGTERM, KILL_GRACE_S), (signal.SIGKILL, KILL_GRACE_S)):
-        try:
-            os.killpg(proc.pid, sig)
-        except ProcessLookupError:
+    """End the whole process group, not only its leader.
+
+    A shell or npm exits on SIGTERM and leaves children that may ignore it, so the wait is on the
+    group: whatever is still alive after the grace period gets SIGKILL.
+    """
+    try:
+        os.killpg(proc.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        return
+    deadline = time.monotonic() + KILL_GRACE_S
+    while time.monotonic() < deadline:
+        proc.poll()  # reap the leader so it does not count as alive
+        if not _group_alive(proc.pid):
             return
-        try:
-            proc.wait(timeout=wait_s)
-            return
-        except subprocess.TimeoutExpired:
-            continue
+        time.sleep(0.1)
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    proc.wait()
+
+
+def _terminate(signum: int, frame: object) -> None:
+    raise SystemExit(128 + signum)
 
 
 def run(cmd: list[str], *, timeout_s: int, name: str, cwd: str | None = None) -> dict[str, Any]:
@@ -76,6 +97,10 @@ def run(cmd: list[str], *, timeout_s: int, name: str, cwd: str | None = None) ->
             except subprocess.TimeoutExpired:
                 _stop(proc)
                 code, outcome = None, "timeout"
+            except BaseException:
+                # Interrupted (Ctrl+C, or SIGTERM turned into SystemExit): leave nothing running.
+                _stop(proc)
+                raise
     except (FileNotFoundError, PermissionError, OSError) as exc:
         result.update(outcome="error", exit_code=None, detail=str(exc))
     else:
@@ -94,6 +119,7 @@ def main() -> None:
     parser.add_argument("--cwd", default=None)
     parser.add_argument("command", nargs=argparse.REMAINDER, help="-- <command> [args...]")
     args = parser.parse_args()
+    signal.signal(signal.SIGTERM, _terminate)
     cmd = args.command[1:] if args.command[:1] == ["--"] else args.command
     if not cmd:
         parser.error("give a command after --")
