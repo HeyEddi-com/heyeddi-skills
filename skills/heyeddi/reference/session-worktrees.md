@@ -60,6 +60,15 @@ python3 $S handoff --path <worktree> --to <session> --user-approved
 python3 .agents/skills/heyeddi/scripts/worktree_guard.py --install
 ```
 
+A claimed folder is locked for edits and for anything that changes its checkout or history: commit, push, reset, `switch`, `checkout`, delete or move a branch. This includes the repo's own main folder when a session claims it. It stays open for:
+
+- looking: `git status`, `log`, `diff`, `ls`, `cat`, `gh pr view`
+- `git fetch` of remote-tracking refs
+- `git worktree add -b <new> <path> [<start>]`, as long as `<path>` is not inside another session's folder
+- `git branch <new> [<start>]`, a new ref that moves no checkout
+
+So a new branch can start from a locked folder, such as the main checkout on `dev`, without touching it. Make the new worktree outside the locked folder and claim it.
+
 It cannot see a path that a script builds at run time.
 
 ## Stay in your repo

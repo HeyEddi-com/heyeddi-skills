@@ -1,6 +1,6 @@
 # HeyEddi skills index
 
-Generated: `2026-12-04T21:48:08Z` (minimal auto-sync)
+Generated: `2026-12-04T23:31:00Z` (minimal auto-sync)
 
 | Skill | Version |
 |-------|---------|
@@ -15,7 +15,7 @@ Generated: `2026-12-04T21:48:08Z` (minimal auto-sync)
 | `fancy-ui-craft` | 1.0.3 |
 | `flutter-engineering` | 1.1.1 |
 | `flutter-patterns` | 1.0.3 |
-| `heyeddi` | 3.10.0 |
+| `heyeddi` | 3.10.1 |
 | `heyeddi-ci-config` | 1.2.3 |
 | `heyeddi-ci-fails` | 1.3.0 |
 | `heyeddi-ci-guide` | 1.2.1 |

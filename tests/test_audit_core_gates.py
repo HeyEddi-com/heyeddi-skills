@@ -374,7 +374,7 @@ def test_recovery_commands_are_allowed(claimed: Path, command: str) -> None:
         "git fetch -u origin +main:main",
         "git fetch --upload-pack='rm -rf .' origin",
         "git pull",
-        "git branch newname",
+        "git branch newname extra more",
         "git branch -D main",
         "git branch -a newname",
         "git branch --list -d main",
