@@ -13,7 +13,9 @@ OPTS = w.Options()
 
 def run(name: str, status: str = "completed", conclusion: str | None = "success", run_id: int = 1, rid: int = 0) -> dict:
     url = f"https://github.com/o/r/actions/runs/{run_id}/job/9" if run_id else "https://ci.heyeddi.com"
-    return {"id": rid or run_id, "name": name, "status": status, "conclusion": conclusion, "details_url": url}
+    app = "github-actions" if run_id else "heyeddi-ci"
+    return {"id": rid or run_id, "name": name, "status": status, "conclusion": conclusion, "details_url": url,
+            "app": {"slug": app}}
 
 
 def reviewer(status: str = "queued", conclusion: str | None = None) -> dict:
@@ -187,3 +189,34 @@ def test_progress_line_ignores_reviewer_unless_included() -> None:
     checks = w.classify([reviewer("queued")], [])
     assert w.progress_line(checks, False) == "waiting for checks to register"
     assert w.progress_line(checks, True) == "0 passed, 1 pending (HeyEddi Reviewer)"
+
+
+def runners(rid: int = 7) -> dict:
+    return run("HeyEddi Actions runners", run_id=0, rid=rid)
+
+
+def test_external_check_alone_does_not_pass_before_actions_jobs_exist() -> None:
+    """heyeddi-api-gateway#146: Actions runners passed at 03:08:17, tests and e2e started at 03:10:10."""
+    early = [reviewer("queued"), runners()]
+    assert decide(early, since=1 * MIN) is None
+    late = decide(early, since=6 * MIN)
+    assert late.code == w.EXIT_NO_CHECKS and "no GitHub Actions job" in late.message
+    running = early + [run("tests", "in_progress", None, run_id=3), run("e2e-emulator", "queued", None, run_id=3)]
+    assert decide(running, since=2 * MIN) is None
+    done = [reviewer("queued"), runners(), run("tests", run_id=3), run("e2e-emulator", run_id=3)]
+    verdict = decide(done, since=3 * MIN)
+    assert verdict.code == w.EXIT_PASSED and "3 checks passed" in verdict.message
+
+
+def test_external_check_alone_passes_when_repo_has_no_workflows() -> None:
+    verdict = decide([runners()], workflows=False)
+    assert verdict.code == w.EXIT_PASSED and "1 checks passed" in verdict.message
+
+
+def test_loop_follows_the_146_timeline() -> None:
+    snaps = [[reviewer(), runners()], [reviewer(), runners()],
+             [reviewer(), runners(), run("tests", "in_progress", None, run_id=3)],
+             [reviewer(), runners(), run("tests", run_id=3), run("e2e-emulator", run_id=3)]]
+    code, lines, elapsed = loop(["abc"], snaps)
+    assert code == w.EXIT_PASSED and elapsed == 90
+    assert lines[-1].startswith("PASSED: 3 checks passed")

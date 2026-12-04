@@ -37,6 +37,7 @@ PASSED_CONCLUSIONS = {"success", "neutral", "skipped"}
 FAILED_STATUSES = {"failure", "error"}
 RUN_ID_RE = re.compile(r"/actions/runs/(\d+)")
 MAX_GH_ERRORS = 5
+ACTIONS_APP = "github-actions"
 
 
 @dataclass(frozen=True)
@@ -45,6 +46,7 @@ class Check:
     state: str  # passed | failed | pending
     detail: str  # conclusion or raw status
     url: str = ""
+    app: str = ""  # GitHub App slug for check runs, "" for commit statuses
 
     @property
     def is_reviewer(self) -> bool:
@@ -77,13 +79,14 @@ def check_from_run(run: dict) -> Check:
     status = str(run.get("status") or "").lower()
     conclusion = str(run.get("conclusion") or "").lower()
     url = str(run.get("details_url") or run.get("html_url") or "")
+    app = str((run.get("app") or {}).get("slug") or "")
     if status != "completed":
-        return Check(name, "pending", status or "queued", url)
+        return Check(name, "pending", status or "queued", url, app)
     if conclusion in FAILED_CONCLUSIONS:
-        return Check(name, "failed", conclusion, url)
+        return Check(name, "failed", conclusion, url, app)
     if conclusion in PASSED_CONCLUSIONS:
-        return Check(name, "passed", conclusion, url)
-    return Check(name, "pending", conclusion or "completed", url)
+        return Check(name, "passed", conclusion, url, app)
+    return Check(name, "pending", conclusion or "completed", url, app)
 
 
 def check_from_status(status: dict) -> Check:
@@ -136,25 +139,30 @@ def decide(
     if failed:
         return Verdict(EXIT_FAILED, "FAILED", f"{_names(failed)} failed", failed)
 
-    if not others:
+    pending = [c for c in others if c.state == "pending"]
+    if pending:
+        if elapsed_s >= opts.timeout_s:
+            minutes = round(elapsed_s / 60)
+            return Verdict(EXIT_TIMEOUT, "TIMEOUT", f"still running after {minutes} min: {_names(pending)}")
+        return None
+
+    # External checks (e.g. "HeyEddi Actions runners") can finish before GitHub Actions creates
+    # its jobs. With workflows in the repo, nothing passes until an Actions job exists.
+    has_actions_job = any(c.app == ACTIONS_APP for c in others)
+    if not others or (not has_actions_job and has_workflows()):
         if since_head_s < opts.no_checks_s:
             return None
         if has_workflows():
             minutes = round(opts.no_checks_s / 60)
+            what = "no GitHub Actions job" if others else "no checks"
             return Verdict(
                 EXIT_NO_CHECKS,
                 "NO_CHECKS",
-                f"no checks appeared for the PR head within {minutes} min. Is the commit pushed, and do the "
+                f"{what} appeared for the PR head within {minutes} min. Is the commit pushed, and do the "
                 "workflows run for this branch? See `gh run list --commit <sha>`",
             )
         passed = "no checks reported and the repo has no GitHub Actions workflows"
     else:
-        pending = [c for c in others if c.state == "pending"]
-        if pending:
-            if elapsed_s >= opts.timeout_s:
-                minutes = round(elapsed_s / 60)
-                return Verdict(EXIT_TIMEOUT, "TIMEOUT", f"still running after {minutes} min: {_names(pending)}")
-            return None
         passed = f"{len(others)} checks passed"
 
     if not opts.include_reviewer:

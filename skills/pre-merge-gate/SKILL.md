@@ -100,7 +100,7 @@ Run `python3 scripts/pr_checks_wait.py --pr <N>` (this skill's folder) in the ba
 
 | Exit | Last line | Meaning |
 |------|-----------|---------|
-| 0 | `PASSED` | every check on the PR head passed (zero checks pass only when the repo has no workflows) |
+| 0 | `PASSED` | every check on the PR head passed. In a repo with workflows, at least one GitHub Actions job must exist first (an external check can finish before the jobs are created); zero checks pass only when the repo has no workflows |
 | 1 | `FAILED` | first failed, cancelled, or timed-out check, printed the moment it happens with its URL and `gh run view <id> --log-failed` |
 | 2 | `ERROR` | `gh` failed or the PR could not be resolved |
 | 3 | `TIMEOUT` | checks still running after `--timeout-min` (default 30) |
