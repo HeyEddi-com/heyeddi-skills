@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi-ci-fails",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "settings": ["git.pr_base", "git.default_branch", "git.environments.production", "git.environments.staging", "git.environments.dev", "agent.preset", "agent.permissions"],
   "tools": [
     {
@@ -16,6 +16,22 @@
         "required": ["pr", "project_root"]
       },
       "script": "scripts/fetch_failing_checks.py",
+      "readonly": true
+    },
+    {
+      "name": "watch_run",
+      "description": "Wait for one workflow run on a commit (after a merge, release.yml) and return green, failed with log tail, pending, or none.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "workflow": { "type": "string" },
+          "sha": { "type": "string" },
+          "tag": { "type": "string" },
+          "project_root": { "type": "string" }
+        },
+        "required": ["workflow", "sha", "project_root"]
+      },
+      "script": "scripts/watch_run.py",
       "readonly": true
     },
     {

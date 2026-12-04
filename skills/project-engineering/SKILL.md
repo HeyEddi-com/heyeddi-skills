@@ -1,8 +1,8 @@
 ---
 name: project-engineering
 description: "Ensures HeyEddi projects have the right engineering stack: Vue (Vite/Vitest), FastAPI backend, or Firebase tooling. Audits gaps, scaffolds as needed, installs deps, runs tests, documents local dev servers. Use when the repo is thin or before design/feature work on any HeyEddi app."
-version: 1.2.1
-product-version: 3.19.1
+version: 1.2.2
+product-version: 3.20.0
 author: HeyEddi-com
 paths:
   - "package.json"
@@ -66,7 +66,7 @@ Every HeyEddi app should have a **`.heyeddi/`** folder (created by `scaffold_sta
 4. **`ensure_npm`** + **`ensure_python`** as needed (`ensure_python` installs the dev extras: pytest and ruff).
 5. **`dev_server_info`**: all local servers (Vue :5173, API :8090, Firebase emulators :4000).
 6. **Plan gate (always-on):** `@engineering-excellence` `check_engineering_plan --check` before feature code; read reuse-catalog.
-7. Per feature, write the failing test first (`@heyeddi` `reference/testing.md`; `write_test_stub` gives a starting file), then implement until it passes.
+7. Per feature, write the failing test first (`@heyeddi` `reference/testing.md`; `write_test_stub` gives a starting file), then implement until it passes. Stop after 3 tries on the same failure and report it under **Needs you** (`@heyeddi` `reference/bounded-waits.md`).
 8. **`run_tests`** + **`run_backend_tests`**.
 9. **Change gate (always-on):** `audit_engineering --check` (errors fail; warns advisory).
 10. **`verify-build`** + **`pre-merge-gate`**.

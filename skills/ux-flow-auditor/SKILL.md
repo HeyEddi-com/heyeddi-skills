@@ -1,8 +1,8 @@
 ---
 name: ux-flow-auditor
 description: "Traces user task flows with Playwright: click depth, step success, friction: and writes reports to .heyeddi/docs/ux-flows/. Use when measuring ease of use, clicks to complete a task, or onboarding friction. Not for static visual critique (use heyeddi-design critique) or layout screenshots (use visual-auditor)."
-version: 1.1.0
-product-version: 3.19.1
+version: 1.1.1
+product-version: 3.20.0
 author: HeyEddi-com
 ---
 
@@ -53,7 +53,7 @@ agent fixes friction, re-traces, notes it in the report
 3. Add or edit ` .heyeddi/docs/ux-flows/<task-id>.flow.json` with steps (`expect`, `fill`, `click`).
 4. Start dev server; set `DEV_SERVER_URL` if not `http://localhost:5173`.
 5. `python scripts/trace_flow.py --task-id <id> --project-root <root> --check`
-6. Fix every failed step and friction point in the app code, then re-run `trace_flow --check` until it passes. Record what you fixed under **Friction notes** in the report.
+6. Fix every failed step and friction point in the app code, then re-run `trace_flow --check` until it passes. Record what you fixed under **Friction notes** in the report. Stop after 3 tries on the same failure and report it under **Needs you** (`@heyeddi` `reference/bounded-waits.md`).
 
 ## Flow JSON schema
 

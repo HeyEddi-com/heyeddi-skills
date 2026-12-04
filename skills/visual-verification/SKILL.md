@@ -1,8 +1,8 @@
 ---
 name: visual-verification
 description: "Visual self-correction for Vue UI through the Playwright MCP. After a layout or dashboard change, screenshot the Vite dev server and fix overlap, wrap, padding, and unstyled type before done. Uses browser_navigate, browser_resize, and browser_take_screenshot. Not Puppeteer. Not a substitute for @visual-auditor's recorded review."
-version: 1.1.0
-product-version: 3.19.1
+version: 1.1.1
+product-version: 3.20.0
 author: HeyEddi-com
 ---
 
@@ -37,7 +37,7 @@ Do not use this skill for a CLI. Terminal alignment is `@cli-interface-design` (
 5. Agent fixes the flaw in code
 ```
 
-Repeat until the screenshot has no overlap, broken wrap, misaligned padding, or raw unstyled type. Then stop. Do not declare the GUI task complete on an unread screenshot.
+Repeat until the screenshot has no overlap, broken wrap, misaligned padding, or raw unstyled type. Then stop. Do not declare the GUI task complete on an unread screenshot. Stop after 3 tries on the same failure and report it under **Needs you** (`@heyeddi` `reference/bounded-waits.md`).
 
 ## MCP server
 
@@ -85,7 +85,7 @@ Then the same pair at 390×844 with `dashboard-mobile.png`.
 
 3. Read the saved PNG. Look for overlap, broken flex wrap, padding that does not match the token scale, unstyled fonts, and horizontal scroll that the layout did not intend.
 
-4. Edit the Vue or CSS. Wait for HMR. Screenshot again. Repeat until the screenshot shows no defect.
+4. Edit the Vue or CSS. Wait for HMR. Screenshot again. Repeat until the screenshot shows no defect. Stop after 3 tries on the same failure and report it under **Needs you** (`@heyeddi` `reference/bounded-waits.md`).
 
 `browser_snapshot` is the accessibility tree. Use it to find a control. Use `browser_take_screenshot` when the question is visual.
 

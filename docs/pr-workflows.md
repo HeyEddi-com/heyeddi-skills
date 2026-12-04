@@ -58,6 +58,7 @@ Covers human reviewers, HeyEddi CI root summaries, inline threads, and discussio
 4. `post_thread_replies --replies-text` + `verify_response --use-inventory --live`. Fixed replies resolve their thread; every other reply starts with `**Declined:** <reason>`
 5. `watch_checks --pr <N>` (`@heyeddi-ci-fails`): read the failing checks and log tail in its result, fix, push, watch again (3 tries per failure; `pending` or `none` goes under Needs you)
 6. Below production, merge once `@pre-merge-gate --signoff` exits 0. A production merge takes **authorize merge** in the current turn
+7. After a merge that starts a release workflow, `watch_run --workflow release.yml --sha <merge commit> --tag <vX.Y.Z>` confirms it published
 
 ### Example prompt
 

@@ -21,6 +21,35 @@ Where the script is not installed, fall back to `timeout 900 gh pr checks <N> --
 
 Never start a second watcher on a PR while one is running. Never wrap a wait in `sleep` or `until` loops.
 
+## Long local jobs
+
+A test suite, an audit, the cost check, the gate, or a render runs in the background through `bounded_run`, not bare:
+
+```bash
+python3 scripts/bounded_run.py --timeout 1800 --name tests -- <command>
+```
+
+It kills the command and its children at the deadline and prints one JSON result:
+
+| Outcome | Exit | Result holds | Do |
+|---|---|---|---|
+| `passed` | 0 | the log path | go on |
+| `failed` | 1 | exit code and the tail of the output | fix the cause, run again |
+| `timeout` | 2 | the tail, so you see where it stuck | rerun once with a longer `--timeout` only if the log shows progress, else Needs you |
+| `error` | 3 | why it could not start | fix the command |
+
+The full output is in `log_path`. Read the result before you say the job passed or failed.
+
+## After a merge
+
+A merge can start a workflow, such as `release.yml` on `main`. Wait for it with `@heyeddi-ci-fails` `watch_run`:
+
+```bash
+watch_run --workflow release.yml --sha <merge commit> --tag <vX.Y.Z>
+```
+
+The merge commit is `gh pr view <N> --json mergeCommit -q .mergeCommit.oid`. It returns `green` (with `--tag`, the release exists), `failed` with the log tail, `pending`, `none` (no run started for that commit), or `unreadable`. Never rerun a failed release: fix it on a new branch.
+
 ## Retry loops
 
 "Fix, then rerun until it passes" stops after 3 tries on the same failure. On the third failure, stop. Report the exact error, what you tried, and what you need, under **Needs you**.

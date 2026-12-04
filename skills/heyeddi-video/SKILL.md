@@ -1,8 +1,8 @@
 ---
 name: heyeddi-video
 description: "Makes finished videos locally with HyperFrames: cartoons and character stories, product launches, explainers, data stories, vertical social clips with captions, and kinetic type. Use when asked to make, animate, or render a video, promo, reel, story, or cartoon. Rides on the official HyperFrames skills for craft and adds local-only rendering, truth rules, and a verified finished file. Not for UI motion inside an app (motion-physics) or for posting to social networks."
-version: 1.0.1
-product-version: 3.19.1
+version: 1.0.2
+product-version: 3.20.0
 author: HeyEddi-com
 ---
 
@@ -33,7 +33,7 @@ Their skills mention hosted features. Here:
 - Do not send the usage note (`hyperframes events`), `usage`, `feedback`, `publish`, `cloud`, `lambda`, `cloudrun`, or `auth`. `video.py` refuses them.
 - No HeyGen voices, avatars, or music, and no image or video generator, unless the user asked for it and was told it costs money or leaves the machine.
 - Run every command through the script so telemetry stays off and heavy jobs queue: `python3 scripts/video.py hf <project> -- lint`.
-  Browser and encoding commands run one at a time on the machine. `check`, `snapshot`, and `render` can take many minutes: run them in the background and wait to be told they finished. If the machine refuses another background job, run it in the foreground.
+  Browser and encoding commands run one at a time on the machine. `check`, `snapshot`, and `render` can take many minutes: run them in the background as `timeout 3600 python3 scripts/video.py ...` with output going to a log file. When the job ends, read its exit code and the last lines of the log before you say it worked. Exit 124 means the hour ran out: report it, and do not start the same render again. If the machine refuses another background job, run it in the foreground.
 
 ## Pipeline
 

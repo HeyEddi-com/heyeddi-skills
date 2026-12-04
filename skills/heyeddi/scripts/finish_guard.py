@@ -28,8 +28,8 @@ MARKER_NAME = "heyeddi-session.json"
 REASON = (
     "Your own work is not finished: {items}. Do it now, do not list it. "
     "Commit and push, run audit_engineering --check, estimate_change_cost and "
-    "pre-merge-gate --signoff, and wait for CI with run_in_background. A long test run is "
-    "not a reason to stop: run it in the background. Stop only for what check_permission "
+    "pre-merge-gate --signoff, and wait for CI with watch_checks in the background. A long test run is "
+    "not a reason to stop: run it in the background through bounded_run and read its result. Stop only for what check_permission "
     "marks ask or deny, or a login you do not have."
 )
 

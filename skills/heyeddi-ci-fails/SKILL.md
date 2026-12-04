@@ -1,8 +1,8 @@
 ---
 name: heyeddi-ci-fails
 description: "Diagnose and fix failing GitHub Checks on PR work by default: fetch evidence, write ephemeral ci-fails report, apply fixes, verify locally. Run automatically: do not wait for user to ask. Never merge without authorize merge. Companion to /heyeddi fails."
-version: 1.2.1
-product-version: 3.19.1
+version: 1.3.0
+product-version: 3.20.0
 author: HeyEddi-com
 ---
 
@@ -64,6 +64,7 @@ Also tell the user they can comment `/heyeddi fails` on the PR for hosted App an
 | Tool | Purpose |
 |------|---------|
 | `fetch_failing_checks` | Read-only failing Checks rollup |
+| `watch_run` | Wait for one workflow run on a commit (after a merge, `release.yml`) and return green, failed with log tail, pending, none |
 | `watch_checks` | Wait for a PR's checks (15 minutes at most) and return green, failed with log tail, pending, none, or moved |
 | `write_ci_fails_report` | Write `pr-<N>-ci-fails.md` |
 | `discover_and_verify` | Evidenced verify after fixes |

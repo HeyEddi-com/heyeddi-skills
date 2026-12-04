@@ -1,8 +1,8 @@
 ---
 name: flutter-engineering
 description: "Ensures HeyEddi Flutter projects have the right engineering stack: Flutter (Riverpod, go_router, Material 3), FastAPI backend, or Firebase tooling. Audits gaps, scaffolds as needed, runs flutter test/analyze, documents local dev servers. Use when frontend is Flutter or before design/feature work on a HeyEddi mobile/web app."
-version: 1.1.0
-product-version: 3.19.1
+version: 1.1.1
+product-version: 3.20.0
 author: HeyEddi-com
 paths:
   - "pubspec.yaml"
@@ -53,7 +53,7 @@ Or `"backends": ["firebase"]` or `["fastapi", "firebase"]`.
 4. **`ensure_flutter`** + **`ensure_python`** (via `@project-engineering`) as needed.
 5. **`dev_server_info`**: Flutter web `:8085`, API `:8090`, Firebase emulators `:4000`.
 6. **Plan gate (always-on):** `@engineering-excellence` `check_engineering_plan --check` before feature code.
-7. Per feature, write the failing test first (`@heyeddi` `reference/testing.md`), then implement (`@design-handoff-flutter`, `@flutter-patterns`, `@dart-type-bridger`) until it passes.
+7. Per feature, write the failing test first (`@heyeddi` `reference/testing.md`), then implement (`@design-handoff-flutter`, `@flutter-patterns`, `@dart-type-bridger`) until it passes. Stop after 3 tries on the same failure and report it under **Needs you** (`@heyeddi` `reference/bounded-waits.md`).
 8. **`run_tests`** + **`run_backend_tests`** + **`verify_build`**. A non-zero exit is a failure to fix. A missing Flutter SDK is not a skip: install it (https://docs.flutter.dev/get-started/install) and rerun.
 9. **Change gate (always-on):** `audit_engineering --check` (errors fail; warns advisory).
 
