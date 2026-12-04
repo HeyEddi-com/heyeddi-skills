@@ -1,8 +1,8 @@
 ---
 name: heyeddi-pr-respond
 description: "Respond to all PR review feedback: human reviewers, @heyeddi-pr-review inline findings, HeyEddi CI. Same GitHub user who left the review is fine. Auto-fix, commit+push, in-thread replies, CI check first. Not the reviewer skill (use heyeddi-pr-review) and not the merge gate (use pre-merge-gate)."
-version: 2.5.1
-product-version: 3.19.1
+version: 2.5.2
+product-version: 3.20.0
 author: HeyEddi-com
 ---
 
@@ -140,6 +140,7 @@ gh run rerun <run-id> --failed            → flaky or infrastructure failure wi
 pre_merge_gate.py --signoff --project-root .  → (.agents/skills/pre-merge-gate/scripts/) fix every FAIL and rerun
 assert_no_merge --check --base <baseRefName> --planned-command "gh pr merge <N>" --project-root .
 gh pr merge <N> --merge                   → base below production: run it. Production base: only after authorize merge
+watch_run --workflow release.yml --sha <merge commit> --tag <vX.Y.Z>  → only when the repo has a release workflow; failed = log tail under Needs you
 ```
 
 Merge into dev / test / staging yourself once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's **authorize merge** in the current turn; never run it earlier.

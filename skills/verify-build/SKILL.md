@@ -1,8 +1,8 @@
 ---
 name: verify-build
 description: Runs npm run build to catch Vite/Rollup failures before merge. Use when validating frontend changes or in CI pre-merge loops.
-version: 1.0.3
-product-version: 3.19.1
+version: 1.0.4
+product-version: 3.20.0
 author: HeyEddi-com
 paths:
   - "package.json"
@@ -23,7 +23,7 @@ paths:
 1. Ensure dependencies are installed (`npm ci` or `npm install`).
 2. Run `bash scripts/verify_build.sh --project-root <root>`.
 3. If build fails, read the Rollup/Vite stack trace and fix imports or types.
-4. Re-run until the script exits 0. It exits non-zero when the build fails, npm is missing, or there is no `package.json`.
+4. Re-run until the script exits 0. It exits non-zero when the build fails, npm is missing, or there is no `package.json`. Stop after 3 tries on the same failure and report it under **Needs you** (`@heyeddi` `reference/bounded-waits.md`).
 
 ## Scripts
 

@@ -1,6 +1,6 @@
 {
   "skill": "flutter-engineering",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "settings": ["frontend", "backends", "api_port", "web_port"],
   "tools": [
     {

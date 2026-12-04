@@ -152,3 +152,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** Hub 3.19.1. A wait that needs longer than 15 minutes is a decision for the user, not a longer timeout.
 
+### 2026-12-04: Long jobs and post-merge waits return results
+
+**Type:** how-it-works
+
+**Context:** A deadline alone ends a wait but leaves the agent without results. Tests, audits, the gate and renders ran in the background with no deadline, and nothing said how to confirm the release workflow after a merge. Five skills said repeat until it passes with no cap.
+
+**How it works:** bounded_run (heyeddi) runs one command with a deadline, kills its process group, and prints passed, failed, or timeout with the output tail. watch_run (heyeddi-ci-fails) waits for one workflow run on a commit, such as release.yml on the merge commit, and checks the release tag. Retry loops stop after 3 tries and link bounded-waits.md. The standalone video skill uses plain timeout, because it must not depend on other skills.
+
+**Consequences:** Hub 3.20.0. tests/test_bounded_waits.py fails on a repeat-until line with no cap.
+

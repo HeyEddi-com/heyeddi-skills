@@ -25,7 +25,7 @@ Every HeyEddi skill that changes code follows this. TDD is the default. It is no
 
 Use the layers the change can break, not every layer every time. A new API field with a form needs an integration test and a component or Playwright test. A pure function needs a unit test.
 
-Skip a test only for docs, copy, typos, or pure styling that visual QA covers. Say which layers you skipped and why in the final summary. The engineering audit, the cost check, the pre-merge gate, the full suite, and CI are never skipped: run them, in the background when they are long. A layer the change can break is not skippable because it takes longer or needs setup: set it up and run it.
+Skip a test only for docs, copy, typos, or pure styling that visual QA covers. Say which layers you skipped and why in the final summary. The engineering audit, the cost check, the pre-merge gate, the full suite, and CI are never skipped: run them, in the background through `bounded_run` when they are long (`reference/bounded-waits.md`). A layer the change can break is not skippable because it takes longer or needs setup: set it up and run it.
 
 ## Test login
 
