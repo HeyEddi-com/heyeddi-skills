@@ -19,6 +19,21 @@
       "readonly": true
     },
     {
+      "name": "watch_checks",
+      "description": "Wait for a PR's checks (15 minutes at most) and return green, failed with log tail, pending, none, or moved.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "pr": { "type": "integer" },
+          "project_root": { "type": "string" },
+          "timeout": { "type": "integer" }
+        },
+        "required": ["pr", "project_root"]
+      },
+      "script": "scripts/watch_checks.py",
+      "readonly": true
+    },
+    {
       "name": "write_ci_fails_report",
       "description": "Write ephemeral pr-<N>-ci-fails.md in the system temp directory from raw evidence.",
       "parameters": {

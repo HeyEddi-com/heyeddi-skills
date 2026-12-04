@@ -96,7 +96,7 @@ An unresolved thread passes only when its last reply is the PR author's and star
 
 ### Pending checks
 
-Run `timeout 900 gh pr checks <N> --watch --fail-fast` in the background, then rerun the gate. If it times out (exit 8 or 124), list the pending checks and report them under **Needs you**. Rules: `@heyeddi` `reference/bounded-waits.md`.
+Run `@heyeddi-ci-fails` `watch_checks --pr <N>` in the background and read its JSON result, then rerun the gate. A `pending` or `none` outcome goes under **Needs you** with the check names. Rules: `@heyeddi` `reference/bounded-waits.md`.
 
 ### Backend runner
 

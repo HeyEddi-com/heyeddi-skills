@@ -31,7 +31,7 @@ def test_every_watch_has_a_deadline_and_fail_fast() -> None:
 
 def test_the_rule_exists_and_names_the_exit_codes() -> None:
     text = (ROOT / "skills/heyeddi/reference/bounded-waits.md").read_text(encoding="utf-8")
-    for needed in ("timeout 900 gh pr checks <N> --watch --fail-fast", "124", "Needs you", "3 tries"):
+    for needed in ("watch_checks --pr <N>", "timeout 900 gh pr checks <N> --watch --fail-fast", "124", "Needs you", "3 tries"):
         assert needed in text, needed
 
 

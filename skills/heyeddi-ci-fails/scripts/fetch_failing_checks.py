@@ -142,7 +142,7 @@ def main() -> None:
                 "pending_count": len(pending),
                 "pending": pending,
                 "green": not failing and not pending,
-                "next": f"timeout 900 gh pr checks {args.pr} --watch --fail-fast" if pending else None,
+                "next": f"watch_checks --pr {args.pr}" if pending else None,
                 "head_sha": head,
             },
             indent=2,

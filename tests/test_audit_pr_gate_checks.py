@@ -243,7 +243,7 @@ def test_no_checks_passes_only_without_ci(tmp_path: Path, monkeypatch: pytest.Mo
     assert _checks(tmp_path, monkeypatch, NO_CHECKS)[0] == "PASS"
     _write(tmp_path, ".github/workflows/ci.yml", "on: pull_request\n")
     status, note = _checks(tmp_path, monkeypatch, NO_CHECKS)
-    assert status == "FAIL" and "gh pr checks 7 --watch" in note[:120]
+    assert status == "FAIL" and "watch_checks --pr 7" in note[:120]
 
 
 @pytest.mark.parametrize(
@@ -257,7 +257,7 @@ def test_other_ci_config_keeps_no_checks_failing(tmp_path: Path, monkeypatch: py
 
 def test_pending_checks_say_to_watch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     status, note = _checks(tmp_path, monkeypatch, "[exit 8]\nunit\tpending\t0\turl")
-    assert status == "FAIL" and "gh pr checks 7 --watch" in note[:120]
+    assert status == "FAIL" and "watch_checks --pr 7" in note[:120]
 
 
 def _pr_check_row(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, output: str) -> tuple[str, str]:

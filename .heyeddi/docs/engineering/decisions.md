@@ -148,7 +148,7 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Context:** Three skills told the agent to run gh pr checks <N> --watch in the background until every check finishes. A check that stays queued, a runner that never starts, or a required check that never reports keeps it open forever, and the turn never ends.
 
-**What bites:** Every wait has a deadline: timeout 900 gh pr checks <N> --watch --fail-fast (exit 8 or 124 means pending). On a timeout the agent lists the pending checks under Needs you. Fix-and-rerun loops stop after 3 tries on the same failure. One rule file, @heyeddi reference/bounded-waits.md; tests/test_bounded_waits.py fails on any unbounded watch. run_tests --watch is removed because vitest watch never exits.
+**What bites:** Every wait has a deadline and returns its result: watch_checks --pr <N> (heyeddi-ci-fails) polls for 15 minutes at most and prints JSON: green, failed (names, links, failed-log tail), pending, none, or moved. A bare --watch printed a table and never said why a check failed. The gh fallback is timeout 900 gh pr checks <N> --watch --fail-fast. Pending and none go under Needs you. Fix-and-rerun loops stop after 3 tries on the same failure. One rule file, @heyeddi reference/bounded-waits.md; tests/test_bounded_waits.py fails on any unbounded watch. run_tests --watch is removed because vitest watch never exits.
 
 **Consequences:** Hub 3.19.1. A wait that needs longer than 15 minutes is a decision for the user, not a longer timeout.
 

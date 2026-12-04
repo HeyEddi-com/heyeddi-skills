@@ -33,7 +33,7 @@ On any PR work, **do not ask** whether to fix findings, check CI, or post thread
 2. **Fix** valid review items automatically
 3. **Commit + push** automatically
 4. **Post** every reply in-thread automatically
-5. **Finish**: watch checks until green or the 15-minute deadline, run the pre-merge gate, merge. Merge into dev / test / staging yourself once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's **authorize merge** in the current turn; never run it earlier.
+5. **Finish**: watch checks with `watch_checks` until green or the 15-minute deadline, run the pre-merge gate, merge. Merge into dev / test / staging yourself once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's **authorize merge** in the current turn; never run it earlier.
 
 ## No project scratch files
 
@@ -134,7 +134,7 @@ post_thread_replies --pr <N> --replies-text '...'   → also resolves threads wh
 → on any resolve_errors entry: resolve that thread (MCP resolve_review_thread)
 verify_response --pr <N> --replies-text '...' --use-inventory --live --check
 → optional one Summary after verify
-timeout 900 gh pr checks <N> --watch --fail-fast  → background; exit 8 or 124 = still pending: list pending checks, then Needs you (@heyeddi reference/bounded-waits.md)
+watch_checks --pr <N>                 → background; its JSON is the result: green, failed (names, links, log tail), pending, none, moved
 gh run view <run-id> --log-failed         → read each failure; fix, commit, push, watch again
 gh run rerun <run-id> --failed            → flaky or infrastructure failure with no code cause (once, then treat it as real)
 pre_merge_gate.py --signoff --project-root .  → (.agents/skills/pre-merge-gate/scripts/) fix every FAIL and rerun
