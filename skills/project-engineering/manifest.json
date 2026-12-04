@@ -1,6 +1,6 @@
 {
   "skill": "project-engineering",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "settings": ["frontend", "backends", "api_port", "web_port"],
   "tools": [
     {
@@ -127,8 +127,7 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "watch": { "type": "boolean" }
+          "project_root": { "type": "string" }
         },
         "required": ["project_root"]
       },

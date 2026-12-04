@@ -11,7 +11,6 @@ from _skill_cli import emit, resolve_project_root, run_command
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run project tests")
     parser.add_argument("--project-root", default=None)
-    parser.add_argument("--watch", action="store_true", help="Use vitest watch if available")
     args = parser.parse_args()
     root = resolve_project_root(args.project_root)
 
@@ -27,10 +26,8 @@ def main() -> None:
         emit(json.dumps({"status": "skip", "reason": "no test script in package.json"}, indent=2))
         return
 
-    cmd = ["npm", "test"]
-    if args.watch:
-        cmd = ["npm", "run", "test:watch"]
-    output = run_command(cmd, root, timeout=300)
+    # No watch mode: it never exits, so a run would only end at the timeout and report a failure.
+    output = run_command(["npm", "test"], root, timeout=300)
     ok = not output.startswith("[exit") and not output.startswith("[error]")
     emit(json.dumps({"status": "pass" if ok else "fail", "output": output[:8000]}, indent=2))
     if not ok:

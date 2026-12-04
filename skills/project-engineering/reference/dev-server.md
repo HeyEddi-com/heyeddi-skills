@@ -17,7 +17,7 @@ Vite defaults to **http://localhost:5173** unless `vite.config.ts` sets `server.
 ## After implementing a route
 
 1. Register the route in `src/router/index.ts`
-2. Start dev server (separate terminal: it runs until Ctrl+C)
+2. Start the dev server in the background and stop it when the check is done: it runs until stopped (`@heyeddi` `reference/bounded-waits.md`)
 3. Open e.g. `http://localhost:5173/settings`
 
 ## Production preview (optional)

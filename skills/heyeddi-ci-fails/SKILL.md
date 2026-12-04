@@ -1,8 +1,8 @@
 ---
 name: heyeddi-ci-fails
 description: "Diagnose and fix failing GitHub Checks on PR work by default: fetch evidence, write ephemeral ci-fails report, apply fixes, verify locally. Run automatically: do not wait for user to ask. Never merge without authorize merge. Companion to /heyeddi fails."
-version: 1.2.0
-product-version: 3.19.0
+version: 1.2.1
+product-version: 3.19.1
 author: HeyEddi-com
 ---
 
@@ -41,7 +41,7 @@ write_ci_fails_report --pr <N> --force
 apply fixes when diagnosis identifies actionable failures (default: do not ask)
 discover_and_verify [--run]
 → commit + push to PR branch when fixes applied
-gh pr checks <N> --watch                  → run in the background until every check finishes
+timeout 900 gh pr checks <N> --watch --fail-fast  → background; exit 8 or 124 = still pending: list pending checks, then Needs you (@heyeddi reference/bounded-waits.md)
 gh run view <run-id> --log-failed         → read each failure; fix, commit, push, watch again
 gh run rerun <run-id> --failed            → flaky or infrastructure failure with no code cause (once, then treat it as real)
 → @heyeddi-pr-respond when the PR has review feedback; then ship:

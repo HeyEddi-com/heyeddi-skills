@@ -142,3 +142,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** A turn that ends with a question but clean, signed-off work is not blocked; the wording is no longer checked.
 
+### 2026-12-04: gh pr checks --watch had no deadline
+
+**Type:** gotcha
+
+**Context:** Three skills told the agent to run gh pr checks <N> --watch in the background until every check finishes. A check that stays queued, a runner that never starts, or a required check that never reports keeps it open forever, and the turn never ends.
+
+**What bites:** Every wait has a deadline: timeout 900 gh pr checks <N> --watch --fail-fast (exit 8 or 124 means pending). On a timeout the agent lists the pending checks under Needs you. Fix-and-rerun loops stop after 3 tries on the same failure. One rule file, @heyeddi reference/bounded-waits.md; tests/test_bounded_waits.py fails on any unbounded watch. run_tests --watch is removed because vitest watch never exits.
+
+**Consequences:** Hub 3.19.1. A wait that needs longer than 15 minutes is a decision for the user, not a longer timeout.
+

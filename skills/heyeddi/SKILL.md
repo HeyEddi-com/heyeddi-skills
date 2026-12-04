@@ -1,8 +1,8 @@
 ---
 name: heyeddi
 description: "ALWAYS-ON router named @heyeddi. On every invoke: first run ensure_always_on_agents (or sync) so project AGENTS.md + Cursor alwaysApply gates exist: never chat-only. Then discover skills, sync .heyeddi/, and route. Design talk goes to @taste-penpot first then @heyeddi-design. Vue UI follows @vue-design-system. @heyeddi-orchestrator is a deprecated alias. Use at every session start, on ambiguous tasks, and when connecting product, UX, and design."
-version: 3.9.0
-product-version: 3.19.0
+version: 3.9.1
+product-version: 3.19.1
 author: HeyEddi-com
 ---
 
@@ -119,6 +119,7 @@ Add `--route /path` or `--mode <sub-command>` when you know them. If the suggest
 - `reference/autonomy.md`: run the request to completion; the only pauses; one final summary
 - `reference/context-recall.md`: read the project's decisions and gotchas back; record new ones
 - `reference/testing.md`: test first at the layers the change can break; hosted environments: cheap reads run, costly reads ask, writes gated
+- `reference/bounded-waits.md`: every wait has a deadline; PR check watchers run under `timeout`, retries stop after 3, and a timeout goes under Needs you
 - `reference/session-worktrees.md`: act only on worktrees your session owns; the session marker and its roles
 - `reference/browser-platform.md`: frontend and design skills load Modern Web Guidance (`legacy-scan` finds problems) and Chrome DevTools for agents. Quasar and PrimeVue stay the components. Playwright stays the screenshot tool. Localhost only.
 - `@heyeddi-intake`: upstream intake
