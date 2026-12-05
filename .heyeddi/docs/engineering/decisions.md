@@ -162,3 +162,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** Hub 3.20.0. tests/test_bounded_waits.py fails on a repeat-until line with no cap.
 
+### 2026-12-04: Worktree guard blocked new branches from a locked folder
+
+**Type:** gotcha
+
+**Context:** The guard locks any claimed folder, including the repo's main checkout. git worktree add worked from a locked folder, but git branch <new> [<start>] and a relative worktree path after cd were denied, so a session could not start a branch from the main folder's dev branch.
+
+**What bites:** git branch <new> [<start>] (new ref, no checkout move, only --track/--no-track/-q) is allowed from a locked folder, and cd to a literal path keeps relative worktree paths resolvable. Everything that changes the folder's checkout or history stays denied: commit, push, reset, switch, checkout -b, branch -d/-D/-m/-f/-u/-c.
+
+**Consequences:** Hub 3.20.1. Reading the marker file by name through a shell loop is still denied; use session_worktree.py list or check.
+

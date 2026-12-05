@@ -2,7 +2,7 @@
 name: heyeddi-gtm-growth
 description: "Growth judgment and product-led growth on a real product repo, from the Modern GTM Operator Track book 6: outcome and north star, positioning and category, wedge and beachhead, activation and time to value, retention loops, channel strategy, scaling constraints, and AI bets with appetite and kill rules. Reads the product's signup and onboarding code to count the steps to first value and finds which analytics events exist. Writes to .heyeddi/docs/gtm/growth/. Use for activation, onboarding drop-off, churn, PLG, north star metric, retention, 'people sign up and never come back', 'users drop off', or picking growth bets."
 version: 1.0.1
-product-version: 3.20.0
+product-version: 3.20.1
 author: HeyEddi-com
 ---
 

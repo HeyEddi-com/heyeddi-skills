@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Claude Code PreToolUse hook: only the owner session writes in a claimed worktree.
 
+A claimed folder is locked for edits and for anything that changes its checkout or history. It stays
+open for looking, for `git worktree add`, and for `git branch <new> [<start>]`: a new branch can start
+from a locked folder, such as the main checkout on dev, without touching it.
+
 Reads the hook event on stdin. A worktree with a session marker owned by
 another session refuses file edits and any shell command that is not clearly
 read-only. Moving ownership (`--user-approved`) always asks the user.
@@ -34,6 +38,8 @@ _GH_PR_LOOK = {"view", "list", "checks", "diff", "status"}
 _WORKTREE_ADD_FLAGS = {"--detach", "-d", "--track", "--no-track", "-q", "--quiet", "--lock", "--checkout", "--no-checkout"}
 _FETCH_FLAGS = {"--all", "--prune", "-p", "--tags", "-t", "--no-tags", "-q", "--quiet", "-v", "--verbose"}
 _CLAIM_FLAGS = {"--path", "--task", "--pr", "--session"}  # exact: argparse accepts abbreviations
+_BRANCH_CREATE_FLAGS = {"--no-track", "--track", "-q", "--quiet"}
+_REF_NAME = re.compile(r"[A-Za-z0-9_][\w./@{}^~-]*")
 _BRANCH_LOOK_FLAGS = {"--list", "-a", "--all", "-r", "--remotes", "--show-current", "-v", "-vv", "--verbose", "--no-color"}
 
 
@@ -95,6 +101,17 @@ def _adds_own_worktree(args: list[str], base: Path, session: str, moved: bool) -
     return len(positional) in (1, 2) and _not_foreign(_resolve(base, positional[0], moved), session)
 
 
+def _creates_branch(args: list[str]) -> bool:
+    """`git branch <new> [<start>]`: a new ref only. No checkout moves, so the folder is untouched."""
+    names = [a for a in args if not a.startswith("-")]
+    flags = [a for a in args if a.startswith("-")]
+    return (
+        1 <= len(names) <= 2
+        and all(f in _BRANCH_CREATE_FLAGS for f in flags)
+        and all(_REF_NAME.fullmatch(n) for n in names)
+    )
+
+
 def _safe_git(args: list[str], base: Path, session: str, moved: bool) -> bool:
     while len(args) > 1 and args[0] == "-C":
         entered = _resolve(base, args[1], moved)
@@ -116,7 +133,9 @@ def _safe_git(args: list[str], base: Path, session: str, moved: bool) -> bool:
         return all(a in _FETCH_FLAGS or re.fullmatch(r"[A-Za-z0-9_][\w./-]*", a) for a in rest)
     if sub == "branch":
         flags = [a for a in rest if a.startswith("-")]
-        return all(f in _BRANCH_LOOK_FLAGS for f in flags) and (len(flags) == len(rest) or "--list" in flags)
+        if all(f in _BRANCH_LOOK_FLAGS for f in flags) and (len(flags) == len(rest) or "--list" in flags):
+            return True
+        return _creates_branch(rest)
     return False
 
 
@@ -171,7 +190,15 @@ def _read_only(command: str, cwd: Path, session: str) -> bool:
                     return False
             elif name not in _READ_ONLY or (name == "rg" and any(a.startswith("--pre") for a in rest)):
                 return False
-            moved = moved or name == "cd"
+            if name == "cd":
+                # An absolute target keeps later relative paths resolvable. A relative one (`cd ..`) can
+                # differ between the shell's logical path and the real one, so it loses track.
+                absolute = len(rest) == 1 and rest[0].startswith(("/", "~"))
+                target = _resolve(cwd, rest[0], moved) if absolute else None
+                if target is None:
+                    moved = True
+                else:
+                    cwd = target
         segment = []
     return True
 

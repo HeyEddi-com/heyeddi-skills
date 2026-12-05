@@ -149,3 +149,71 @@ def test_session_start_names_the_worktree_place_and_config_files(trees: tuple[Pa
     assert "source: personal" in text
     assert "session_worktree.py path" in text
     assert str(main / ".heyeddi" / "stack.json") in text
+
+
+@pytest.fixture()
+def locked_main(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """The repo's own folder, on its branch, claimed by another session."""
+    for key in list(os.environ):
+        if key.startswith("GIT_"):
+            monkeypatch.delenv(key, raising=False)
+    main = tmp_path / "main"
+    main.mkdir()
+    home = tmp_path / "heyeddi-home"
+    home.mkdir()
+    (home / "preferences.json").write_text(json.dumps({"git": {"worktree_root": str(tmp_path / "wts")}}))
+    monkeypatch.setenv("HEYEDDI_HOME", str(home))
+    _git(main, "init", "-q", "-b", "dev")
+    _git(main, "commit", "-qm", "base", "--allow-empty")
+    sw.claim(main, "s-owner", task="t", pr=None)
+    return main
+
+
+@pytest.mark.parametrize(
+    "template",
+    [
+        "git worktree add -b feat/x {new} dev",
+        "git -C {main} worktree add -b feat/x {new} dev",
+        "cd {main} && git worktree add -b feat/x {new} dev",
+        "cd {main} && git worktree add -b feat/x ../elsewhere/x dev",
+        "git branch feat/x",
+        "git branch feat/x dev",
+        "git branch --no-track feat/x origin/dev",
+        "git -C {main} branch feat/x dev",
+        "git fetch origin",
+    ],
+)
+def test_branching_from_a_locked_folder_is_allowed(locked_main: Path, template: str) -> None:
+    command = template.format(main=locked_main, new=locked_main.parent / "wts" / "main" / "x")
+    assert _decide("s-other", locked_main, "Bash", command=command) == "allow", command
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "git switch -c feat/x",
+        "git checkout -b feat/x",
+        "git branch -D dev",
+        "git branch -d dev",
+        "git branch -f dev HEAD",
+        "git branch -m dev other",
+        "git branch -M dev other",
+        "git branch -u origin/dev",
+        "git branch --set-upstream-to=origin/dev",
+        "git branch --edit-description",
+        "git branch -c dev copy",
+        "git branch feat/x dev extra",
+        "git branch -- -x",
+        "git commit -m x",
+        "git push origin dev",
+        "git reset --hard",
+    ],
+)
+def test_changing_the_locked_folder_is_still_denied(locked_main: Path, command: str) -> None:
+    assert _decide("s-other", locked_main, "Bash", command=command) == "deny", command
+    assert _decide("s-owner", locked_main, "Bash", command=command) == "allow", command
+
+
+def test_a_relative_worktree_path_after_cd_into_a_locked_folder_lands_outside_it(locked_main: Path) -> None:
+    inside = f"cd {locked_main} && git worktree add -b feat/x inner dev"
+    assert _decide("s-other", locked_main.parent, "Bash", command=inside) == "deny"
