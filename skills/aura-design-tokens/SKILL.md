@@ -2,7 +2,7 @@
 name: aura-design-tokens
 description: "Synchronizes PrimeVue Aura, Quasar, and custom CSS through CSS custom properties. Use for themes, color, surfaces, radii, and dark mode. No Tailwind utility classes and no raw hex in components."
 version: 1.0.4
-product-version: 3.20.1
+product-version: 3.20.2
 author: HeyEddi-com
 ---
 
