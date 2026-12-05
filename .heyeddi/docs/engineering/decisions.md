@@ -172,3 +172,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** Hub 3.20.1. Reading the marker file by name through a shell loop is still denied; use session_worktree.py list or check.
 
+### 2026-12-04: watch_checks judged too early: stale head after push, external check before Actions jobs
+
+**Type:** gotcha
+
+**Context:** gh pr view can report the previous commit for a moment after git push, so its finished checks were judged. On heyeddi-api-gateway PR 146 the HeyEddi Actions runners check passed at 03:08:17Z, before the tests and e2e-emulator jobs started at 03:10:10Z, so a rollup with only external checks looked green.
+
+**What bites:** watch_checks waits, within the grace, until the PR head equals the local HEAD when run on the PR branch. In a repo with active workflows it is green only once a rollup CheckRun with a workflowName (a GitHub Actions job) exists; otherwise it ends as none with a detail.
+
+**Consequences:** The workflow count is read once per wait; an unreadable count counts as having workflows. The JSON keys and exit codes are unchanged; detail is added for none and pending.
+

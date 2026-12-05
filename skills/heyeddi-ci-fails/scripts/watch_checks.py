@@ -8,9 +8,16 @@ deadline. It always prints one JSON result, so the agent gets what it needs to a
   green    exit 0  every check passed
   failed   exit 1  a check failed: names, links, and the tail of the failed Actions log
   pending  exit 2  deadline reached: which checks are still running or queued
-  none     exit 4  no check registered within the grace period
+  none     exit 4  no check registered within the grace period (or no GitHub Actions job, in a
+                   repo with active workflows, or the PR head never reached the local commit)
   moved    exit 5  the PR head changed while waiting (a new push): rerun on the new head
   unreadable exit 3  gh could not be read three times in a row
+
+Two guards keep it from judging too early:
+- Right after a push, `gh pr view` can still report the previous commit. When run in the PR
+  branch's checkout, it waits until the PR head equals the local HEAD.
+- External checks such as "HeyEddi Actions runners" can finish before GitHub Actions creates its
+  jobs. In a repo with active workflows it is not green until an Actions job exists.
 
 Run it in the background; its output is the result.
 """
@@ -36,12 +43,37 @@ MAX_READ_ERRORS = 3
 
 
 def read_pr(root: Path, pr: int) -> dict[str, Any] | None:
-    raw = run_command(["gh", "pr", "view", str(pr), "--json", "headRefOid,statusCheckRollup,state"], root, timeout=60)
+    fields = "headRefOid,headRefName,statusCheckRollup,state"
+    raw = run_command(["gh", "pr", "view", str(pr), "--json", fields], root, timeout=60)
     try:
         data = json.loads(raw)
     except json.JSONDecodeError:
         return None
     return data if isinstance(data, dict) else None
+
+
+def local_head(root: Path, branch: str) -> str | None:
+    """HEAD of the checkout when it is on the PR's branch, else None (then the guard is off)."""
+    current = run_command(["git", "branch", "--show-current"], root, timeout=30)
+    if not branch or current != branch:
+        return None
+    sha = run_command(["git", "rev-parse", "HEAD"], root, timeout=30)
+    return sha if re.fullmatch(r"[0-9a-f]{40}", sha) else None
+
+
+def repo_has_workflows(root: Path) -> bool:
+    """Active GitHub Actions workflows in the PR's repo. Unknown counts as yes (never an early green)."""
+    jq = '[.workflows[] | select(.state == "active")] | length'
+    raw = run_command(["gh", "api", "repos/{owner}/{repo}/actions/workflows", "--jq", jq], root, timeout=60)
+    return not raw.isdigit() or int(raw) > 0
+
+
+def has_actions_job(rollup: list[Any]) -> bool:
+    """A check run created by a GitHub Actions workflow (other apps leave workflowName empty)."""
+    return any(
+        isinstance(item, dict) and item.get("__typename", "CheckRun") == "CheckRun" and item.get("workflowName")
+        for item in rollup
+    )
 
 
 def failed_log_tail(root: Path, url: str | None) -> str | None:
@@ -54,14 +86,19 @@ def failed_log_tail(root: Path, url: str | None) -> str | None:
     return "\n".join(raw.splitlines()[-LOG_LINES:])[-LOG_CHARS:]
 
 
-def judge(rollup: list[Any], *, fail_fast: bool) -> tuple[str | None, list[dict[str, Any]], list[str]]:
-    """The outcome once it is known, else None (keep waiting)."""
+def judge(
+    rollup: list[Any], *, fail_fast: bool, require_actions: bool = False
+) -> tuple[str | None, list[dict[str, Any]], list[str]]:
+    """The outcome once it is known, else None (keep waiting).
+
+    require_actions: the repo has active workflows, so green also needs a GitHub Actions job.
+    """
     failing, pending = classify_rollup(rollup)
     if failing and (fail_fast or not pending):
         return "failed", failing, pending
     if not rollup:
         return None, failing, pending
-    if not pending:
+    if not pending and (not require_actions or has_actions_job(rollup)):
         return "green", failing, pending
     return None, failing, pending
 
@@ -75,6 +112,8 @@ def watch(
     grace_s: int,
     fail_fast: bool = True,
     read=read_pr,
+    local=local_head,
+    workflows=repo_has_workflows,
     sleep=time.sleep,
     clock=time.monotonic,
 ) -> dict[str, Any]:
@@ -84,6 +123,10 @@ def watch(
     failing: list[dict[str, Any]] = []
     pending: list[str] = []
     outcome = "pending"
+    local_sha: str | None = None
+    local_read = False
+    has_workflows: bool | None = None
+    detail: str | None = None
     while True:
         data = read(root, pr)
         if data is None:
@@ -94,18 +137,34 @@ def watch(
         else:
             errors = 0
             sha = str(data.get("headRefOid") or "")
-            if head is None:
-                head = sha
-            elif sha and sha != head:
-                outcome = "moved"
-                head = sha
-                break
-            rollup = data.get("statusCheckRollup") or []
-            known, failing, pending = judge(rollup, fail_fast=fail_fast)
+            if not local_read:
+                local_sha, local_read = local(root, str(data.get("headRefName") or "")), True
+            if head is None and local_sha and sha != local_sha:
+                # Post-push race: the PR still shows the previous commit. Judge nothing yet.
+                detail = f"the PR head {sha[:12]} is not the local commit {local_sha[:12]}: push it, then rerun"
+                rollup = []
+            else:
+                detail = None
+                if head is None:
+                    head = sha
+                elif sha and sha != head:
+                    outcome = "moved"
+                    head = sha
+                    break
+                rollup = data.get("statusCheckRollup") or []
+            require_actions = False
+            if rollup and not has_actions_job(rollup):
+                if has_workflows is None:
+                    has_workflows = workflows(root)
+                require_actions = has_workflows
+            known, failing, pending = judge(rollup, fail_fast=fail_fast, require_actions=require_actions)
             if known:
                 outcome = known
                 break
-            if not rollup and clock() - start >= grace_s:
+            waiting_for_actions = require_actions and not pending
+            if waiting_for_actions:
+                detail = "the repo has active workflows but no GitHub Actions job registered for this head"
+            if (not rollup or waiting_for_actions) and clock() - start >= grace_s:
                 outcome = "none"
                 break
         if clock() - start >= timeout_s:
@@ -123,6 +182,8 @@ def watch(
         "failing": failing,
         "pending": pending,
     }
+    if detail and outcome in {"none", "pending"}:
+        result["detail"] = detail
     result["next"] = {
         "green": "Run pre_merge_gate.py --signoff.",
         "failed": "Read log_tail and the check links, fix the cause, commit, push, and run watch_checks again. A check with no log_tail (for example HeyEddi Reviewer) explains itself in the PR reviews and inline comments: read those. Stop after 3 tries on the same failure.",

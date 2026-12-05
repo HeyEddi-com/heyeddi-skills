@@ -17,7 +17,7 @@ Generated: `2026-12-04T23:31:00Z` (minimal auto-sync)
 | `flutter-patterns` | 1.0.3 |
 | `heyeddi` | 3.10.1 |
 | `heyeddi-ci-config` | 1.2.3 |
-| `heyeddi-ci-fails` | 1.3.0 |
+| `heyeddi-ci-fails` | 1.3.1 |
 | `heyeddi-ci-guide` | 1.2.1 |
 | `heyeddi-ci-runners` | 2.0.3 |
 | `heyeddi-communication` | 1.2.0 |
