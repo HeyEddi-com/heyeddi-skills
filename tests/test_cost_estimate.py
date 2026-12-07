@@ -85,6 +85,49 @@ def test_llm_model_swap_shows_saving(tmp_path: Path) -> None:
     assert result["total_monthly_high"] < 0
 
 
+def _ai_stack(project: Path, rows: dict) -> None:
+    stack = project / ".heyeddi" / "stack.json"
+    stack.parent.mkdir(parents=True, exist_ok=True)
+    tiers = {t: {"model": m, "thinking": ["off"], "input_usd": i, "output_usd": o, "checked": "2026-12-01"}
+             for t, (m, i, o) in rows.items()}
+    stack.write_text(json.dumps({"ai": {"providers": {"acme": {"docs": "https://example.com/p", "tiers": tiers}}}}))
+
+
+def test_a_model_priced_in_the_ai_rows_is_priced_by_the_estimator(tmp_path: Path) -> None:
+    _init(tmp_path)
+    _ai_stack(tmp_path, {"work": ("gpt-9-mini", 1.0, 5.0)})
+    result = estimate_change_cost(tmp_path, diff_text=_diff("app/ai.ts", added=['model: "gpt-9-mini"']))
+    assert result["unknown_count"] == 0
+    # 10k calls * (2000 * $1 + 500 * $5) / 1M = $45
+    assert [f["high"] for f in result["findings"]] == [45]
+
+
+def test_an_ai_row_beats_the_shipped_rate_table(tmp_path: Path) -> None:
+    _init(tmp_path)
+    _ai_stack(tmp_path, {"work": ("claude-haiku-5-5", 1.0, 5.0)})
+    result = estimate_change_cost(tmp_path, diff_text=_diff("app/ai.py", added=['MODEL = "claude-haiku-5-5"']))
+    assert result["findings"][0]["high"] == 45  # the shipped table says $4.50
+
+
+def test_budget_rates_still_beat_the_ai_rows(tmp_path: Path) -> None:
+    _init(tmp_path, {"rates": {"llm_per_mtok": {"gpt-9-mini": {"input": 2.0, "output": 10.0}}}})
+    _ai_stack(tmp_path, {"work": ("gpt-9-mini", 1.0, 5.0)})
+    result = estimate_change_cost(tmp_path, diff_text=_diff("app/ai.ts", added=['model: "gpt-9-mini"']))
+    assert result["findings"][0]["high"] == 90
+
+
+def test_shipped_rate_table_agrees_with_the_shipped_model_defaults() -> None:
+    shipped = json.loads((ROOT / "skills" / "heyeddi-ai-products" / "scripts" / "models.json").read_text())
+    table = json.loads((ENG_SCRIPTS.parent / "reference" / "cost-rates.json").read_text())["llm_per_mtok"]
+    clashes = []
+    for provider in shipped["providers"].values():
+        for row in provider["tiers"].values():
+            got = table.get(row["model"])
+            if got and (got["input"], got["output"]) != (row["input_usd"], row["output_usd"]):
+                clashes.append(row["model"])
+    assert clashes == []
+
+
 def test_unknown_model_flagged_without_price(tmp_path: Path) -> None:
     _init(tmp_path)
     result = estimate_change_cost(tmp_path, diff_text=_diff("app/ai.ts", added=['model: "gpt-9-mini"']))
