@@ -1,10 +1,13 @@
 {
   "skill": "heyeddi-ai-products",
-  "version": "1.0.0",
+  "settings": [
+    "ai"
+  ],
+  "version": "1.1.0",
   "tools": [
     {
       "name": "ai_design",
-      "description": "Scaffold or check AI designs under .heyeddi/docs/ai/: loop caps, per-step tier and thinking level, context and cost, eval files, priced and dated models per provider, reviewer ledger.",
+      "description": "Scaffold or check AI designs under .heyeddi/docs/ai/: loop caps, per-step tier and thinking level, context and cost, eval files, models read from stack.json, current and not past sunset, reviewer ledger.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -14,7 +17,7 @@
           },
           "init": {
             "type": "boolean",
-            "description": "Create missing documents"
+            "description": "Create the design if missing"
           },
           "feature": {
             "type": "string",
@@ -23,6 +26,10 @@
           "check": {
             "type": "boolean",
             "description": "Exit non-zero while a measurement fails"
+          },
+          "models": {
+            "type": "boolean",
+            "description": "List every model row in effect with its age, source and docs URL"
           }
         },
         "required": [

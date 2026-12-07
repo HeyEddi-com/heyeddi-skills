@@ -15,6 +15,26 @@ A skill names the keys it reads in its `manifest.json` `settings` list. On activ
 - Inside a linked worktree with no stack.json of its own, every reader uses the main checkout's copy.
 - The template is `templates/skill/scripts/_skill_settings.py`. Every copy must match it byte for byte; a test checks this.
 
+## `ai`: models for AI features (@heyeddi-ai-products)
+
+Which model sits behind each tier (`route`, `work`, `plan`, `deep`) for each provider, with the thinking levels it accepts, its prices, the date someone read the provider's page, and an optional `sunset` date. A row here replaces the skill's shipped default for the same provider and tier. Fields and the refresh procedure: `@heyeddi-ai-products` `reference/providers.md`.
+
+```json
+"ai": {
+  "provider": "google",
+  "max_age_days": 30,
+  "providers": {
+    "google": {
+      "docs": "https://aistudio.google.com/docs/models",
+      "tiers": {
+        "route": {"model": "gemini-3.5-flash-lite", "thinking": ["minimal", "low", "medium", "high"],
+                  "input_usd": 0.30, "output_usd": 2.50, "checked": "2026-12-07"}
+      }
+    }
+  }
+}
+```
+
 ## Example (complete prefs)
 
 ```json

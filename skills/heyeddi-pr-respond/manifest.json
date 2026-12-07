@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi-pr-respond",
-  "version": "2.5.2",
+  "version": "2.5.3",
   "settings": ["git.pr_base", "git.default_branch", "git.environments.production", "git.environments.staging", "git.environments.dev", "agent.preset", "agent.permissions"],
   "tools": [
     {

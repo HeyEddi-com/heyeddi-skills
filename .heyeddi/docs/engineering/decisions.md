@@ -192,3 +192,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** Prices are never written from memory. A design with no eval file for a step fails the check. The delegation doc maps subagent work to the Agent tool model parameter.
 
+### 2026-12-07: Model ids and prices are configuration in stack.json, not skill text
+
+**Type:** decision
+
+**Context:** The AI skill's first version wrote model ids, prices and thinking levels in markdown tables. They went stale within weeks, and a Gemini model already had a removal date.
+
+**Decision:** A new ai key in stack.json holds one row per provider and tier (model, thinking levels, prices, checked, optional sunset) over dated defaults in heyeddi-ai-products/scripts/models.json. The check fails on a thinking level the row does not list, a row older than max_age_days, or a passed sunset. Rows are refreshed from the provider's own docs page; third-party price lists disagreed with it.
+
+**Consequences:** The key is registered in the shared _skill_settings.py, so all 26 copies and manifests changed in one PR. Shipped defaults age out 30 days after their checked date until the skill is updated or the project writes its own rows.
+

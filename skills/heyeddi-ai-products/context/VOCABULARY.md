@@ -1,6 +1,8 @@
 # Vocabulary
 
-- **Tier**: `route`, `work`, `plan`, `deep`. A step names a tier; `models.md` maps it to a model.
+- **Tier**: `route`, `work`, `plan`, `deep`. A step names a tier; `ai` in `stack.json` maps it to a model.
+- **Row**: one provider's model for one tier: id, thinking levels, prices, `checked`, optional `sunset`.
+- **Stale**: a row checked longer ago than `max_age_days`.
 - **Brief**: all a worker knows, written so a stranger could do the job.
 - **Context ceiling**: the largest token count any step may send, set per loop.
 - **Thinking level**: `off, minimal, low, medium, high, xhigh, max`. Set per step, per reviewer.

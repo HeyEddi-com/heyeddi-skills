@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi",
-  "version": "3.10.1",
+  "version": "3.10.2",
   "settings": ["git.default_branch", "git.pr_base", "git.worktrees", "git.worktree_root", "frontend", "communication.mode"],
   "tools": [
     {

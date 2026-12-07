@@ -2,7 +2,8 @@
 
 - NEVER send the whole conversation or whole repo to a step that needs a paragraph.
 - NEVER pick a tier by name or price alone: an eval set decides, and its pass rate is written down.
-- NEVER write a model price or id from memory: read it from `models.md` and its check date.
+- NEVER write a model id, price or thinking level in prose or from memory: it belongs in `ai` in `stack.json`, with the date someone read the provider's page.
+- NEVER take a model fact from a third-party price list: they disagree with the provider's page.
 - NEVER run a loop without its caps, including `max_review_rounds` when reviewers exist.
 - NEVER leave thinking on a step because it is the default: sweep it.
 - NEVER send a thinking level a model rejects (`none` to a model that cannot turn it off, a budget with a level).

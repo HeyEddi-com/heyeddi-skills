@@ -1,8 +1,8 @@
 ---
 name: heyeddi-ci-guide
 description: Reference for HeyEddi CI commands, authorize-merge auth, feedback via debate + support@, and Spot runners (GHA overflow + sealed pipeline). Use when asking how to work with HeyEddi CI.
-version: 1.2.1
-product-version: 3.21.0
+version: 1.2.2
+product-version: 3.22.0
 author: HeyEddi-com
 ---
 
