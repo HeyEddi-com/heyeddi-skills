@@ -4,7 +4,7 @@
   "tools": [
     {
       "name": "ai_design",
-      "description": "Scaffold or check AI designs under .heyeddi/docs/ai/: loop caps, per-step tier, context and cost, eval files, priced and dated models.",
+      "description": "Scaffold or check AI designs under .heyeddi/docs/ai/: loop caps, per-step tier and thinking level, context and cost, eval files, priced and dated models per provider, reviewer ledger.",
       "parameters": {
         "type": "object",
         "properties": {

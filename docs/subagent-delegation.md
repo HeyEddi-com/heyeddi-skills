@@ -86,7 +86,7 @@ Each subagent gets the smallest brief that lets it finish, and the cheapest mode
 | One focused phase from a written brief | `work` | `sonnet` |
 | Plan, diff review, cross-file debugging | `plan` | `opus` |
 
-The subagent returns a short result with a path to the full output, so the main chat stays small.
+The subagent returns a short result with a path to the full output, so the main chat stays small. When a result matters, one or two single-lens reviewers read it and the main agent answers each finding with a decision and a reason (`skills/heyeddi-ai-products/reference/review-loops.md`).
 
 ---
 

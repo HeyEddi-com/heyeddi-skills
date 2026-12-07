@@ -177,7 +177,7 @@
     },
     {
       "name": "heyeddi-ai-products",
-      "description": "Build AI products and brief subagents the HeyEddi way: one job per call, smallest context, model tier per step by eval, loop caps, cost per accepted output"
+      "description": "Build AI products and brief subagents the HeyEddi way: smallest context, model tier and thinking level per step by eval (Anthropic, OpenAI, Google), loop caps, reviewer feedback ledger, cost per accepted output"
     },
     {
       "name": "engineering-excellence",

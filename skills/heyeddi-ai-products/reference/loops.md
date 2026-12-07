@@ -11,9 +11,9 @@ Use the simplest shape that passes the evals.
 
 Move down this list only when the shape above fails a written eval. A loop costs more per run, is harder to debug, and its cost has no fixed ceiling until you set the caps.
 
-## The five caps
+## The caps
 
-Every loop sets all five in the `## Loop` table of `design.md`:
+Every loop sets five caps in the `## Loop` table of `design.md`, and a sixth when it has reviewers:
 
 | Cap | Stops |
 |-----|-------|
@@ -22,6 +22,7 @@ Every loop sets all five in the `## Loop` table of `design.md`:
 | `max_wall_seconds` | Time in one run |
 | `max_escalations` | Moves up a tier in one run |
 | `tool_result_max_tokens` | A tool result entering the next call, cut to this size |
+| `max_review_rounds` | Rounds of reviewer feedback and revision (only with a `## Reviewers` table) |
 
 A cap that fires halts the run and reports which one, with the state so far. It is a result, not a crash.
 
@@ -31,7 +32,7 @@ A cap that fires halts the run and reports which one, with the state so far. It 
 state = brief            # the smallest context for step 1
 for turn in 1..max_turns:
     out = call(tier_for(step), context(state))
-    log(step, tier, tokens_in, tokens_out, cost, outcome)
+    log(step, tier, thinking, tokens_in, tokens_out, thinking_tokens, cost, outcome)
     if invalid(out): retry once, then escalate once (if under max_escalations), else halt("invalid")
     if done(out):    return out
     result = run_tool(out)             # tools run in code, with permissions
@@ -53,10 +54,11 @@ A subagent is a call with its own brief, tier and budget. Use one when a step's 
 
 ## The log
 
-One line per call, in the project's own log format. Fields: run id, step, tier, model, tokens in, tokens out, cached tokens, cost, wall milliseconds, outcome (`ok`, `invalid`, `escalated`, `halted:<cap>`). From it, report per run:
+One line per call, in the project's own log format. Fields: run id, step, tier, model, thinking level, tokens in, tokens out, thinking tokens, cached tokens, cost, wall milliseconds, outcome (`ok`, `invalid`, `escalated`, `halted:<cap>`). From it, report per run:
 
 - cost per accepted output (total cost of runs divided by outputs that passed the check)
 - pass rate per step and tier
 - how often each cap fires
+- accepted, partial and rejected reviewer findings (`review_stats` from `ai_design.py`)
 
 A step whose retries cost more than it saves moves up a tier.
