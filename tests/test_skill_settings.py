@@ -217,3 +217,55 @@ def test_verify_setup_skill_shows_that_skills_keys(tmp_path: Path, home: Path) -
     assert proc.returncode == 0, proc.stderr
     out = json.loads(proc.stdout)
     assert out["settings"] == {"git.pr_base": {"value": "dev", "source": "project"}}
+
+
+AI_ROW = {
+    "model": "model-a",
+    "thinking": ["off", "low", "high"],
+    "input_usd": 0.3,
+    "output_usd": 2.5,
+    "checked": "2026-12-07",
+}
+
+
+def _ai(**row_changes) -> dict:
+    row = {**AI_ROW, **row_changes}
+    return {"provider": "acme", "max_age_days": 30, "providers": {"acme": {"docs": "https://acme.test/models", "tiers": {"route": row}}}}
+
+
+def test_ai_key_takes_models_per_provider_and_tier() -> None:
+    assert S.validate("ai", _ai()) is None
+    assert S.validate("ai", _ai(sunset="2027-01-31", note="effort list not read")) is None
+    assert S.validate("ai", {}) is None
+
+
+@pytest.mark.parametrize(
+    ("value", "words"),
+    [
+        (_ai(model=""), "model"),
+        (_ai(thinking=["off", "loud"]), "thinking"),
+        (_ai(thinking=[]), "thinking"),
+        (_ai(input_usd=0), "input_usd"),
+        (_ai(output_usd="cheap"), "output_usd"),
+        (_ai(checked="last week"), "checked"),
+        (_ai(sunset="soon"), "sunset"),
+        ({**_ai(), "max_age_days": 0}, "max_age_days"),
+        ({**_ai(), "providers": {"acme": {"docs": "http://acme.test", "tiers": {}}}}, "docs"),
+        ({**_ai(), "providers": {"acme": {"tiers": {"huge": AI_ROW}}}}, "huge"),
+        ({**_ai(), "extra": 1}, "extra"),
+    ],
+)
+def test_ai_key_names_what_is_wrong(value: dict, words: str) -> None:
+    problem = S.validate("ai", value)
+    assert problem and problem.startswith("ai must be") and words in problem
+
+
+def test_write_setup_merges_an_ai_patch_and_refuses_a_bad_one(tmp_path: Path, home: Path) -> None:
+    repo = _repo(tmp_path, {"communication": {"mode": "direct"}})
+    ok = _setup("write_setup.py", repo, home, "--json", json.dumps({"ai": _ai()}))
+    assert ok.returncode == 0, ok.stderr
+    stack = json.loads((repo / ".heyeddi" / "stack.json").read_text(encoding="utf-8"))
+    assert stack["ai"]["providers"]["acme"]["tiers"]["route"]["model"] == "model-a"
+    assert stack["communication"]["mode"] == "direct"
+    bad = _setup("write_setup.py", repo, home, "--json", json.dumps({"ai": _ai(thinking=["loud"])}))
+    assert bad.returncode == 1 and "ai must be" in bad.stderr

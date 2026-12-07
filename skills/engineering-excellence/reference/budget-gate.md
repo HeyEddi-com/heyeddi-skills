@@ -26,7 +26,7 @@ Output: JSON on stdout and `.heyeddi/docs/cost-estimate-<date>.md`.
 | polling | `setInterval`, `refetchInterval`, `pollInterval` under 30 s | open clients × requests × request fee |
 | firestore | `onSnapshot`, `getDocs`, `getDoc`, `.stream()`, `.snapshots()`, `useCollection`, `collectionGroup` | reads per day (see below), then $ per 100k reads |
 
-Docs, tests, and fixtures are skipped. Anything with no rate shows up as "unknown" and counts in `unknown_count`. Do not hide it: say what it depends on.
+Docs, tests, fixtures, and rate or model reference tables (`cost-rates.json`, `budget.json`, `models.json`) are skipped. Anything with no rate shows up as "unknown" and counts in `unknown_count`. Do not hide it: say what it depends on.
 
 ## Firestore reads
 

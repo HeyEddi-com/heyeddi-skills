@@ -98,6 +98,16 @@ def test_docs_and_tests_do_not_count(tmp_path: Path) -> None:
     assert estimate_change_cost(tmp_path, diff_text=diff)["findings"] == []
 
 
+def test_a_models_reference_table_is_not_a_call(tmp_path: Path) -> None:
+    """The AI skill ships models.json: a table of ids and prices, not a place that calls a model."""
+    _init(tmp_path)
+    row = '"route": {"model": "claude-haiku-5-5", "input_usd": 0.1}'
+    diff = _diff("skills/ai/scripts/models.json", added=[row])
+    assert estimate_change_cost(tmp_path, diff_text=diff)["findings"] == []
+    diff = _diff("app/settings.json", added=['"model": "claude-haiku-5-5"'])
+    assert _drivers(estimate_change_cost(tmp_path, diff_text=diff)) == ["llm"]
+
+
 def test_fixtures_tests_and_regex_source_do_not_count(tmp_path: Path) -> None:
     """Regression: the gate flagged its own tests and detector regex on first dogfood run."""
     _init(tmp_path)

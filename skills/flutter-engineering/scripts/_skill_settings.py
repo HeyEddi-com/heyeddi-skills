@@ -29,10 +29,11 @@ import json
 import os
 import subprocess
 import sys
+from datetime import date
 from pathlib import Path
 from typing import Any
 
-# kind: enum (choices), str, bool, int_port, str_list, permissions, targets, workflow, date, version.
+# kind: enum (choices), str, bool, int_port, str_list, permissions, targets, workflow, date, version, ai.
 # scope: project keys live in stack.json; person keys may also come from preferences.json.
 # default: a value, or "@<key>" to reuse another key's resolved value.
 KEYS: dict[str, dict[str, Any]] = {
@@ -48,6 +49,7 @@ KEYS: dict[str, dict[str, Any]] = {
     "agent.preset": {"kind": "enum", "choices": ("cautious", "balanced", "autonomous"), "default": "balanced"},
     "agent.permissions": {"kind": "permissions", "default": {}},
     "targets": {"kind": "targets", "default": {}},
+    "ai": {"kind": "ai", "default": {}},
     "design.penpot": {"kind": "enum", "choices": ("auto", "on", "off"), "default": "auto"},
     "communication.mode": {
         "kind": "enum", "choices": ("direct", "explain", "audhd", "caveman"), "scope": "person", "default": "direct",
@@ -79,6 +81,8 @@ LEGACY: dict[str, dict[str, Any]] = {
 PERMISSION_ACTIONS = ("commit", "push", "push_protected", "pr", "merge", "release", "read_costly")
 PERMISSION_ENVS = ("dev", "staging", "prod")
 PERMISSION_LEVELS = ("auto", "ask", "deny")
+AI_TIERS = ("route", "work", "plan", "deep")
+AI_THINKING = ("off", "minimal", "low", "medium", "high", "xhigh", "max")
 PERSON_KEYS = tuple(k for k, spec in KEYS.items() if spec.get("scope") == "person")
 
 
@@ -113,6 +117,71 @@ def _check_targets(value: Any) -> str | None:
     return None
 
 
+def _iso_date(value: Any) -> bool:
+    try:
+        date.fromisoformat(value)
+    except (TypeError, ValueError):
+        return False
+    return True
+
+
+def _positive(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0
+
+
+def _check_ai_row(row: Any) -> str | None:
+    if not isinstance(row, dict):
+        return "an object with model, thinking, input_usd, output_usd and checked"
+    levels = row.get("thinking")
+    for key, ok, want in (
+        ("model", _nonempty(row.get("model")), "a non-empty string"),
+        ("thinking", isinstance(levels, list) and bool(levels) and all(v in AI_THINKING for v in levels),
+         f"a non-empty list of {', '.join(AI_THINKING)}"),
+        ("input_usd", _positive(row.get("input_usd")), "a number above 0"),
+        ("output_usd", _positive(row.get("output_usd")), "a number above 0"),
+        ("checked", _iso_date(row.get("checked")), "a date like 2026-12-07"),
+        ("sunset", row.get("sunset") is None or _iso_date(row["sunset"]), "null or a date like 2026-12-31"),
+        ("note", row.get("note") is None or isinstance(row["note"], str), "a string"),
+    ):
+        if not ok:
+            return f"{key} is {want}"
+    extra = sorted(set(row) - {"model", "thinking", "input_usd", "output_usd", "checked", "sunset", "note"})
+    return f"{extra[0]} is not a model field" if extra else None
+
+
+def _check_ai(value: Any) -> str | None:
+    if not isinstance(value, dict):
+        return "an object with provider, max_age_days and providers"
+    extra = sorted(set(value) - {"provider", "max_age_days", "providers"})
+    if extra:
+        return f"an object where {extra[0]} is not an ai field"
+    if "provider" in value and not _nonempty(value["provider"]):
+        return "an object where provider is a non-empty string"
+    days = value.get("max_age_days", 1)
+    if not isinstance(days, int) or isinstance(days, bool) or days < 1:
+        return "an object where max_age_days is a whole number above 0"
+    providers = value.get("providers", {})
+    if not isinstance(providers, dict):
+        return "an object where providers maps a provider name to docs and tiers"
+    for name, entry in providers.items():
+        where = f"providers.{name}"
+        if not _nonempty(name) or not isinstance(entry, dict) or set(entry) - {"docs", "tiers"}:
+            return f"an object where {where} has only docs and tiers"
+        docs = entry.get("docs")
+        if docs is not None and not (isinstance(docs, str) and docs.startswith("https://")):
+            return f"an object where {where}.docs is an https URL"
+        tiers = entry.get("tiers", {})
+        if not isinstance(tiers, dict):
+            return f"an object where {where}.tiers maps a tier to a model"
+        for tier, row in tiers.items():
+            if tier not in AI_TIERS:
+                return f"an object where {where}.tiers has {tier}; tiers are {', '.join(AI_TIERS)}"
+            problem = _check_ai_row(row)
+            if problem:
+                return f"an object where {where}.tiers.{tier}.{problem}"
+    return None
+
+
 def _problem(spec: dict[str, Any], value: Any) -> str | None:
     """What is wrong with `value`, or None when it is valid."""
     kind = spec["kind"]
@@ -144,6 +213,8 @@ def _problem(spec: dict[str, Any], value: Any) -> str | None:
         return _check_permissions(value)
     if kind == "targets":
         return _check_targets(value)
+    if kind == "ai":
+        return _check_ai(value)
     raise ValueError(f"unknown kind {kind}")
 
 

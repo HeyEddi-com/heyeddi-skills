@@ -4,7 +4,8 @@
 A design names, per step, the model tier, the thinking level, the context size, the output
 size, the eval that must pass, and a cost cap. Side reviewers are measured the same way, and
 every review finding the main agent answers is logged with a decision and a reason.
-The check measures numbers, levels and file paths. It never reads prose.
+Models come from `ai` in `.heyeddi/stack.json` over the defaults in `models.json`.
+The check measures numbers, levels, dates and file paths. It never reads prose.
 """
 from __future__ import annotations
 
@@ -14,13 +15,17 @@ import re
 from datetime import date
 from pathlib import Path
 
+import _skill_settings as settings
 from _skill_cli import emit, fail, resolve_project_root
 
-# One thing to look up in models.md: (label for messages, provider, tier, thinking level).
+# One thing to look up in the model rows: (label for messages, provider, tier, thinking level).
 Use = tuple[str, str, str, str]
 
-TIERS = ("route", "work", "plan", "deep")
-THINKING = ("off", "minimal", "low", "medium", "high", "xhigh", "max")
+TIERS = settings.AI_TIERS
+THINKING = settings.AI_THINKING
+DEFAULTS = Path(__file__).with_name("models.json")
+DEFAULT_MAX_AGE_DAYS = 30
+SUNSET_WARNING_DAYS = 30
 DECISIONS = ("accept", "partial", "reject")
 LOOP_KEYS = (
     "context_ceiling_tokens",
@@ -32,9 +37,6 @@ LOOP_KEYS = (
 )
 STEP_COLUMNS = ("Step", "Tier", "Thinking", "Context tokens", "Max output tokens", "Eval", "Pass at", "Cost cap USD")
 REVIEWER_COLUMNS = ("Reviewer", "Provider", "Tier", "Thinking", "Context tokens", "Max output tokens", "Looks at")
-MODEL_COLUMNS = (
-    "Tier", "Provider", "Model", "Thinking levels", "Input USD per Mtok", "Output USD per Mtok", "Checked on",
-)
 
 DESIGN = """# AI design: {feature}
 
@@ -58,33 +60,21 @@ TODO one sentence: what exists when one run is done.
 
 TODO the measured signal that moves a step up one tier, how many times, and what happens next.
 """
-MODELS = """# Models
-
-| Tier | Provider | Model | Thinking levels | Input USD per Mtok | Output USD per Mtok | Checked on |
-| --- | --- | --- | --- | --- | --- | --- |
-| route | TODO | TODO | TODO | 0 | 0 | YYYY-MM-DD |
-"""
-
-
 def _ai_dir(root: Path) -> Path:
     return root / ".heyeddi" / "docs" / "ai"
 
 
 def init(root: Path, feature: str) -> list[Path]:
-    """Create the documents that are missing; return them."""
+    """Create the design if it is missing; return what was created."""
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", feature):
         raise ValueError(f"feature must be a plain name, got {feature!r}")
     loop = "".join(f"| {key} | 0 |\n" for key in LOOP_KEYS)
-    created = []
-    for path, text in (
-        (_ai_dir(root) / "models.md", MODELS),
-        (_ai_dir(root) / feature / "design.md", DESIGN.format(feature=feature, loop=loop)),
-    ):
-        if not path.exists():
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
-            created.append(path)
-    return created
+    path = _ai_dir(root) / feature / "design.md"
+    if path.exists():
+        return []
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(DESIGN.format(feature=feature, loop=loop), encoding="utf-8")
+    return [path]
 
 
 def _sections(text: str) -> dict[str, str]:
@@ -116,36 +106,62 @@ def _number(text: str) -> float | None:
         return None
 
 
-def _levels(cell: str) -> list[str]:
-    return [part.strip() for part in cell.split(",") if part.strip()]
+def load_models(root: Path) -> dict:
+    """The shipped defaults with the project's `ai` rows laid over them, one row per (provider, tier)."""
+    shipped = json.loads(DEFAULTS.read_text(encoding="utf-8"))
+    resolved = settings.resolve(root, ["ai"])
+    invalid = list(resolved["invalid"])
+    config = {} if invalid else (resolved["settings"]["ai"]["value"] or {})
+    rows: dict[tuple[str, str], dict] = {}
+    docs: dict[str, str] = {}
+    for source, cfg in (("default", shipped), ("project", config)):
+        for provider, entry in cfg.get("providers", {}).items():
+            docs[provider] = entry.get("docs") or docs.get(provider, "")
+            for tier, row in entry.get("tiers", {}).items():
+                rows[(provider, tier)] = {**row, "provider": provider, "tier": tier, "source": source}
+    for row in rows.values():
+        row["docs"] = docs.get(row["provider"], "")
+    return {
+        "rows": rows,
+        "provider": config.get("provider"),
+        "max_age_days": config.get("max_age_days", DEFAULT_MAX_AGE_DAYS),
+        "invalid": invalid,
+    }
 
 
-def _load_models(path: Path) -> tuple[list[str], dict[tuple[str, str], dict[str, str]]]:
-    """Return problems found in models.md and its rows keyed by (provider, tier)."""
-    if not path.is_file():
-        return [], {}
-    text = path.read_text(encoding="utf-8", errors="replace")
-    problems = ["models.md: unfilled TODO"] if "TODO" in text else []
-    table = _table(text, MODEL_COLUMNS)
-    if table is None:
-        return problems + [f"models.md: table columns must be {' | '.join(MODEL_COLUMNS)}"], {}
-    return problems, {(row["Provider"], row["Tier"]): row for row in table}
+def models_report(root: Path, today: date | None = None) -> list[dict]:
+    """Every model row in effect, with its age, so a person or a refresh run sees what is stale."""
+    today = today or date.today()
+    models = load_models(root)
+    report = []
+    for (provider, tier), row in sorted(models["rows"].items(), key=lambda kv: (kv[0][0], TIERS.index(kv[0][1]))):
+        age = (today - date.fromisoformat(row["checked"])).days
+        report.append({
+            "provider": provider, "tier": tier, "model": row["model"], "thinking": row["thinking"],
+            "input_usd": row["input_usd"], "output_usd": row["output_usd"], "checked": row["checked"],
+            "age_days": age, "stale": age > models["max_age_days"], "sunset": row.get("sunset"),
+            "source": row["source"], "docs": row["docs"], "note": row.get("note"),
+        })
+    return report
 
 
-def _check_model_row(row: dict[str, str]) -> list[str]:
-    name = f"models.md: {row['Provider']} {row['Tier']}"
+def _check_model(row: dict, models: dict, today: date, warnings: list[str]) -> list[str]:
+    """Sunset and age of a model a design uses."""
+    name = f"{row['provider']} {row['tier']} ({row['model']})"
     problems = []
-    for column in ("Input USD per Mtok", "Output USD per Mtok"):
-        if (_number(row[column]) or 0) <= 0:
-            problems.append(f"{name}: {column} must be a number above 0")
-    try:
-        date.fromisoformat(row["Checked on"])
-    except ValueError:
-        problems.append(f"{name}: Checked on must be a date YYYY-MM-DD")
-    levels = _levels(row["Thinking levels"])
-    unknown = [level for level in levels if level not in THINKING]
-    if not levels or unknown:
-        problems.append(f"{name}: Thinking levels must list words from {', '.join(THINKING)}; got {', '.join(unknown) or 'none'}")
+    if row.get("sunset"):
+        left = (date.fromisoformat(row["sunset"]) - today).days
+        if left <= 0:
+            problems.append(f"{name}: sunset {row['sunset']} has passed; choose a model under ai.providers in stack.json")
+        elif left <= SUNSET_WARNING_DAYS:
+            warnings.append(f"{name}: sunset {row['sunset']}, in {left} days")
+    age = (today - date.fromisoformat(row["checked"])).days
+    if age > models["max_age_days"]:
+        where = f"read {row['docs']}" if row["docs"] else "read the provider's docs"
+        problems.append(
+            f"{name}: checked {age} days ago, older than {models['max_age_days']} days; "
+            f"{where} and update ai.providers in stack.json"
+        )
     return problems
 
 
@@ -171,15 +187,15 @@ def _measure(
     return problems
 
 
-def _check_design(root: Path, path: Path) -> tuple[list[str], list[Use], list[str]]:
+def _check_design(root: Path, path: Path, default_provider: str | None) -> tuple[list[str], list[Use], list[str]]:
     name = path.relative_to(_ai_dir(root)).as_posix()
     text = path.read_text(encoding="utf-8", errors="replace")
     problems = [f"{name}: unfilled TODO"] if "TODO" in text else []
     sections = _sections(text)
     rows = _rows(sections.get("Loop", ""))
-    provider = next((r[1] for r in rows if len(r) == 2 and r[0] == "provider"), "")
+    provider = next((r[1] for r in rows if len(r) == 2 and r[0] == "provider"), "") or default_provider or ""
     if not provider:
-        problems.append(f"{name}: Loop provider must name the provider, for example anthropic, openai or google")
+        problems.append(f"{name}: Loop provider, or ai.provider in stack.json, must name the provider")
     reviewers = _table(sections["Reviewers"], REVIEWER_COLUMNS) if "Reviewers" in sections else None
     if "Reviewers" in sections and not reviewers:
         problems.append(f"{name}: Reviewers table needs columns {' | '.join(REVIEWER_COLUMNS)} and one row")
@@ -266,31 +282,41 @@ def review_stats(root: Path) -> dict[str, dict[str, dict[str, int]]]:
     return stats
 
 
-def check(root: Path) -> list[str]:
-    """Return one line per failed measurement."""
+def check_with_warnings(root: Path, today: date | None = None) -> tuple[list[str], list[str]]:
+    """Return one line per failed measurement, and the lines that are only worth a look."""
+    today = today or date.today()
     designs = sorted(_ai_dir(root).glob("*/design.md"))
     if not designs:
-        return ["No AI designs: run --init --feature <name>"]
-    problems, models = _load_models(_ai_dir(root) / "models.md")
+        return ["No AI designs: run --init --feature <name>"], []
+    models = load_models(root)
+    problems, warnings = list(models["invalid"]), []
     checked: set[tuple[str, str]] = set()
     for design in designs:
-        found, uses, reviewers = _check_design(root, design)
+        found, uses, reviewers = _check_design(root, design, models["provider"])
         problems += found
         for label, provider, tier, thinking in uses:
-            row = models.get((provider, tier))
+            row = models["rows"].get((provider, tier))
             if row is None:
                 if provider:
-                    problems.append(f"{label}: models.md has no row for provider {provider} tier {tier}")
+                    problems.append(
+                        f"{label}: no row for provider {provider} tier {tier}; add it under ai.providers in .heyeddi/stack.json"
+                    )
                 continue
             if (provider, tier) not in checked:
                 checked.add((provider, tier))
-                problems += _check_model_row(row)
-            if thinking not in _levels(row["Thinking levels"]):
-                problems.append(f"{label}: thinking {thinking} is not in the Thinking levels of {provider} {tier} ({row['Thinking levels']})")
+                problems += _check_model(row, models, today, warnings)
+            if thinking not in row["thinking"]:
+                problems.append(
+                    f"{label}: thinking {thinking} is not in the thinking levels of {provider} {tier} ({', '.join(row['thinking'])})"
+                )
         ledger = design.parent / "review-ledger.jsonl"
         if ledger.is_file():
             problems += _check_ledger(design.parent.name, ledger, reviewers)
-    return problems
+    return problems, warnings
+
+
+def check(root: Path, today: date | None = None) -> list[str]:
+    return check_with_warnings(root, today)[0]
 
 
 def main() -> None:
@@ -299,16 +325,23 @@ def main() -> None:
     parser.add_argument("--init", action="store_true", help="Create missing documents")
     parser.add_argument("--feature", default="app", help="Design name for --init")
     parser.add_argument("--check", action="store_true", help="Exit 1 while a measurement fails")
+    parser.add_argument("--models", action="store_true", help="List every model row in effect with its age and source")
     args = parser.parse_args()
     root = resolve_project_root(args.project_root)
+    if args.models:
+        emit({"max_age_days": load_models(root)["max_age_days"], "models": models_report(root)})
+        return
     created = []
     if args.init:
         try:
             created = [str(p.relative_to(root)) for p in init(root, args.feature)]
         except ValueError as error:
             fail(str(error))
-    problems = check(root)
-    emit({"ok": not problems, "created": created, "problems": problems, "review_stats": review_stats(root)})
+    problems, warnings = check_with_warnings(root)
+    emit({
+        "ok": not problems, "created": created, "problems": problems, "warnings": warnings,
+        "review_stats": review_stats(root),
+    })
     if args.check and problems:
         fail(f"{len(problems)} AI design problem(s)")
 

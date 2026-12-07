@@ -137,7 +137,7 @@ def main() -> None:
         args.merge_stack = True
     patch = _parse_json(args.json)
 
-    nested_keys = {"git", "agent", "setup", "design", "communication", "backlog", "docs", "frontend", "backends", "targets"}
+    nested_keys = {"git", "agent", "setup", "design", "communication", "backlog", "docs", "frontend", "backends", "targets", "ai"}
     answer_like = bool(patch) and all(
         isinstance(k, str)
         and (

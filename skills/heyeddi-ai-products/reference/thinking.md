@@ -31,18 +31,14 @@ If no setting passes, move the step up a tier before raising thinking again (`re
 
 ## When the model cannot turn thinking off
 
-| Provider | Cannot be turned off |
-|----------|----------------------|
-| Anthropic | `claude-fable-5-2`, `claude-opus-5-5` (always on), `claude-sonnet-5-5` |
-| OpenAI | `gpt-6.2-sol`, `gpt-6.2-astra` (`none` returns an error) |
-| Google | every Gemini 4 model. `gemini-3.5-flash-lite` can only go to `minimal` |
+A row whose `thinking` list has no `off` cannot be turned off. `ai_design.py --models` shows each row's list and note. Most current frontier models are in this group, and the lowest listed level is the floor.
 
-For these, the floor is the lowest level. If the floor costs too much or is too slow for the step, the step belongs on a model that allows less: `gpt-6-luna` or `gpt-6.1-terra` with `none`, `gemini-3.5-flash-lite` at `minimal`, or `claude-haiku-5-5`.
+If the floor costs too much or is too slow for the step, the step belongs on a model whose row lists `off` or `minimal`. Use the cheapest tier's row first (`reference/tiers.md`).
 
 ## Rules
 
 - Write the level for every step and every reviewer. `design.md` fails the check without it.
-- Write only a level the model's `Thinking levels` row lists. A level the model rejects returns a 400 and the run halts.
+- Write only a level the model's `thinking` list contains. A level the model rejects returns a 400 and the run halts.
 - Never send a fixed token budget and a level together. Never send a token budget to a model that rejects it.
 - In a loop, thinking is paid on every turn. Keep tool-running turns low and raise thinking on the turns that plan or decide.
 - A reviewer that checks shape (schema, a banned list) runs at the lowest level. A reviewer that judges logic runs at `medium`.

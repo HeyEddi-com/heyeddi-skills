@@ -5,7 +5,7 @@ import re
 
 CODE_EXT = (".py", ".ts", ".tsx", ".js", ".jsx", ".vue", ".dart", ".go", ".rb", ".java", ".kt", ".cs", ".php")
 CONFIG_EXT = (".tf", ".yaml", ".yml", ".json", ".toml", ".env", ".sh")
-SKIP_NAMES = ("cost-rates.json", "budget.json")
+SKIP_NAMES = ("cost-rates.json", "budget.json", "models.json")
 DOC_EXT = (".md", ".txt", ".rst", ".mdc")
 TEST_PATH = re.compile(r"(^|/)(tests?|fixtures|__tests__|spec)/|(^|/)test_|_test\.|\.(spec|test)\.")
 

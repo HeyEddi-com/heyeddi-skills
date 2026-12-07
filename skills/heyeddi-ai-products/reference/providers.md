@@ -1,65 +1,67 @@
-# Providers and their tiers
+# Models are configuration
 
-Read on 2026-12-07 from each provider's own docs. Ids and thinking controls change slowly. Prices change often: a project copies the row it uses into `.heyeddi/docs/ai/models.md` with the date it checked, and that file is the one the check reads. Re-read the source before relying on a row older than a month.
+No model id, price or thinking level is written in this skill's text. They live in two places:
 
-Sources: [Anthropic models](https://platform.claude.com/docs/en/about-claude/models/overview), [Anthropic pricing](https://platform.claude.com/docs/en/about-claude/pricing), [OpenAI models](https://developers.openai.com/api/docs/models), [OpenAI pricing](https://developers.openai.com/api/docs/pricing), [OpenAI reasoning](https://developers.openai.com/api/docs/guides/reasoning), [Google models](https://aistudio.google.com/docs/models), [Google thinking](https://aistudio.google.com/docs/thinking?generate-content=true), [Google pricing](https://aistudio.google.com/docs/pricing).
+1. `scripts/models.json`: dated defaults shipped with the skill, for Anthropic, OpenAI and Google, one row per tier.
+2. `ai` in the project's `.heyeddi/stack.json`: the project's own rows. A project row replaces the default row for the same provider and tier.
 
-The tier for each model is our default, set by where it sits on the provider's price ladder. A provider does not label its models this way. An eval sweep moves a step (`reference/tiers.md`).
+`python3 scripts/ai_design.py --project-root <root> --models` prints every row in effect: model, thinking levels, prices, the date it was checked, its age, whether it is stale, whether it came from the project or the default, and the provider's docs URL.
 
-## Anthropic
+## The `ai` key
 
-| Tier | Model id | USD per Mtok in / out | Thinking |
-|------|----------|-----------------------|----------|
-| `route` | `claude-haiku-5-5` | 0.10 / 0.50 (prompts up to 100k tokens; 0.50 / 2.50 above) | Adaptive, default effort `medium` |
-| `work` | `claude-sonnet-5-5` | 2 / 10 | Adaptive, default `high`. Cannot be turned off |
-| `plan` | `claude-opus-5-5` | 4 / 20 | Always on, default `medium` |
-| `deep` | `claude-fable-5-2` | 8 / 40 | Always on, default `high` |
-
-- Depth is set with `output_config: {effort: ...}`. The pages read name `high` and `medium`. Read the effort page for the full list before filling `Thinking levels`.
-- `thinking: {type: "enabled", budget_tokens: N}` is rejected with a 400 on these models.
-- The Models API reports per model which thinking types it supports (`thinking.types.*.supported`). Read it, do not assume.
-- Not stated on the pages read: whether Haiku 5.5 accepts `thinking: {type: "disabled"}`. Test it before putting `off` in its row.
-- Batch API is half price. Thinking tokens are part of the billed output tokens.
-
-## OpenAI
-
-| Tier | Model id | USD per Mtok in / out | `reasoning.effort` |
-|------|----------|-----------------------|--------------------|
-| `route` | `gpt-6-luna` | 0.10 / 0.50 | `none`, low, medium, high, xhigh, max. Default `medium` |
-| `work` | `gpt-6.1-terra` | 1 / 5 | `none`, low, medium, high, xhigh, max |
-| `plan` | `gpt-6.2-sol` | 2 / 10 | low, medium, high, xhigh, max. `none` returns an error |
-| `deep` | `gpt-6.2-astra` | 8 / 40 | low, medium, high, xhigh, max. `none` returns an error |
-
-- The parameter is `reasoning.effort` on the Responses API. Values are model-dependent.
-- Prices are the standard tier for input up to 272K tokens.
-- Reasoning tokens are billed as output tokens.
-- Not stated on the pages read: the default effort for Terra, `gpt-6.2-sol` and Astra. Set it explicitly.
-
-## Google
-
-| Tier | Model id | USD per Mtok in / out | `thinkingLevel` |
-|------|----------|-----------------------|-----------------|
-| `route` | `gemini-3.5-flash-lite` | 0.30 / 2.50 | minimal, low, medium, high. Default `minimal` |
-| `work` | `gemini-4-hydrogen` | 1.50 / 7.50 | low, medium, high, xhigh. Default `high` |
-| `plan` | `gemini-4-neon` | 3 / 15 | low, medium, high, xhigh. Default `high` |
-| `deep` | `gemini-4-carbon` | 4 / 20 | low, medium, high. Default `medium` |
-
-- Gemini 4 models cannot turn thinking off. `low` is the floor. Flash-Lite cannot turn it off either: `minimal` means it will likely not think.
-- `gemini-4-argon` is deprecated. The pricing page says it leaves AI Studio on 2026-12-15 and API requests route to `gemini-4-carbon` at Carbon rates. Do not start a design on it.
-- `gemini-3.5-flash-lite` is the newest Flash-Lite on the models page. That page lists no Gemini 4 Flash-Lite.
-- `thinkingBudget` is deprecated for Gemini 4. Sending it with `thinkingLevel` returns a 400.
-- Output price includes thinking tokens.
-- The pricing page was read in part. Read the rest before using a model not in this table.
-
-## Filling `models.md`
-
-One row per provider and tier the design uses. `Thinking levels` lists what the model accepts, in the words `off, minimal, low, medium, high, xhigh, max`. Write `off` only for a model whose docs or a test call show it accepts thinking disabled.
-
-```
-| Tier | Provider | Model | Thinking levels | Input USD per Mtok | Output USD per Mtok | Checked on |
-| --- | --- | --- | --- | --- | --- | --- |
-| route | google | gemini-3.5-flash-lite | minimal, low, medium, high | 0.30 | 2.50 | 2026-12-07 |
-| work | openai | gpt-6.1-terra | off, low, medium, high, xhigh, max | 1.00 | 5.00 | 2026-12-07 |
+```json
+"ai": {
+  "provider": "google",
+  "max_age_days": 30,
+  "providers": {
+    "google": {
+      "docs": "https://aistudio.google.com/docs/models",
+      "tiers": {
+        "route": {
+          "model": "gemini-3.5-flash-lite",
+          "thinking": ["minimal", "low", "medium", "high"],
+          "input_usd": 0.30,
+          "output_usd": 2.50,
+          "checked": "2026-12-07",
+          "sunset": null,
+          "note": "Thinking cannot be turned off."
+        }
+      }
+    }
+  }
+}
 ```
 
-OpenAI's `none` is `off` in this file.
+| Field | Meaning |
+|-------|---------|
+| `provider` | Default provider for a design that does not name one in its `## Loop` table |
+| `max_age_days` | A row checked longer ago than this fails the check. Default 30 |
+| `providers.<name>.docs` | The provider's official docs page. A refresh reads it |
+| `tiers.<tier>` | `route`, `work`, `plan` or `deep`. Any provider name works, so a gateway or a local model fits |
+| `model` | The id the API takes |
+| `thinking` | Levels the model accepts: `off, minimal, low, medium, high, xhigh, max`. Leave `off` out when the model rejects it. OpenAI `none` is `off` |
+| `input_usd`, `output_usd` | USD per million tokens. Thinking tokens bill as output |
+| `checked` | The date someone read the provider's page |
+| `sunset` | Optional. The date the model stops working. The check fails on or after it and warns 30 days before |
+| `note` | Optional. What is not verified, or a quirk worth knowing |
+
+`write_setup.py --project-root <root> --json '{"ai": {...}}'` merges a patch and refuses an invalid value. Every skill that reads `ai` checks it on activation.
+
+## Why a row can fail
+
+- The design's thinking level is not in the row's `thinking` list. The provider would return an error.
+- `checked` is older than `max_age_days`.
+- `sunset` has passed.
+- The design names a provider and tier that has no row.
+
+## Refreshing a row
+
+Models, prices and levels change. Refresh when `--models` shows `stale: true`, when a provider ships a model, or when a `sunset` warning appears.
+
+1. Read `--models` for the provider's `docs` URL.
+2. Send one subagent per provider on the `route` tier, with the web-fetch agent. Its brief: read the provider's models, pricing and thinking or reasoning pages; report exact model ids, accepted thinking levels, whether thinking can be turned off, input and output USD per million tokens, and any deprecation date. Quote strings. Write "not stated on the page" for anything missing.
+3. Official provider pages only. Third-party price and model-list pages disagreed with each other and with the provider's own page.
+4. Write the rows with `write_setup.py`, set `checked` to today, list only levels the page confirmed, and put every unverified fact in `note`.
+5. Rerun `--check` on the designs that use the provider.
+
+Which model sits in which tier is the project's choice. The default is set by price ladder: `route` is the cheapest model that can follow a schema, `deep` the most capable. An eval sweep moves a step (`reference/tiers.md`).
