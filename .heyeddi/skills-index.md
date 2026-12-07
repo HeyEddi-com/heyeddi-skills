@@ -1,6 +1,6 @@
 # HeyEddi skills index
 
-Generated: `2026-12-07T20:47:52Z` (minimal auto-sync)
+Generated: `2026-12-07T23:28:55Z` (minimal auto-sync)
 
 | Skill | Version |
 |-------|---------|
@@ -11,7 +11,7 @@ Generated: `2026-12-07T20:47:52Z` (minimal auto-sync)
 | `dart-type-bridger` | 1.1.1 |
 | `design-handoff-flutter` | 1.2.1 |
 | `design-system-generalizer` | 1.1.2 |
-| `engineering-excellence` | 1.9.1 |
+| `engineering-excellence` | 1.10.0 |
 | `fancy-ui-craft` | 1.0.3 |
 | `flutter-engineering` | 1.1.2 |
 | `flutter-patterns` | 1.0.3 |
