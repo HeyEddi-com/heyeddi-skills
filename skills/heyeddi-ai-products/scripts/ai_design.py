@@ -16,6 +16,9 @@ from pathlib import Path
 
 from _skill_cli import emit, fail, resolve_project_root
 
+# One thing to look up in models.md: (label for messages, provider, tier, thinking level).
+Use = tuple[str, str, str, str]
+
 TIERS = ("route", "work", "plan", "deep")
 THINKING = ("off", "minimal", "low", "medium", "high", "xhigh", "max")
 DECISIONS = ("accept", "partial", "reject")
@@ -147,7 +150,7 @@ def _check_model_row(row: dict[str, str]) -> list[str]:
 
 
 def _measure(
-    name: str, label: str, row: dict[str, str], loop: dict[str, float], uses: list[tuple[str, str, str, str]],
+    name: str, label: str, row: dict[str, str], loop: dict[str, float], uses: list[Use],
     provider: str,
 ) -> list[str]:
     """Check the columns a step and a reviewer share."""
@@ -168,7 +171,7 @@ def _measure(
     return problems
 
 
-def _check_design(root: Path, path: Path) -> tuple[list[str], list[tuple[str, str, str]], str, list[str]]:
+def _check_design(root: Path, path: Path) -> tuple[list[str], list[Use], list[str]]:
     name = path.relative_to(_ai_dir(root)).as_posix()
     text = path.read_text(encoding="utf-8", errors="replace")
     problems = [f"{name}: unfilled TODO"] if "TODO" in text else []
@@ -188,7 +191,7 @@ def _check_design(root: Path, path: Path) -> tuple[list[str], list[tuple[str, st
             problems.append(f"{name}: Loop {key} must be a number above 0")
         else:
             loop[key] = value
-    uses: list[tuple[str, str, str, str]] = []
+    uses: list[Use] = []
     steps = _table(sections.get("Steps", ""), STEP_COLUMNS)
     if not steps:
         problems.append(f"{name}: Steps table needs columns {' | '.join(STEP_COLUMNS)} and one row")
