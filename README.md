@@ -140,6 +140,7 @@ Install counts on the leaderboard come from the Vercel CLI's own [install teleme
 | `heyeddi-local-first` | Local Terraform and config first. `terraform plan` warns. `classify_command.py --check` exits 1 on apply and other live cloud writes |
 | `engineering-excellence` | KISS/YAGNI/DRY/SOLID and CI hardening audits + `.heyeddi/docs/engineering/` |
 | `heyeddi-ops` | Threat model, runbooks, incident lessons, teardown in `.heyeddi/docs/ops/` |
+| `heyeddi-ai-products` | Build AI products and brief subagents: one job per call, smallest context, model tier per step by eval, loop caps, cost per accepted output. `.heyeddi/docs/ai/` |
 | `heyeddi-communication` | Always-on chat style, four modes in `stack.json`: `direct`, `explain`, `audhd`, `caveman`. Facts vs assumptions, ask only on need, decode other people's messages |
 | `heyeddi-video` | Local videos with HyperFrames: cartoons, launches, explainers, data, vertical captions, kinetic type |
 | `heyeddi-gtm` | GTM packet from the Modern GTM books in `.heyeddi/docs/gtm/`: ICP, positioning, scoreboard, offer, pricing, channels, 90-day plan. Routes to the GTM pack |

@@ -1,0 +1,36 @@
+{
+  "skill": "heyeddi-ai-products",
+  "version": "1.0.0",
+  "tools": [
+    {
+      "name": "ai_design",
+      "description": "Scaffold or check AI designs under .heyeddi/docs/ai/: loop caps, per-step tier, context and cost, eval files, priced and dated models.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_root": {
+            "type": "string",
+            "description": "Workspace root path"
+          },
+          "init": {
+            "type": "boolean",
+            "description": "Create missing documents"
+          },
+          "feature": {
+            "type": "string",
+            "description": "Design name for --init"
+          },
+          "check": {
+            "type": "boolean",
+            "description": "Exit non-zero while a measurement fails"
+          }
+        },
+        "required": [
+          "project_root"
+        ]
+      },
+      "script": "scripts/ai_design.py",
+      "readonly": false
+    }
+  ]
+}
