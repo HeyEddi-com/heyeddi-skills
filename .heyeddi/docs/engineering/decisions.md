@@ -182,3 +182,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** The workflow count is read once per wait; an unreadable count counts as having workflows. The JSON keys and exit codes are unchanged; detail is added for none and pending.
 
+### 2026-12-07: AI work: tier per step by eval, context as a measured budget
+
+**Type:** decision
+
+**Context:** The agent and the AI products it builds both need small context and cheaper models where they pass. A rule written as words ('use a cheap model for simple tasks') cannot be checked.
+
+**Decision:** heyeddi-ai-products names four tiers (route, work, plan, deep), maps them to models in .heyeddi/docs/ai/models.md with a price and a check date, and its ai_design.py check measures numbers and file paths only: loop caps, context under a ceiling, cost cap under the run cap, eval file present, used tier priced. Which tier suits which job is a default to be moved by an eval, not a rule.
+
+**Consequences:** Prices are never written from memory. A design with no eval file for a step fails the check. The delegation doc maps subagent work to the Agent tool model parameter.
+

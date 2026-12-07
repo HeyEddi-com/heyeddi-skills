@@ -3,7 +3,7 @@
   "displayName": "HeyEddi Skills",
   "description": "HeyEddi open agent toolkit \u2014 opinionated product, design, engineering, QA, and PR skills (Vue/FastAPI/Firebase + Flutter).",
   "plugin": "heyeddi-skills",
-  "version": "3.20.2",
+  "version": "3.21.0",
   "skills": [
     "heyeddi",
     "heyeddi-communication",
@@ -41,6 +41,7 @@
     "heyeddi-local-first",
     "engineering-excellence",
     "heyeddi-ops",
+    "heyeddi-ai-products",
     "heyeddi-video",
     "heyeddi-gtm",
     "heyeddi-site-visibility",

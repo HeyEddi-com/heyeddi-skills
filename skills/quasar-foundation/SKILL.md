@@ -2,7 +2,7 @@
 name: quasar-foundation
 description: "Quasar application frames, drawers, mobile gestures, and Capacitor or Tauri shells for Vue 3. Use for headers, footers, navigation, pull-to-refresh, bottom sheets, and Capacitor or Tauri packaging. Not for data tables or CLI."
 version: 1.0.4
-product-version: 3.20.2
+product-version: 3.21.0
 author: HeyEddi-com
 ---
 
