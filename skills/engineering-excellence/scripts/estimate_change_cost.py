@@ -67,8 +67,24 @@ def load_budget(root: Path) -> tuple[dict, bool]:
     return budget, True
 
 
-def load_rates(overrides: dict) -> dict:
+def ai_rates(root: Path) -> dict[str, dict[str, float]]:
+    """Per-model prices from the project's `ai` rows in stack.json, one entry per model id."""
+    value = settings_resolve(root, ["ai"])["settings"].get("ai", {}).get("value")
+    rows: dict[str, dict[str, float]] = {}
+    providers = value.get("providers") if isinstance(value, dict) else None
+    for provider in (providers or {}).values():
+        for row in (provider.get("tiers") or {}).values():
+            try:
+                rows[row["model"]] = {"input": float(row["input_usd"]), "output": float(row["output_usd"])}
+            except (KeyError, TypeError, ValueError):
+                continue
+    return rows
+
+
+def load_rates(overrides: dict, ai: dict | None = None) -> dict:
+    """The shipped table, then the project's ai rows, then budget.json rates: the last one wins."""
     rates = json.loads(RATES_FILE.read_text(encoding="utf-8"))
+    rates.setdefault("llm_per_mtok", {}).update(ai or {})
     for key, value in (overrides or {}).items():
         if isinstance(value, dict) and isinstance(rates.get(key), dict):
             rates[key].update(value)
@@ -273,7 +289,7 @@ def estimate_change_cost(
     approved: str | None = None,
 ) -> dict:
     budget, has_budget = load_budget(root)
-    rates = load_rates(budget.get("rates", {}))
+    rates = load_rates(budget.get("rates", {}), ai_rates(root))
     assumptions = budget["assumptions"]
     sources: list[str] = []
     if diff_text is None:

@@ -65,6 +65,8 @@ An estimate from code cannot see everything: a loop you did not touch, a bot hit
 | `assumptions` | LLM calls and tokens, CI runs and minutes, open clients. Set real numbers when you know them. |
 | `rates` | Overrides for any row in `reference/cost-rates.json` (for example a negotiated price or a new model) |
 
+Model prices come from three places, the last one winning: `reference/cost-rates.json`, the `ai` rows in `.heyeddi/stack.json` (`input_usd` and `output_usd` per model, the same rows `@heyeddi-ai-products` checks), then `budget.json` `rates`. A model you price once in `ai` needs no second entry here.
+
 The gate uses the **high** end of the range. A rough estimate that errs high is the safer mistake.
 
 ## Validate instead of guess

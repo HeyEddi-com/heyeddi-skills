@@ -216,7 +216,10 @@ def test_verify_setup_skill_shows_that_skills_keys(tmp_path: Path, home: Path) -
     proc = _setup("verify_setup.py", repo, home, "--skill", "engineering-excellence")
     assert proc.returncode == 0, proc.stderr
     out = json.loads(proc.stdout)
-    assert out["settings"] == {"git.pr_base": {"value": "dev", "source": "project"}}
+    assert out["settings"] == {
+        "git.pr_base": {"value": "dev", "source": "project"},
+        "ai": {"value": {}, "source": "default"},
+    }
 
 
 AI_ROW = {

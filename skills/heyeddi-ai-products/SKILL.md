@@ -2,7 +2,7 @@
 name: heyeddi-ai-products
 description: "How HeyEddi works with models, and how it builds AI products: one job per call, the smallest context that call needs, a model tier and a thinking level chosen per step by an eval (Anthropic, OpenAI, Google), subagents and custom agent loops with budgets, side reviewers whose feedback the main agent must answer with a reason, escalation on a measured signal, and a cost per accepted output. Use when building or changing an LLM feature, a custom agent loop, an MCP pipeline or a RAG flow, when picking a model or a thinking level for a step, when adding reviewer agents, when cutting token cost, or when briefing a subagent. Writes designs to .heyeddi/docs/ai/ and reads models from ai in stack.json. Not for GTM agent teams (heyeddi-gtm-agents) or the Claude API reference (claude-api)."
 version: 1.1.0
-product-version: 3.22.0
+product-version: 3.23.0
 author: HeyEddi-com
 ---
 
