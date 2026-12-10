@@ -10,7 +10,10 @@
 - NEVER rewrite `icp.md`; propose changes in `leads/icp-card.md`.
 - NEVER enrich a candidate before the suppress and disqualifier checks.
 - NEVER write a row whose account or person key already exists.
-- NEVER overwrite a human-edited field with a model guess.
+- NEVER overwrite a human-edited field with a model guess, or a field named in `provided_fields`.
+- NEVER treat a list the user gave as qualified: suppress and disqualifier checks run on it like on any candidate.
+- NEVER import columns the schema has no field for, or move an inbox row to `leads.csv` while its key is `UNKNOWN`.
+- NEVER count an enrichment that found nothing as enriched; write `UNKNOWN`.
 - NEVER fill `icp_score` before a scorer exists, or give points for brand fame or filled cells.
 - NEVER let contactability change the ICP score.
 - NEVER pre-label the gold set or grade the agent's own output for the ship decision.

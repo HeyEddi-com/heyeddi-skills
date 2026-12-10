@@ -532,6 +532,8 @@ ROUTER_PROMPTS = [
     ("email people who posted about slow CI", "heyeddi-gtm-outbound"),
     ("write our go-to-market plan", "heyeddi-gtm"),
     ("build a prospect list", "heyeddi-gtm-leads"),
+    ("enrich this list of leads I have", "heyeddi-gtm-leads"),
+    ("enrich a csv of companies with contacts", "heyeddi-gtm-leads"),
     ("people sign up and never come back", "heyeddi-gtm-growth"),
     ("build an agent that finds leads", "heyeddi-gtm-agents"),
 ]

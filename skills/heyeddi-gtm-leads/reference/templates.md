@@ -55,17 +55,17 @@ One row per person. `UNKNOWN` is a valid value for any field marked "UNKNOWN all
 | company | yes | Account name as written by the company. |
 | company_domain | yes, account key | Dedupe key. Row is rejected if missing. |
 | location | yes, UNKNOWN allowed | Geography for must-haves and the legal floor. |
-| ring | yes | Which search ring found the row (for example `1-network`, `2-city`). |
+| ring | yes | Which search ring found the row (for example `1-network`, `2-city`). `0-provided` for a list the user gave. |
 | linkedin_url | optional | Added by a person during review only. Never read by the agent. |
 | email | later | Only from an allowed source. Never built from a naming pattern. |
 | email_status | if email exists | `valid`, `invalid`, `catch-all`, `unknown`. From a verification service, never the model. |
 | signals | yes, empty allowed | Each signal as `description \| url \| YYYY-MM-DD`, separated by `;`. |
 | signal_status | per signal | `verified`, `unverified`, `stale`, in the same order as `signals`. |
 | funding_stage | optional | UNKNOWN unless a source URL is attached. |
-| source | yes | Where the row was discovered. |
-| last_enriched_at | yes | When fields were last filled. |
-| customer_flag | yes | From the CRM only. |
-| do_not_contact | yes | Checked before every run. Survives row deletion. |
+| source | yes | Where the row was discovered. `provided:<list> YYYY-MM-DD` for a list the user gave. |
+| last_enriched_at | yes | When a cell was last filled or confirmed from a source. A rerun that finds nothing leaves it. |
+| customer_flag | yes | From the CRM only. `UNKNOWN` until the CRM is checked. |
+| do_not_contact | yes | Checked before every run. Survives row deletion (keep it in `suppress.csv`). `UNKNOWN` until checked. |
 | icp_score | after scoring | 0 to 100. Empty until a scorer exists. 0 means rule-gate fail. |
 | why_score | with icp_score | One-line citation of ICP lines behind the score. |
 | contact_complete | yes | Can the team reach this person today. Never affects icp_score. |
@@ -73,6 +73,7 @@ One row per person. `UNKNOWN` is a valid value for any field marked "UNKNOWN all
 | contacted_at | once outreach starts | Date of first contact by a human. |
 | outcome | once outreach starts | `no reply`, `reply`, `meeting`, `not a fit`. |
 | notes | no | Human comments only. No agent-found facts. |
+| provided_fields | optional extra column | Fields whose values came from a list the user gave, `;`-separated. Enrichment never overwrites them. Written by `import_list.py`. |
 
 **Email policy** (two lines at the top of `leads/schema.md`):
 
@@ -86,6 +87,22 @@ field -> primary source -> fallback source -> if both fail -> UNKNOWN (or reject
 ```
 
 **Keys:** account `company_domain`; person `linkedin_url` if a person added one, else normalized `full_name` + `company_domain`; `email` as a helper. On a key match: do not append, never overwrite a human-edited field.
+
+Row checks: `python3 scripts/check_leads.py --project <repo> --check`. Its `unknown` counts per field are the enrichment to-do list.
+
+## Suppress list (`leads/suppress.csv`)
+
+```csv
+value,reason,added_at
+customer-domain.com,customer,YYYY-MM-DD
+person@company.com,asked not to be contacted,YYYY-MM-DD
+```
+
+One domain or email per line. A domain also blocks its subdomains. Loaded on every run and every import. Rows here are never deleted by retention.
+
+## Inbox (`leads/inbox/<list>.csv`)
+
+Staged rows from a list the user gave: the lead columns plus `provided_fields`, written by `import_list.py --format csv`. `full_name` and `company_domain` may still be `UNKNOWN` here (check with `check_leads.py --staging`). Rows move to `leads.csv` once they pass without `--staging`.
 
 ## ICP card (`leads/icp-card.md`)
 
@@ -198,6 +215,8 @@ Write-time checks: keys present and unique; required fields filled; every signal
 Brief vX.Y | stops: ...
 Stop reason: count / time / budget / errors / policy
 Written: | Rejected (reasons): | Duplicates: | Spend:
+Import (provided lists): file | staged | rejected (reasons) | duplicates | unmapped columns
+Enriched: cells filled | cells still UNKNOWN | conflicts with provided values (URL)
 Incidents (fabrication, policy), even if 0:
 After read-through: rows moved to reject:
 Anomaly:

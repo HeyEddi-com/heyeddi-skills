@@ -202,3 +202,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** The key is registered in the shared _skill_settings.py, so all 26 copies and manifests changed in one PR. Shipped defaults age out 30 days after their checked date until the skill is updated or the project writes its own rows.
 
+### 2026-12-10: A list the user gives is staged in leads/inbox before it reaches leads.csv
+
+**Type:** how-it-works
+
+**Context:** Users hand the leads skill their own CSV to enrich. The lead loop only knew rows it found itself, and nothing marked which values a person wrote.
+
+**How it works:** import_list.py maps headers (English and Spanish aliases, --map for the rest), keeps the user's values and names them in an optional provided_fields column, writes UNKNOWN for gaps, drops suppress.csv hits and rows the list marks customer or do-not-contact, and skips keys already in leads.csv. Rows wait in leads/inbox/ until check_leads.py passes without --staging. Enrichment fills UNKNOWN cells only and never overwrites provided_fields. Scripts print and never write.
+
+**Consequences:** provided_fields is an extra column, so existing leads.csv files stay valid. COLUMNS in _leads_schema.py must match templates.md and artifacts.json; a test enforces it.
+

@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi-gtm-leads",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "tools": [
     {
       "name": "check_artifacts",
@@ -60,6 +60,87 @@
         "required": []
       },
       "script": "scripts/import_signals.py",
+      "readonly": true
+    },
+    {
+      "name": "import_list",
+      "description": "Turn a list the user gives (CSV or TSV) into staged lead rows: maps headers, keeps the user's values, writes UNKNOWN for gaps, drops suppressed and do-not-contact rows, skips rows already in leads.csv.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string",
+            "description": "Path to the user's list (.csv or .tsv)"
+          },
+          "project_root": {
+            "type": "string",
+            "description": "Project root"
+          },
+          "existing": {
+            "type": "string",
+            "description": "leads.csv to dedupe against"
+          },
+          "suppress": {
+            "type": "string",
+            "description": "suppress.csv"
+          },
+          "map": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Header=field for headers the aliases miss"
+          },
+          "list_name": {
+            "type": "string",
+            "description": "Name for the source column"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "json",
+              "csv"
+            ],
+            "description": "Output format"
+          }
+        },
+        "required": [
+          "input"
+        ]
+      },
+      "script": "scripts/import_list.py",
+      "readonly": true
+    },
+    {
+      "name": "check_leads",
+      "description": "Check every row of leads.csv or a staged list: required cells, keys and duplicates, signal format and freshness, email status, scores without a scorer, suppress hits. Counts UNKNOWN cells per field.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_root": {
+            "type": "string",
+            "description": "Project root"
+          },
+          "file": {
+            "type": "string",
+            "description": "CSV to check"
+          },
+          "staging": {
+            "type": "boolean",
+            "description": "A staged list: domain and name may still be UNKNOWN"
+          },
+          "freshness_days": {
+            "type": "integer",
+            "description": "Signal freshness window"
+          },
+          "check": {
+            "type": "boolean",
+            "description": "Exit 1 on errors"
+          }
+        },
+        "required": []
+      },
+      "script": "scripts/check_leads.py",
       "readonly": true
     }
   ]

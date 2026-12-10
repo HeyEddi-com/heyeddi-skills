@@ -1,8 +1,8 @@
 ---
 name: heyeddi-gtm-content
 description: "Content engine from the Modern GTM Operator Track book 3, plus turning shipped work into posts: voice and positioning for content, audience pains and proof library, pillars and formats, atomization, drafting, editorial QA, calendar and batching, and measurement. Collects merged PRs and releases from one or many repos and drafts LinkedIn, X, blog, and changelog posts where every claim links to the PR or release it came from. Uses last30days research for topics people talk about now. Writes to .heyeddi/docs/gtm/content/. Drafts only: never posts. Use for 'turn our releases into posts', a content plan, LinkedIn content, a changelog, or 'nobody sees what we ship'."
-version: 1.0.1
-product-version: 3.23.0
+version: 1.0.2
+product-version: 3.24.0
 author: HeyEddi-com
 ---
 
