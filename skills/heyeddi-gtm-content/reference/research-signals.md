@@ -25,7 +25,8 @@ Customer evidence still comes only from conversations the founder logs.
 | Places the talk happens | `channels.md` Now or Next | `Assumption: <place> reaches the ICP. Validate: <test>` |
 | Topics that get attention | `content/pillars.md`, `content/library.md` | Row with the link |
 | A named person posting about the pain | `outbound/list-slice.csv` | `trigger=post`, `trigger_source`, `signal_url`, `trigger_date` |
-| A company hiring for the job | `leads/leads.csv`, `outbound/list-slice.csv` | `trigger=hiring`, posting URL as `signal_url` |
+| A company hiring for the job | `leads/leads.csv` | `signals` cell `hiring <role> \| <posting URL> \| YYYY-MM-DD`, `signal_status=unverified` until the page is read |
+| A company hiring for the job | `outbound/list-slice.csv` | `trigger=hiring`, posting URL as `signal_url` |
 
 ## Runs that help
 
@@ -55,7 +56,7 @@ Each signal has `date`, `source`, `where` (subreddit, channel, or author), `titl
 The lead book forbids the lead agent from reading anything behind a login. That rule stays for the autonomous find and enrich loop. A last30days run that the user starts, signed in to their own accounts, is research the user did: its findings can be imported, under these limits:
 
 - Only items with a public URL that a signed-out visitor can open. Drop anything from a private group, a DM, or a locked account.
-- One row per item, with `source=last30days <run date>`, the `signal_url`, and the date of the post.
+- One row per item, with `source=last30days <run date>`, the post URL and the date of the post (in `leads.csv`, as a `signals` item).
 - Imported rows enter the review queue like any other row. They do not skip scoring.
 
 ## Messaging people from signals
