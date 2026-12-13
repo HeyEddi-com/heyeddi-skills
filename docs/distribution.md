@@ -92,10 +92,10 @@ Logos: `plugins/heyeddi-skills/assets/logo.svg` (and CI plugin assets). After ed
                             └─────────────────────────┘
 ```
 
-- **Standalone skill repo** — `SKILL.md` at repository root (not under `.cursor/`).
-- **Collection hub** — aggregates under `skills/<name>/`.
-- **CI publish repo** — mirror of CI pack only (`publish-ci-pack-repo.sh`).
-- **Consumer project** — install via `scripts/install-skills.sh` or `npx skills add`.
+- **Standalone skill repo**: `SKILL.md` at repository root (not under `.cursor/`).
+- **Collection hub**: aggregates under `skills/<name>/`.
+- **CI publish repo**: mirror of CI pack only (`publish-ci-pack-repo.sh`).
+- **Consumer project**: install via `scripts/install-skills.sh` or `npx skills add`.
 
 ## Prefix
 
