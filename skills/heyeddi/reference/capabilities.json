@@ -1,0 +1,572 @@
+{
+  "schema": 1,
+  "about": "Capabilities let the orchestrator see when two installed skills do the same job. owners: HeyEddi skills that provide it. known: skill names (namespace optional) that provide it. keywords: phrases matched in a skill's name or description when its name is not known. always_on: HeyEddi runs these every chat, so a second skill for the same capability is a conflict, not a choice. Overlaps with no HeyEddi skill in them are hidden unless asked for (they are other people's skills choosing between themselves).",
+  "aliases": {
+    "heyeddi-orchestrator": "heyeddi",
+    "primevue-openprops-architect": "vue-design-system"
+  },
+  "companions": {
+    "heyeddi-video": [
+      "hyperframes",
+      "hyperframes-cli",
+      "hyperframes-registry"
+    ]
+  },
+  "capabilities": {
+    "router": {
+      "label": "Pick the right skill for a task",
+      "owners": [
+        "heyeddi",
+        "heyeddi-orchestrator"
+      ],
+      "known": [
+        "using-superpowers",
+        "find-skills"
+      ],
+      "keywords": [
+        "which skill",
+        "find and use skills",
+        "skill router"
+      ],
+      "always_on": true
+    },
+    "chat-style": {
+      "label": "How chat replies are written",
+      "owners": [
+        "heyeddi-communication"
+      ],
+      "known": [
+        "brand-voice-enforcement"
+      ],
+      "keywords": [
+        "chat style",
+        "reply style",
+        "communication style"
+      ],
+      "always_on": true
+    },
+    "permissions": {
+      "label": "Allow, ask or deny commit, push, merge, release",
+      "owners": [
+        "heyeddi-local-first"
+      ],
+      "known": [
+        "fewer-permission-prompts",
+        "update-config"
+      ],
+      "keywords": [
+        "permission gate",
+        "allow / ask / deny",
+        "permission prompts"
+      ],
+      "always_on": true
+    },
+    "setup-prefs": {
+      "label": "Project preferences gate (branches, agent preset)",
+      "owners": [
+        "heyeddi-setup"
+      ],
+      "known": [],
+      "keywords": [
+        "preferences gate",
+        "stack.json"
+      ],
+      "always_on": true
+    },
+    "engineering-audit": {
+      "label": "Audit plans and code for KISS, YAGNI, DRY, SOLID, run cost",
+      "owners": [
+        "engineering-excellence"
+      ],
+      "known": [
+        "tech-debt",
+        "architecture",
+        "system-design"
+      ],
+      "keywords": [
+        "kiss",
+        "yagni",
+        "engineering audit",
+        "technical debt"
+      ],
+      "always_on": true
+    },
+    "merge-gate": {
+      "label": "Check a change is ready to merge",
+      "owners": [
+        "pre-merge-gate"
+      ],
+      "known": [
+        "finishing-a-development-branch",
+        "verification-before-completion",
+        "deploy-checklist"
+      ],
+      "keywords": [
+        "merge gate",
+        "pre-merge",
+        "merge-ready",
+        "before merge"
+      ],
+      "always_on": true
+    },
+    "testing-policy": {
+      "label": "How and where tests run",
+      "owners": [
+        "heyeddi"
+      ],
+      "known": [
+        "test-driven-development",
+        "testing-strategy"
+      ],
+      "keywords": [
+        "test-driven",
+        "tdd",
+        "testing strategy",
+        "test first"
+      ],
+      "always_on": true,
+      "conflict": "HeyEddi tests at the layers a change can break and only looks at hosted environments; a TDD or strategy skill that writes to staging or skips layers disagrees."
+    },
+    "worktrees": {
+      "label": "Where parallel work lives",
+      "owners": [
+        "heyeddi"
+      ],
+      "known": [
+        "using-git-worktrees"
+      ],
+      "keywords": [
+        "git worktree",
+        "worktrees"
+      ],
+      "always_on": true,
+      "conflict": "HeyEddi puts worktrees under git.worktree_root and claims them per session; another worktree skill picks its own folder."
+    },
+    "autonomy": {
+      "label": "Run a request to completion without stopping to ask",
+      "owners": [
+        "heyeddi"
+      ],
+      "known": [
+        "brainstorming",
+        "writing-plans",
+        "executing-plans",
+        "subagent-driven-development",
+        "dispatching-parallel-agents"
+      ],
+      "keywords": [
+        "brainstorm",
+        "before creative work",
+        "execute plan"
+      ],
+      "always_on": true,
+      "conflict": "HeyEddi runs the pipeline to completion and asks only when the need test passes; a brainstorming or plan-approval skill stops the turn for a go."
+    },
+    "debugging": {
+      "label": "Find the root cause of a failure",
+      "owners": [],
+      "known": [
+        "systematic-debugging",
+        "debug",
+        "gcloud-debug",
+        "aws-investigation",
+        "diagnosing-superpowers"
+      ],
+      "keywords": [
+        "systematic debugging",
+        "root cause analysis"
+      ],
+      "always_on": false
+    },
+    "code-review": {
+      "label": "Review a diff or PR",
+      "owners": [
+        "heyeddi-pr-review"
+      ],
+      "known": [
+        "code-review",
+        "requesting-code-review"
+      ],
+      "keywords": [
+        "code review",
+        "review a pull request",
+        "review the diff",
+        "inline review"
+      ],
+      "always_on": false
+    },
+    "review-response": {
+      "label": "Answer review comments",
+      "owners": [
+        "heyeddi-pr-respond"
+      ],
+      "known": [
+        "receiving-code-review"
+      ],
+      "keywords": [
+        "receiving code review",
+        "respond to review",
+        "review feedback"
+      ],
+      "always_on": false
+    },
+    "product-intake": {
+      "label": "Turn a prompt into stories, criteria and a backlog",
+      "owners": [
+        "heyeddi-intake",
+        "heyeddi-product"
+      ],
+      "known": [
+        "write-spec",
+        "product-brainstorming",
+        "brainstorm",
+        "synthesize-research",
+        "sprint-planning",
+        "roadmap-update"
+      ],
+      "keywords": [
+        "user stories",
+        "acceptance criteria",
+        "product requirements",
+        "product spec"
+      ],
+      "always_on": false
+    },
+    "ux-audit": {
+      "label": "Audit user flows and usability",
+      "owners": [
+        "ux-flow-auditor"
+      ],
+      "known": [
+        "design-critique",
+        "user-research"
+      ],
+      "keywords": [
+        "ux flow",
+        "user flow",
+        "usability"
+      ],
+      "always_on": false
+    },
+    "design-identity": {
+      "label": "Choose and lock a visual identity and look",
+      "owners": [
+        "taste-penpot",
+        "heyeddi-design"
+      ],
+      "known": [
+        "design-critique",
+        "brand-style",
+        "brand-review"
+      ],
+      "keywords": [
+        "visual identity",
+        "look and feel",
+        "design identity"
+      ],
+      "always_on": false
+    },
+    "design-system": {
+      "label": "Design tokens and component systems",
+      "owners": [
+        "design-system-generalizer",
+        "aura-design-tokens"
+      ],
+      "known": [
+        "design-system"
+      ],
+      "keywords": [
+        "design system",
+        "design tokens"
+      ],
+      "always_on": false
+    },
+    "design-handoff": {
+      "label": "Hand a design to engineering",
+      "owners": [
+        "heyeddi-handoff",
+        "design-handoff-flutter"
+      ],
+      "known": [
+        "design-handoff"
+      ],
+      "keywords": [
+        "design handoff",
+        "handoff"
+      ],
+      "always_on": false
+    },
+    "accessibility": {
+      "label": "Accessibility and contrast review",
+      "owners": [
+        "visual-auditor"
+      ],
+      "known": [
+        "accessibility-review"
+      ],
+      "keywords": [
+        "accessibility",
+        "wcag",
+        "a11y",
+        "contrast"
+      ],
+      "always_on": false
+    },
+    "visual-qa": {
+      "label": "Verify the rendered UI",
+      "owners": [
+        "visual-auditor",
+        "visual-verification"
+      ],
+      "known": [
+        "built-in-browser",
+        "chrome-browser"
+      ],
+      "keywords": [
+        "visual qa",
+        "screenshot verification",
+        "visual regression"
+      ],
+      "always_on": false
+    },
+    "ui-framework": {
+      "label": "Build UI with a component framework",
+      "owners": [
+        "vue-design-system",
+        "quasar-foundation",
+        "primevue-aura"
+      ],
+      "known": [
+        "figma",
+        "fancy-ui-craft"
+      ],
+      "keywords": [
+        "quasar",
+        "primevue",
+        "vue 3 ui",
+        "component library"
+      ],
+      "always_on": false
+    },
+    "app-scaffold": {
+      "label": "Scaffold an app and its dependencies",
+      "owners": [
+        "project-engineering",
+        "flutter-engineering"
+      ],
+      "known": [
+        "create-cowork-plugin",
+        "build-agent",
+        "init"
+      ],
+      "keywords": [
+        "scaffold",
+        "fastapi",
+        "firebase app"
+      ],
+      "always_on": false
+    },
+    "ci-config": {
+      "label": "CI pipeline and runner configuration",
+      "owners": [
+        "heyeddi-ci-config",
+        "heyeddi-ci-runners",
+        "heyeddi-ci-guide",
+        "heyeddi-ci-fails"
+      ],
+      "known": [
+        "claude-approvals"
+      ],
+      "keywords": [
+        "ci pipeline",
+        "github actions",
+        "eddi-ci",
+        "spot runners"
+      ],
+      "always_on": false
+    },
+    "deploy": {
+      "label": "Ship a build to an environment",
+      "owners": [],
+      "known": [
+        "cloud-run-deploy",
+        "aws-deployment",
+        "launch-with-aws",
+        "deploy-checklist",
+        "terraform-gcp",
+        "gke-manifest",
+        "aws-cdk",
+        "aws-cloudformation",
+        "aws-amplify",
+        "aws-serverless"
+      ],
+      "keywords": [],
+      "always_on": false
+    },
+    "ops-runbook": {
+      "label": "Runbooks, incidents, threat models",
+      "owners": [
+        "heyeddi-ops"
+      ],
+      "known": [
+        "incident-response",
+        "runbook",
+        "risk-assessment",
+        "process-doc",
+        "change-request"
+      ],
+      "keywords": [
+        "runbook",
+        "threat model",
+        "postmortem"
+      ],
+      "always_on": false
+    },
+    "ai-products": {
+      "label": "Build products on language models",
+      "owners": [
+        "heyeddi-ai-products"
+      ],
+      "known": [
+        "claude-api",
+        "amazon-bedrock",
+        "aws-ai-ml",
+        "neon-ai-gateway"
+      ],
+      "keywords": [
+        "model tier",
+        "llm application",
+        "ai product"
+      ],
+      "always_on": false
+    },
+    "seo": {
+      "label": "Search and AI-answer visibility",
+      "owners": [
+        "heyeddi-site-visibility"
+      ],
+      "known": [
+        "seo-audit",
+        "seo-ai-visibility"
+      ],
+      "keywords": [
+        "seo",
+        "llms.txt"
+      ],
+      "always_on": false
+    },
+    "gtm": {
+      "label": "Go-to-market planning",
+      "owners": [
+        "heyeddi-gtm"
+      ],
+      "known": [
+        "campaign-plan",
+        "competitive-brief",
+        "account-plan"
+      ],
+      "keywords": [
+        "go-to-market",
+        "positioning",
+        "ideal customer"
+      ],
+      "always_on": false
+    },
+    "content": {
+      "label": "Marketing content",
+      "owners": [
+        "heyeddi-gtm-content"
+      ],
+      "known": [
+        "content-creation",
+        "draft-content",
+        "content-strategy",
+        "social-content-engine"
+      ],
+      "keywords": [
+        "draft content",
+        "blog post",
+        "social posts"
+      ],
+      "always_on": false
+    },
+    "outbound": {
+      "label": "Outreach drafts",
+      "owners": [
+        "heyeddi-gtm-outbound"
+      ],
+      "known": [
+        "draft-outreach",
+        "outreach-composer"
+      ],
+      "keywords": [
+        "cold email",
+        "outreach"
+      ],
+      "always_on": false
+    },
+    "leads": {
+      "label": "Find and triage leads",
+      "owners": [
+        "heyeddi-gtm-leads"
+      ],
+      "known": [
+        "lead-triage",
+        "lead-finder",
+        "grow-pipeline"
+      ],
+      "keywords": [
+        "lead list",
+        "prospect",
+        "lead triage"
+      ],
+      "always_on": false
+    },
+    "video": {
+      "label": "Make a finished video",
+      "owners": [
+        "heyeddi-video"
+      ],
+      "known": [],
+      "keywords": [
+        "render a video",
+        "make a video"
+      ],
+      "always_on": false
+    },
+    "docs-office": {
+      "label": "Office and PDF documents",
+      "owners": [],
+      "known": [
+        "docx",
+        "pdf",
+        "pptx",
+        "xlsx",
+        "google-workspace",
+        "ocr-document-processing-skill",
+        "view-pdf"
+      ],
+      "keywords": [
+        "word document",
+        "spreadsheet file",
+        "pdf file"
+      ],
+      "always_on": false,
+      "report_third_party_only": false
+    },
+    "data-viz": {
+      "label": "Charts and dashboards",
+      "owners": [],
+      "known": [
+        "dataviz",
+        "report-builder",
+        "report-pack"
+      ],
+      "keywords": [
+        "chart library",
+        "data visualization"
+      ],
+      "always_on": false
+    }
+  }
+}

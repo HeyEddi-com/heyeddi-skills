@@ -1,0 +1,26 @@
+{
+  "author": {
+    "name": "HeyEddi",
+    "email": "eddi@heyeddi.com"
+  },
+  "homepage": "https://github.com/HeyEddi-com/heyeddi-skills",
+  "repository": "https://github.com/HeyEddi-com/heyeddi-skills",
+  "license": "MIT",
+  "logo": "assets/logo.svg",
+  "keywords": [
+    "agent-skills",
+    "heyeddi",
+    "vue",
+    "vue-ui"
+  ],
+  "category": "developer-tools",
+  "tags": [
+    "skills",
+    "heyeddi"
+  ],
+  "skills": "./skills/",
+  "name": "heyeddi-vue-ui-skills",
+  "displayName": "HeyEddi Vue UI",
+  "version": "1.0.0",
+  "description": "Build Vue 3 UI: Quasar shells, PrimeVue Aura, Aura tokens, spring motion, layout morphs, terminal UI."
+}

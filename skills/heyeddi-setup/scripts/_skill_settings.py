@@ -50,6 +50,11 @@ KEYS: dict[str, dict[str, Any]] = {
     "agent.permissions": {"kind": "permissions", "default": {}},
     "targets": {"kind": "targets", "default": {}},
     "ai": {"kind": "ai", "default": {}},
+    "project": {"kind": "project", "default": {}},
+    "skills": {"kind": "skills", "default": {}},
+    "environments": {"kind": "environments", "default": {}},
+    "deploy": {"kind": "deploy", "default": {}},
+    "testing": {"kind": "testing", "default": {}},
     "design.penpot": {"kind": "enum", "choices": ("auto", "on", "off"), "default": "auto"},
     "communication.mode": {
         "kind": "enum", "choices": ("direct", "explain", "audhd", "caveman"), "scope": "person", "default": "direct",
@@ -83,6 +88,15 @@ PERMISSION_ENVS = ("dev", "staging", "prod")
 PERMISSION_LEVELS = ("auto", "ask", "deny")
 AI_TIERS = ("route", "work", "plan", "deep")
 AI_THINKING = ("off", "minimal", "low", "medium", "high", "xhigh", "max")
+PROJECT_KINDS = ("web-app", "api", "mobile-app", "library", "cli", "site", "infra", "monorepo", "other")
+OVERLAP_POLICIES = ("heyeddi", "third_party", "explicit")
+ENV_KINDS = ("local", "dev", "staging", "prod")
+ENV_ACCESS = ("full", "read-only")
+DEPLOY_METHODS = ("ci", "git-push", "cli", "manual")
+DEPLOY_APPROVALS = ("auto", "ask", "user")
+TEST_LAYERS = ("unit", "integration", "component", "e2e", "smoke", "visual", "contract", "security", "load")
+# Object keys whose nested paths (deploy.targets.prod.method) validate through the parent.
+OBJECT_KEYS = ("project", "skills", "environments", "deploy", "testing")
 PERSON_KEYS = tuple(k for k, spec in KEYS.items() if spec.get("scope") == "person")
 
 
@@ -182,6 +196,137 @@ def _check_ai(value: Any) -> str | None:
     return None
 
 
+def _only(value: dict[str, Any], allowed: tuple[str, ...], what: str) -> str | None:
+    extra = sorted(set(value) - set(allowed))
+    return f"{what} has only {', '.join(allowed)} (got {extra[0]})" if extra else None
+
+
+def _opt_str(row: dict[str, Any], key: str, what: str) -> str | None:
+    return None if row.get(key) is None or _nonempty(row[key]) else f"{what}.{key} is a non-empty string"
+
+
+def _opt_list(row: dict[str, Any], key: str, what: str) -> str | None:
+    value = row.get(key)
+    ok = value is None or (isinstance(value, list) and all(_nonempty(v) for v in value))
+    return None if ok else f"{what}.{key} is a list of non-empty strings"
+
+
+def _opt_enum(row: dict[str, Any], key: str, choices: tuple[str, ...], what: str) -> str | None:
+    return None if row.get(key) is None or row[key] in choices else f"{what}.{key} is one of {', '.join(choices)}"
+
+
+def _first(*checks: str | None) -> str | None:
+    return next((c for c in checks if c), None)
+
+
+def _check_project(value: Any) -> str | None:
+    if not isinstance(value, dict):
+        return "an object with name, kind and stacks"
+    return _first(
+        _only(value, ("name", "kind", "stacks"), "project"),
+        _opt_str(value, "name", "project"),
+        _opt_enum(value, "kind", PROJECT_KINDS, "project"),
+        _opt_list(value, "stacks", "project"),
+    )
+
+
+def _check_skills(value: Any) -> str | None:
+    if not isinstance(value, dict):
+        return "an object with packages, disabled, prefer and overlap_policy"
+    prefer = value.get("prefer", {})
+    if not isinstance(prefer, dict) or not all(_nonempty(k) and _nonempty(v) for k, v in prefer.items()):
+        return "an object where skills.prefer maps a capability to a skill name"
+    return _first(
+        _only(value, ("packages", "disabled", "prefer", "overlap_policy"), "skills"),
+        _opt_list(value, "packages", "skills"),
+        _opt_list(value, "disabled", "skills"),
+        _opt_enum(value, "overlap_policy", OVERLAP_POLICIES, "skills"),
+    )
+
+
+def _check_environments(value: Any) -> str | None:
+    if not isinstance(value, dict):
+        return 'an object like {"staging": {"kind": "staging", "url": "https://stg.example.com"}}'
+    for name, row in value.items():
+        what = f"environments.{name}"
+        if not _nonempty(name) or not isinstance(row, dict):
+            return f"{what} is an object with kind, url, branch, access and login"
+        kind = row.get("kind")
+        problem = _first(
+            _only(row, ("kind", "url", "branch", "access", "login"), what),
+            None if kind in ENV_KINDS else f"{what}.kind is one of {', '.join(ENV_KINDS)}",
+            _opt_str(row, "branch", what), _opt_str(row, "login", what),
+            _opt_enum(row, "access", ENV_ACCESS, what),
+            None if row.get("url") is None or (_nonempty(row["url"]) and row["url"].startswith(("http://", "https://")))
+            else f"{what}.url starts with http:// or https://",
+            # testing.md: a hosted environment is looked at, never written to.
+            f"{what}.access is read-only: only a local environment may be full (reference/testing.md)"
+            if row.get("access") == "full" and kind != "local" else None,
+        )
+        if problem:
+            return problem
+    return None
+
+
+def _check_deploy(value: Any) -> str | None:
+    if not isinstance(value, dict):
+        return "an object with strategy and targets"
+    problem = _first(_only(value, ("strategy", "targets"), "deploy"), _opt_enum(value, "strategy", DEPLOY_METHODS + ("none",), "deploy"))
+    if problem:
+        return problem
+    targets = value.get("targets", {})
+    if not isinstance(targets, dict):
+        return "an object where deploy.targets maps an environment to how it is deployed"
+    for env, row in targets.items():
+        what = f"deploy.targets.{env}"
+        if not _nonempty(env) or not isinstance(row, dict):
+            return f"{what} is an object with method, trigger, command, approval, verify and rollback"
+        problem = _first(
+            _only(row, ("method", "trigger", "command", "approval", "verify", "rollback"), what),
+            None if row.get("method") in DEPLOY_METHODS else f"{what}.method is one of {', '.join(DEPLOY_METHODS)}",
+            _opt_enum(row, "approval", DEPLOY_APPROVALS, what),
+            *(_opt_str(row, key, what) for key in ("trigger", "command", "verify", "rollback")),
+        )
+        if problem:
+            return problem
+    return None
+
+
+def _check_testing(value: Any) -> str | None:
+    if not isinstance(value, dict):
+        return "an object with layers and environments"
+    problem = _only(value, ("layers", "environments"), "testing")
+    if problem:
+        return problem
+    layers = value.get("layers", {})
+    if not isinstance(layers, dict):
+        return "an object where testing.layers maps a layer to its command"
+    for layer, row in layers.items():
+        what = f"testing.layers.{layer}"
+        if layer not in TEST_LAYERS or not isinstance(row, dict):
+            return f"{what} is an object; layers are {', '.join(TEST_LAYERS)}"
+        problem = _first(_only(row, ("command", "paths"), what), _opt_str(row, "command", what), _opt_list(row, "paths", what))
+        if problem or not row.get("command"):
+            return problem or f"{what}.command is a non-empty string"
+    envs = value.get("environments", {})
+    if not isinstance(envs, dict):
+        return "an object where testing.environments maps an environment to its layers"
+    for env, row in envs.items():
+        what = f"testing.environments.{env}"
+        if not _nonempty(env) or not isinstance(row, dict):
+            return f"{what} is an object with layers and login"
+        names = row.get("layers")
+        problem = _first(
+            _only(row, ("layers", "login"), what),
+            None if isinstance(names, list) and all(n in TEST_LAYERS for n in names)
+            else f"{what}.layers is a list of {', '.join(TEST_LAYERS)}",
+            _opt_str(row, "login", what),
+        )
+        if problem:
+            return problem
+    return None
+
+
 def _problem(spec: dict[str, Any], value: Any) -> str | None:
     """What is wrong with `value`, or None when it is valid."""
     kind = spec["kind"]
@@ -215,6 +360,8 @@ def _problem(spec: dict[str, Any], value: Any) -> str | None:
         return _check_targets(value)
     if kind == "ai":
         return _check_ai(value)
+    if kind in ("project", "skills", "environments", "deploy", "testing"):
+        return globals()[f"_check_{kind}"](value)
     raise ValueError(f"unknown kind {kind}")
 
 
@@ -223,6 +370,12 @@ def validate(path: str, value: Any) -> str | None:
     spec = KEYS.get(path) or LEGACY.get(path)
     if spec is None and path.startswith("targets."):
         return validate("targets", {path.split(".", 1)[1]: value})
+    head = path.split(".", 1)[0]
+    if spec is None and head in OBJECT_KEYS and "." in path:
+        nested: Any = value
+        for part in reversed(path.split(".")[1:]):
+            nested = {part: nested}
+        return validate(head, nested)
     if spec is None and path.startswith("agent.permissions."):
         rest = path.split(".", 2)[2]
         head, _, env = rest.partition(".")
@@ -230,7 +383,12 @@ def validate(path: str, value: Any) -> str | None:
     if spec is None:
         return f"unknown key: {path}"
     problem = _problem(spec, value)
-    return None if problem is None else f"{path} must be {problem}"
+    if problem is None:
+        return None
+    # Object checks name the exact field (deploy.targets.prod.method is ...): do not wrap that again.
+    if spec["kind"] in OBJECT_KEYS and problem.startswith((f"{path}.", f"{path} ")):
+        return problem
+    return f"{path} must be {problem}"
 
 
 def get_path(data: Any, path: str) -> Any:

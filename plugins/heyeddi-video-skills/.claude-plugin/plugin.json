@@ -1,0 +1,17 @@
+{
+  "name": "heyeddi-video-skills",
+  "version": "1.0.4",
+  "description": "Videos made locally with HyperFrames and local voices: cartoons, launches, explainers, data stories, vertical clips, kinetic type.",
+  "author": {
+    "name": "HeyEddi",
+    "email": "eddi@heyeddi.com"
+  },
+  "homepage": "https://github.com/HeyEddi-com/heyeddi-skills",
+  "repository": "https://github.com/HeyEddi-com/heyeddi-skills",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "heyeddi",
+    "video"
+  ]
+}

@@ -1,14 +1,14 @@
 ---
 name: heyeddi
 description: "ALWAYS-ON router named @heyeddi. On every invoke: first run ensure_always_on_agents (or sync) so project AGENTS.md + Cursor alwaysApply gates exist: never chat-only. Then discover skills, sync .heyeddi/, and route. Design talk goes to @taste-penpot first then @heyeddi-design. Vue UI follows @vue-design-system. @heyeddi-orchestrator is a deprecated alias. Use at every session start, on ambiguous tasks, and when connecting product, UX, and design."
-version: 3.10.2
-product-version: 3.24.0
+version: 3.11.0
+product-version: 3.25.0
 author: HeyEddi-com
 ---
 
 # HeyEddi
 
-**Settings (on activation):** run `python3 .agents/skills/heyeddi/scripts/_skill_settings.py --project-root .` and use the values it prints (`git.default_branch`, `git.pr_base`, `git.worktrees`, `git.worktree_root`, `frontend`, `communication.mode`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
+**Settings (on activation):** run `python3 .agents/skills/heyeddi/scripts/_skill_settings.py --project-root .` and use the values it prints (`git.default_branch`, `git.pr_base`, `git.worktrees`, `git.worktree_root`, `frontend`, `communication.mode`, `project`, `skills`, `environments`, `deploy`, `testing`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 **The router.** Invoke `@heyeddi`. `@heyeddi-orchestrator` is a deprecated alias for this skill.
 
@@ -48,6 +48,19 @@ When this skill is invoked (`@heyeddi`, session start, or â€œwhat should we runâ
 ## Always-on siblings (every chat)
 
 After routing, the working agreement is the managed `AGENTS.md` block (`templates/always-on/AGENTS.section.md`): autonomy, setup, sessions and worktrees, permissions, tests, engineering, cost, browser platform, prose, ship. Enforce it as written. Do not restate it in a skill. The gates it names: `@heyeddi-setup` `verify_setup`, `@heyeddi-local-first` `check_permission`, `@engineering-excellence` `check_engineering_plan` before code and `audit_engineering` plus `estimate_change_cost` after, `verify_prose`, `@pre-merge-gate --signoff`. Detail lives in `reference/autonomy.md` (run to completion, the only pauses, final summary) and `reference/testing.md` (test first, relevant layers). Host surfaces: `reference/host-surfaces.md`.
+
+## Packages, other people's skills, and the project profile
+
+The hub ships as packages (`core` is always on; `product`, `design`, `vue-ui`, `web-engineering`, `flutter`, `review`, `ci`, `ops`, `gtm`, `video` are chosen per project). At session start, and when the user asks what to install or why two skills seem to fight:
+
+```bash
+python .agents/skills/heyeddi/scripts/skill_packages.py recommend --md   # packages to add, overlaps, stack.json proposal
+python .agents/skills/heyeddi/scripts/skill_packages.py overlaps --md    # who does the same job, who wins, why
+python .agents/skills/heyeddi/scripts/skill_packages.py check            # deploy / testing / environments sanity
+python .agents/skills/heyeddi/scripts/skill_packages.py apply --write    # save proposals for keys not set yet
+```
+
+Follow `reference/skill-packages.md`. A skill from another author keeps working; where it does the same job as a HeyEddi skill, the winner is `skills.prefer`, then the always-on HeyEddi skill, then `skills.overlap_policy`. A skill listed in `skills.disabled` is never routed to. Where `stack.json` has `environments`, `deploy` and `testing`, use them: they say where code runs, how it gets there, who approves it, and which test layers run against which environment (`reference/testing.md`). Nothing here installs or deletes a skill: print the install command and let the user run it.
 
 ## Automatic `.heyeddi/` + always-on upkeep
 
@@ -102,6 +115,7 @@ If `.heyeddi/docs/intake/skill-routing.json` exists, **follow route order**.
 | `load_workflow_context.py` | Sibling opinions + checklist for route |
 | `append_pillar_opinion.py` | Log opinion; request UX/design/product response |
 | `bounded_run.py` | Run a long command (tests, audit, gate, render) with a deadline; returns passed, failed, or timeout with the output tail (`reference/bounded-waits.md`) |
+| `skill_packages.py` | Scan every installed skill (any author), find overlaps and duplicates, recommend packages and `stack.json` blocks, check deploy/testing settings, session brief (`reference/skill-packages.md`) |
 | `session_worktree.py` | Mark which session owns a worktree; gate commit, merge, and delete by role (`reference/session-worktrees.md`) |
 
 ## When the task is complete: suggest next skills
@@ -119,7 +133,8 @@ Add `--route /path` or `--mode <sub-command>` when you know them. If the suggest
 - `@engineering-excellence`: always-on plan + change gates
 - `reference/autonomy.md`: run the request to completion; the only pauses; one final summary
 - `reference/context-recall.md`: read the project's decisions and gotchas back; record new ones
-- `reference/testing.md`: test first at the layers the change can break; hosted environments: cheap reads run, costly reads ask, writes gated
+- `reference/testing.md`: test first at the layers the change can break; hosted environments: cheap reads run, costly reads ask, writes gated; `testing` and `environments` in `stack.json` name the commands and the environments
+- `reference/skill-packages.md`: packages, overlaps, `skills.*` and `deploy.*` in `stack.json`, what the recommender may and may not do
 - `reference/bounded-waits.md`: every wait has a deadline; PR check watchers run under `timeout`, retries stop after 3, and a timeout goes under Needs you
 - `reference/session-worktrees.md`: act only on worktrees your session owns; the session marker and its roles
 - `reference/browser-platform.md`: frontend and design skills load Modern Web Guidance (`legacy-scan` finds problems) and Chrome DevTools for agents. Quasar and PrimeVue stay the components. Playwright stays the screenshot tool. Localhost only.

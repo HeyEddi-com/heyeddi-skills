@@ -1,8 +1,8 @@
 {
   "name": "heyeddi-design-skills",
-  "displayName": "HeyEddi Design Skills",
-  "version": "1.4.3",
-  "description": "HeyEddi design pack. taste-penpot is the general design skill, including code-to-design. vue-design-system builds Vue 3 UI. Published mirror: HeyEddi-com/heyeddi-design-skills.",
+  "displayName": "HeyEddi Design",
+  "version": "2.0.0",
+  "description": "Design identity and look (taste-penpot), product design context and handoff, visual QA, and design-system generalization. Stack-neutral.",
   "author": {
     "name": "HeyEddi",
     "email": "eddi@heyeddi.com"

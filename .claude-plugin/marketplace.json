@@ -1,0 +1,162 @@
+{
+  "name": "heyeddi-skills",
+  "owner": {
+    "name": "HeyEddi",
+    "email": "eddi@heyeddi.com"
+  },
+  "metadata": {
+    "description": "HeyEddi open agent toolkit as installable packages: core spine, product, design, Vue UI, web and Flutter engineering, review, CI, ops, GTM and video.",
+    "version": "3.25.0"
+  },
+  "plugins": [
+    {
+      "name": "heyeddi-ci-skills",
+      "source": "./plugins/heyeddi-ci-skills",
+      "description": "HeyEddi CI skills: eddi-ci.yaml config, fails, Spot runners, guide, PR respond, plus the router, setup, permission, engineering, backlog, and merge-gate skills they call.",
+      "version": "1.11.0",
+      "category": "productivity",
+      "keywords": [
+        "agent-skills",
+        "ci",
+        "heyeddi"
+      ]
+    },
+    {
+      "name": "heyeddi-core-skills",
+      "source": "./plugins/heyeddi-core-skills",
+      "description": "The always-on spine: router, setup gate, chat style, permission gate, engineering audit and merge gate. Every other HeyEddi package builds on it.",
+      "version": "1.0.0",
+      "category": "developer-tools",
+      "keywords": [
+        "agent-skills",
+        "core",
+        "heyeddi"
+      ]
+    },
+    {
+      "name": "heyeddi-design-skills",
+      "source": "./plugins/heyeddi-design-skills",
+      "description": "Design identity and look (taste-penpot), product design context and handoff, visual QA, and design-system generalization. Stack-neutral.",
+      "version": "2.0.0",
+      "category": "developer-tools",
+      "keywords": [
+        "agent-skills",
+        "design",
+        "heyeddi"
+      ]
+    },
+    {
+      "name": "heyeddi-flutter-skills",
+      "source": "./plugins/heyeddi-flutter-skills",
+      "description": "Flutter + FastAPI + Firebase scaffold, Riverpod patterns, Dart types from OpenAPI and Firestore, Material 3 handoff.",
+      "version": "1.0.0",
+      "category": "developer-tools",
+      "keywords": [
+        "agent-skills",
+        "dart",
+        "flutter",
+        "heyeddi"
+      ]
+    },
+    {
+      "name": "heyeddi-gtm-skills",
+      "source": "./plugins/heyeddi-gtm-skills",
+      "description": "Go-to-market from the Modern GTM books plus site visibility: GTM packet, search and AI-answer visibility, content from shipped work, leads, outbound drafts, growth, and GTM agents.",
+      "version": "1.1.1",
+      "category": "productivity",
+      "keywords": [
+        "agent-skills",
+        "gtm",
+        "heyeddi"
+      ]
+    },
+    {
+      "name": "heyeddi-ops-skills",
+      "source": "./plugins/heyeddi-ops-skills",
+      "description": "Threat model, runbooks and incident lessons; how to build AI products with models (tiers, thinking, evals).",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": [
+        "agent-skills",
+        "heyeddi",
+        "ops"
+      ]
+    },
+    {
+      "name": "heyeddi-product-skills",
+      "source": "./plugins/heyeddi-product-skills",
+      "description": "Product intake, user stories and acceptance criteria, and UX flow audits: from a vague prompt to a briefed backlog.",
+      "version": "1.0.0",
+      "category": "developer-tools",
+      "keywords": [
+        "agent-skills",
+        "heyeddi",
+        "product"
+      ]
+    },
+    {
+      "name": "heyeddi-review-skills",
+      "source": "./plugins/heyeddi-review-skills",
+      "description": "Review a PR like a human reviewer, then respond to every review comment with fixes and in-thread replies.",
+      "version": "1.0.0",
+      "category": "developer-tools",
+      "keywords": [
+        "agent-skills",
+        "heyeddi",
+        "review"
+      ]
+    },
+    {
+      "name": "heyeddi-skills",
+      "source": "./plugins/heyeddi-skills",
+      "description": "HeyEddi open agent toolkit — opinionated product, design, engineering, QA, and PR skills (Vue/FastAPI/Firebase + Flutter).",
+      "version": "3.25.0",
+      "category": "developer-tools",
+      "keywords": [
+        "agent-skills",
+        "all",
+        "heyeddi"
+      ]
+    },
+    {
+      "name": "heyeddi-video-skills",
+      "source": "./plugins/heyeddi-video-skills",
+      "description": "Videos made locally with HyperFrames and local voices: cartoons, launches, explainers, data stories, vertical clips, kinetic type.",
+      "version": "1.0.4",
+      "category": "productivity",
+      "keywords": [
+        "agent-skills",
+        "heyeddi",
+        "video"
+      ]
+    },
+    {
+      "name": "heyeddi-vue-ui-skills",
+      "source": "./plugins/heyeddi-vue-ui-skills",
+      "description": "Build Vue 3 UI: Quasar shells, PrimeVue Aura, Aura tokens, spring motion, layout morphs, terminal UI.",
+      "version": "1.0.0",
+      "category": "developer-tools",
+      "keywords": [
+        "agent-skills",
+        "heyeddi",
+        "vue",
+        "vue-ui"
+      ]
+    },
+    {
+      "name": "heyeddi-web-engineering-skills",
+      "source": "./plugins/heyeddi-web-engineering-skills",
+      "description": "Vue + FastAPI + Firebase scaffold, shared types, composable patterns, build verification.",
+      "version": "1.0.0",
+      "category": "developer-tools",
+      "keywords": [
+        "agent-skills",
+        "fastapi",
+        "firebase",
+        "heyeddi",
+        "vue",
+        "web-engineering"
+      ]
+    }
+  ]
+}

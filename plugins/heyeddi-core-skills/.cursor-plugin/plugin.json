@@ -1,0 +1,25 @@
+{
+  "author": {
+    "name": "HeyEddi",
+    "email": "eddi@heyeddi.com"
+  },
+  "homepage": "https://github.com/HeyEddi-com/heyeddi-skills",
+  "repository": "https://github.com/HeyEddi-com/heyeddi-skills",
+  "license": "MIT",
+  "logo": "assets/logo.svg",
+  "keywords": [
+    "agent-skills",
+    "core",
+    "heyeddi"
+  ],
+  "category": "developer-tools",
+  "tags": [
+    "skills",
+    "heyeddi"
+  ],
+  "skills": "./skills/",
+  "name": "heyeddi-core-skills",
+  "displayName": "HeyEddi Core",
+  "version": "1.0.0",
+  "description": "The always-on spine: router, setup gate, chat style, permission gate, engineering audit and merge gate. Every other HeyEddi package builds on it."
+}

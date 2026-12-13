@@ -1,15 +1,26 @@
 {
   "skill": "project-engineering",
-  "version": "1.2.3",
-  "settings": ["frontend", "backends", "api_port", "web_port"],
+  "version": "1.2.4",
+  "settings": [
+    "frontend",
+    "backends",
+    "api_port",
+    "web_port"
+  ],
   "tools": [
     {
       "name": "audit_scaffold",
       "description": "Audit Vue, FastAPI, and Firebase layers; returns per-stack gaps and next_steps.",
       "parameters": {
         "type": "object",
-        "properties": { "project_root": { "type": "string" } },
-        "required": ["project_root"]
+        "properties": {
+          "project_root": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/audit_scaffold.py",
       "readonly": true
@@ -20,16 +31,30 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
+          "project_root": {
+            "type": "string"
+          },
           "stack": {
             "type": "string",
-            "enum": ["auto", "vue", "fastapi", "firebase", "full"],
+            "enum": [
+              "auto",
+              "vue",
+              "fastapi",
+              "firebase",
+              "full"
+            ],
             "description": "default auto"
           },
-          "force": { "type": "boolean" },
-          "dry_run": { "type": "boolean" }
+          "force": {
+            "type": "boolean"
+          },
+          "dry_run": {
+            "type": "boolean"
+          }
         },
-        "required": ["project_root"]
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/scaffold_stack.py",
       "readonly": false
@@ -40,11 +65,19 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "force": { "type": "boolean" },
-          "dry_run": { "type": "boolean" }
+          "project_root": {
+            "type": "string"
+          },
+          "force": {
+            "type": "boolean"
+          },
+          "dry_run": {
+            "type": "boolean"
+          }
         },
-        "required": ["project_root"]
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/scaffold_vue.py",
       "readonly": false
@@ -55,11 +88,19 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "force": { "type": "boolean" },
-          "dry_run": { "type": "boolean" }
+          "project_root": {
+            "type": "string"
+          },
+          "force": {
+            "type": "boolean"
+          },
+          "dry_run": {
+            "type": "boolean"
+          }
         },
-        "required": ["project_root"]
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/scaffold_fastapi.py",
       "readonly": false
@@ -70,11 +111,19 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "force": { "type": "boolean" },
-          "dry_run": { "type": "boolean" }
+          "project_root": {
+            "type": "string"
+          },
+          "force": {
+            "type": "boolean"
+          },
+          "dry_run": {
+            "type": "boolean"
+          }
         },
-        "required": ["project_root"]
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/scaffold_firebase.py",
       "readonly": false
@@ -85,10 +134,16 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "force": { "type": "boolean" }
+          "project_root": {
+            "type": "string"
+          },
+          "force": {
+            "type": "boolean"
+          }
         },
-        "required": ["project_root"]
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/ensure_npm.py",
       "readonly": false
@@ -99,10 +154,16 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "force": { "type": "boolean" }
+          "project_root": {
+            "type": "string"
+          },
+          "force": {
+            "type": "boolean"
+          }
         },
-        "required": ["project_root"]
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/ensure_python.py",
       "readonly": false
@@ -113,10 +174,16 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "route": { "type": "string" }
+          "project_root": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          }
         },
-        "required": ["project_root"]
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/dev_server_info.py",
       "readonly": true
@@ -127,9 +194,13 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" }
+          "project_root": {
+            "type": "string"
+          }
         },
-        "required": ["project_root"]
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/run_tests.py",
       "readonly": true
@@ -139,8 +210,14 @@
       "description": "Run pytest in backend/.",
       "parameters": {
         "type": "object",
-        "properties": { "project_root": { "type": "string" } },
-        "required": ["project_root"]
+        "properties": {
+          "project_root": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/run_backend_tests.py",
       "readonly": true
@@ -151,10 +228,16 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "max_major_behind": { "type": "integer" }
+          "project_root": {
+            "type": "string"
+          },
+          "max_major_behind": {
+            "type": "integer"
+          }
         },
-        "required": ["project_root"]
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/audit_dependencies.py",
       "readonly": true
@@ -165,11 +248,20 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "path": { "type": "string" },
-          "force": { "type": "boolean" }
+          "project_root": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "force": {
+            "type": "boolean"
+          }
         },
-        "required": ["project_root", "path"]
+        "required": [
+          "project_root",
+          "path"
+        ]
       },
       "script": "scripts/write_test_stub.py",
       "readonly": false

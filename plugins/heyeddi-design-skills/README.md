@@ -1,5 +1,19 @@
-# HeyEddi Design Skills
+# HeyEddi Design
 
-Cursor plugin for the design pack. Source of truth is `HeyEddi-com/heyeddi-skills`. The skills.sh mirror is `HeyEddi-com/heyeddi-design-skills`.
+Design identity and look (taste-penpot), product design context and handoff, visual QA, and design-system generalization. Stack-neutral.
 
-`@taste-penpot` owns the look. A redesign starts with code-to-design, then zcube Penpot MCP for boards. `@vue-design-system` builds Vue 3 UI. `@heyeddi-design` records product context and hands off.
+Package id `design` (workflow). Requires: `core`. 14 skills.
+
+Install in Claude Code:
+
+```
+/plugin install heyeddi-design-skills --marketplace HeyEddi-com/heyeddi-skills
+```
+
+Generated from [`packs/heyeddi-design-skills.json`](../../packs/heyeddi-design-skills.json) by `scripts/build-packages.py`:
+
+```bash
+./scripts/build-packages.py && ./scripts/sync-plugins.sh
+```
+
+See [docs/packages.md](../../docs/packages.md).

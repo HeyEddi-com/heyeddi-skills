@@ -37,3 +37,11 @@ Pillar gap: PR 79 (heyeddi-video) and PR 82 (communication modes) fit no pillar.
 
 ## Rotation
 Monday how-to, Wednesday proof or story, Friday opinion only with a real thesis. One pillar per day, all three each week.
+
+## Proposed pillar 4 (starts 2026-12-13, when voice v1 unfreezes)
+
+| Pillar (audience job) | Rhetorical formats | Default platform format | Example angle | Library rows | Steward |
+|---|---|---|---|---|---|
+| Skills that do not fight each other | how-to, teardown, proof | X post, short blog post | Your agent loaded the same skill twice and paid for it in context | none yet: add PAIN rows from the R2 threads in ../evidence-log.md | founder |
+
+Assumption: this pillar reaches people outside the Vue and Firebase stack. Validate: compare profile clicks per post against pillars 1 to 3.

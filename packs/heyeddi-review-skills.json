@@ -1,0 +1,31 @@
+{
+  "id": "review",
+  "pack": "heyeddi-review-skills",
+  "displayName": "HeyEddi Review",
+  "description": "Review a PR like a human reviewer, then respond to every review comment with fixes and in-thread replies.",
+  "plugin": "heyeddi-review-skills",
+  "version": "1.0.0",
+  "role": "workflow",
+  "stacks": [],
+  "requires": [
+    "core"
+  ],
+  "recommends": [
+    "ci"
+  ],
+  "own": [
+    "heyeddi-pr-review",
+    "heyeddi-pr-respond"
+  ],
+  "skills": [
+    "heyeddi",
+    "heyeddi-orchestrator",
+    "heyeddi-setup",
+    "heyeddi-communication",
+    "heyeddi-local-first",
+    "engineering-excellence",
+    "pre-merge-gate",
+    "heyeddi-pr-review",
+    "heyeddi-pr-respond"
+  ]
+}

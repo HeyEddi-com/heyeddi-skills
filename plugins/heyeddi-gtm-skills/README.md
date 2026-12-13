@@ -1,11 +1,19 @@
 # HeyEddi GTM Skills
 
-Go-to-market skills from the Modern GTM book series, plus a search and AI-answer visibility audit. Source of truth is `HeyEddi-com/heyeddi-skills`.
+Go-to-market from the Modern GTM books plus site visibility: GTM packet, search and AI-answer visibility, content from shipped work, leads, outbound drafts, growth, and GTM agents.
 
-Install the pack:
+Package id `gtm` (domain). Requires: nothing. 7 skills.
 
-```bash
-npx skills add HeyEddi-com/heyeddi-skills -a claude-code cursor -g -y --skill heyeddi-gtm --skill heyeddi-site-visibility --skill heyeddi-gtm-content --skill heyeddi-gtm-leads --skill heyeddi-gtm-outbound --skill heyeddi-gtm-growth --skill heyeddi-gtm-agents
+Install in Claude Code:
+
+```
+/plugin install heyeddi-gtm-skills --marketplace HeyEddi-com/heyeddi-skills
 ```
 
-Start with `heyeddi-gtm`: it writes the GTM packet and routes to the others. Every skill drafts; none sends, posts, or buys.
+Generated from [`packs/heyeddi-gtm-skills.json`](../../packs/heyeddi-gtm-skills.json) by `scripts/build-packages.py`:
+
+```bash
+./scripts/build-packages.py && ./scripts/sync-plugins.sh
+```
+
+See [docs/packages.md](../../docs/packages.md).

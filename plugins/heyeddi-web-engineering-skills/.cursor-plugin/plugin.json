@@ -1,0 +1,28 @@
+{
+  "author": {
+    "name": "HeyEddi",
+    "email": "eddi@heyeddi.com"
+  },
+  "homepage": "https://github.com/HeyEddi-com/heyeddi-skills",
+  "repository": "https://github.com/HeyEddi-com/heyeddi-skills",
+  "license": "MIT",
+  "logo": "assets/logo.svg",
+  "keywords": [
+    "agent-skills",
+    "fastapi",
+    "firebase",
+    "heyeddi",
+    "vue",
+    "web-engineering"
+  ],
+  "category": "developer-tools",
+  "tags": [
+    "skills",
+    "heyeddi"
+  ],
+  "skills": "./skills/",
+  "name": "heyeddi-web-engineering-skills",
+  "displayName": "HeyEddi Web Engineering",
+  "version": "1.0.0",
+  "description": "Vue + FastAPI + Firebase scaffold, shared types, composable patterns, build verification."
+}

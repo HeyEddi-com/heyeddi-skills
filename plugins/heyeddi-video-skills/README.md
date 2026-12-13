@@ -1,11 +1,19 @@
 # HeyEddi Video Skills
 
-The video skill by itself. Source of truth is `HeyEddi-com/heyeddi-skills`.
+Videos made locally with HyperFrames and local voices: cartoons, launches, explainers, data stories, vertical clips, kinetic type.
 
-Install only this skill:
+Package id `video` (domain). Requires: nothing. 1 skills.
 
-```bash
-npx skills add HeyEddi-com/heyeddi-skills -a claude-code cursor -g -y --skill heyeddi-video
+Install in Claude Code:
+
+```
+/plugin install heyeddi-video-skills --marketplace HeyEddi-com/heyeddi-skills
 ```
 
-It also uses the official HyperFrames skills; `heyeddi-video` lists the command.
+Generated from [`packs/heyeddi-video-skills.json`](../../packs/heyeddi-video-skills.json) by `scripts/build-packages.py`:
+
+```bash
+./scripts/build-packages.py && ./scripts/sync-plugins.sh
+```
+
+See [docs/packages.md](../../docs/packages.md).

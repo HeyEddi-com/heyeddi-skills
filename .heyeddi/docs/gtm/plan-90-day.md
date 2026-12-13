@@ -1,5 +1,5 @@
 # 90-day plan
-Status: draft v0.9 | Updated: 2026-11-29 | Owner: founder
+Status: draft v0.9 | Updated: 2026-12-12 | Owner: founder
 
 ## Days 1-30
 Focus: validation tasks from every Open question.
@@ -7,7 +7,11 @@ Focus: validation tasks from every Open question.
 - Hold 8 stranger conversations with ICP-fit builders; 3 with a real ask (install on a named repo).
 - Learn where each known user found the pack; set the WIG number N.
 - Decide whether the pack is a product or the front door to CI and Hub.
-- Fix the README status line (v3.12.0 / 42 skills vs registry 3.13.0 / 49).
+- Fix the README status line so it matches the registry (v3.25.0, 50 skills, 12 packages).
+- Ship the packages and the doctor (this branch), then run the doctor on three strangers' machines with their consent and log what each found.
+- Write the doctor post and the X post from ./content/drafts/2026-12-12-skill-doctor-*.md once the PR URL exists.
+- Founder submits two packages to Anthropic's directory (./docs/submission.md) and adds the Skills nav link, project page and posts on both sites.
+- Reply to one public duplicate-skill thread a week with the command and its output.
 - Run last30days on the pack's own category with `--competitors`.
 - Book four Friday blocks; set the GTM hours budget and the agent cost cap.
 Exit check: evidence-log has 8 conversations; scoreboard baseline live.

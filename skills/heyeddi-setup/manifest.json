@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi-setup",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "tools": [
     {
       "name": "load_setup",
@@ -8,9 +8,13 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" }
+          "project_root": {
+            "type": "string"
+          }
         },
-        "required": ["project_root"]
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/load_setup.py",
       "readonly": true
@@ -21,11 +25,19 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "missing_only": { "type": "boolean" },
-          "all": { "type": "boolean" }
+          "project_root": {
+            "type": "string"
+          },
+          "missing_only": {
+            "type": "boolean"
+          },
+          "all": {
+            "type": "boolean"
+          }
         },
-        "required": ["project_root"]
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/list_questions.py",
       "readonly": true
@@ -36,13 +48,26 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "json": { "type": "string" },
-          "answers": { "type": "boolean" },
-          "merge_stack": { "type": "boolean" },
-          "dry_run": { "type": "boolean" }
+          "project_root": {
+            "type": "string"
+          },
+          "json": {
+            "type": "string"
+          },
+          "answers": {
+            "type": "boolean"
+          },
+          "merge_stack": {
+            "type": "boolean"
+          },
+          "dry_run": {
+            "type": "boolean"
+          }
         },
-        "required": ["project_root", "json"]
+        "required": [
+          "project_root",
+          "json"
+        ]
       },
       "script": "scripts/write_setup.py",
       "readonly": false
@@ -53,10 +78,16 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "check": { "type": "boolean" }
+          "project_root": {
+            "type": "string"
+          },
+          "check": {
+            "type": "boolean"
+          }
         },
-        "required": ["project_root"]
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/verify_setup.py",
       "readonly": true

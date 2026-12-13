@@ -1,7 +1,15 @@
 {
   "skill": "heyeddi-pr-respond",
-  "version": "2.5.3",
-  "settings": ["git.pr_base", "git.default_branch", "git.environments.production", "git.environments.staging", "git.environments.dev", "agent.preset", "agent.permissions"],
+  "version": "2.5.4",
+  "settings": [
+    "git.pr_base",
+    "git.default_branch",
+    "git.environments.production",
+    "git.environments.staging",
+    "git.environments.dev",
+    "agent.preset",
+    "agent.permissions"
+  ],
   "tools": [
     {
       "name": "fetch_pr_comments",
@@ -9,11 +17,20 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "pr": { "type": "integer" },
-          "project_root": { "type": "string" },
-          "fixture": { "type": "string" }
+          "pr": {
+            "type": "integer"
+          },
+          "project_root": {
+            "type": "string"
+          },
+          "fixture": {
+            "type": "string"
+          }
         },
-        "required": ["pr", "project_root"]
+        "required": [
+          "pr",
+          "project_root"
+        ]
       },
       "script": "scripts/fetch_pr_comments.py",
       "readonly": true
@@ -24,13 +41,26 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "pr": { "type": "integer" },
-          "project_root": { "type": "string" },
-          "input": { "type": "string" },
-          "write_cache": { "type": "boolean" },
-          "check": { "type": "boolean" }
+          "pr": {
+            "type": "integer"
+          },
+          "project_root": {
+            "type": "string"
+          },
+          "input": {
+            "type": "string"
+          },
+          "write_cache": {
+            "type": "boolean"
+          },
+          "check": {
+            "type": "boolean"
+          }
         },
-        "required": ["pr", "project_root"]
+        "required": [
+          "pr",
+          "project_root"
+        ]
       },
       "script": "scripts/build_comment_inventory.py",
       "readonly": true
@@ -41,14 +71,29 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "pr": { "type": "integer" },
-          "project_root": { "type": "string" },
-          "scope": { "type": "string" },
-          "input": { "type": "string" },
-          "output": { "type": "string" },
-          "check": { "type": "boolean" }
+          "pr": {
+            "type": "integer"
+          },
+          "project_root": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "check": {
+            "type": "boolean"
+          }
         },
-        "required": ["pr", "project_root"]
+        "required": [
+          "pr",
+          "project_root"
+        ]
       },
       "script": "scripts/filter_comments.py",
       "readonly": false
@@ -59,11 +104,19 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "run": { "type": "boolean" },
-          "kinds": { "type": "string" }
+          "project_root": {
+            "type": "string"
+          },
+          "run": {
+            "type": "boolean"
+          },
+          "kinds": {
+            "type": "string"
+          }
         },
-        "required": ["project_root"]
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/discover_and_verify.py",
       "readonly": false
@@ -74,12 +127,25 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "base": { "type": "string", "description": "PR target branch; missing means production" },
-          "planned_command": { "type": "string" },
-          "user_text": { "type": "string" },
-          "check": { "type": "boolean" },
-          "project_root": { "type": "string" },
-          "check_yaml": { "type": "boolean" }
+          "base": {
+            "type": "string",
+            "description": "PR target branch; missing means production"
+          },
+          "planned_command": {
+            "type": "string"
+          },
+          "user_text": {
+            "type": "string"
+          },
+          "check": {
+            "type": "boolean"
+          },
+          "project_root": {
+            "type": "string"
+          },
+          "check_yaml": {
+            "type": "boolean"
+          }
         },
         "required": []
       },
@@ -92,9 +158,15 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "check": { "type": "boolean" },
-          "allow_unpushed": { "type": "boolean" }
+          "project_root": {
+            "type": "string"
+          },
+          "check": {
+            "type": "boolean"
+          },
+          "allow_unpushed": {
+            "type": "boolean"
+          }
         },
         "required": []
       },
@@ -107,33 +179,65 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "pr": { "type": "integer" },
-          "project_root": { "type": "string" },
-          "replies_text": { "type": "string" },
-          "replies_file": { "type": "string" },
-          "comment_ids": { "type": "string" },
-          "offline": { "type": "boolean" }
+          "pr": {
+            "type": "integer"
+          },
+          "project_root": {
+            "type": "string"
+          },
+          "replies_text": {
+            "type": "string"
+          },
+          "replies_file": {
+            "type": "string"
+          },
+          "comment_ids": {
+            "type": "string"
+          },
+          "offline": {
+            "type": "boolean"
+          }
         },
-        "required": ["pr", "project_root"]
+        "required": [
+          "pr",
+          "project_root"
+        ]
       },
       "script": "scripts/resolve_reply_targets.py",
       "readonly": true
     },
     {
       "name": "post_thread_replies",
-      "description": "Post every ## Comment <id> reply in-thread from --replies-text (REST→GraphQL; MCP hint on failure). Resolves threads whose reply starts with Fixed (--no-resolve to skip).",
+      "description": "Post every ## Comment <id> reply in-thread from --replies-text (REST\u2192GraphQL; MCP hint on failure). Resolves threads whose reply starts with Fixed (--no-resolve to skip).",
       "parameters": {
         "type": "object",
         "properties": {
-          "pr": { "type": "integer" },
-          "project_root": { "type": "string" },
-          "replies_text": { "type": "string" },
-          "replies_file": { "type": "string" },
-          "dry_run": { "type": "boolean" },
-          "post_summary": { "type": "boolean" },
-          "allow_unpushed": { "type": "boolean" }
+          "pr": {
+            "type": "integer"
+          },
+          "project_root": {
+            "type": "string"
+          },
+          "replies_text": {
+            "type": "string"
+          },
+          "replies_file": {
+            "type": "string"
+          },
+          "dry_run": {
+            "type": "boolean"
+          },
+          "post_summary": {
+            "type": "boolean"
+          },
+          "allow_unpushed": {
+            "type": "boolean"
+          }
         },
-        "required": ["pr", "project_root"]
+        "required": [
+          "pr",
+          "project_root"
+        ]
       },
       "script": "scripts/post_thread_replies.py",
       "readonly": false
@@ -144,20 +248,47 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "pr": { "type": "integer" },
-          "project_root": { "type": "string" },
-          "replies_text": { "type": "string" },
-          "replies_file": { "type": "string" },
-          "comment_ids": { "type": "string" },
-          "use_inventory": { "type": "boolean" },
-          "inventory": { "type": "string" },
-          "fixture": { "type": "string" },
-          "live": { "type": "boolean" },
-          "allow_draft_only": { "type": "boolean" },
-          "require_gate": { "type": "boolean" },
-          "check": { "type": "boolean" }
+          "pr": {
+            "type": "integer"
+          },
+          "project_root": {
+            "type": "string"
+          },
+          "replies_text": {
+            "type": "string"
+          },
+          "replies_file": {
+            "type": "string"
+          },
+          "comment_ids": {
+            "type": "string"
+          },
+          "use_inventory": {
+            "type": "boolean"
+          },
+          "inventory": {
+            "type": "string"
+          },
+          "fixture": {
+            "type": "string"
+          },
+          "live": {
+            "type": "boolean"
+          },
+          "allow_draft_only": {
+            "type": "boolean"
+          },
+          "require_gate": {
+            "type": "boolean"
+          },
+          "check": {
+            "type": "boolean"
+          }
         },
-        "required": ["pr", "project_root"]
+        "required": [
+          "pr",
+          "project_root"
+        ]
       },
       "script": "scripts/verify_response.py",
       "readonly": true

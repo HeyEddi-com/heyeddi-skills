@@ -1,7 +1,19 @@
 {
   "skill": "heyeddi",
-  "version": "3.10.2",
-  "settings": ["git.default_branch", "git.pr_base", "git.worktrees", "git.worktree_root", "frontend", "communication.mode"],
+  "version": "3.11.0",
+  "settings": [
+    "git.default_branch",
+    "git.pr_base",
+    "git.worktrees",
+    "git.worktree_root",
+    "frontend",
+    "communication.mode",
+    "project",
+    "skills",
+    "environments",
+    "deploy",
+    "testing"
+  ],
   "tools": [
     {
       "name": "sync",
@@ -200,7 +212,7 @@
           },
           "mode": {
             "type": "string",
-            "description": "Sub-command just finished (shape, craft, audit, sync, …)"
+            "description": "Sub-command just finished (shape, craft, audit, sync, \u2026)"
           }
         },
         "required": [
@@ -303,11 +315,22 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "command": { "type": "array", "items": { "type": "string" } },
-          "timeout": { "type": "integer" },
-          "name": { "type": "string" }
+          "command": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "timeout": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
         },
-        "required": ["command"]
+        "required": [
+          "command"
+        ]
       },
       "script": "scripts/bounded_run.py",
       "readonly": false
@@ -402,6 +425,48 @@
       },
       "script": "scripts/context_index.py",
       "readonly": true
+    },
+    {
+      "name": "skill_packages",
+      "description": "Orchestrate installed skills and packages: scan every installed skill (HeyEddi or not), find overlaps and duplicate installs, recommend packages and stack.json blocks for this project, check deploy/testing/environment settings, print a session brief, apply proposals (dry run unless --write). Never installs or deletes.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string",
+            "enum": [
+              "scan",
+              "overlaps",
+              "recommend",
+              "check",
+              "brief",
+              "apply"
+            ]
+          },
+          "project_root": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "project",
+              "user",
+              "all"
+            ]
+          },
+          "write": {
+            "type": "boolean"
+          },
+          "accept_overlaps": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "command"
+        ]
+      },
+      "script": "scripts/skill_packages.py",
+      "readonly": false
     }
   ]
 }

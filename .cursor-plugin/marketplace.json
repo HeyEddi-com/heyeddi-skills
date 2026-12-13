@@ -5,36 +5,71 @@
     "email": "eddi@heyeddi.com"
   },
   "metadata": {
-    "description": "HeyEddi open agent toolkit — full pack, design pack, and CI plugin. skills.sh mirrors: heyeddi-design-skills and heyeddi-ci-skills.",
-    "version": "3.5.0",
+    "description": "HeyEddi open agent toolkit as installable packages: core spine, product, design, Vue UI, web and Flutter engineering, review, CI, ops, GTM and video.",
+    "version": "3.25.0",
     "pluginRoot": "plugins"
   },
   "plugins": [
     {
-      "name": "heyeddi-skills",
-      "source": "heyeddi-skills",
-      "description": "HeyEddi open agent toolkit — opinionated product, design, engineering, QA, PR (Vue/FastAPI/Firebase + Flutter)"
-    },
-    {
       "name": "heyeddi-ci-skills",
       "source": "heyeddi-ci-skills",
-      "description": "HeyEddi CI only (ci.heyeddi.com) — eddi-ci.yaml, respond, fails, Spot runners, guide"
+      "description": "HeyEddi CI skills: eddi-ci.yaml config, fails, Spot runners, guide, PR respond, plus the router, setup, permission, engineering, backlog, and merge-gate skills they call."
+    },
+    {
+      "name": "heyeddi-core-skills",
+      "source": "heyeddi-core-skills",
+      "description": "The always-on spine: router, setup gate, chat style, permission gate, engineering audit and merge gate. Every other HeyEddi package builds on it."
     },
     {
       "name": "heyeddi-design-skills",
       "source": "heyeddi-design-skills",
-      "description": "HeyEddi design pack — taste-penpot owns the look; heyeddi-design records product context and hands off"
+      "description": "Design identity and look (taste-penpot), product design context and handoff, visual QA, and design-system generalization. Stack-neutral."
     },
     {
-      "name": "heyeddi-video-skills",
-      "source": "heyeddi-video-skills",
-      "description": "HeyEddi video pack: local videos with HyperFrames and local voices"
+      "name": "heyeddi-flutter-skills",
+      "source": "heyeddi-flutter-skills",
+      "description": "Flutter + FastAPI + Firebase scaffold, Riverpod patterns, Dart types from OpenAPI and Firestore, Material 3 handoff."
     },
     {
       "name": "heyeddi-gtm-skills",
       "source": "heyeddi-gtm-skills",
-      "description": "HeyEddi GTM pack: GTM packet, site visibility, content, leads, outbound, growth, GTM agents"
+      "description": "Go-to-market from the Modern GTM books plus site visibility: GTM packet, search and AI-answer visibility, content from shipped work, leads, outbound drafts, growth, and GTM agents."
+    },
+    {
+      "name": "heyeddi-ops-skills",
+      "source": "heyeddi-ops-skills",
+      "description": "Threat model, runbooks and incident lessons; how to build AI products with models (tiers, thinking, evals)."
+    },
+    {
+      "name": "heyeddi-product-skills",
+      "source": "heyeddi-product-skills",
+      "description": "Product intake, user stories and acceptance criteria, and UX flow audits: from a vague prompt to a briefed backlog."
+    },
+    {
+      "name": "heyeddi-review-skills",
+      "source": "heyeddi-review-skills",
+      "description": "Review a PR like a human reviewer, then respond to every review comment with fixes and in-thread replies."
+    },
+    {
+      "name": "heyeddi-skills",
+      "source": "heyeddi-skills",
+      "description": "HeyEddi open agent toolkit — opinionated product, design, engineering, QA, and PR skills (Vue/FastAPI/Firebase + Flutter)."
+    },
+    {
+      "name": "heyeddi-video-skills",
+      "source": "heyeddi-video-skills",
+      "description": "Videos made locally with HyperFrames and local voices: cartoons, launches, explainers, data stories, vertical clips, kinetic type."
+    },
+    {
+      "name": "heyeddi-vue-ui-skills",
+      "source": "heyeddi-vue-ui-skills",
+      "description": "Build Vue 3 UI: Quasar shells, PrimeVue Aura, Aura tokens, spring motion, layout morphs, terminal UI."
+    },
+    {
+      "name": "heyeddi-web-engineering-skills",
+      "source": "heyeddi-web-engineering-skills",
+      "description": "Vue + FastAPI + Firebase scaffold, shared types, composable patterns, build verification."
     }
   ],
-  "version": "3.5.0"
+  "version": "3.25.0"
 }

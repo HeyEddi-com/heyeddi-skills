@@ -1,5 +1,7 @@
 # Skill distribution
 
+**Packages (2026-12-12):** the hub now ships 11 packages and an umbrella, each a Claude Code and Cursor plugin; see [packages.md](packages.md) and [submission.md](submission.md). The sections below describe the three original mirrors.
+
 **Date:** 2026-08-11 · **Release:** v3.4.2 · **Brand:** **HeyEddi Skills** (`heyeddi-skills`)
 
 One SSOT hub ships **three public GitHub repos** (skills.sh indexes repos 1:1):
