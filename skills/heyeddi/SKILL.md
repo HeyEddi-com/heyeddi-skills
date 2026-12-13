@@ -56,6 +56,7 @@ The hub ships as packages (`core` is always on; `product`, `design`, `vue-ui`, `
 ```bash
 python .agents/skills/heyeddi/scripts/skill_packages.py recommend --md   # packages to add, overlaps, stack.json proposal
 python .agents/skills/heyeddi/scripts/skill_packages.py overlaps --md    # who does the same job, who wins, why
+python .agents/skills/heyeddi/scripts/skill_packages.py suggest --md     # other publishers' plugins to install next to HeyEddi (not bundled)
 python .agents/skills/heyeddi/scripts/skill_packages.py check            # deploy / testing / environments sanity
 python .agents/skills/heyeddi/scripts/skill_packages.py apply --write    # save proposals for keys not set yet
 ```
@@ -115,7 +116,7 @@ If `.heyeddi/docs/intake/skill-routing.json` exists, **follow route order**.
 | `load_workflow_context.py` | Sibling opinions + checklist for route |
 | `append_pillar_opinion.py` | Log opinion; request UX/design/product response |
 | `bounded_run.py` | Run a long command (tests, audit, gate, render) with a deadline; returns passed, failed, or timeout with the output tail (`reference/bounded-waits.md`) |
-| `skill_packages.py` | Scan every installed skill (any author), find overlaps and duplicates, recommend packages and `stack.json` blocks, check deploy/testing settings, session brief (`reference/skill-packages.md`) |
+| `skill_packages.py` | Scan every installed skill (any author), find overlaps and duplicates, recommend packages and `stack.json` blocks, check deploy/testing settings, suggest other publishers' plugins, session brief (`reference/skill-packages.md`) |
 | `session_worktree.py` | Mark which session owns a worktree; gate commit, merge, and delete by role (`reference/session-worktrees.md`) |
 
 ## When the task is complete: suggest next skills

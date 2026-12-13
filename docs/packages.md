@@ -56,6 +56,7 @@ From a clone: `./scripts/install-skills.sh --package core --global --agent claud
 ```bash
 python3 skills/heyeddi/scripts/skill_packages.py scan       # every skill, its origin and package, package status
 python3 skills/heyeddi/scripts/skill_packages.py overlaps   # skills that do the same job, a winner, the rule
+python3 skills/heyeddi/scripts/skill_packages.py suggest    # other publishers' plugins worth installing next to a package, and which are installed
 python3 skills/heyeddi/scripts/skill_packages.py recommend  # packages to add, overlaps to settle, stack.json blocks
 python3 skills/heyeddi/scripts/skill_packages.py check      # cross-field problems in stack.json
 python3 skills/heyeddi/scripts/skill_packages.py brief      # the short summary read at session start

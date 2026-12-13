@@ -5,6 +5,7 @@
   overlaps    skills that do the same job, with a winner and a stack.json patch
   recommend   packages to install, overlaps to settle, and stack.json blocks for this project
   check       cross-field problems in .heyeddi/stack.json (deploy, testing, environments, skills)
+  suggest     other people's plugins worth installing next to HeyEddi packages (sales, marketing, ...)
   brief       a short summary of the project for the start of a session
   apply       write the proposed blocks into stack.json (only keys not set yet; --write to save)
 
@@ -21,6 +22,7 @@ from typing import Any
 import _inventory
 import _overlap
 import _profile
+import _suggest
 import _skill_settings as settings
 from _skill_cli import emit, fail
 
@@ -113,6 +115,7 @@ def recommend(args: argparse.Namespace, root: Path) -> dict[str, Any]:
         "packages": {pid: {"status": inv["packages"][pid]["status"], "why": why} for pid, why in want.items()},
         "install": plan,
         "overlaps": ov["overlaps"], "duplicates": ov["duplicates"], "unresolved": ov["unresolved"],
+        "suggested": _suggest.suggest(inv["skills"], set(want), only_relevant=True),
         "stack_proposal": proposal, "notes": notes,
         "inventory": {"counts": inv["counts"], "agents": inv["agents"]},
     }
@@ -216,6 +219,19 @@ def apply(args: argparse.Namespace, root: Path) -> dict[str, Any]:
     return {"stack_json": str(path), "wrote": bool(args.write and added), "added": added, "result": {k: merged[k] for k in added if k in merged}}
 
 
+def suggested_md(data: dict[str, Any], only_available: bool = False) -> list[str]:
+    rows = [s for s in data["suggestions"] if not only_available or s["status"] == "available"]
+    if not rows:
+        return []
+    lines = ["", "Also worth installing (other people's plugins, not part of HeyEddi):", ""]
+    for s in rows:
+        pair = f" pairs with {', '.join(s['pairs_with'])}" if s["pairs_with"] else " covers an area HeyEddi does not"
+        lines.append(f"- {s['plugin']} ({s['relation']}, {s['status']},{pair}): {s['adds']}")
+        lines += [f"    {c}" for c in s["install"][:2]] if s["status"] == "available" else []
+    lines += ["", data["winner_rule"]]
+    return lines
+
+
 def to_md(cmd: str, data: dict[str, Any]) -> str:
     lines = [f"# skill_packages {cmd}", ""]
     if cmd == "scan":
@@ -233,6 +249,9 @@ def to_md(cmd: str, data: dict[str, Any]) -> str:
             lines += ["", f"Install for {a}:", "", f"    {cmdline}"]
         lines += [""] + [f"- overlap {o['capability']}: use {o['winner'] or '(decide)'}" for o in data["overlaps"]]
         lines += [f"- {n}" for n in data["notes"]]
+        lines += suggested_md(data["suggested"], only_available=True)
+    elif cmd == "suggest":
+        lines += suggested_md(data)
     else:
         lines.append("```json\n" + json.dumps(data, indent=2) + "\n```")
     return "\n".join(lines)
@@ -240,7 +259,7 @@ def to_md(cmd: str, data: dict[str, Any]) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["scan", "overlaps", "recommend", "check", "brief", "apply"])
+    ap.add_argument("command", choices=["scan", "overlaps", "recommend", "suggest", "check", "brief", "apply"])
     ap.add_argument("--project-root", default=".")
     ap.add_argument("--scope", choices=["project", "user", "all"], default="all", help="where to look for installed skills (default all)")
     ap.add_argument("--home", default=None, help="home folder to read user and plugin skills from (default ~)")
@@ -260,6 +279,11 @@ def main() -> int:
         out = _overlap.overlaps(inventory(args, root)["skills"], cfg.get("overlap_policy", "heyeddi"), cfg.get("prefer"), cfg.get("disabled"))
     elif args.command == "recommend":
         out = recommend(args, root)
+    elif args.command == "suggest":
+        inv = inventory(args, root)
+        stack, _ = load_stack(root)
+        want = set(wanted_packages(_profile.detect(root, stack), False))
+        out = _suggest.suggest(inv["skills"], want)
     elif args.command == "check":
         out = check(root, inventory(args, root))
     elif args.command == "brief":

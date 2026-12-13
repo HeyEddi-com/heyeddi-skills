@@ -1,0 +1,374 @@
+{
+  "schema": 1,
+  "about": "Other people's skill packages worth installing next to a HeyEddi package. HeyEddi does not copy or bundle them. Any agent can read this file: each entry says what the plugin adds, which HeyEddi package it pairs with, and where it does the same job as a HeyEddi skill. relation: adds = HeyEddi has nothing for this; complements = different layer, no clash; overlaps = some skills do the same job, so decide a winner with skills.prefer in .heyeddi/stack.json.",
+  "winner_rule": "Where two skills do the same job, the HeyEddi skill wins for work that is written into the repository (.heyeddi/docs, code, config). The other plugin wins for work on connected business systems (CRM, mail, ledgers, ticket tools) because those need its connectors. Change it per capability with skills.prefer.",
+  "routes": {
+    "official": {
+      "label": "Claude plugins official marketplace",
+      "url": "https://github.com/anthropics/claude-plugins-official",
+      "setup": "claude plugin marketplace add anthropics/claude-plugins-official",
+      "install": "claude plugin install {plugin}@claude-plugins-official"
+    },
+    "knowledge-work": {
+      "label": "Anthropic knowledge-work plugins",
+      "url": "https://github.com/anthropics/knowledge-work-plugins",
+      "setup": "claude plugin marketplace add anthropics/knowledge-work-plugins",
+      "install": "claude plugin install {plugin}@knowledge-work-plugins"
+    },
+    "directory": {
+      "label": "Claude plugin directory",
+      "url": "https://claude.ai/directory",
+      "setup": "",
+      "install": "Install {plugin} from the Claude plugin directory, or from the vendor's own marketplace."
+    }
+  },
+  "plugins": [
+    {
+      "plugin": "sales",
+      "routes": [
+        "knowledge-work",
+        "directory"
+      ],
+      "relation": "complements",
+      "pairs_with": [
+        "gtm"
+      ],
+      "adds": "Pipeline and deal work on live data: call prep, deal review, forecast, CRM hygiene, renewals, account plans.",
+      "overlaps": {
+        "heyeddi-gtm-leads": [
+          "sales:lead-triage"
+        ],
+        "heyeddi-gtm-outbound": [
+          "sales:draft-outreach"
+        ],
+        "heyeddi-gtm": [
+          "sales:account-plan"
+        ]
+      },
+      "use_when": "You have a CRM and a sales team. HeyEddi writes the ICP, offer and plan; this runs the pipeline."
+    },
+    {
+      "plugin": "marketing",
+      "routes": [
+        "knowledge-work",
+        "directory"
+      ],
+      "relation": "overlaps",
+      "pairs_with": [
+        "gtm"
+      ],
+      "adds": "Campaign plans, email sequences, performance reports, brand review.",
+      "overlaps": {
+        "heyeddi-gtm-content": [
+          "marketing:content-creation",
+          "marketing:draft-content"
+        ],
+        "heyeddi-site-visibility": [
+          "marketing:seo-audit"
+        ],
+        "heyeddi-gtm": [
+          "marketing:campaign-plan",
+          "marketing:competitive-brief"
+        ]
+      },
+      "use_when": "You run campaigns and need reports. HeyEddi content and visibility skills work from shipped work and the repo."
+    },
+    {
+      "plugin": "small-business",
+      "routes": [
+        "directory"
+      ],
+      "relation": "complements",
+      "pairs_with": [
+        "gtm"
+      ],
+      "adds": "Owner-run business tasks: lead finder, speed to lead, review replies, social content, invoice chasing, payroll and tax prep.",
+      "overlaps": {
+        "heyeddi-gtm-leads": [
+          "small-business:lead-finder",
+          "small-business:lead-triage"
+        ],
+        "heyeddi-site-visibility": [
+          "small-business:seo-ai-visibility"
+        ],
+        "heyeddi-gtm-content": [
+          "small-business:social-content-engine",
+          "small-business:content-strategy"
+        ],
+        "heyeddi-gtm-outbound": [
+          "small-business:outreach-composer"
+        ]
+      },
+      "use_when": "The user runs a small business and is not a developer."
+    },
+    {
+      "plugin": "brand-voice",
+      "routes": [
+        "directory"
+      ],
+      "relation": "complements",
+      "pairs_with": [
+        "gtm"
+      ],
+      "adds": "Brand guidelines built from calls and documents, and a check that copy follows them.",
+      "overlaps": {},
+      "use_when": "Several people write public copy. HeyEddi communication only sets how the agent talks in chat."
+    },
+    {
+      "plugin": "product-management",
+      "routes": [
+        "directory"
+      ],
+      "relation": "overlaps",
+      "pairs_with": [
+        "product"
+      ],
+      "adds": "Specs, roadmap updates, sprint planning, metrics review, stakeholder updates, research synthesis.",
+      "overlaps": {
+        "heyeddi-intake": [
+          "product-management:write-spec",
+          "product-management:product-brainstorming"
+        ],
+        "heyeddi-product": [
+          "product-management:roadmap-update",
+          "product-management:sprint-planning",
+          "product-management:synthesize-research"
+        ]
+      },
+      "use_when": "You need metrics reviews and stakeholder updates. HeyEddi product skills keep stories and acceptance criteria in .heyeddi."
+    },
+    {
+      "plugin": "design",
+      "routes": [
+        "directory"
+      ],
+      "relation": "overlaps",
+      "pairs_with": [
+        "design"
+      ],
+      "adds": "Accessibility review, user research, research synthesis, UX copy, design critique.",
+      "overlaps": {
+        "visual-auditor": [
+          "design:accessibility-review"
+        ],
+        "ux-flow-auditor": [
+          "design:design-critique",
+          "design:user-research"
+        ],
+        "heyeddi-handoff": [
+          "design:design-handoff"
+        ],
+        "design-system-generalizer": [
+          "design:design-system"
+        ]
+      },
+      "use_when": "You need research and UX copy. HeyEddi design pins one identity and records it in .heyeddi/design.md."
+    },
+    {
+      "plugin": "engineering",
+      "routes": [
+        "directory"
+      ],
+      "relation": "overlaps",
+      "pairs_with": [
+        "core",
+        "review",
+        "ops"
+      ],
+      "adds": "Architecture and system design, debugging, deploy checklists, documentation, incident response, tech debt, testing strategy.",
+      "overlaps": {
+        "engineering-excellence": [
+          "engineering:architecture",
+          "engineering:system-design",
+          "engineering:tech-debt"
+        ],
+        "heyeddi-pr-review": [
+          "engineering:code-review"
+        ],
+        "pre-merge-gate": [
+          "engineering:deploy-checklist"
+        ],
+        "heyeddi-ops": [
+          "engineering:incident-response"
+        ],
+        "heyeddi": [
+          "engineering:testing-strategy"
+        ]
+      },
+      "use_when": "You want general engineering skills. testing-strategy conflicts with the HeyEddi test-first rule: keep the HeyEddi rule for always-on behavior."
+    },
+    {
+      "plugin": "operations",
+      "routes": [
+        "directory"
+      ],
+      "relation": "overlaps",
+      "pairs_with": [
+        "ops"
+      ],
+      "adds": "Runbooks, change requests, process docs, risk assessment, vendor review, capacity plans, status reports.",
+      "overlaps": {
+        "heyeddi-ops": [
+          "operations:runbook",
+          "operations:change-request",
+          "operations:process-doc",
+          "operations:risk-assessment"
+        ]
+      },
+      "use_when": "The business side needs process documents. HeyEddi ops writes runbooks and threat models for the product."
+    },
+    {
+      "plugin": "finance",
+      "routes": [
+        "knowledge-work",
+        "directory"
+      ],
+      "relation": "adds",
+      "pairs_with": [],
+      "adds": "Journal entries, reconciliation, month close, variance analysis, financial statements, audit support, SOX testing.",
+      "overlaps": {},
+      "use_when": "Anyone does bookkeeping or close work. HeyEddi has no finance skills."
+    },
+    {
+      "plugin": "legal",
+      "routes": [
+        "knowledge-work",
+        "directory"
+      ],
+      "relation": "adds",
+      "pairs_with": [],
+      "adds": "Contract review, NDA triage, compliance checks, vendor checks, legal risk assessment, signature requests.",
+      "overlaps": {},
+      "use_when": "Contracts or compliance questions come up. HeyEddi has no legal skills and gives no legal advice."
+    },
+    {
+      "plugin": "human-resources",
+      "routes": [
+        "directory"
+      ],
+      "relation": "adds",
+      "pairs_with": [],
+      "adds": "Offer drafts, interview prep, onboarding, performance reviews, compensation analysis, policy lookup, recruiting pipeline.",
+      "overlaps": {},
+      "use_when": "You hire or manage people. HeyEddi has no HR skills."
+    },
+    {
+      "plugin": "productivity",
+      "routes": [
+        "directory"
+      ],
+      "relation": "adds",
+      "pairs_with": [],
+      "adds": "Task management and memory management.",
+      "overlaps": {},
+      "use_when": "You want task lists kept across sessions."
+    },
+    {
+      "plugin": "code-review",
+      "routes": [
+        "official"
+      ],
+      "relation": "overlaps",
+      "pairs_with": [
+        "review"
+      ],
+      "adds": "Review of a pull request by several specialist agents with confidence scoring.",
+      "overlaps": {
+        "heyeddi-pr-review": [
+          "code-review"
+        ]
+      },
+      "use_when": "You want a second reviewer. HeyEddi pr-review leaves inline GitHub comments and pairs with pr-respond."
+    },
+    {
+      "plugin": "pr-review-toolkit",
+      "routes": [
+        "official"
+      ],
+      "relation": "overlaps",
+      "pairs_with": [
+        "review"
+      ],
+      "adds": "PR review agents for comments, tests, error handling, type design and code quality.",
+      "overlaps": {
+        "heyeddi-pr-review": [
+          "pr-review-toolkit"
+        ]
+      },
+      "use_when": "You want specialist reviewers next to the HeyEddi review."
+    },
+    {
+      "plugin": "claude-security",
+      "routes": [
+        "official"
+      ],
+      "relation": "overlaps",
+      "pairs_with": [
+        "ops"
+      ],
+      "adds": "Vulnerability hunting and fixing, triage of other scanners' results, and a threat model.",
+      "overlaps": {
+        "heyeddi-ops": [
+          "claude-security:threat-model"
+        ]
+      },
+      "use_when": "You want a second threat model next to the HeyEddi ops one."
+    },
+    {
+      "plugin": "frontend-design",
+      "routes": [
+        "official"
+      ],
+      "relation": "overlaps",
+      "pairs_with": [
+        "design",
+        "vue-ui"
+      ],
+      "adds": "Frontend design skill for UI and UX implementation.",
+      "overlaps": {
+        "taste-penpot": [
+          "frontend-design"
+        ]
+      },
+      "use_when": "You build UI outside the Vue stack. Inside it, HeyEddi design owns the look and vue-ui owns the components."
+    },
+    {
+      "plugin": "gcp-devkit",
+      "routes": [
+        "directory"
+      ],
+      "relation": "complements",
+      "pairs_with": [
+        "web-engineering",
+        "ops"
+      ],
+      "adds": "Cloud Run deploys, Firestore rules, gcloud debugging, IAM audit, Terraform for GCP.",
+      "overlaps": {},
+      "use_when": "The product runs on Google Cloud, as HeyEddi's own stack does."
+    },
+    {
+      "plugin": "stripe",
+      "routes": [
+        "directory"
+      ],
+      "relation": "complements",
+      "pairs_with": [
+        "web-engineering"
+      ],
+      "adds": "Stripe integration guidance, test cards, error explanations, implementation planning.",
+      "overlaps": {},
+      "use_when": "The product takes payments through Stripe."
+    },
+    {
+      "plugin": "neon",
+      "routes": [
+        "directory"
+      ],
+      "relation": "complements",
+      "pairs_with": [],
+      "adds": "Neon Postgres, auth, functions and storage.",
+      "overlaps": {},
+      "use_when": "The product uses Neon. HeyEddi's own stack uses Firebase."
+    }
+  ]
+}

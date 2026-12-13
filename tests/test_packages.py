@@ -21,6 +21,7 @@ sys.path.insert(0, str(HEYEDDI_SCRIPTS))
 import _inventory  # noqa: E402
 import _overlap  # noqa: E402
 import _profile  # noqa: E402
+import _suggest  # noqa: E402
 
 
 def test_every_skill_has_exactly_one_home() -> None:
@@ -218,6 +219,7 @@ def test_recommend_apply_and_check_round_trip(machine: tuple[Path, Path]) -> Non
     rec = json.loads(_run("recommend", "--project-root", str(project), "--scope", "all", home=home).stdout)
     assert rec["packages"]["vue-ui"]["status"] == "none"
     assert "heyeddi-pr-respond" in rec["install"]["missing_skills"]
+    assert rec["suggested"]["winner_rule"] and all(s["relevant"] for s in rec["suggested"]["suggestions"])
     assert rec["stack_proposal"]["skills"]["packages"][0] == "core"
     dry = json.loads(_run("apply", "--project-root", str(project), home=home).stdout)
     assert dry["wrote"] is False and "project" in dry["added"]
@@ -290,3 +292,42 @@ def test_install_script_resolves_a_package() -> None:
     proc = subprocess.run(["bash", "-c", "set -e; cd " + str(ROOT) + "; python3 - <<'PY'\nimport sys\nsys.path.insert(0,'scripts/lib')\nimport packages as pk\nprint(len(pk.bundle(pk.load_packs(),'ci')))\nPY"], capture_output=True, text=True)
     assert int(proc.stdout.strip()) == 16
     assert subprocess.run(["bash", "-n", str(ROOT / "scripts" / "install-skills.sh")]).returncode == 0
+
+
+SUGGESTED = json.loads((ROOT / "skills/heyeddi/reference/suggested-skills.json").read_text(encoding="utf-8"))
+
+
+def test_suggested_list_points_at_real_packages_routes_and_skills() -> None:
+    packs = pk.load_packs()
+    names = [e["plugin"] for e in SUGGESTED["plugins"]]
+    assert len(names) == len(set(names))
+    on_disk = {p.name for p in (ROOT / "skills").iterdir() if p.is_dir()}
+    for e in SUGGESTED["plugins"]:
+        assert e["relation"] in _suggest.RELATIONS, e["plugin"]
+        assert set(e["pairs_with"]) <= set(packs), e["plugin"]
+        assert set(e["routes"]) <= set(SUGGESTED["routes"]), e["plugin"]
+        assert set(e["overlaps"]) <= on_disk, (e["plugin"], set(e["overlaps"]) - on_disk)
+        if e["relation"] == "overlaps":
+            assert e["overlaps"], e["plugin"]
+        assert e["adds"] and e["use_when"], e["plugin"]
+
+
+def test_suggest_marks_installed_and_puts_relevant_first() -> None:
+    skills = [{"qualified": "sales:draft-outreach"}, {"qualified": "heyeddi-gtm"}]
+    out = _suggest.suggest(skills, want={"gtm"})
+    by = {s["plugin"]: s for s in out["suggestions"]}
+    assert by["sales"]["status"] == "installed"
+    assert by["marketing"]["status"] == "available" and by["marketing"]["relevant"]
+    assert by["finance"]["status"] == "available" and not by["finance"]["relevant"]
+    order = [s["plugin"] for s in out["suggestions"]]
+    assert order.index("marketing") < order.index("finance") < order.index("sales")
+    assert any(line.startswith("claude plugin install marketing@") for line in by["marketing"]["install"])
+    assert _suggest.suggest(skills, want={"gtm"}, only_relevant=True)["suggestions"]
+    assert all(s["relevant"] for s in _suggest.suggest(skills, want={"gtm"}, only_relevant=True)["suggestions"])
+
+
+def test_packages_index_lists_suggestions_per_package() -> None:
+    index = json.loads((ROOT / "skills/heyeddi/reference/packages.json").read_text(encoding="utf-8"))
+    assert index["suggestedFile"] == "suggested-skills.json"
+    assert "sales" in index["packages"]["gtm"]["suggests"]
+    assert "finance" not in {p for v in index["packages"].values() for p in v["suggests"]}
