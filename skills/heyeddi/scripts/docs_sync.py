@@ -281,7 +281,7 @@ def to_md(cmd: str, data: dict[str, Any]) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["sync", "check", "map"])
+    ap.add_argument("command", nargs="?", default="check", choices=["sync", "check", "map"])
     ap.add_argument("--project-root", default=".")
     ap.add_argument("--since", default=None, help="check: compare changed files against this git ref (default: merge base with origin/main)")
     ap.add_argument("--dry-run", action="store_true", help="sync: write nothing")

@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi",
-  "version": "3.11.1",
+  "version": "3.11.2",
   "settings": [
     "git.default_branch",
     "git.pr_base",
@@ -510,7 +510,9 @@
           }
         },
         "required": []
-      }
+      },
+      "script": "scripts/heyeddi_init.py",
+      "readonly": false
     },
     {
       "name": "docs_sync",
@@ -540,7 +542,9 @@
         "required": [
           "command"
         ]
-      }
+      },
+      "script": "scripts/docs_sync.py",
+      "readonly": false
     }
   ]
 }
