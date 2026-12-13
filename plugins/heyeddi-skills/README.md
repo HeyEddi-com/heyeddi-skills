@@ -1,6 +1,6 @@
 # HeyEddi Skills
 
-HeyEddi open agent toolkit — opinionated product, design, engineering, QA, and PR skills (Vue/FastAPI/Firebase + Flutter).
+HeyEddi open agent toolkit: opinionated product, design, engineering, QA, and PR skills (Vue/FastAPI/Firebase + Flutter).
 
 Package id `all` (umbrella). Requires: `ci`, `core`, `design`, `flutter`, `gtm`, `ops`, `product`, `review`, `video`, `vue-ui`, `web-engineering`. 50 skills.
 

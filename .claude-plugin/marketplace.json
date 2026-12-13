@@ -109,7 +109,7 @@
     {
       "name": "heyeddi-skills",
       "source": "./plugins/heyeddi-skills",
-      "description": "HeyEddi open agent toolkit — opinionated product, design, engineering, QA, and PR skills (Vue/FastAPI/Firebase + Flutter).",
+      "description": "HeyEddi open agent toolkit: opinionated product, design, engineering, QA, and PR skills (Vue/FastAPI/Firebase + Flutter).",
       "version": "3.25.0",
       "category": "developer-tools",
       "keywords": [

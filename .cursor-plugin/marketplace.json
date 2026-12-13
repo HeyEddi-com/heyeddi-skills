@@ -53,7 +53,7 @@
     {
       "name": "heyeddi-skills",
       "source": "heyeddi-skills",
-      "description": "HeyEddi open agent toolkit — opinionated product, design, engineering, QA, and PR skills (Vue/FastAPI/Firebase + Flutter)."
+      "description": "HeyEddi open agent toolkit: opinionated product, design, engineering, QA, and PR skills (Vue/FastAPI/Firebase + Flutter)."
     },
     {
       "name": "heyeddi-video-skills",

@@ -2,7 +2,7 @@
   "name": "heyeddi-skills",
   "displayName": "HeyEddi Skills",
   "version": "3.25.0",
-  "description": "HeyEddi open agent toolkit — opinionated product, design, engineering, QA, and PR skills (Vue/FastAPI/Firebase + Flutter).",
+  "description": "HeyEddi open agent toolkit: opinionated product, design, engineering, QA, and PR skills (Vue/FastAPI/Firebase + Flutter).",
   "author": {
     "name": "HeyEddi",
     "email": "eddi@heyeddi.com"

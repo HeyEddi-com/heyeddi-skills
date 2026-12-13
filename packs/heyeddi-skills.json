@@ -2,7 +2,7 @@
   "id": "all",
   "pack": "heyeddi-skills",
   "displayName": "HeyEddi Skills",
-  "description": "HeyEddi open agent toolkit — opinionated product, design, engineering, QA, and PR skills (Vue/FastAPI/Firebase + Flutter).",
+  "description": "HeyEddi open agent toolkit: opinionated product, design, engineering, QA, and PR skills (Vue/FastAPI/Firebase + Flutter).",
   "plugin": "heyeddi-skills",
   "version": "3.25.0",
   "role": "umbrella",

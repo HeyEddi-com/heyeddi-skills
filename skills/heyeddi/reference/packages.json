@@ -338,7 +338,7 @@
       "pack": "heyeddi-skills",
       "version": "3.25.0",
       "role": "umbrella",
-      "description": "HeyEddi open agent toolkit — opinionated product, design, engineering, QA, and PR skills (Vue/FastAPI/Firebase + Flutter).",
+      "description": "HeyEddi open agent toolkit: opinionated product, design, engineering, QA, and PR skills (Vue/FastAPI/Firebase + Flutter).",
       "stacks": [],
       "requires": [
         "ci",
