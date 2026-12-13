@@ -5,6 +5,8 @@
   overlaps    skills that do the same job, with a winner and a stack.json patch
   recommend   packages to install, overlaps to settle, and stack.json blocks for this project
   check       cross-field problems in .heyeddi/stack.json (deploy, testing, environments, skills)
+  connectors  which business apps are connected (CRM, mail, analytics ...) and what each skill does with them
+  suggest     other people's plugins worth installing next to HeyEddi packages (sales, marketing, ...)
   brief       a short summary of the project for the start of a session
   apply       write the proposed blocks into stack.json (only keys not set yet; --write to save)
 
@@ -21,6 +23,9 @@ from typing import Any
 import _inventory
 import _overlap
 import _profile
+import _connectors
+import _data_routes
+import _suggest
 import _skill_settings as settings
 from _skill_cli import emit, fail
 
@@ -96,6 +101,15 @@ def recommend(args: argparse.Namespace, root: Path) -> dict[str, Any]:
     for key in ("project", "environments", "testing", "deploy"):
         if profile.get(key) and key not in stack:
             proposal[key] = profile[key]
+    confirmed = _data_routes.confirmed_kinds(stack, _connectors.detect(root, None), getattr(args, "connected", None) or [])
+    declared_conn = stack.get("connectors") if isinstance(stack.get("connectors"), dict) else {}
+    new_conn = {k: {"app": v["app"], "access": "read"} for k, v in confirmed.items() if v["app"] and k not in declared_conn and v["how"] != "stack.json connectors"}
+    if new_conn:
+        proposal["connectors"] = new_conn
+    redo = bool(getattr(args, "redo_data", False))
+    routes = _data_routes.propose({**stack, "connectors": {**declared_conn, **new_conn}, **({"data": {}} if redo else {})}, confirmed)
+    if routes:
+        proposal["data"] = _data_routes.as_block(routes)
     declared = skills_cfg.get("packages")
     if declared is None:
         proposal["skills"] = {"packages": sorted(want, key=lambda p: list(packages).index(p))}
@@ -113,6 +127,8 @@ def recommend(args: argparse.Namespace, root: Path) -> dict[str, Any]:
         "packages": {pid: {"status": inv["packages"][pid]["status"], "why": why} for pid, why in want.items()},
         "install": plan,
         "overlaps": ov["overlaps"], "duplicates": ov["duplicates"], "unresolved": ov["unresolved"],
+        "connectors": confirmed, "data_routes": routes,
+        "suggested": _suggest.suggest(inv["skills"], set(want), only_relevant=True),
         "stack_proposal": proposal, "notes": notes,
         "inventory": {"counts": inv["counts"], "agents": inv["agents"]},
     }
@@ -149,6 +165,10 @@ def check(root: Path, inv: dict[str, Any] | None = None) -> dict[str, Any]:
     for name, branch in git_envs.items():
         if name in envs and envs[name].get("branch") not in (None, branch):
             warnings.append(f"environments.{name}.branch is {envs[name]['branch']} but git.environments.{name} is {branch}")
+    if isinstance(stack.get("data"), dict):
+        data_errs, data_warns = _data_routes.problems(stack)
+        problems += data_errs
+        warnings += data_warns
     skills_cfg = stack.get("skills") or {}
     known = _inventory.load_packages()["packages"]
     for pid in skills_cfg.get("packages", []):
@@ -205,6 +225,15 @@ def apply(args: argparse.Namespace, root: Path) -> dict[str, Any]:
                 elif sub == "prefer" and args.accept_overlaps:
                     cur.setdefault("prefer", {}).update(val)
                     added.append("skills.prefer")
+        elif key == "data" and getattr(args, "redo_data", False):
+            if merged.get("data") != value:
+                merged["data"] = value
+                added.append("data")
+        elif key in ("connectors", "data") and isinstance(merged.get(key), dict):
+            for sub_key, val in value.items():
+                if sub_key not in merged[key]:
+                    merged[key][sub_key] = val
+                    added.append(f"{key}.{sub_key}")
         elif key not in merged:
             merged[key] = value
             added.append(key)
@@ -214,6 +243,19 @@ def apply(args: argparse.Namespace, root: Path) -> dict[str, Any]:
     if args.write and added:
         path.write_text(json.dumps(merged, indent=2) + "\n", encoding="utf-8")
     return {"stack_json": str(path), "wrote": bool(args.write and added), "added": added, "result": {k: merged[k] for k in added if k in merged}}
+
+
+def suggested_md(data: dict[str, Any], only_available: bool = False) -> list[str]:
+    rows = [s for s in data["suggestions"] if not only_available or s["status"] == "available"]
+    if not rows:
+        return []
+    lines = ["", "Also worth installing (other people's plugins, not part of HeyEddi):", ""]
+    for s in rows:
+        pair = f" pairs with {', '.join(s['pairs_with'])}" if s["pairs_with"] else " covers an area HeyEddi does not"
+        lines.append(f"- {s['plugin']} ({s['relation']}, {s['status']},{pair}): {s['adds']}")
+        lines += [f"    {c}" for c in s["install"][:2]] if s["status"] == "available" else []
+    lines += ["", data["winner_rule"]]
+    return lines
 
 
 def to_md(cmd: str, data: dict[str, Any]) -> str:
@@ -233,6 +275,15 @@ def to_md(cmd: str, data: dict[str, Any]) -> str:
             lines += ["", f"Install for {a}:", "", f"    {cmdline}"]
         lines += [""] + [f"- overlap {o['capability']}: use {o['winner'] or '(decide)'}" for o in data["overlaps"]]
         lines += [f"- {n}" for n in data["notes"]]
+        lines += suggested_md(data["suggested"], only_available=True)
+    elif cmd == "suggest":
+        lines += suggested_md(data)
+    elif cmd == "connectors":
+        lines += ["Configured apps (confirm each one has tools in your tool list before using it):", ""]
+        for kind, k in data["kinds"].items():
+            if k["configured"]:
+                lines.append(f"- {kind}: {k['app']} configured, access {k['access']}" + (f", used by {', '.join(k['used_by'])}" if k["used_by"] else ""))
+        lines += ["", "Rules:", ""] + [f"- {r}" for r in data["rules"]] + ["", data["note"]]
     else:
         lines.append("```json\n" + json.dumps(data, indent=2) + "\n```")
     return "\n".join(lines)
@@ -240,12 +291,14 @@ def to_md(cmd: str, data: dict[str, Any]) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["scan", "overlaps", "recommend", "check", "brief", "apply"])
+    ap.add_argument("command", choices=["scan", "overlaps", "recommend", "suggest", "connectors", "check", "brief", "apply"])
     ap.add_argument("--project-root", default=".")
     ap.add_argument("--scope", choices=["project", "user", "all"], default="all", help="where to look for installed skills (default all)")
     ap.add_argument("--home", default=None, help="home folder to read user and plugin skills from (default ~)")
     ap.add_argument("--md", action="store_true", help="short report instead of JSON")
     ap.add_argument("--write", action="store_true", help="apply: save the merged stack.json (default is a dry run)")
+    ap.add_argument("--connected", action="append", default=[], metavar="KIND=APP", help="an app you found in your own tool list, for example crm=hubspot (repeatable)")
+    ap.add_argument("--redo-data", action="store_true", help="recompute stack.json data routes from the current connectors (replaces the data block)")
     ap.add_argument("--accept-overlaps", action="store_true", help="apply: also write skills.prefer for behavior conflicts")
     args = ap.parse_args()
     root = Path(args.project_root).resolve()
@@ -260,6 +313,15 @@ def main() -> int:
         out = _overlap.overlaps(inventory(args, root)["skills"], cfg.get("overlap_policy", "heyeddi"), cfg.get("prefer"), cfg.get("disabled"))
     elif args.command == "recommend":
         out = recommend(args, root)
+    elif args.command == "connectors":
+        stack, _ = load_stack(root)
+        home = None if args.scope == "project" else Path(args.home).expanduser() if args.home else Path.home()
+        out = _connectors.status(stack, _connectors.detect(root, home))
+    elif args.command == "suggest":
+        inv = inventory(args, root)
+        stack, _ = load_stack(root)
+        want = set(wanted_packages(_profile.detect(root, stack), False))
+        out = _suggest.suggest(inv["skills"], want)
     elif args.command == "check":
         out = check(root, inventory(args, root))
     elif args.command == "brief":

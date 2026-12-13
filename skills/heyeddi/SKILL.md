@@ -1,14 +1,14 @@
 ---
 name: heyeddi
-description: "ALWAYS-ON router named @heyeddi. On every invoke: first run ensure_always_on_agents (or sync) so project AGENTS.md + Cursor alwaysApply gates exist: never chat-only. Then discover skills, sync .heyeddi/, and route. Design talk goes to @taste-penpot first then @heyeddi-design. Vue UI follows @vue-design-system. @heyeddi-orchestrator is a deprecated alias. Use at every session start, on ambiguous tasks, and when connecting product, UX, and design."
-version: 3.11.0
+description: "ALWAYS-ON router named @heyeddi. On every invoke: first run ensure_always_on_agents (or sync) so project AGENTS.md + Cursor alwaysApply gates exist: never chat-only. Then discover skills, sync .heyeddi/, and route. Design talk goes to @taste-penpot first then @heyeddi-design. Vue UI follows @vue-design-system. @heyeddi-orchestrator is a deprecated alias. Use at every session start, on ambiguous tasks, when connecting product, UX, and design, and for 'heyeddi init', 'initialize', 'start', 'setup' or 'configure' of a project."
+version: 3.11.2
 product-version: 3.25.0
 author: HeyEddi-com
 ---
 
 # HeyEddi
 
-**Settings (on activation):** run `python3 .agents/skills/heyeddi/scripts/_skill_settings.py --project-root .` and use the values it prints (`git.default_branch`, `git.pr_base`, `git.worktrees`, `git.worktree_root`, `frontend`, `communication.mode`, `project`, `skills`, `environments`, `deploy`, `testing`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
+**Settings (on activation):** run `python3 .agents/skills/heyeddi/scripts/_skill_settings.py --project-root .` and use the values it prints (`git.default_branch`, `git.pr_base`, `git.worktrees`, `git.worktree_root`, `frontend`, `communication.mode`, `project`, `skills`, `environments`, `deploy`, `testing`, `connectors`, `data`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 **The router.** Invoke `@heyeddi`. `@heyeddi-orchestrator` is a deprecated alias for this skill.
 
@@ -56,6 +56,8 @@ The hub ships as packages (`core` is always on; `product`, `design`, `vue-ui`, `
 ```bash
 python .agents/skills/heyeddi/scripts/skill_packages.py recommend --md   # packages to add, overlaps, stack.json proposal
 python .agents/skills/heyeddi/scripts/skill_packages.py overlaps --md    # who does the same job, who wins, why
+python .agents/skills/heyeddi/scripts/skill_packages.py suggest --md     # other publishers' plugins to install next to HeyEddi (not bundled)
+python .agents/skills/heyeddi/scripts/skill_packages.py connectors --md  # which business apps are configured; skills use them when connected (reference/connected-apps.md)
 python .agents/skills/heyeddi/scripts/skill_packages.py check            # deploy / testing / environments sanity
 python .agents/skills/heyeddi/scripts/skill_packages.py apply --write    # save proposals for keys not set yet
 ```
@@ -99,6 +101,23 @@ read one SKILL.md               → follow that skill's pipeline
 
 If `.heyeddi/docs/intake/skill-routing.json` exists, **follow route order**.
 
+## Init: set a project up
+
+On `heyeddi init`, "initialize", "start", "setup" or "configure" (or when `.heyeddi/stack.json` has no `skills`, `connectors` or `data`), run one command. It does nine steps in a fixed order and reports each one: workspace, setup, skills, project, apps, data, save, docs, verify. The docs step creates the docs this project has an owner for (never overwriting) and writes `.heyeddi/docs/README.md`: which skill owns each doc, when it must change, and which data it holds.
+
+```bash
+python .agents/skills/heyeddi/scripts/heyeddi_init.py --project-root . --md --dry-run   # look first
+python .agents/skills/heyeddi/scripts/heyeddi_init.py --project-root . --md             # then write
+```
+
+Before it runs, look in your own tool list for names that start with `mcp__` and match an app kind in `reference/connectors.json` (Gmail, a CRM, analytics, billing). Apps connected through a chat product are in no config file. Pass each one you find as `--connected KIND=APP`, for example `--connected crm=hubspot --connected email=gmail`. A server that needs a sign-in is not connected.
+
+It saves only keys that are not set yet, so it is safe to run again. Apps start at `read` access and every write goes to the repo. To let a skill draft or write in an app, the user raises `connectors.<kind>.access` in `stack.json`, then you run it with `--redo-data`. Detail: `reference/init.md`.
+
+### Keeping docs current
+
+Every doc in `.heyeddi/docs/README.md` has an owner skill. After you run an owner skill, update its docs in the same change. Before you finish, run `docs_sync.py check`: fix what it lists as `missing` or `drift`, and look at `maybe_stale`. After `skills.packages`, `connectors` or `data` change, run `docs_sync.py sync`. `pre-merge-gate` runs the same check. A doc that starts with `<!-- heyeddi:stub -->` has no facts yet.
+
 ## Tools
 
 | Script | Purpose |
@@ -115,7 +134,9 @@ If `.heyeddi/docs/intake/skill-routing.json` exists, **follow route order**.
 | `load_workflow_context.py` | Sibling opinions + checklist for route |
 | `append_pillar_opinion.py` | Log opinion; request UX/design/product response |
 | `bounded_run.py` | Run a long command (tests, audit, gate, render) with a deadline; returns passed, failed, or timeout with the output tail (`reference/bounded-waits.md`) |
-| `skill_packages.py` | Scan every installed skill (any author), find overlaps and duplicates, recommend packages and `stack.json` blocks, check deploy/testing settings, session brief (`reference/skill-packages.md`) |
+| `heyeddi_init.py` | `heyeddi init`: workspace, setup, skills, project, apps, data routes, save, docs, verify (`reference/init.md`) |
+| `docs_sync.py` | `sync` scaffolds the missing docs and writes the docs map and its instructions; `check` lists missing, out-of-step, stub and maybe-stale docs; `map` prints the map (`reference/init.md`) |
+| `skill_packages.py` | Scan every installed skill (any author), find overlaps and duplicates, recommend packages and `stack.json` blocks, check deploy/testing settings, suggest other publishers' plugins, list configured business apps, session brief (`reference/skill-packages.md`) |
 | `session_worktree.py` | Mark which session owns a worktree; gate commit, merge, and delete by role (`reference/session-worktrees.md`) |
 
 ## When the task is complete: suggest next skills

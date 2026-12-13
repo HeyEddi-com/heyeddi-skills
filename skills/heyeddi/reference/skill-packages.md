@@ -35,3 +35,13 @@ Duplicate installs (the same skill from two folders or two plugins) are listed w
 ## What this never does
 
 Never installs, updates or deletes a skill. Never edits another author's skill. Never writes a secret's value. Never sends anything outside the machine.
+
+## Other publishers' plugins
+
+HeyEddi does not bundle sales, marketing, finance, legal, HR or other business skills. `reference/suggested-skills.json` lists the ones worth installing next to a package: what each adds, which package it pairs with, which HeyEddi skill does the same job, and the install command. `skill_packages.py suggest` shows the whole list with installed or available; `recommend` shows the ones that pair with the packages this project wants. The human page is `docs/suggested-skills.md`.
+
+Winner rule: the HeyEddi skill wins for work written into the repository; the other plugin wins for work on connected business systems. Change it per capability with `skills.prefer`. Installed detection reads skill folders, so a plugin that ships only commands shows as available.
+
+## Connected apps
+
+When a business app is connected, the GTM, product, ops and visibility skills read it instead of estimating, and say so. `skill_packages.py connectors` lists which apps are configured here. `connectors.<kind>.access` in `stack.json` sets what a skill may do with each kind: `read` (default), `draft`, `write` or `none`. No level allows sending, publishing, charging or deleting. Details: `reference/connected-apps.md`.

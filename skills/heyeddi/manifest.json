@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi",
-  "version": "3.11.0",
+  "version": "3.11.2",
   "settings": [
     "git.default_branch",
     "git.pr_base",
@@ -12,7 +12,9 @@
     "skills",
     "environments",
     "deploy",
-    "testing"
+    "testing",
+    "connectors",
+    "data"
   ],
   "tools": [
     {
@@ -212,7 +214,7 @@
           },
           "mode": {
             "type": "string",
-            "description": "Sub-command just finished (shape, craft, audit, sync, \u2026)"
+            "description": "Sub-command just finished (shape, craft, audit, sync, …)"
           }
         },
         "required": [
@@ -428,7 +430,7 @@
     },
     {
       "name": "skill_packages",
-      "description": "Orchestrate installed skills and packages: scan every installed skill (HeyEddi or not), find overlaps and duplicate installs, recommend packages and stack.json blocks for this project, check deploy/testing/environment settings, print a session brief, apply proposals (dry run unless --write). Never installs or deletes.",
+      "description": "Orchestrate installed skills and packages: scan every installed skill (HeyEddi or not), find overlaps and duplicate installs, recommend packages and stack.json blocks for this project, check deploy/testing/environment settings, suggest other publishers' plugins, list configured business apps, print a session brief, apply proposals (dry run unless --write). Never installs or deletes.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -438,6 +440,8 @@
               "scan",
               "overlaps",
               "recommend",
+              "suggest",
+              "connectors",
               "check",
               "brief",
               "apply"
@@ -459,6 +463,16 @@
           },
           "accept_overlaps": {
             "type": "boolean"
+          },
+          "connected": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Apps found in the agent's own tool list, as KIND=APP, for example crm=hubspot"
+          },
+          "redo_data": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -466,6 +480,70 @@
         ]
       },
       "script": "scripts/skill_packages.py",
+      "readonly": false
+    },
+    {
+      "name": "heyeddi_init",
+      "description": "heyeddi init: set a project up in one fixed order. Refresh .heyeddi/ and the always-on files, create stack.json with defaults, list installed skills and overlaps, read the project profile, find configured and connected business apps, decide per kind of data whether it is read from and written to the repo or an app, save only the keys not set yet, scaffold the docs this project has an owner for and write the docs map with its instructions, then validate. dry_run writes nothing. Never installs or deletes, never sends data, and never routes a write to an app unless stack.json gives it write access.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_root": {
+            "type": "string"
+          },
+          "dry_run": {
+            "type": "boolean"
+          },
+          "connected": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Apps found in the agent's own tool list, as KIND=APP"
+          },
+          "redo_data": {
+            "type": "boolean",
+            "description": "Recompute data routes after raising connectors.<kind>.access"
+          },
+          "accept_overlaps": {
+            "type": "boolean"
+          }
+        },
+        "required": []
+      },
+      "script": "scripts/heyeddi_init.py",
+      "readonly": false
+    },
+    {
+      "name": "docs_sync",
+      "description": "Keep a project's docs scaffolded, mapped and current. sync creates the missing docs (never overwrites) and writes .heyeddi/docs/README.md and docs-map.json; check lists missing, out-of-step, stub, incomplete and maybe-stale docs; map prints the map. Deterministic, deletes nothing.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string",
+            "enum": [
+              "sync",
+              "check",
+              "map"
+            ]
+          },
+          "project_root": {
+            "type": "string"
+          },
+          "since": {
+            "type": "string",
+            "description": "check: compare changed files with this git ref"
+          },
+          "dry_run": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "command"
+        ]
+      },
+      "script": "scripts/docs_sync.py",
       "readonly": false
     }
   ]

@@ -18,9 +18,13 @@ import _skill_settings as settings  # noqa: E402
 
 HEYEDDI_SCRIPTS = ROOT / "skills" / "heyeddi" / "scripts"
 sys.path.insert(0, str(HEYEDDI_SCRIPTS))
+import _connectors  # noqa: E402
+import _data_routes  # noqa: E402
+import docs_sync  # noqa: E402
 import _inventory  # noqa: E402
 import _overlap  # noqa: E402
 import _profile  # noqa: E402
+import _suggest  # noqa: E402
 
 
 def test_every_skill_has_exactly_one_home() -> None:
@@ -218,6 +222,7 @@ def test_recommend_apply_and_check_round_trip(machine: tuple[Path, Path]) -> Non
     rec = json.loads(_run("recommend", "--project-root", str(project), "--scope", "all", home=home).stdout)
     assert rec["packages"]["vue-ui"]["status"] == "none"
     assert "heyeddi-pr-respond" in rec["install"]["missing_skills"]
+    assert rec["suggested"]["winner_rule"] and all(s["relevant"] for s in rec["suggested"]["suggestions"])
     assert rec["stack_proposal"]["skills"]["packages"][0] == "core"
     dry = json.loads(_run("apply", "--project-root", str(project), home=home).stdout)
     assert dry["wrote"] is False and "project" in dry["added"]
@@ -290,3 +295,327 @@ def test_install_script_resolves_a_package() -> None:
     proc = subprocess.run(["bash", "-c", "set -e; cd " + str(ROOT) + "; python3 - <<'PY'\nimport sys\nsys.path.insert(0,'scripts/lib')\nimport packages as pk\nprint(len(pk.bundle(pk.load_packs(),'ci')))\nPY"], capture_output=True, text=True)
     assert int(proc.stdout.strip()) == 16
     assert subprocess.run(["bash", "-n", str(ROOT / "scripts" / "install-skills.sh")]).returncode == 0
+
+
+SUGGESTED = json.loads((ROOT / "skills/heyeddi/reference/suggested-skills.json").read_text(encoding="utf-8"))
+
+
+def test_suggested_list_points_at_real_packages_routes_and_skills() -> None:
+    packs = pk.load_packs()
+    names = [e["plugin"] for e in SUGGESTED["plugins"]]
+    assert len(names) == len(set(names))
+    on_disk = {p.name for p in (ROOT / "skills").iterdir() if p.is_dir()}
+    for e in SUGGESTED["plugins"]:
+        assert e["relation"] in _suggest.RELATIONS, e["plugin"]
+        assert set(e["pairs_with"]) <= set(packs), e["plugin"]
+        assert set(e["routes"]) <= set(SUGGESTED["routes"]), e["plugin"]
+        assert set(e["overlaps"]) <= on_disk, (e["plugin"], set(e["overlaps"]) - on_disk)
+        if e["relation"] == "overlaps":
+            assert e["overlaps"], e["plugin"]
+        assert e["adds"] and e["use_when"], e["plugin"]
+
+
+def test_suggest_marks_installed_and_puts_relevant_first() -> None:
+    skills = [{"qualified": "sales:draft-outreach"}, {"qualified": "heyeddi-gtm"}]
+    out = _suggest.suggest(skills, want={"gtm"})
+    by = {s["plugin"]: s for s in out["suggestions"]}
+    assert by["sales"]["status"] == "installed"
+    assert by["marketing"]["status"] == "available" and by["marketing"]["relevant"]
+    assert by["finance"]["status"] == "available" and not by["finance"]["relevant"]
+    order = [s["plugin"] for s in out["suggestions"]]
+    assert order.index("marketing") < order.index("finance") < order.index("sales")
+    assert any(line.startswith("claude plugin install marketing@") for line in by["marketing"]["install"])
+    assert _suggest.suggest(skills, want={"gtm"}, only_relevant=True)["suggestions"]
+    assert all(s["relevant"] for s in _suggest.suggest(skills, want={"gtm"}, only_relevant=True)["suggestions"])
+
+
+def test_packages_index_lists_suggestions_per_package() -> None:
+    index = json.loads((ROOT / "skills/heyeddi/reference/packages.json").read_text(encoding="utf-8"))
+    assert index["suggestedFile"] == "suggested-skills.json"
+    assert "sales" in index["packages"]["gtm"]["suggests"]
+    assert "finance" not in {p for v in index["packages"].values() for p in v["suggests"]}
+
+
+def test_connectors_setting_validates_kind_and_access() -> None:
+    assert settings.validate("connectors", {"crm": {"app": "hubspot", "access": "write"}, "email": {"access": "draft"}}) is None
+    assert settings.validate("connectors.crm", {"app": "hubspot", "access": "read"}) is None
+    assert "kinds are" in (settings.validate("connectors", {"fax": {"access": "read"}}) or "")
+    assert "access is one of" in (settings.validate("connectors", {"crm": {"access": "send"}}) or "")
+    assert settings.validate("connectors", {"crm": {"app": "hubspot", "token": "x"}}) is not None
+
+
+def test_app_names_match_whole_words_only() -> None:
+    assert _connectors.kind_of("plugin:sales:close") == ("crm", "close")
+    assert _connectors.kind_of("mcp__google_calendar__list_events") == ("calendar", "google-calendar")
+    assert _connectors.kind_of("mcp__hubspot__search_crm_objects") == ("crm", "hubspot")
+    assert _connectors.kind_of("closed-source-thing") is None
+    assert _connectors.kind_of("plugin:small-business:shopify") is None
+
+
+def test_detect_reads_server_names_and_never_secrets(tmp_path: Path) -> None:
+    home, project = tmp_path / "home", tmp_path / "project"
+    (home / ".claude" / "plugins" / "p").mkdir(parents=True)
+    project.mkdir()
+    (project / ".mcp.json").write_text(json.dumps({"mcpServers": {"hubspot": {"command": "npx", "env": {"HUBSPOT_TOKEN": "pat-secret-value"}}}}))
+    (home / ".claude" / "plugins" / "p" / ".mcp.json").write_text(json.dumps({"gmail": {"type": "http", "url": "https://example.test/mcp"}}))
+    found = _connectors.detect(project, home)
+    assert {(r["kind"], r["app"]) for r in found} == {("crm", "hubspot"), ("email", "gmail")}
+    assert "pat-secret-value" not in json.dumps(found) and "example.test" not in json.dumps(found)
+
+
+def test_connector_status_defaults_to_read_and_honours_stack() -> None:
+    found = [{"kind": "crm", "app": "hubspot", "server": "hubspot", "file": "x"}]
+    plain = _connectors.status({}, found)["kinds"]
+    assert plain["crm"]["configured"] and plain["crm"]["access"] == "read"
+    assert not plain["email"]["configured"] and plain["email"]["access"] == "none"
+    stack = {"connectors": {"crm": {"access": "write"}, "email": {"app": "gmail", "access": "draft"}}}
+    set_ = _connectors.status(stack, found)["kinds"]
+    assert set_["crm"]["access"] == "write" and set_["email"]["app"] == "gmail" and set_["email"]["access"] == "draft"
+    assert _connectors.status({"connectors": {"crm": {"access": "none"}}}, found)["kinds"]["crm"]["access"] == "none"
+
+
+def test_connector_map_names_real_skills_and_kinds() -> None:
+    data = json.loads((ROOT / "skills/heyeddi/reference/connectors.json").read_text(encoding="utf-8"))
+    assert set(data["kinds"]) == set(settings.CONNECTOR_KINDS)
+    apps = [a for k in data["kinds"].values() for a in k["apps"]]
+    assert len(apps) == len(set(apps)), "one app belongs to one kind"
+    for skill, uses in data["uses"].items():
+        assert (ROOT / "skills" / skill / "SKILL.md").is_file(), skill
+        assert set(uses) <= set(data["kinds"]), skill
+        assert all(v["does"] and v["without"] for v in uses.values()), skill
+
+
+def test_connected_apps_sections_match_the_map() -> None:
+    proc = subprocess.run([sys.executable, str(ROOT / "scripts/sync-connected-apps.py"), "--check"], capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr
+
+
+def test_no_skill_text_lets_a_connected_app_send_or_buy() -> None:
+    for skill in json.loads((ROOT / "skills/heyeddi/reference/connectors.json").read_text(encoding="utf-8"))["uses"]:
+        text = (ROOT / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
+        assert "never sends, publishes, charges, deletes or spends" in text, skill
+
+
+CONNECTORS = json.loads((ROOT / "skills/heyeddi/reference/connectors.json").read_text(encoding="utf-8"))
+
+
+def test_data_types_match_the_settings_validator() -> None:
+    assert tuple(CONNECTORS["data_types"]) == settings.DATA_TYPES
+    for dtype, spec in CONNECTORS["data_types"].items():
+        assert set(spec["kinds"]) <= set(settings.CONNECTOR_KINDS), dtype
+        assert spec["write_needs"] in ("draft", "write"), dtype
+        assert spec["repo"].startswith(".heyeddi/"), dtype
+
+
+def test_data_setting_validates_places() -> None:
+    assert settings.validate("data", {"leads": {"read_from": "crm", "write_to": "repo"}}) is None
+    assert settings.validate("data.leads", {"write_to": "crm"}) is None
+    assert "types are" in (settings.validate("data", {"gossip": {"read_from": "repo"}}) or "")
+    assert "repo or a connector kind" in (settings.validate("data", {"leads": {"write_to": "fax"}}) or "")
+
+
+def test_data_routes_read_from_confirmed_apps_and_write_to_the_repo_by_default() -> None:
+    confirmed = {"crm": {"app": "hubspot", "how": "project MCP config"}}
+    rows = {r["type"]: r for r in _data_routes.propose({}, confirmed)}
+    assert rows["leads"]["read_from"] == "crm" and rows["leads"]["write_to"] == "repo"
+    assert "connectors.crm.access to write" in rows["leads"]["why_write"]
+    assert rows["metrics"]["read_from"] == "repo", "no analytics app confirmed"
+    assert set(rows) == set(settings.DATA_TYPES)
+
+
+def test_a_write_is_routed_to_an_app_only_when_stack_json_allows_it() -> None:
+    confirmed = {"crm": {"app": "hubspot", "how": "stack.json connectors"}, "email": {"app": "gmail", "how": "stack.json connectors"}}
+    stack = {"connectors": {"crm": {"app": "hubspot", "access": "write"}, "email": {"app": "gmail", "access": "draft"}}}
+    rows = {r["type"]: r for r in _data_routes.propose(stack, confirmed)}
+    assert rows["leads"]["write_to"] == "crm"
+    assert rows["drafts"]["write_to"] == "email", "draft access is enough for drafts"
+    assert rows["touches"]["write_to"] == "crm"
+    stack["connectors"]["crm"]["access"] = "read"
+    assert {r["type"]: r for r in _data_routes.propose(stack, confirmed)}["leads"]["write_to"] == "repo"
+    stack["connectors"]["crm"]["access"] = "none"
+    assert {r["type"]: r for r in _data_routes.propose(stack, confirmed)}["leads"]["read_from"] != "crm"
+
+
+def test_existing_data_choices_are_never_overwritten() -> None:
+    rows = _data_routes.propose({"data": {"leads": {"read_from": "repo", "write_to": "repo"}}}, {"crm": {"app": "hubspot", "how": "x"}})
+    assert "leads" not in {r["type"] for r in rows}
+
+
+def test_check_rejects_a_write_the_access_does_not_allow() -> None:
+    errs, warns = _data_routes.problems({"connectors": {"crm": {"access": "read"}}, "data": {"leads": {"write_to": "crm"}}})
+    assert any("access is read; write is needed" in e for e in errs)
+    errs, _ = _data_routes.problems({"connectors": {"crm": {"access": "none"}}, "data": {"leads": {"read_from": "crm"}}})
+    assert any("access is none" in e for e in errs)
+    errs, warns = _data_routes.problems({"connectors": {"crm": {"access": "write"}}, "data": {"leads": {"write_to": "crm"}}})
+    assert errs == [] and any("leaves the repository" in w for w in warns)
+
+
+def _init(project: Path, home: Path, *extra: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run([sys.executable, str(HEYEDDI_SCRIPTS / "heyeddi_init.py"), "--project-root", str(project), "--home", str(home), *extra],
+                          capture_output=True, text=True, timeout=180)
+
+
+@pytest.fixture()
+def fresh_project(tmp_path: Path) -> tuple[Path, Path]:
+    project, home = tmp_path / "project", tmp_path / "home"
+    project.mkdir()
+    home.mkdir()
+    subprocess.run(["git", "init", "-q", str(project)], check=True)
+    (project / "package.json").write_text(json.dumps({"dependencies": {"vue": "3"}}))
+    (project / ".mcp.json").write_text(json.dumps({"mcpServers": {"hubspot": {"command": "npx", "env": {"TOKEN": "secret-xyz"}}}}))
+    return project, home
+
+
+def test_init_dry_run_writes_nothing(fresh_project: tuple[Path, Path]) -> None:
+    project, home = fresh_project
+    before = sorted(p.name for p in project.iterdir())
+    proc = _init(project, home, "--dry-run")
+    assert proc.returncode == 0, proc.stderr
+    out = json.loads(proc.stdout)
+    assert [s["step"] for s in out["steps"]] == list(range(1, 10)) and out["dry_run"] is True
+    assert sorted(p.name for p in project.iterdir()) == before
+
+
+def test_init_sets_up_a_project_once_and_never_leaks_a_secret(fresh_project: tuple[Path, Path]) -> None:
+    project, home = fresh_project
+    first = _init(project, home, "--connected", "email=gmail")
+    assert first.returncode == 0, first.stderr
+    stack = json.loads((project / ".heyeddi" / "stack.json").read_text())
+    assert stack["connectors"]["crm"] == {"app": "hubspot", "access": "read"}
+    assert stack["connectors"]["email"] == {"app": "gmail", "access": "read"}
+    assert stack["data"]["leads"] == {"read_from": "crm", "write_to": "repo"}
+    assert set(stack["data"]) == set(settings.DATA_TYPES)
+    assert "secret-xyz" not in json.dumps(stack) and "secret-xyz" not in first.stdout
+    assert (project / "AGENTS.md").is_file()
+    again = json.loads(_init(project, home, "--connected", "email=gmail").stdout)
+    assert again["steps"][6]["added"] == [], "a second run changes nothing"
+
+
+def test_init_follows_a_raised_access_only_with_redo_data(fresh_project: tuple[Path, Path]) -> None:
+    project, home = fresh_project
+    assert _init(project, home).returncode == 0
+    path = project / ".heyeddi" / "stack.json"
+    stack = json.loads(path.read_text())
+    stack["connectors"]["crm"]["access"] = "write"
+    path.write_text(json.dumps(stack))
+    _init(project, home)
+    assert json.loads(path.read_text())["data"]["leads"]["write_to"] == "repo", "saved choices are never overwritten"
+    assert _init(project, home, "--redo-data").returncode == 0
+    assert json.loads(path.read_text())["data"]["leads"]["write_to"] == "crm"
+
+
+def test_init_rejects_a_bad_connected_flag(fresh_project: tuple[Path, Path]) -> None:
+    project, home = fresh_project
+    proc = _init(project, home, "--dry-run", "--connected", "fax=acme")
+    assert proc.returncode != 0 and "KIND=APP" in (proc.stdout + proc.stderr)
+
+
+def test_manifest_lists_init_and_the_new_commands() -> None:
+    manifest = json.loads((ROOT / "skills/heyeddi/manifest.json").read_text(encoding="utf-8"))
+    tools = {x["name"]: x for x in manifest["tools"]}
+    assert "heyeddi_init" in tools
+    assert {"suggest", "connectors"} <= set(tools["skill_packages"]["parameters"]["properties"]["command"]["enum"])
+    assert {"connectors", "data"} <= set(manifest["settings"])
+
+
+DOCS_MAP = json.loads((ROOT / "skills/heyeddi/reference/docs-map.json").read_text(encoding="utf-8"))
+
+
+def test_docs_map_entries_are_complete_and_point_at_real_things() -> None:
+    paths = [d["path"] for d in DOCS_MAP["docs"]]
+    assert len(paths) == len(set(paths))
+    for d in DOCS_MAP["docs"]:
+        assert d["scaffold"] in ("stub", "script", "workflow", "none"), d["path"]
+        assert (ROOT / "skills" / d["owner"] / "SKILL.md").is_file(), d["owner"]
+        assert d["purpose"] and d["update_when"] and isinstance(d["watch"], list), d["path"]
+        if d["scaffold"] == "stub":
+            assert d["headings"], d["path"]
+        if d["scaffold"] == "script":
+            assert (ROOT / "skills" / d["owner"] / "scripts" / d["script"]).is_file(), d["path"]
+        if d.get("data"):
+            assert d["data"] in settings.DATA_TYPES, d["path"]
+    for skill in DOCS_MAP["registries"]["skills"]:
+        assert (ROOT / "skills" / skill / "scripts" / "artifacts.json").is_file(), skill
+    assert DOCS_MAP["marker"].startswith("<!--")
+
+
+def test_docs_are_built_only_for_wanted_packages_and_carry_their_data_route() -> None:
+    stack = {"skills": {"packages": ["core", "product"]}, "data": {"backlog": {"read_from": "ticketing", "write_to": "repo"}}}
+    by = {e["path"]: e for e in docs_sync.build(ROOT, stack)}
+    assert ".heyeddi/docs/product/backlog.md" in by and ".heyeddi/docs/engineering/decisions.md" in by
+    assert ".heyeddi/docs/ops/threat-model.md" not in by, "ops is not a wanted package"
+    assert not [p for p in by if p.startswith(".heyeddi/docs/gtm/")], "gtm is not a wanted package"
+    assert by[".heyeddi/docs/product/backlog.md"]["data"] == {"type": "backlog", "read_from": "ticketing", "write_to": "repo"}
+    gtm = {e["path"]: e for e in docs_sync.build(ROOT, {"skills": {"packages": ["core", "gtm"]}})}
+    assert gtm[".heyeddi/docs/gtm/icp.md"]["scaffold"] == "stub" and gtm[".heyeddi/docs/gtm/icp.md"]["headings"]
+    assert gtm[".heyeddi/docs/gtm/leads/schema.md"]["scaffold"] == "none", "sub-skill packets are made when that skill first runs"
+    assert not [p for p in gtm if "<" in p]
+
+
+def _docs(project: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run([sys.executable, str(HEYEDDI_SCRIPTS / "docs_sync.py"), *args, "--project-root", str(project)], capture_output=True, text=True, timeout=120)
+
+
+def test_sync_scaffolds_once_keeps_notes_and_never_overwrites(fresh_project: tuple[Path, Path]) -> None:
+    project, home = fresh_project
+    assert _init(project, home).returncode == 0
+    backlog = project / ".heyeddi/docs/product/backlog.md"
+    assert backlog.read_text().startswith(docs_sync.MARKER) and "## Now" in backlog.read_text()
+    assert (project / ".heyeddi/docs/engineering/decisions.md").is_file() and (project / ".heyeddi/docs/workflow/README.md").is_file()
+    readme = project / ".heyeddi/docs/README.md"
+    readme.write_text(readme.read_text() + "\nMy own note.\n")
+    backlog.write_text("# Backlog\n\n## Now\n\n- real work\n")
+    out = json.loads(_docs(project, "sync").stdout)
+    assert out["created"] == [] and out["updated"] == []
+    assert "My own note." in readme.read_text(), "text outside the markers is kept"
+    assert "real work" in backlog.read_text(), "a filled doc is never overwritten"
+
+
+def test_check_reports_missing_drift_stubs_and_stale_hints(fresh_project: tuple[Path, Path]) -> None:
+    project, home = fresh_project
+    assert _init(project, home).returncode == 0
+    ok = json.loads(_docs(project, "check").stdout)
+    assert ok["ok"] and ".heyeddi/docs/product/backlog.md" in ok["stubs"]
+    (project / ".heyeddi/docs/engineering/reuse-catalog.md").unlink()
+    (project / ".heyeddi/docs/README.md").write_text("# edited\n")
+    proc = _docs(project, "check")
+    bad = json.loads(proc.stdout)
+    assert proc.returncode == 1 and not bad["ok"]
+    assert ".heyeddi/docs/engineering/reuse-catalog.md" in bad["missing"] and ".heyeddi/docs/README.md" in bad["drift"]
+    assert "docs_sync.py sync" in bad["fix"]
+    assert json.loads(_docs(project, "sync").stdout)["created"] == [".heyeddi/docs/engineering/reuse-catalog.md"]
+    assert json.loads(_docs(project, "check").stdout)["ok"]
+    subprocess.run(["git", "-C", str(project), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(project), "-c", "user.name=t", "-c", "user.email=t@example.test", "commit", "-qm", "init"], check=True)
+    (project / "src" / "components").mkdir(parents=True)
+    (project / "src" / "components" / "Card.vue").write_text("<template/>")
+    stale = json.loads(_docs(project, "check", "--since", "HEAD").stdout)["maybe_stale"]
+    assert any(s["path"] == ".heyeddi/docs/engineering/reuse-catalog.md" for s in stale)
+
+
+def test_incomplete_docs_name_the_missing_headings(fresh_project: tuple[Path, Path]) -> None:
+    project, home = fresh_project
+    assert _init(project, home).returncode == 0
+    (project / ".heyeddi/docs/product/backlog.md").write_text("# Backlog\n\n## Now\n")
+    inc = json.loads(_docs(project, "check").stdout)["incomplete"]
+    assert inc and inc[0]["path"] == ".heyeddi/docs/product/backlog.md" and "Shipped" in inc[0]["missing_headings"]
+
+
+def _gate_row(project: Path) -> tuple[str, str, str]:
+    """Run the gate's docs-sync check in its own process: the gate has its own copy of the shared helpers."""
+    code = ("import json, sys; from pathlib import Path; import pre_merge_gate as g; rows = []; "
+            "g.run_docs_sync_check(Path(sys.argv[1]), rows); print(json.dumps(rows[0]))")
+    proc = subprocess.run([sys.executable, "-c", code, str(project)], cwd=ROOT / "skills" / "pre-merge-gate" / "scripts",
+                          capture_output=True, text=True, timeout=120)
+    assert proc.returncode == 0, proc.stderr
+    return tuple(json.loads(proc.stdout))  # type: ignore[return-value]
+
+
+def test_the_merge_gate_checks_the_docs_map(fresh_project: tuple[Path, Path]) -> None:
+    project, home = fresh_project
+    assert _gate_row(project)[:2] == ("docs-sync", "SKIP"), "no docs map yet"
+    assert _init(project, home).returncode == 0
+    assert _gate_row(project)[1] == "PASS"
+    (project / ".heyeddi/docs/engineering/architecture.md").unlink()
+    row = _gate_row(project)
+    assert row[1] == "FAIL" and "architecture.md" in row[2] and "docs_sync.py sync" in row[2]

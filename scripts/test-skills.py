@@ -234,6 +234,8 @@ def default_args_for_tool(tool_name: str, skill_name: str, fixture_root: Path) -
     if tool_name == "diff_violations":
         args["golden"] = "/settings"
         args["target"] = "/settings"
+    if tool_name == "heyeddi_init":
+        args["dry_run"] = True
     if tool_name == "sync" and skill_name == "heyeddi":
         args["skip_update_check"] = True
     if tool_name == "check_skills_update":

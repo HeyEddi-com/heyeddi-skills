@@ -1,7 +1,7 @@
 ---
 name: pre-merge-gate
 description: "Ship gate after review→respond: setup, stack tests/build/analyze, engineering + prose, optional UI contrast, and with --signoff/--pr also git-clean, CI checks, and unresolved review threads. Any FAIL exits 1. Use before claiming merge-ready or merging to main."
-version: 2.4.3
+version: 2.4.4
 product-version: 3.25.0
 author: HeyEddi-com
 ---
@@ -73,6 +73,7 @@ The script **exits 1** if any check is `FAIL`. Do not treat a markdown `BLOCKED`
 | test / build / vue-tsc | `package.json` present (vue-tsc only if Vue deps) |
 | backend-pytest / backend-f821 | `backend/` present |
 | dart-analyze / flutter-test | `pubspec.yaml` present |
+| docs-sync | `@heyeddi docs_sync.py check` when `.heyeddi/docs/docs-map.json` exists (run `heyeddi init`): a deleted doc or an out-of-step map fails; docs next to changed files are listed |
 | duplicate-ui | skill installed |
 | prose-audit | defaults + changed `*.md` globs from PR/diff; fails only on issues in changed files (see below) |
 | engineering-audit | `@engineering-excellence --check`; fails only on errors in changed files (see below) |
