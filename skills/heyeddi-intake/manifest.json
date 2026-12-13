@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi-intake",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "settings": [
     "frontend",
     "design.penpot"
@@ -128,7 +128,7 @@
     },
     {
       "name": "prepare_mockup_prompts",
-      "description": "Write mockup-prompts.json for AI image generation. Skill does not ship or draw PNGs \u2014 agent generates desktop.png/mobile.png or use ingest_mockups.",
+      "description": "Write mockup-prompts.json for AI image generation. Skill does not ship or draw PNGs — agent generates desktop.png/mobile.png or use ingest_mockups.",
       "parameters": {
         "type": "object",
         "properties": {

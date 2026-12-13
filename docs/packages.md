@@ -77,3 +77,7 @@ Add `--md` for a short report, `--scope project` to ignore the home folder.
 A **behavior conflict** is an overlap where the other skill changes how the agent behaves, not only what it knows: a brainstorming skill that stops the turn for approval while HeyEddi runs the request to completion, or a worktree skill that picks its own folder. The report names the reason. The losing skill stays installed for explicit use.
 
 Hidden by default: overlaps among other people's skills with no HeyEddi skill in them. Duplicate installs (the same skill from two folders or two plugins) are listed with the path to keep.
+
+## Releases
+
+Each package is released on its own, not only as part of the hub. A package's tag is `<pack>-v<version>`, for example `heyeddi-core-v1.0.1`, and its release holds the install lines, what it requires, the pack JSON and a `.tar.gz` of the plugin folder. It is released again only when its version in `packs/<pack>.json` goes up (`tests/test_version_bump.py` makes that happen when its skills change). See [distribution.md](distribution.md).

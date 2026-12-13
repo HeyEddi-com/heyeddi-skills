@@ -3,13 +3,13 @@
   "suggestedFile": "suggested-skills.json",
   "hub": {
     "repository": "https://github.com/HeyEddi-com/heyeddi-skills",
-    "version": "3.25.0",
+    "version": "3.26.0",
     "marketplace": "heyeddi-skills"
   },
   "packages": {
     "ci": {
       "pack": "heyeddi-ci-skills",
-      "version": "1.11.0",
+      "version": "1.11.1",
       "role": "domain",
       "description": "HeyEddi CI skills: eddi-ci.yaml config, fails, Spot runners, guide, PR respond, plus the router, setup, permission, engineering, backlog, and merge-gate skills they call.",
       "stacks": [],
@@ -415,7 +415,7 @@
     },
     "all": {
       "pack": "heyeddi-skills",
-      "version": "3.25.0",
+      "version": "3.26.0",
       "role": "umbrella",
       "description": "HeyEddi open agent toolkit: opinionated product, design, engineering, QA, and PR skills (Vue/FastAPI/Firebase + Flutter).",
       "stacks": [],
