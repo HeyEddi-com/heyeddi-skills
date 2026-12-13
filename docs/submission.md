@@ -29,8 +29,8 @@ for p in plugins/*/; do claude plugin validate "$p"; done
 
 Submit in this order. Each one is useful alone, and the first two need no stack.
 
-1. `core` (`heyeddi-core-skills`): the always-on spine.
-2. `review` (`heyeddi-review-skills`): PR review and response. Pulls in `core`.
+1. `core` (`heyeddi-core`): the always-on spine.
+2. `review` (`heyeddi-reviewer`): PR review and response. Pulls in `core`.
 3. `ci` (`heyeddi-ci-skills`): already published as its own mirror repo.
 4. `gtm` and `video`: stack-neutral, no requirements.
 5. The stack packages (`vue-ui`, `web-engineering`, `flutter`) last: they are opinionated and say so.
@@ -38,12 +38,12 @@ Submit in this order. Each one is useful alone, and the first two need no stack.
 ## Listing text (from the repo, no claims beyond it)
 
 - Name: HeyEddi Core. One line: the always-on skills that make an agent run a request to completion, ask permission only for risky steps, test first, and gate a merge.
-- Install line: `/plugin install heyeddi-core-skills@heyeddi-skills`.
+- Install line: `/plugin install heyeddi-core@heyeddi-skills`.
 - Support and privacy URLs: the founder sets them. `plugin.json` has no `privacyPolicyUrl` or `supportUrl` yet, and the directory reads them from there.
 
 ## Before pressing submit
 
-- [x] `claude plugin validate .` and `claude plugin validate plugins/heyeddi-core-skills` pass (run 2026-12-12 with Claude Code on this machine). Rerun after any change; the directory also runs a safety scan and a policy review this command does not.
+- [x] `claude plugin validate .` and `claude plugin validate plugins/heyeddi-core` pass (run 2026-12-12 with Claude Code on this machine). Rerun after any change; the directory also runs a safety scan and a policy review this command does not.
 - [ ] The portal's Validate passes for the repo.
 - [ ] The plugin skills folders are real folders in the published tree. In this repo they are symlinks to `skills/<name>`; `sync-plugins.sh --copy` materializes copies. Publish from a copy-mode tree (`publish-ci-pack-repo.sh` does this for CI) if a channel rejects symlinks.
 - [ ] A short demo or screenshot exists for the listing (founder).

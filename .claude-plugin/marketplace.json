@@ -22,8 +22,8 @@
       ]
     },
     {
-      "name": "heyeddi-core-skills",
-      "source": "./plugins/heyeddi-core-skills",
+      "name": "heyeddi-core",
+      "source": "./plugins/heyeddi-core",
       "description": "The always-on spine: router, setup gate, chat style, permission gate, engineering audit and merge gate. Every other HeyEddi package builds on it.",
       "version": "1.0.0",
       "category": "developer-tools",
@@ -34,8 +34,8 @@
       ]
     },
     {
-      "name": "heyeddi-design-skills",
-      "source": "./plugins/heyeddi-design-skills",
+      "name": "heyeddi-designer",
+      "source": "./plugins/heyeddi-designer",
       "description": "Design identity and look (taste-penpot), product design context and handoff, visual QA, and design-system generalization. Stack-neutral.",
       "version": "2.0.0",
       "category": "developer-tools",
@@ -46,8 +46,20 @@
       ]
     },
     {
-      "name": "heyeddi-flutter-skills",
-      "source": "./plugins/heyeddi-flutter-skills",
+      "name": "heyeddi-discover",
+      "source": "./plugins/heyeddi-discover",
+      "description": "Product intake, user stories and acceptance criteria, and UX flow audits: from a vague prompt to a briefed backlog.",
+      "version": "1.0.0",
+      "category": "developer-tools",
+      "keywords": [
+        "agent-skills",
+        "heyeddi",
+        "product"
+      ]
+    },
+    {
+      "name": "heyeddi-flutter",
+      "source": "./plugins/heyeddi-flutter",
       "description": "Flutter + FastAPI + Firebase scaffold, Riverpod patterns, Dart types from OpenAPI and Firestore, Material 3 handoff.",
       "version": "1.0.0",
       "category": "developer-tools",
@@ -59,8 +71,23 @@
       ]
     },
     {
-      "name": "heyeddi-gtm-skills",
-      "source": "./plugins/heyeddi-gtm-skills",
+      "name": "heyeddi-fullstack",
+      "source": "./plugins/heyeddi-fullstack",
+      "description": "Vue + FastAPI + Firebase scaffold, shared types, composable patterns, build verification.",
+      "version": "1.0.0",
+      "category": "developer-tools",
+      "keywords": [
+        "agent-skills",
+        "fastapi",
+        "firebase",
+        "heyeddi",
+        "vue",
+        "web-engineering"
+      ]
+    },
+    {
+      "name": "heyeddi-growth",
+      "source": "./plugins/heyeddi-growth",
       "description": "Go-to-market from the Modern GTM books plus site visibility: GTM packet, search and AI-answer visibility, content from shipped work, leads, outbound drafts, growth, and GTM agents.",
       "version": "1.1.1",
       "category": "productivity",
@@ -71,8 +98,8 @@
       ]
     },
     {
-      "name": "heyeddi-ops-skills",
-      "source": "./plugins/heyeddi-ops-skills",
+      "name": "heyeddi-operate",
+      "source": "./plugins/heyeddi-operate",
       "description": "Threat model, runbooks and incident lessons; how to build AI products with models (tiers, thinking, evals).",
       "version": "1.0.0",
       "category": "productivity",
@@ -83,20 +110,8 @@
       ]
     },
     {
-      "name": "heyeddi-product-skills",
-      "source": "./plugins/heyeddi-product-skills",
-      "description": "Product intake, user stories and acceptance criteria, and UX flow audits: from a vague prompt to a briefed backlog.",
-      "version": "1.0.0",
-      "category": "developer-tools",
-      "keywords": [
-        "agent-skills",
-        "heyeddi",
-        "product"
-      ]
-    },
-    {
-      "name": "heyeddi-review-skills",
-      "source": "./plugins/heyeddi-review-skills",
+      "name": "heyeddi-reviewer",
+      "source": "./plugins/heyeddi-reviewer",
       "description": "Review a PR like a human reviewer, then respond to every review comment with fixes and in-thread replies.",
       "version": "1.0.0",
       "category": "developer-tools",
@@ -119,8 +134,8 @@
       ]
     },
     {
-      "name": "heyeddi-video-skills",
-      "source": "./plugins/heyeddi-video-skills",
+      "name": "heyeddi-studio",
+      "source": "./plugins/heyeddi-studio",
       "description": "Videos made locally with HyperFrames and local voices: cartoons, launches, explainers, data stories, vertical clips, kinetic type.",
       "version": "1.0.4",
       "category": "productivity",
@@ -131,8 +146,8 @@
       ]
     },
     {
-      "name": "heyeddi-vue-ui-skills",
-      "source": "./plugins/heyeddi-vue-ui-skills",
+      "name": "heyeddi-vue",
+      "source": "./plugins/heyeddi-vue",
       "description": "Build Vue 3 UI: Quasar shells, PrimeVue Aura, Aura tokens, spring motion, layout morphs, terminal UI.",
       "version": "1.0.0",
       "category": "developer-tools",
@@ -141,21 +156,6 @@
         "heyeddi",
         "vue",
         "vue-ui"
-      ]
-    },
-    {
-      "name": "heyeddi-web-engineering-skills",
-      "source": "./plugins/heyeddi-web-engineering-skills",
-      "description": "Vue + FastAPI + Firebase scaffold, shared types, composable patterns, build verification.",
-      "version": "1.0.0",
-      "category": "developer-tools",
-      "keywords": [
-        "agent-skills",
-        "fastapi",
-        "firebase",
-        "heyeddi",
-        "vue",
-        "web-engineering"
       ]
     }
   ]

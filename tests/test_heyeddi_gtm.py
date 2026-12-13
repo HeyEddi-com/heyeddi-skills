@@ -375,12 +375,12 @@ def test_growth_scan_names_the_gap_when_nothing_is_tracked(tmp_path):
 
 
 def test_the_gtm_pack_lists_every_skill_and_is_in_the_marketplace():
-    pack = json.loads((ROOT / "packs" / "heyeddi-gtm-skills.json").read_text())
+    pack = json.loads((ROOT / "packs" / "heyeddi-growth.json").read_text())
     assert sorted(pack["skills"]) == sorted(PACK_SKILLS)
     market = json.loads((ROOT / ".cursor-plugin" / "marketplace.json").read_text())
-    assert "heyeddi-gtm-skills" in [plugin["name"] for plugin in market["plugins"]]
+    assert "heyeddi-growth" in [plugin["name"] for plugin in market["plugins"]]
     for skill in PACK_SKILLS:
-        assert (ROOT / "plugins" / "heyeddi-gtm-skills" / "skills" / skill / "SKILL.md").is_file(), skill
+        assert (ROOT / "plugins" / "heyeddi-growth" / "skills" / skill / "SKILL.md").is_file(), skill
 
 
 @pytest.mark.parametrize("skill", PACK_SKILLS)

@@ -3,7 +3,7 @@
 packs/<pack>.json is the SSOT for one package:
 
   id         short id used in stack.json (`skills.packages`), e.g. "core", "vue-ui"
-  pack       published name, e.g. "heyeddi-core-skills" (also the plugin name)
+  pack       published name, e.g. "heyeddi-core" (also the plugin name)
   own        skills whose home is this package (each skill has exactly one home)
   requires   packages that must be installed with it (hard, acyclic)
   recommends packages that pair well with it (soft)

@@ -1,0 +1,28 @@
+{
+  "name": "heyeddi-growth",
+  "displayName": "HeyEddi Growth",
+  "version": "1.1.1",
+  "description": "Go-to-market from the Modern GTM books plus site visibility: GTM packet, search and AI-answer visibility, content from shipped work, leads, outbound drafts, growth, and GTM agents.",
+  "author": {
+    "name": "HeyEddi",
+    "email": "eddi@heyeddi.com"
+  },
+  "homepage": "https://github.com/HeyEddi-com/heyeddi-skills",
+  "repository": "https://github.com/HeyEddi-com/heyeddi-skills",
+  "license": "MIT",
+  "logo": "assets/logo.svg",
+  "keywords": [
+    "heyeddi",
+    "gtm",
+    "seo",
+    "agent-skills",
+    "marketing"
+  ],
+  "category": "developer-tools",
+  "tags": [
+    "skills",
+    "gtm",
+    "heyeddi"
+  ],
+  "skills": "./skills/"
+}

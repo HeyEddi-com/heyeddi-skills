@@ -11,14 +11,14 @@
     "ci",
     "core",
     "design",
+    "product",
     "flutter",
+    "web-engineering",
     "gtm",
     "ops",
-    "product",
     "review",
     "video",
-    "vue-ui",
-    "web-engineering"
+    "vue-ui"
   ],
   "recommends": [],
   "own": [],
@@ -50,6 +50,10 @@
     "flutter-patterns",
     "dart-type-bridger",
     "design-handoff-flutter",
+    "project-engineering",
+    "backend-type-bridger",
+    "composable-patterns",
+    "verify-build",
     "heyeddi-gtm",
     "heyeddi-site-visibility",
     "heyeddi-gtm-content",
@@ -68,10 +72,6 @@
     "layout-morph",
     "fancy-ui-craft",
     "cli-interface-design",
-    "primevue-openprops-architect",
-    "project-engineering",
-    "backend-type-bridger",
-    "composable-patterns",
-    "verify-build"
+    "primevue-openprops-architect"
   ]
 }

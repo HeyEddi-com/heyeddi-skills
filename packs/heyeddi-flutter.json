@@ -1,0 +1,46 @@
+{
+  "id": "flutter",
+  "pack": "heyeddi-flutter",
+  "displayName": "HeyEddi Flutter",
+  "description": "Flutter + FastAPI + Firebase scaffold, Riverpod patterns, Dart types from OpenAPI and Firestore, Material 3 handoff.",
+  "plugin": "heyeddi-flutter",
+  "version": "1.0.0",
+  "role": "stack",
+  "stacks": [
+    "flutter",
+    "dart"
+  ],
+  "requires": [
+    "core",
+    "design"
+  ],
+  "recommends": [
+    "review"
+  ],
+  "own": [
+    "flutter-engineering",
+    "flutter-patterns",
+    "dart-type-bridger",
+    "design-handoff-flutter"
+  ],
+  "skills": [
+    "heyeddi",
+    "heyeddi-orchestrator",
+    "heyeddi-setup",
+    "heyeddi-communication",
+    "heyeddi-local-first",
+    "engineering-excellence",
+    "pre-merge-gate",
+    "taste-penpot",
+    "heyeddi-design",
+    "heyeddi-handoff",
+    "design-system-generalizer",
+    "visual-auditor",
+    "visual-verification",
+    "no-duplicate-ui",
+    "flutter-engineering",
+    "flutter-patterns",
+    "dart-type-bridger",
+    "design-handoff-flutter"
+  ]
+}

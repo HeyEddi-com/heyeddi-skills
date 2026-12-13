@@ -1,0 +1,31 @@
+{
+  "id": "ops",
+  "pack": "heyeddi-operate",
+  "displayName": "HeyEddi Operate",
+  "description": "Threat model, runbooks and incident lessons; how to build AI products with models (tiers, thinking, evals).",
+  "plugin": "heyeddi-operate",
+  "version": "1.0.0",
+  "role": "domain",
+  "stacks": [],
+  "requires": [
+    "core"
+  ],
+  "recommends": [
+    "review"
+  ],
+  "own": [
+    "heyeddi-ops",
+    "heyeddi-ai-products"
+  ],
+  "skills": [
+    "heyeddi",
+    "heyeddi-orchestrator",
+    "heyeddi-setup",
+    "heyeddi-communication",
+    "heyeddi-local-first",
+    "engineering-excellence",
+    "pre-merge-gate",
+    "heyeddi-ops",
+    "heyeddi-ai-products"
+  ]
+}

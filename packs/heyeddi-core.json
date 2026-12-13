@@ -1,0 +1,33 @@
+{
+  "id": "core",
+  "pack": "heyeddi-core",
+  "displayName": "HeyEddi Core",
+  "description": "The always-on spine: router, setup gate, chat style, permission gate, engineering audit and merge gate. Every other HeyEddi package builds on it.",
+  "plugin": "heyeddi-core",
+  "version": "1.0.0",
+  "role": "always-on",
+  "stacks": [],
+  "requires": [],
+  "recommends": [
+    "review",
+    "product"
+  ],
+  "own": [
+    "heyeddi",
+    "heyeddi-orchestrator",
+    "heyeddi-setup",
+    "heyeddi-communication",
+    "heyeddi-local-first",
+    "engineering-excellence",
+    "pre-merge-gate"
+  ],
+  "skills": [
+    "heyeddi",
+    "heyeddi-orchestrator",
+    "heyeddi-setup",
+    "heyeddi-communication",
+    "heyeddi-local-first",
+    "engineering-excellence",
+    "pre-merge-gate"
+  ]
+}
