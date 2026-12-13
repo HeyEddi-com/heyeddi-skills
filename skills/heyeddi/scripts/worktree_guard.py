@@ -2,8 +2,9 @@
 """Claude Code PreToolUse hook: only the owner session writes in a claimed worktree.
 
 A claimed folder is locked for edits and for anything that changes its checkout or history. It stays
-open for looking, for `git worktree add`, and for `git branch <new> [<start>]`: a new branch can start
-from a locked folder, such as the main checkout on dev, without touching it.
+open for looking, for `git worktree add`, for `git branch <new> [<start>]`, for `session_worktree.py path`,
+and for `mkdir` outside it: a new branch or worktree can start from a locked folder, such as the main
+checkout on dev, without touching it.
 
 Reads the hook event on stdin. A worktree with a session marker owned by
 another session refuses file edits and any shell command that is not clearly
@@ -155,13 +156,22 @@ def _safe_session_script(args: list[str], base: Path, session: str, moved: bool)
     except OSError:
         return False
     sub, rest = args[1], args[2:]
-    if sub in {"list", "check"}:
+    if sub in {"list", "check", "path"}:  # path only prints where a new worktree goes
         return True
     flags = [a for a in rest if a.startswith("-")]
     if sub != "claim" or "--path" not in rest[:-1] or any(f not in _CLAIM_FLAGS for f in flags):
         return False
     paths = [rest[i + 1] for i, a in enumerate(rest[:-1]) if a == "--path"]
     return all(_not_foreign(_resolve(base, p, moved), session) for p in paths)
+
+
+def _safe_mkdir(args: list[str], base: Path, session: str, moved: bool) -> bool:
+    """`mkdir [-p] <dir>...` where every folder lands outside a foreign worktree (the worktree root)."""
+    names = [a for a in args if not a.startswith("-")]
+    flags = [a for a in args if a.startswith("-")]
+    return bool(names) and all(f in {"-p", "--parents"} for f in flags) and all(
+        _not_foreign(_resolve(base, n, moved), session) for n in names
+    )
 
 
 def _read_only(command: str, cwd: Path, session: str) -> bool:
@@ -184,6 +194,9 @@ def _read_only(command: str, cwd: Path, session: str) -> bool:
                     return False
             elif name == "gh":
                 if len(rest) < 2 or rest[0] != "pr" or rest[1] not in _GH_PR_LOOK:
+                    return False
+            elif name == "mkdir":
+                if not _safe_mkdir(rest, cwd, session, moved):
                     return False
             elif name in {"python", "python3"}:
                 if not _safe_session_script(rest, cwd, session, moved):
@@ -214,7 +227,9 @@ def _foreign(paths: list[Path], session: str) -> tuple[Path, str] | None:
 def _deny(path: Path, owner: str) -> tuple[str, str]:
     return "deny", (
         f"{path} belongs to session {owner}. Only the owner writes there. "
-        "Make your own worktree, or ask the user to hand it off."
+        "Do not clone the repo. Make your own worktree from here: "
+        "`git worktree add -b <branch> $(python3 ~/.claude/hooks/session_worktree.py path --topic <topic> --plain) <start>`, "
+        "or ask the user to hand it off."
     )
 
 

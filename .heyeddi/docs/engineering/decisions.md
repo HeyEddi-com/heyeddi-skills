@@ -232,3 +232,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** Tune reference/capabilities.json known lists before keywords; run skill_packages.py overlaps on a real machine after changing either.
 
+### 2026-12-13: Worktree guard blocked path and mkdir when starting a worktree from a locked folder
+
+**Type:** gotcha
+
+**Context:** A session started in a repo folder another session had claimed. git worktree add and git branch <new> were allowed, but session_worktree.py path --topic and mkdir -p <worktree root>/... were denied, so the agent gave up and cloned the repo instead.
+
+**What bites:** What bites: any command in the chain that is not on the read-only list denies the whole command while the working folder is locked. Allowed now: session_worktree.py path (prints a path only) and mkdir [-p] when every folder resolves outside a foreign worktree. The deny message names the worktree add command so no one clones. Starting a branch or worktree is never blocked.
+
+**Consequences:** tests/test_worktree_guard.py covers both. Run worktree_guard.py --install to refresh the copy in ~/.claude/hooks.
+

@@ -217,3 +217,25 @@ def test_changing_the_locked_folder_is_still_denied(locked_main: Path, command: 
 def test_a_relative_worktree_path_after_cd_into_a_locked_folder_lands_outside_it(locked_main: Path) -> None:
     inside = f"cd {locked_main} && git worktree add -b feat/x inner dev"
     assert _decide("s-other", locked_main.parent, "Bash", command=inside) == "deny"
+
+
+@pytest.mark.parametrize(
+    "template",
+    [
+        "python3 {script} path --topic feat-x --plain",
+        "python3 {script} path --path {main} --topic feat-x --plain",
+        "mkdir -p {new}",
+        "mkdir -p {new} && git worktree add -b feat/x {new}/x dev",
+        "mkdir -p {new} && python3 {script} path --topic feat-x --plain",
+    ],
+)
+def test_preparing_a_new_worktree_from_a_locked_folder_is_allowed(locked_main: Path, template: str) -> None:
+    script = SCRIPTS / "session_worktree.py"
+    command = template.format(main=locked_main, new=locked_main.parent / "wts" / "main" / "x", script=script)
+    assert _decide("s-other", locked_main, "Bash", command=command) == "allow", command
+
+
+@pytest.mark.parametrize("command", ["mkdir -p {main}/sub", "mkdir sub", "mkdir -p ../wts/x {main}/sub", "mkdir $HOME/x"])
+def test_mkdir_inside_the_locked_folder_is_still_denied(locked_main: Path, command: str) -> None:
+    command = command.format(main=locked_main)
+    assert _decide("s-other", locked_main, "Bash", command=command) == "deny", command
