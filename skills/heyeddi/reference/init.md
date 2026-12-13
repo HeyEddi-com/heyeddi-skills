@@ -7,7 +7,7 @@ python .agents/skills/heyeddi/scripts/heyeddi_init.py --project-root . --md --dr
 python .agents/skills/heyeddi/scripts/heyeddi_init.py --project-root . --md --connected crm=hubspot
 ```
 
-## The eight steps
+## The nine steps
 
 | # | Step | What it does | Writes |
 |---|------|--------------|--------|
@@ -18,7 +18,8 @@ python .agents/skills/heyeddi/scripts/heyeddi_init.py --project-root . --md --co
 | 5 | apps | Lists business apps that are configured and which are confirmed for this project. | nothing |
 | 6 | data | For each kind of data, decides where it is read from and written to. | nothing |
 | 7 | save | Writes only the `stack.json` keys that are not set yet: `project`, `environments`, `testing`, `deploy`, `skills.packages`, `connectors`, `data`. | `stack.json` |
-| 8 | verify | Validates `stack.json` and runs the cross-checks (deploy, testing, environments, connectors, data). | nothing |
+| 8 | docs | Creates the docs this project has an owner for and never overwrites one. Writes the instructions and the map. | `.heyeddi/docs/**`, `README.md`, `docs-map.json` |
+| 9 | verify | Validates `stack.json` and runs the cross-checks (deploy, testing, environments, connectors, data). | nothing |
 
 `--dry-run` writes nothing, not even the workspace files. A second run finds nothing to add.
 
@@ -52,3 +53,14 @@ Install or delete a skill. Send, publish, charge or delete anything. Copy data f
 - `skill_packages.py recommend --md` shows the packages to install and other publishers' plugins that pair with the project.
 - `skill_packages.py check` re-validates after a hand edit.
 - Each GTM, product and ops skill reads `connectors` and `data` from `stack.json` (see its "Connected apps" section).
+
+## The docs step
+
+The map holds one row per doc: path, owner skill, what it holds, when it must change, which data it carries, and who creates it. It is built from the installed skills and `skills.packages`, so a project only gets docs it has an owner for. Sources: `reference/docs-map.json` and each GTM skill's `scripts/artifacts.json`.
+
+- **Created at init:** the engineering docs and workflow docs (their own scaffolders), plus stubs for the product backlog, the ops threat model and lessons, and the GTM packet when the `gtm` package is wanted. A stub starts with `<!-- heyeddi:stub -->`, lists the required headings, and holds no facts. The owner skill deletes the first line when it fills the doc in.
+- **Created later by their owner:** everything else (feature stories, runbooks, design, leads, outbound, growth). They are in the map from the start.
+- **`.heyeddi/docs/README.md`:** the map and six instructions for keeping docs current. Your own notes outside the `docs-map` markers are kept.
+- **`.heyeddi/docs/docs-map.json`:** the same map for tools and other agents. It has no dates, so a rerun changes nothing.
+
+`docs_sync.py check` reports `missing` (a scaffolded doc was deleted), `drift` (the map or README block no longer matches what the map would say), `stubs`, `incomplete` (required headings missing), `maybe_stale` (files next to the doc changed and the doc did not) and `not_created`. `missing` and `drift` fail `pre-merge-gate`; the rest is guidance.

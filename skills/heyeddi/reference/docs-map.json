@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "about": "The docs a HeyEddi project keeps, who owns each, when it must change, and which data it comes from. docs_sync.py builds the project's own map from this file plus the artifacts.json registry of each installed GTM skill, then scaffolds what is missing and writes .heyeddi/docs/README.md and docs-map.json. watch: repo paths (fnmatch, * crosses folders) whose change probably makes the doc stale; it is a hint, never a block. scaffold: stub = an empty file with the required headings; script = the owner skill's own scaffolder; none = the owner skill creates it when it first runs.",
+  "marker": "<!-- heyeddi:stub -->",
+  "docs": [
+    {
+      "path": ".heyeddi/docs/engineering/architecture.md",
+      "owner": "engineering-excellence",
+      "purpose": "System map: modules, data flow, boundaries.",
+      "update_when": "Modules, routes or data flow change.",
+      "watch": ["src/router/*", "backend/*/routers/*", "backend/*/routes/*", "app/routers/*"],
+      "scaffold": "script",
+      "script": "init_engineering_docs.py"
+    },
+    {
+      "path": ".heyeddi/docs/engineering/reuse-catalog.md",
+      "owner": "engineering-excellence",
+      "purpose": "What already exists, so nothing is rebuilt.",
+      "update_when": "A reusable component, composable or service is added or removed.",
+      "watch": ["src/components/*", "src/composables/*"],
+      "scaffold": "script",
+      "script": "init_engineering_docs.py"
+    },
+    {
+      "path": ".heyeddi/docs/engineering/decisions.md",
+      "owner": "engineering-excellence",
+      "purpose": "Decisions, trade-offs, gotchas and how-it-works notes. Read back with context_index.py.",
+      "update_when": "Something surprised you, or a choice between options was made.",
+      "watch": [],
+      "scaffold": "script",
+      "script": "init_engineering_docs.py"
+    },
+    {
+      "path": ".heyeddi/docs/workflow/README.md",
+      "owner": "heyeddi",
+      "purpose": "How product, UX and design opinions stay in sync for a route.",
+      "update_when": "A product, UX or design pillar runs.",
+      "watch": [],
+      "scaffold": "workflow"
+    },
+    {
+      "path": ".heyeddi/stack.json",
+      "owner": "heyeddi-setup",
+      "purpose": "Project settings: stack, environments, deploy, testing, skills, connected apps, data routes.",
+      "update_when": "Environments, deploy, tests, connected apps or data routes change. Run heyeddi_init.py; it only fills what is missing.",
+      "watch": [".github/workflows/*", "firebase.json", "vercel.json", "eddi-ci.yaml", ".mcp.json"],
+      "scaffold": "none"
+    },
+    {
+      "path": ".heyeddi/product.md",
+      "owner": "heyeddi-intake",
+      "purpose": "What the product is, who it is for, voice and tone.",
+      "update_when": "The product, its users or its voice change.",
+      "watch": [],
+      "scaffold": "none"
+    },
+    {
+      "path": ".heyeddi/docs/product/backlog.md",
+      "owner": "heyeddi-product",
+      "purpose": "Prioritized features.",
+      "update_when": "A feature is added, reprioritized, shipped or dropped.",
+      "watch": [],
+      "data": "backlog",
+      "scaffold": "stub",
+      "headings": ["Now", "Next", "Later", "Shipped", "Dropped"]
+    },
+    {
+      "path": ".heyeddi/docs/product/features",
+      "owner": "heyeddi-product",
+      "purpose": "Stories and acceptance criteria, one file per route or feature.",
+      "update_when": "A route or feature changes behavior.",
+      "watch": ["src/views/*", "src/pages/*"],
+      "data": "backlog",
+      "scaffold": "none"
+    },
+    {
+      "path": ".heyeddi/design.md",
+      "owner": "heyeddi-design",
+      "purpose": "Pinned identity, tokens, personas, route jobs and the design decision log.",
+      "update_when": "The look, tokens or a route's design job change.",
+      "watch": ["src/styles/*", "src/assets/tokens*"],
+      "scaffold": "none"
+    },
+    {
+      "path": ".heyeddi/docs/ux-flows.md",
+      "owner": "ux-flow-auditor",
+      "purpose": "Index of tested user tasks, click budgets and last run.",
+      "update_when": "A user flow changes or a flow test runs.",
+      "watch": ["src/router/*"],
+      "scaffold": "none"
+    },
+    {
+      "path": ".heyeddi/docs/ops/threat-model.md",
+      "owner": "heyeddi-ops",
+      "purpose": "Assets, threats, controls and accepted risks with reasons.",
+      "update_when": "Auth, data stores, secrets or public endpoints change.",
+      "watch": ["firestore.rules", "storage.rules", "*auth*", "*.tf"],
+      "data": "incidents",
+      "scaffold": "stub",
+      "headings": ["Assets", "Threats", "Controls", "Accepted risks"]
+    },
+    {
+      "path": ".heyeddi/docs/ops/runbooks",
+      "owner": "heyeddi-ops",
+      "purpose": "One runbook per service: setup, verify, failure, rotation, rollback, teardown.",
+      "update_when": "A deploy file, service or secret changes.",
+      "watch": [".github/workflows/*", "Dockerfile", "docker-compose*", "*.tf", "firebase.json", "eddi-ci.yaml"],
+      "data": "incidents",
+      "scaffold": "none"
+    },
+    {
+      "path": ".heyeddi/docs/ops/lessons.md",
+      "owner": "heyeddi-ops",
+      "purpose": "Per incident: symptom, cause, fix, lesson.",
+      "update_when": "An incident or near miss is resolved.",
+      "watch": [],
+      "data": "incidents",
+      "scaffold": "stub",
+      "headings": ["Lessons"]
+    }
+  ],
+  "registries": {
+    "about": "Skills that ship their own artifacts.json (root, files, required_headings). Each listed file becomes a map entry owned by that skill.",
+    "skills": ["heyeddi-gtm", "heyeddi-gtm-leads", "heyeddi-gtm-outbound", "heyeddi-gtm-content", "heyeddi-gtm-growth", "heyeddi-gtm-agents"],
+    "data": {
+      "heyeddi-gtm": {"evidence-log.md": "evidence", "scoreboard.md": "metrics"},
+      "heyeddi-gtm-leads": {"*": "leads"},
+      "heyeddi-gtm-outbound": {"*": "touches"},
+      "heyeddi-gtm-content": {"*": "content"},
+      "heyeddi-gtm-growth": {"*": "metrics"}
+    }
+  }
+}

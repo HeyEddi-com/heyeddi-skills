@@ -8,7 +8,8 @@
   5. apps        which business apps are configured, and which are confirmed
   6. data        for each kind of data: read from the repo or an app, write to the repo or an app
   7. save        write only the stack.json keys that are not set yet
-  8. verify      validate stack.json and the cross-checks
+  8. docs        scaffold the docs this project has an owner for, write the docs map and its instructions
+  9. verify      validate stack.json and the cross-checks
 
 Same files in, same answer out. Nothing is installed or deleted, nothing is sent anywhere,
 and no write is routed to an app unless stack.json already gives that app write access.
@@ -24,6 +25,7 @@ from pathlib import Path
 from typing import Any
 
 import _connectors
+import docs_sync
 import _overlap
 import _profile
 import skill_packages as sp
@@ -31,7 +33,7 @@ from _skill_cli import emit, fail
 
 SKILLS = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
-TOTAL = 8
+TOTAL = 9
 
 
 def run(script: Path, *args: str) -> tuple[int, str]:
@@ -138,9 +140,28 @@ def main() -> int:
                            else "dry run: would write " + ", ".join(saved["added"][:8]) if saved["added"] else "nothing to add: every key is already set"),
                           added=saved["added"]))
 
-    # 8 verify
+    # 8 docs: built from the stack.json that step 7 just saved
+    if args.dry_run:  # preview what step 7 would have saved, so the docs list matches a real run
+        stack_now = json.loads(json.dumps(stack))
+        for key, value in rec["stack_proposal"].items():
+            if key == "skills":
+                stack_now.setdefault("skills", {}).setdefault("packages", value.get("packages", []))
+            elif key not in stack_now:
+                stack_now[key] = value
+    else:
+        stack_now, _ = sp.load_stack(root)
+    docs = docs_sync.sync(root, stack_now, write=not args.dry_run)
+    made = docs.get("created") or docs.get("would_create") or []
+    steps.append(step(
+        8, "docs", "ok",
+        f"{docs['docs']} docs in the map; " + (f"{'created' if not args.dry_run else 'would create'} {len(made)} stub or scaffold files" if made else "nothing missing")
+        + f"; instructions in {docs_sync.README_REL}",
+        created=made, updated=docs.get("updated") or docs.get("would_update") or [],
+    ))
+
+    # 9 verify
     checked = sp.check(root, inv)
-    steps.append(step(8, "verify", "ok" if checked["ok"] else "failed",
+    steps.append(step(9, "verify", "ok" if checked["ok"] else "failed",
                       "stack.json is valid" if checked["ok"] else "; ".join(checked["problems"][:3]),
                       problems=checked["problems"], warnings=checked["warnings"]))
 
@@ -178,7 +199,10 @@ def to_md(out: dict[str, Any]) -> str:
         lines += ["", "Data decisions (read from, write to):"]
         for r in routes:
             lines.append(f"- {r['type']}: read {r['read_from']}, write {r['write_to']}. {r['why_write']}")
-    warns = out["steps"][7].get("warnings") or []
+    docs = out["steps"][7]
+    if docs.get("created"):
+        lines += ["", "Docs created:"] + [f"- {p}" for p in docs["created"][:8]]
+    warns = out["steps"][8].get("warnings") or []
     if warns:
         lines += ["", "Warnings:"] + [f"- {w}" for w in warns[:6]]
     if out["suggested_plugins"]:

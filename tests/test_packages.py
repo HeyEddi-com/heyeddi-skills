@@ -20,6 +20,7 @@ HEYEDDI_SCRIPTS = ROOT / "skills" / "heyeddi" / "scripts"
 sys.path.insert(0, str(HEYEDDI_SCRIPTS))
 import _connectors  # noqa: E402
 import _data_routes  # noqa: E402
+import docs_sync  # noqa: E402
 import _inventory  # noqa: E402
 import _overlap  # noqa: E402
 import _profile  # noqa: E402
@@ -471,7 +472,7 @@ def test_init_dry_run_writes_nothing(fresh_project: tuple[Path, Path]) -> None:
     proc = _init(project, home, "--dry-run")
     assert proc.returncode == 0, proc.stderr
     out = json.loads(proc.stdout)
-    assert [s["step"] for s in out["steps"]] == list(range(1, 9)) and out["dry_run"] is True
+    assert [s["step"] for s in out["steps"]] == list(range(1, 10)) and out["dry_run"] is True
     assert sorted(p.name for p in project.iterdir()) == before
 
 
@@ -515,3 +516,106 @@ def test_manifest_lists_init_and_the_new_commands() -> None:
     assert "heyeddi_init" in tools
     assert {"suggest", "connectors"} <= set(tools["skill_packages"]["parameters"]["properties"]["command"]["enum"])
     assert {"connectors", "data"} <= set(manifest["settings"])
+
+
+DOCS_MAP = json.loads((ROOT / "skills/heyeddi/reference/docs-map.json").read_text(encoding="utf-8"))
+
+
+def test_docs_map_entries_are_complete_and_point_at_real_things() -> None:
+    paths = [d["path"] for d in DOCS_MAP["docs"]]
+    assert len(paths) == len(set(paths))
+    for d in DOCS_MAP["docs"]:
+        assert d["scaffold"] in ("stub", "script", "workflow", "none"), d["path"]
+        assert (ROOT / "skills" / d["owner"] / "SKILL.md").is_file(), d["owner"]
+        assert d["purpose"] and d["update_when"] and isinstance(d["watch"], list), d["path"]
+        if d["scaffold"] == "stub":
+            assert d["headings"], d["path"]
+        if d["scaffold"] == "script":
+            assert (ROOT / "skills" / d["owner"] / "scripts" / d["script"]).is_file(), d["path"]
+        if d.get("data"):
+            assert d["data"] in settings.DATA_TYPES, d["path"]
+    for skill in DOCS_MAP["registries"]["skills"]:
+        assert (ROOT / "skills" / skill / "scripts" / "artifacts.json").is_file(), skill
+    assert DOCS_MAP["marker"].startswith("<!--")
+
+
+def test_docs_are_built_only_for_wanted_packages_and_carry_their_data_route() -> None:
+    stack = {"skills": {"packages": ["core", "product"]}, "data": {"backlog": {"read_from": "ticketing", "write_to": "repo"}}}
+    by = {e["path"]: e for e in docs_sync.build(ROOT, stack)}
+    assert ".heyeddi/docs/product/backlog.md" in by and ".heyeddi/docs/engineering/decisions.md" in by
+    assert ".heyeddi/docs/ops/threat-model.md" not in by, "ops is not a wanted package"
+    assert not [p for p in by if p.startswith(".heyeddi/docs/gtm/")], "gtm is not a wanted package"
+    assert by[".heyeddi/docs/product/backlog.md"]["data"] == {"type": "backlog", "read_from": "ticketing", "write_to": "repo"}
+    gtm = {e["path"]: e for e in docs_sync.build(ROOT, {"skills": {"packages": ["core", "gtm"]}})}
+    assert gtm[".heyeddi/docs/gtm/icp.md"]["scaffold"] == "stub" and gtm[".heyeddi/docs/gtm/icp.md"]["headings"]
+    assert gtm[".heyeddi/docs/gtm/leads/schema.md"]["scaffold"] == "none", "sub-skill packets are made when that skill first runs"
+    assert not [p for p in gtm if "<" in p]
+
+
+def _docs(project: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run([sys.executable, str(HEYEDDI_SCRIPTS / "docs_sync.py"), *args, "--project-root", str(project)], capture_output=True, text=True, timeout=120)
+
+
+def test_sync_scaffolds_once_keeps_notes_and_never_overwrites(fresh_project: tuple[Path, Path]) -> None:
+    project, home = fresh_project
+    assert _init(project, home).returncode == 0
+    backlog = project / ".heyeddi/docs/product/backlog.md"
+    assert backlog.read_text().startswith(docs_sync.MARKER) and "## Now" in backlog.read_text()
+    assert (project / ".heyeddi/docs/engineering/decisions.md").is_file() and (project / ".heyeddi/docs/workflow/README.md").is_file()
+    readme = project / ".heyeddi/docs/README.md"
+    readme.write_text(readme.read_text() + "\nMy own note.\n")
+    backlog.write_text("# Backlog\n\n## Now\n\n- real work\n")
+    out = json.loads(_docs(project, "sync").stdout)
+    assert out["created"] == [] and out["updated"] == []
+    assert "My own note." in readme.read_text(), "text outside the markers is kept"
+    assert "real work" in backlog.read_text(), "a filled doc is never overwritten"
+
+
+def test_check_reports_missing_drift_stubs_and_stale_hints(fresh_project: tuple[Path, Path]) -> None:
+    project, home = fresh_project
+    assert _init(project, home).returncode == 0
+    ok = json.loads(_docs(project, "check").stdout)
+    assert ok["ok"] and ".heyeddi/docs/product/backlog.md" in ok["stubs"]
+    (project / ".heyeddi/docs/engineering/reuse-catalog.md").unlink()
+    (project / ".heyeddi/docs/README.md").write_text("# edited\n")
+    proc = _docs(project, "check")
+    bad = json.loads(proc.stdout)
+    assert proc.returncode == 1 and not bad["ok"]
+    assert ".heyeddi/docs/engineering/reuse-catalog.md" in bad["missing"] and ".heyeddi/docs/README.md" in bad["drift"]
+    assert "docs_sync.py sync" in bad["fix"]
+    assert json.loads(_docs(project, "sync").stdout)["created"] == [".heyeddi/docs/engineering/reuse-catalog.md"]
+    assert json.loads(_docs(project, "check").stdout)["ok"]
+    subprocess.run(["git", "-C", str(project), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(project), "-c", "user.name=t", "-c", "user.email=t@example.test", "commit", "-qm", "init"], check=True)
+    (project / "src" / "components").mkdir(parents=True)
+    (project / "src" / "components" / "Card.vue").write_text("<template/>")
+    stale = json.loads(_docs(project, "check", "--since", "HEAD").stdout)["maybe_stale"]
+    assert any(s["path"] == ".heyeddi/docs/engineering/reuse-catalog.md" for s in stale)
+
+
+def test_incomplete_docs_name_the_missing_headings(fresh_project: tuple[Path, Path]) -> None:
+    project, home = fresh_project
+    assert _init(project, home).returncode == 0
+    (project / ".heyeddi/docs/product/backlog.md").write_text("# Backlog\n\n## Now\n")
+    inc = json.loads(_docs(project, "check").stdout)["incomplete"]
+    assert inc and inc[0]["path"] == ".heyeddi/docs/product/backlog.md" and "Shipped" in inc[0]["missing_headings"]
+
+
+def _gate_row(project: Path) -> tuple[str, str, str]:
+    """Run the gate's docs-sync check in its own process: the gate has its own copy of the shared helpers."""
+    code = ("import json, sys; from pathlib import Path; import pre_merge_gate as g; rows = []; "
+            "g.run_docs_sync_check(Path(sys.argv[1]), rows); print(json.dumps(rows[0]))")
+    proc = subprocess.run([sys.executable, "-c", code, str(project)], cwd=ROOT / "skills" / "pre-merge-gate" / "scripts",
+                          capture_output=True, text=True, timeout=120)
+    assert proc.returncode == 0, proc.stderr
+    return tuple(json.loads(proc.stdout))  # type: ignore[return-value]
+
+
+def test_the_merge_gate_checks_the_docs_map(fresh_project: tuple[Path, Path]) -> None:
+    project, home = fresh_project
+    assert _gate_row(project)[:2] == ("docs-sync", "SKIP"), "no docs map yet"
+    assert _init(project, home).returncode == 0
+    assert _gate_row(project)[1] == "PASS"
+    (project / ".heyeddi/docs/engineering/architecture.md").unlink()
+    row = _gate_row(project)
+    assert row[1] == "FAIL" and "architecture.md" in row[2] and "docs_sync.py sync" in row[2]

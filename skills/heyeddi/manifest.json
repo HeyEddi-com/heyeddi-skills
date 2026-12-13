@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi",
-  "version": "3.11.0",
+  "version": "3.11.1",
   "settings": [
     "git.default_branch",
     "git.pr_base",
@@ -484,7 +484,7 @@
     },
     {
       "name": "heyeddi_init",
-      "description": "heyeddi init: set a project up in one fixed order. Refresh .heyeddi/ and the always-on files, create stack.json with defaults, list installed skills and overlaps, read the project profile, find configured and connected business apps, decide per kind of data whether it is read from and written to the repo or an app, save only the keys not set yet, then validate. dry_run writes nothing. Never installs or deletes, never sends data, and never routes a write to an app unless stack.json gives it write access.",
+      "description": "heyeddi init: set a project up in one fixed order. Refresh .heyeddi/ and the always-on files, create stack.json with defaults, list installed skills and overlaps, read the project profile, find configured and connected business apps, decide per kind of data whether it is read from and written to the repo or an app, save only the keys not set yet, scaffold the docs this project has an owner for and write the docs map with its instructions, then validate. dry_run writes nothing. Never installs or deletes, never sends data, and never routes a write to an app unless stack.json gives it write access.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -510,6 +510,36 @@
           }
         },
         "required": []
+      }
+    },
+    {
+      "name": "docs_sync",
+      "description": "Keep a project's docs scaffolded, mapped and current. sync creates the missing docs (never overwrites) and writes .heyeddi/docs/README.md and docs-map.json; check lists missing, out-of-step, stub, incomplete and maybe-stale docs; map prints the map. Deterministic, deletes nothing.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string",
+            "enum": [
+              "sync",
+              "check",
+              "map"
+            ]
+          },
+          "project_root": {
+            "type": "string"
+          },
+          "since": {
+            "type": "string",
+            "description": "check: compare changed files with this git ref"
+          },
+          "dry_run": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "command"
+        ]
       }
     }
   ]

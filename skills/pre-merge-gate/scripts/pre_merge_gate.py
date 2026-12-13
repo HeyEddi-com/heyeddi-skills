@@ -112,6 +112,31 @@ def run_context_secret_check(root: Path, rows: list[tuple[str, str, str]]) -> No
     rows.append(("context-secrets", status_from_output(out), " ".join(out.split())[:200]))
 
 
+def run_docs_sync_check(root: Path, rows: list[tuple[str, str, str]]) -> None:
+    """A project that ran `heyeddi init` has a docs map: deleted docs and a stale map block the merge; stale hints are listed."""
+    if not (root / ".heyeddi" / "docs" / "docs-map.json").is_file():
+        rows.append(("docs-sync", "SKIP", "no docs map: run heyeddi_init.py to scaffold the docs"))
+        return
+    out = run_skill_script(root, "heyeddi", "scripts/docs_sync.py", ["check"])
+    if out.startswith("[skip]"):
+        rows.append(("docs-sync", "SKIP", out[:200]))
+        return
+    try:
+        data = json.loads(out[out.index("{"):])
+    except (ValueError, json.JSONDecodeError):
+        rows.append(("docs-sync", "FAIL", " ".join(out.split())[:200]))
+        return
+    if not data["ok"]:
+        parts = [f"missing {', '.join(data['missing'][:3])}"] if data["missing"] else []
+        parts += [f"out of step {', '.join(data['drift'])}"] if data["drift"] else []
+        rows.append(("docs-sync", "FAIL", f"{'; '.join(parts)}. Run: {data['fix']}"[:200]))
+        return
+    note = f"{data['docs']} docs, {len(data['stubs'])} stubs"
+    if data["maybe_stale"]:
+        note += "; check these still match the change: " + ", ".join(m["path"] for m in data["maybe_stale"][:4])
+    rows.append(("docs-sync", "PASS", note[:200]))
+
+
 def routes_for_visual_audit(root: Path) -> list[str]:
     product = root / ".heyeddi" / "product.md"
     routes: list[str] = []
@@ -900,6 +925,7 @@ def main() -> None:
         rows.append(("setup-audit", st, "skipped via --skip-setup-audit"))
 
     run_context_secret_check(root, rows)
+    run_docs_sync_check(root, rows)
 
     stack = detect_stack(root)
     run_frontend_checks(root, rows)
