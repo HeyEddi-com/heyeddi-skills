@@ -4,7 +4,7 @@
   "displayName": "HeyEddi Flutter",
   "description": "Flutter + FastAPI + Firebase scaffold, Riverpod patterns, Dart types from OpenAPI and Firestore, Material 3 handoff.",
   "plugin": "heyeddi-flutter",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "role": "stack",
   "stacks": [
     "flutter",
