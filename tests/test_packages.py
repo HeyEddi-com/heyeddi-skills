@@ -619,3 +619,58 @@ def test_the_merge_gate_checks_the_docs_map(fresh_project: tuple[Path, Path]) ->
     (project / ".heyeddi/docs/engineering/architecture.md").unlink()
     row = _gate_row(project)
     assert row[1] == "FAIL" and "architecture.md" in row[2] and "docs_sync.py sync" in row[2]
+
+
+RELEASE_PACKAGES = ROOT / "scripts" / "release-packages.py"
+
+
+def _release_module():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("release_packages", RELEASE_PACKAGES)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_every_package_but_the_umbrella_gets_its_own_release() -> None:
+    rp = _release_module()
+    packs = rp.load_packs(ROOT)
+    assert {p["pack"] for p in packs} == {p.stem for p in (ROOT / "packs").glob("*.json")} - {"heyeddi-skills"}
+    tags = [rp.tag_of(p) for p in packs]
+    assert len(tags) == len(set(tags)) and all(t.startswith(p["pack"] + "-v") for t, p in zip(tags, packs))
+    assert "heyeddi-core-v" in " ".join(tags) and "heyeddi-ci-skills-v" in " ".join(tags)
+
+
+def test_package_release_notes_say_how_to_install_and_what_is_required() -> None:
+    rp = _release_module()
+    packs = rp.load_packs(ROOT)
+    vue = next(p for p in packs if p["pack"] == "heyeddi-vue")
+    text = rp.notes(vue, packs, "HeyEddi-com/heyeddi-skills")
+    assert "/plugin install heyeddi-vue@heyeddi-skills" in text
+    assert "npx skills add HeyEddi-com/heyeddi-skills" in text and "--skill vue-design-system" in text
+    assert "Requires: `heyeddi-core`" in text
+    assert f"tree/{rp.tag_of(vue)}" in text
+    core = rp.notes(next(p for p in packs if p["pack"] == "heyeddi-core"), packs, "HeyEddi-com/heyeddi-skills")
+    assert "Requires: nothing" in core
+
+
+def test_release_archive_holds_the_real_skill_files(tmp_path: Path) -> None:
+    import tarfile
+    rp = _release_module()
+    core = next(p for p in rp.load_packs(ROOT) if p["pack"] == "heyeddi-core")
+    skills = ROOT / "plugins" / core["plugin"] / "skills"
+    if not skills.is_dir():
+        pytest.skip("plugins/ skills are synced at release time (scripts/sync-plugins.sh --link)")
+    out = rp.archive(ROOT, core, tmp_path)
+    with tarfile.open(out) as tar:
+        names = tar.getnames()
+    assert out.name == f"heyeddi-core-{core['version']}.tar.gz"
+    assert any(n.endswith("heyeddi/SKILL.md") for n in names)
+
+
+def test_release_dry_run_lists_every_package() -> None:
+    proc = subprocess.run([sys.executable, str(RELEASE_PACKAGES), "--dry-run"], capture_output=True, text=True, timeout=60)
+    assert proc.returncode == 0, proc.stderr
+    lines = [line for line in proc.stdout.splitlines() if line]
+    assert len(lines) == len(list((ROOT / "packs").glob("*.json"))) - 1
+    assert all(line.split()[0] in ("release", "exists") for line in lines)

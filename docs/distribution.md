@@ -39,8 +39,11 @@ On every push to `main` (and via **Actions → Release → Run workflow**), [`.g
    - Assets: `heyeddi-skills.json`, `heyeddi-ci-skills.json`
 4. Materializes + pushes the CI pack mirror to `HeyEddi-com/heyeddi-ci-skills` when secret `CI_PACK_PUSH_TOKEN` is set (contents:write on the CI mirror); otherwise run `publish-ci-pack-repo.sh` locally
 5. If the hub tag **already exists**, no-ops (idempotent)
+6. **Releases every package on its own** with `scripts/release-packages.py`: one tag per pack, `<pack>-v<version>` (for example `heyeddi-core-v1.0.1`), notes with the install lines and what it requires, and two assets: the pack JSON and `<pack>-<version>.tar.gz` (the plugin folder with every skill in it). A tag that exists is skipped, so a package is released again only when its version in `packs/<pack>.json` goes up. Package releases are not marked Latest: the hub release keeps that.
 
 PR [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) also syncs packs and asserts registry ↔ full pack consistency before pytest.
+
+**Per package:** `python3 scripts/release-packages.py --dry-run` lists which packages would be released; `--notes heyeddi-vue` prints one package's notes. Pin a package with `…/tree/heyeddi-vue-v1.0.1`.
 
 **Maintainer flow:** bump version in the PR → `python3 scripts/sync-skill-frontmatter.py` → `./scripts/sync-plugins.sh` → merge to `main` → Release workflow tags hub + syncs CI mirror.
 
