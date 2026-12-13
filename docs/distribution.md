@@ -1,5 +1,7 @@
 # Skill distribution
 
+**Packages (2026-12-12):** the hub now ships 11 packages and an umbrella, each a Claude Code and Cursor plugin; see [packages.md](packages.md) and [submission.md](submission.md). The sections below describe the three original mirrors.
+
 **Date:** 2026-08-11 · **Release:** v3.4.2 · **Brand:** **HeyEddi Skills** (`heyeddi-skills`)
 
 One SSOT hub ships **three public GitHub repos** (skills.sh indexes repos 1:1):
@@ -90,10 +92,10 @@ Logos: `plugins/heyeddi-skills/assets/logo.svg` (and CI plugin assets). After ed
                             └─────────────────────────┘
 ```
 
-- **Standalone skill repo** — `SKILL.md` at repository root (not under `.cursor/`).
-- **Collection hub** — aggregates under `skills/<name>/`.
-- **CI publish repo** — mirror of CI pack only (`publish-ci-pack-repo.sh`).
-- **Consumer project** — install via `scripts/install-skills.sh` or `npx skills add`.
+- **Standalone skill repo**: `SKILL.md` at repository root (not under `.cursor/`).
+- **Collection hub**: aggregates under `skills/<name>/`.
+- **CI publish repo**: mirror of CI pack only (`publish-ci-pack-repo.sh`).
+- **Consumer project**: install via `scripts/install-skills.sh` or `npx skills add`.
 
 ## Prefix
 

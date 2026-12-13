@@ -147,6 +147,10 @@ npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill '*'
 | \`@pre-merge-gate\` | Merge readiness |
 | \`@engineering-excellence\` | Engineering and cost audits |
 | \`@heyeddi-product\` | Backlog and product review |
+| \`@heyeddi-orchestrator\` | Deprecated alias for \`@heyeddi\` |
+| \`@heyeddi-intake\` | Prompt to product brief |
+| \`@ux-flow-auditor\` | User flow audit |
+| \`@heyeddi-pr-review\` | Review a PR with inline findings |
 
 ## Product honesty
 

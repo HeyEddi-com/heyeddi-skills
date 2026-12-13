@@ -1,6 +1,8 @@
 {
   "skill": "heyeddi-communication",
-  "version": "1.2.1",
-  "settings": ["communication.mode"],
+  "version": "1.2.2",
+  "settings": [
+    "communication.mode"
+  ],
   "tools": []
 }

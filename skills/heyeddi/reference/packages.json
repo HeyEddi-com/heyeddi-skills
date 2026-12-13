@@ -1,0 +1,601 @@
+{
+  "schema": 1,
+  "hub": {
+    "repository": "https://github.com/HeyEddi-com/heyeddi-skills",
+    "version": "3.25.0",
+    "marketplace": "heyeddi-skills"
+  },
+  "packages": {
+    "ci": {
+      "pack": "heyeddi-ci-skills",
+      "version": "1.11.0",
+      "role": "domain",
+      "description": "HeyEddi CI skills: eddi-ci.yaml config, fails, Spot runners, guide, PR respond, plus the router, setup, permission, engineering, backlog, and merge-gate skills they call.",
+      "stacks": [],
+      "requires": [
+        "core",
+        "product",
+        "review"
+      ],
+      "recommends": [],
+      "own": [
+        "heyeddi-ci-config",
+        "heyeddi-ci-guide",
+        "heyeddi-ci-fails",
+        "heyeddi-ci-runners"
+      ],
+      "bundle": [
+        "heyeddi",
+        "heyeddi-orchestrator",
+        "heyeddi-setup",
+        "heyeddi-communication",
+        "heyeddi-local-first",
+        "engineering-excellence",
+        "pre-merge-gate",
+        "heyeddi-intake",
+        "heyeddi-product",
+        "ux-flow-auditor",
+        "heyeddi-pr-review",
+        "heyeddi-pr-respond",
+        "heyeddi-ci-config",
+        "heyeddi-ci-guide",
+        "heyeddi-ci-fails",
+        "heyeddi-ci-runners"
+      ],
+      "install": {
+        "claude-plugin": "/plugin install heyeddi-ci-skills@heyeddi-skills",
+        "claude-code": "npx skills add HeyEddi-com/heyeddi-skills -a claude-code -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill heyeddi-intake --skill heyeddi-product --skill ux-flow-auditor --skill heyeddi-pr-review --skill heyeddi-pr-respond --skill heyeddi-ci-config --skill heyeddi-ci-guide --skill heyeddi-ci-fails --skill heyeddi-ci-runners",
+        "cursor": "npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill heyeddi-intake --skill heyeddi-product --skill ux-flow-auditor --skill heyeddi-pr-review --skill heyeddi-pr-respond --skill heyeddi-ci-config --skill heyeddi-ci-guide --skill heyeddi-ci-fails --skill heyeddi-ci-runners",
+        "codex": "npx skills add HeyEddi-com/heyeddi-skills -a codex -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill heyeddi-intake --skill heyeddi-product --skill ux-flow-auditor --skill heyeddi-pr-review --skill heyeddi-pr-respond --skill heyeddi-ci-config --skill heyeddi-ci-guide --skill heyeddi-ci-fails --skill heyeddi-ci-runners",
+        "gemini-cli": "npx skills add HeyEddi-com/heyeddi-skills -a gemini-cli -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill heyeddi-intake --skill heyeddi-product --skill ux-flow-auditor --skill heyeddi-pr-review --skill heyeddi-pr-respond --skill heyeddi-ci-config --skill heyeddi-ci-guide --skill heyeddi-ci-fails --skill heyeddi-ci-runners",
+        "github-copilot": "npx skills add HeyEddi-com/heyeddi-skills -a github-copilot -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill heyeddi-intake --skill heyeddi-product --skill ux-flow-auditor --skill heyeddi-pr-review --skill heyeddi-pr-respond --skill heyeddi-ci-config --skill heyeddi-ci-guide --skill heyeddi-ci-fails --skill heyeddi-ci-runners"
+      }
+    },
+    "core": {
+      "pack": "heyeddi-core-skills",
+      "version": "1.0.0",
+      "role": "always-on",
+      "description": "The always-on spine: router, setup gate, chat style, permission gate, engineering audit and merge gate. Every other HeyEddi package builds on it.",
+      "stacks": [],
+      "requires": [],
+      "recommends": [
+        "review",
+        "product"
+      ],
+      "own": [
+        "heyeddi",
+        "heyeddi-orchestrator",
+        "heyeddi-setup",
+        "heyeddi-communication",
+        "heyeddi-local-first",
+        "engineering-excellence",
+        "pre-merge-gate"
+      ],
+      "bundle": [
+        "heyeddi",
+        "heyeddi-orchestrator",
+        "heyeddi-setup",
+        "heyeddi-communication",
+        "heyeddi-local-first",
+        "engineering-excellence",
+        "pre-merge-gate"
+      ],
+      "install": {
+        "claude-plugin": "/plugin install heyeddi-core-skills@heyeddi-skills",
+        "claude-code": "npx skills add HeyEddi-com/heyeddi-skills -a claude-code -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate",
+        "cursor": "npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate",
+        "codex": "npx skills add HeyEddi-com/heyeddi-skills -a codex -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate",
+        "gemini-cli": "npx skills add HeyEddi-com/heyeddi-skills -a gemini-cli -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate",
+        "github-copilot": "npx skills add HeyEddi-com/heyeddi-skills -a github-copilot -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate"
+      }
+    },
+    "design": {
+      "pack": "heyeddi-design-skills",
+      "version": "2.0.0",
+      "role": "workflow",
+      "description": "Design identity and look (taste-penpot), product design context and handoff, visual QA, and design-system generalization. Stack-neutral.",
+      "stacks": [],
+      "requires": [
+        "core"
+      ],
+      "recommends": [
+        "vue-ui",
+        "flutter"
+      ],
+      "own": [
+        "taste-penpot",
+        "heyeddi-design",
+        "heyeddi-handoff",
+        "design-system-generalizer",
+        "visual-auditor",
+        "visual-verification",
+        "no-duplicate-ui"
+      ],
+      "bundle": [
+        "heyeddi",
+        "heyeddi-orchestrator",
+        "heyeddi-setup",
+        "heyeddi-communication",
+        "heyeddi-local-first",
+        "engineering-excellence",
+        "pre-merge-gate",
+        "taste-penpot",
+        "heyeddi-design",
+        "heyeddi-handoff",
+        "design-system-generalizer",
+        "visual-auditor",
+        "visual-verification",
+        "no-duplicate-ui"
+      ],
+      "install": {
+        "claude-plugin": "/plugin install heyeddi-design-skills@heyeddi-skills",
+        "claude-code": "npx skills add HeyEddi-com/heyeddi-skills -a claude-code -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill taste-penpot --skill heyeddi-design --skill heyeddi-handoff --skill design-system-generalizer --skill visual-auditor --skill visual-verification --skill no-duplicate-ui",
+        "cursor": "npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill taste-penpot --skill heyeddi-design --skill heyeddi-handoff --skill design-system-generalizer --skill visual-auditor --skill visual-verification --skill no-duplicate-ui",
+        "codex": "npx skills add HeyEddi-com/heyeddi-skills -a codex -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill taste-penpot --skill heyeddi-design --skill heyeddi-handoff --skill design-system-generalizer --skill visual-auditor --skill visual-verification --skill no-duplicate-ui",
+        "gemini-cli": "npx skills add HeyEddi-com/heyeddi-skills -a gemini-cli -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill taste-penpot --skill heyeddi-design --skill heyeddi-handoff --skill design-system-generalizer --skill visual-auditor --skill visual-verification --skill no-duplicate-ui",
+        "github-copilot": "npx skills add HeyEddi-com/heyeddi-skills -a github-copilot -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill taste-penpot --skill heyeddi-design --skill heyeddi-handoff --skill design-system-generalizer --skill visual-auditor --skill visual-verification --skill no-duplicate-ui"
+      }
+    },
+    "flutter": {
+      "pack": "heyeddi-flutter-skills",
+      "version": "1.0.0",
+      "role": "stack",
+      "description": "Flutter + FastAPI + Firebase scaffold, Riverpod patterns, Dart types from OpenAPI and Firestore, Material 3 handoff.",
+      "stacks": [
+        "flutter",
+        "dart"
+      ],
+      "requires": [
+        "core",
+        "design"
+      ],
+      "recommends": [
+        "review"
+      ],
+      "own": [
+        "flutter-engineering",
+        "flutter-patterns",
+        "dart-type-bridger",
+        "design-handoff-flutter"
+      ],
+      "bundle": [
+        "heyeddi",
+        "heyeddi-orchestrator",
+        "heyeddi-setup",
+        "heyeddi-communication",
+        "heyeddi-local-first",
+        "engineering-excellence",
+        "pre-merge-gate",
+        "taste-penpot",
+        "heyeddi-design",
+        "heyeddi-handoff",
+        "design-system-generalizer",
+        "visual-auditor",
+        "visual-verification",
+        "no-duplicate-ui",
+        "flutter-engineering",
+        "flutter-patterns",
+        "dart-type-bridger",
+        "design-handoff-flutter"
+      ],
+      "install": {
+        "claude-plugin": "/plugin install heyeddi-flutter-skills@heyeddi-skills",
+        "claude-code": "npx skills add HeyEddi-com/heyeddi-skills -a claude-code -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill taste-penpot --skill heyeddi-design --skill heyeddi-handoff --skill design-system-generalizer --skill visual-auditor --skill visual-verification --skill no-duplicate-ui --skill flutter-engineering --skill flutter-patterns --skill dart-type-bridger --skill design-handoff-flutter",
+        "cursor": "npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill taste-penpot --skill heyeddi-design --skill heyeddi-handoff --skill design-system-generalizer --skill visual-auditor --skill visual-verification --skill no-duplicate-ui --skill flutter-engineering --skill flutter-patterns --skill dart-type-bridger --skill design-handoff-flutter",
+        "codex": "npx skills add HeyEddi-com/heyeddi-skills -a codex -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill taste-penpot --skill heyeddi-design --skill heyeddi-handoff --skill design-system-generalizer --skill visual-auditor --skill visual-verification --skill no-duplicate-ui --skill flutter-engineering --skill flutter-patterns --skill dart-type-bridger --skill design-handoff-flutter",
+        "gemini-cli": "npx skills add HeyEddi-com/heyeddi-skills -a gemini-cli -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill taste-penpot --skill heyeddi-design --skill heyeddi-handoff --skill design-system-generalizer --skill visual-auditor --skill visual-verification --skill no-duplicate-ui --skill flutter-engineering --skill flutter-patterns --skill dart-type-bridger --skill design-handoff-flutter",
+        "github-copilot": "npx skills add HeyEddi-com/heyeddi-skills -a github-copilot -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill taste-penpot --skill heyeddi-design --skill heyeddi-handoff --skill design-system-generalizer --skill visual-auditor --skill visual-verification --skill no-duplicate-ui --skill flutter-engineering --skill flutter-patterns --skill dart-type-bridger --skill design-handoff-flutter"
+      }
+    },
+    "gtm": {
+      "pack": "heyeddi-gtm-skills",
+      "version": "1.1.1",
+      "role": "domain",
+      "description": "Go-to-market from the Modern GTM books plus site visibility: GTM packet, search and AI-answer visibility, content from shipped work, leads, outbound drafts, growth, and GTM agents.",
+      "stacks": [],
+      "requires": [],
+      "recommends": [
+        "core"
+      ],
+      "own": [
+        "heyeddi-gtm",
+        "heyeddi-site-visibility",
+        "heyeddi-gtm-content",
+        "heyeddi-gtm-leads",
+        "heyeddi-gtm-outbound",
+        "heyeddi-gtm-growth",
+        "heyeddi-gtm-agents"
+      ],
+      "bundle": [
+        "heyeddi-gtm",
+        "heyeddi-site-visibility",
+        "heyeddi-gtm-content",
+        "heyeddi-gtm-leads",
+        "heyeddi-gtm-outbound",
+        "heyeddi-gtm-growth",
+        "heyeddi-gtm-agents"
+      ],
+      "install": {
+        "claude-plugin": "/plugin install heyeddi-gtm-skills@heyeddi-skills",
+        "claude-code": "npx skills add HeyEddi-com/heyeddi-skills -a claude-code -y --skill heyeddi-gtm --skill heyeddi-site-visibility --skill heyeddi-gtm-content --skill heyeddi-gtm-leads --skill heyeddi-gtm-outbound --skill heyeddi-gtm-growth --skill heyeddi-gtm-agents",
+        "cursor": "npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill heyeddi-gtm --skill heyeddi-site-visibility --skill heyeddi-gtm-content --skill heyeddi-gtm-leads --skill heyeddi-gtm-outbound --skill heyeddi-gtm-growth --skill heyeddi-gtm-agents",
+        "codex": "npx skills add HeyEddi-com/heyeddi-skills -a codex -y --skill heyeddi-gtm --skill heyeddi-site-visibility --skill heyeddi-gtm-content --skill heyeddi-gtm-leads --skill heyeddi-gtm-outbound --skill heyeddi-gtm-growth --skill heyeddi-gtm-agents",
+        "gemini-cli": "npx skills add HeyEddi-com/heyeddi-skills -a gemini-cli -y --skill heyeddi-gtm --skill heyeddi-site-visibility --skill heyeddi-gtm-content --skill heyeddi-gtm-leads --skill heyeddi-gtm-outbound --skill heyeddi-gtm-growth --skill heyeddi-gtm-agents",
+        "github-copilot": "npx skills add HeyEddi-com/heyeddi-skills -a github-copilot -y --skill heyeddi-gtm --skill heyeddi-site-visibility --skill heyeddi-gtm-content --skill heyeddi-gtm-leads --skill heyeddi-gtm-outbound --skill heyeddi-gtm-growth --skill heyeddi-gtm-agents"
+      }
+    },
+    "ops": {
+      "pack": "heyeddi-ops-skills",
+      "version": "1.0.0",
+      "role": "domain",
+      "description": "Threat model, runbooks and incident lessons; how to build AI products with models (tiers, thinking, evals).",
+      "stacks": [],
+      "requires": [
+        "core"
+      ],
+      "recommends": [
+        "review"
+      ],
+      "own": [
+        "heyeddi-ops",
+        "heyeddi-ai-products"
+      ],
+      "bundle": [
+        "heyeddi",
+        "heyeddi-orchestrator",
+        "heyeddi-setup",
+        "heyeddi-communication",
+        "heyeddi-local-first",
+        "engineering-excellence",
+        "pre-merge-gate",
+        "heyeddi-ops",
+        "heyeddi-ai-products"
+      ],
+      "install": {
+        "claude-plugin": "/plugin install heyeddi-ops-skills@heyeddi-skills",
+        "claude-code": "npx skills add HeyEddi-com/heyeddi-skills -a claude-code -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill heyeddi-ops --skill heyeddi-ai-products",
+        "cursor": "npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill heyeddi-ops --skill heyeddi-ai-products",
+        "codex": "npx skills add HeyEddi-com/heyeddi-skills -a codex -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill heyeddi-ops --skill heyeddi-ai-products",
+        "gemini-cli": "npx skills add HeyEddi-com/heyeddi-skills -a gemini-cli -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill heyeddi-ops --skill heyeddi-ai-products",
+        "github-copilot": "npx skills add HeyEddi-com/heyeddi-skills -a github-copilot -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill heyeddi-ops --skill heyeddi-ai-products"
+      }
+    },
+    "product": {
+      "pack": "heyeddi-product-skills",
+      "version": "1.0.0",
+      "role": "workflow",
+      "description": "Product intake, user stories and acceptance criteria, and UX flow audits: from a vague prompt to a briefed backlog.",
+      "stacks": [],
+      "requires": [
+        "core"
+      ],
+      "recommends": [
+        "design"
+      ],
+      "own": [
+        "heyeddi-intake",
+        "heyeddi-product",
+        "ux-flow-auditor"
+      ],
+      "bundle": [
+        "heyeddi",
+        "heyeddi-orchestrator",
+        "heyeddi-setup",
+        "heyeddi-communication",
+        "heyeddi-local-first",
+        "engineering-excellence",
+        "pre-merge-gate",
+        "heyeddi-intake",
+        "heyeddi-product",
+        "ux-flow-auditor"
+      ],
+      "install": {
+        "claude-plugin": "/plugin install heyeddi-product-skills@heyeddi-skills",
+        "claude-code": "npx skills add HeyEddi-com/heyeddi-skills -a claude-code -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill heyeddi-intake --skill heyeddi-product --skill ux-flow-auditor",
+        "cursor": "npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill heyeddi-intake --skill heyeddi-product --skill ux-flow-auditor",
+        "codex": "npx skills add HeyEddi-com/heyeddi-skills -a codex -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill heyeddi-intake --skill heyeddi-product --skill ux-flow-auditor",
+        "gemini-cli": "npx skills add HeyEddi-com/heyeddi-skills -a gemini-cli -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill heyeddi-intake --skill heyeddi-product --skill ux-flow-auditor",
+        "github-copilot": "npx skills add HeyEddi-com/heyeddi-skills -a github-copilot -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill heyeddi-intake --skill heyeddi-product --skill ux-flow-auditor"
+      }
+    },
+    "review": {
+      "pack": "heyeddi-review-skills",
+      "version": "1.0.0",
+      "role": "workflow",
+      "description": "Review a PR like a human reviewer, then respond to every review comment with fixes and in-thread replies.",
+      "stacks": [],
+      "requires": [
+        "core"
+      ],
+      "recommends": [
+        "ci"
+      ],
+      "own": [
+        "heyeddi-pr-review",
+        "heyeddi-pr-respond"
+      ],
+      "bundle": [
+        "heyeddi",
+        "heyeddi-orchestrator",
+        "heyeddi-setup",
+        "heyeddi-communication",
+        "heyeddi-local-first",
+        "engineering-excellence",
+        "pre-merge-gate",
+        "heyeddi-pr-review",
+        "heyeddi-pr-respond"
+      ],
+      "install": {
+        "claude-plugin": "/plugin install heyeddi-review-skills@heyeddi-skills",
+        "claude-code": "npx skills add HeyEddi-com/heyeddi-skills -a claude-code -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill heyeddi-pr-review --skill heyeddi-pr-respond",
+        "cursor": "npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill heyeddi-pr-review --skill heyeddi-pr-respond",
+        "codex": "npx skills add HeyEddi-com/heyeddi-skills -a codex -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill heyeddi-pr-review --skill heyeddi-pr-respond",
+        "gemini-cli": "npx skills add HeyEddi-com/heyeddi-skills -a gemini-cli -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill heyeddi-pr-review --skill heyeddi-pr-respond",
+        "github-copilot": "npx skills add HeyEddi-com/heyeddi-skills -a github-copilot -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill heyeddi-pr-review --skill heyeddi-pr-respond"
+      }
+    },
+    "all": {
+      "pack": "heyeddi-skills",
+      "version": "3.25.0",
+      "role": "umbrella",
+      "description": "HeyEddi open agent toolkit: opinionated product, design, engineering, QA, and PR skills (Vue/FastAPI/Firebase + Flutter).",
+      "stacks": [],
+      "requires": [
+        "ci",
+        "core",
+        "design",
+        "flutter",
+        "gtm",
+        "ops",
+        "product",
+        "review",
+        "video",
+        "vue-ui",
+        "web-engineering"
+      ],
+      "recommends": [],
+      "own": [],
+      "bundle": [
+        "heyeddi",
+        "heyeddi-orchestrator",
+        "heyeddi-setup",
+        "heyeddi-communication",
+        "heyeddi-local-first",
+        "engineering-excellence",
+        "pre-merge-gate",
+        "heyeddi-intake",
+        "heyeddi-product",
+        "ux-flow-auditor",
+        "heyeddi-pr-review",
+        "heyeddi-pr-respond",
+        "heyeddi-ci-config",
+        "heyeddi-ci-guide",
+        "heyeddi-ci-fails",
+        "heyeddi-ci-runners",
+        "taste-penpot",
+        "heyeddi-design",
+        "heyeddi-handoff",
+        "design-system-generalizer",
+        "visual-auditor",
+        "visual-verification",
+        "no-duplicate-ui",
+        "flutter-engineering",
+        "flutter-patterns",
+        "dart-type-bridger",
+        "design-handoff-flutter",
+        "heyeddi-gtm",
+        "heyeddi-site-visibility",
+        "heyeddi-gtm-content",
+        "heyeddi-gtm-leads",
+        "heyeddi-gtm-outbound",
+        "heyeddi-gtm-growth",
+        "heyeddi-gtm-agents",
+        "heyeddi-ops",
+        "heyeddi-ai-products",
+        "heyeddi-video",
+        "vue-design-system",
+        "quasar-foundation",
+        "primevue-aura",
+        "aura-design-tokens",
+        "motion-physics",
+        "layout-morph",
+        "fancy-ui-craft",
+        "cli-interface-design",
+        "primevue-openprops-architect",
+        "project-engineering",
+        "backend-type-bridger",
+        "composable-patterns",
+        "verify-build"
+      ],
+      "install": {
+        "claude-plugin": "/plugin install heyeddi-skills@heyeddi-skills",
+        "claude-code": "npx skills add HeyEddi-com/heyeddi-skills -a claude-code -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill heyeddi-intake --skill heyeddi-product --skill ux-flow-auditor --skill heyeddi-pr-review --skill heyeddi-pr-respond --skill heyeddi-ci-config --skill heyeddi-ci-guide --skill heyeddi-ci-fails --skill heyeddi-ci-runners --skill taste-penpot --skill heyeddi-design --skill heyeddi-handoff --skill design-system-generalizer --skill visual-auditor --skill visual-verification --skill no-duplicate-ui --skill flutter-engineering --skill flutter-patterns --skill dart-type-bridger --skill design-handoff-flutter --skill heyeddi-gtm --skill heyeddi-site-visibility --skill heyeddi-gtm-content --skill heyeddi-gtm-leads --skill heyeddi-gtm-outbound --skill heyeddi-gtm-growth --skill heyeddi-gtm-agents --skill heyeddi-ops --skill heyeddi-ai-products --skill heyeddi-video --skill vue-design-system --skill quasar-foundation --skill primevue-aura --skill aura-design-tokens --skill motion-physics --skill layout-morph --skill fancy-ui-craft --skill cli-interface-design --skill primevue-openprops-architect --skill project-engineering --skill backend-type-bridger --skill composable-patterns --skill verify-build",
+        "cursor": "npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill heyeddi-intake --skill heyeddi-product --skill ux-flow-auditor --skill heyeddi-pr-review --skill heyeddi-pr-respond --skill heyeddi-ci-config --skill heyeddi-ci-guide --skill heyeddi-ci-fails --skill heyeddi-ci-runners --skill taste-penpot --skill heyeddi-design --skill heyeddi-handoff --skill design-system-generalizer --skill visual-auditor --skill visual-verification --skill no-duplicate-ui --skill flutter-engineering --skill flutter-patterns --skill dart-type-bridger --skill design-handoff-flutter --skill heyeddi-gtm --skill heyeddi-site-visibility --skill heyeddi-gtm-content --skill heyeddi-gtm-leads --skill heyeddi-gtm-outbound --skill heyeddi-gtm-growth --skill heyeddi-gtm-agents --skill heyeddi-ops --skill heyeddi-ai-products --skill heyeddi-video --skill vue-design-system --skill quasar-foundation --skill primevue-aura --skill aura-design-tokens --skill motion-physics --skill layout-morph --skill fancy-ui-craft --skill cli-interface-design --skill primevue-openprops-architect --skill project-engineering --skill backend-type-bridger --skill composable-patterns --skill verify-build",
+        "codex": "npx skills add HeyEddi-com/heyeddi-skills -a codex -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill heyeddi-intake --skill heyeddi-product --skill ux-flow-auditor --skill heyeddi-pr-review --skill heyeddi-pr-respond --skill heyeddi-ci-config --skill heyeddi-ci-guide --skill heyeddi-ci-fails --skill heyeddi-ci-runners --skill taste-penpot --skill heyeddi-design --skill heyeddi-handoff --skill design-system-generalizer --skill visual-auditor --skill visual-verification --skill no-duplicate-ui --skill flutter-engineering --skill flutter-patterns --skill dart-type-bridger --skill design-handoff-flutter --skill heyeddi-gtm --skill heyeddi-site-visibility --skill heyeddi-gtm-content --skill heyeddi-gtm-leads --skill heyeddi-gtm-outbound --skill heyeddi-gtm-growth --skill heyeddi-gtm-agents --skill heyeddi-ops --skill heyeddi-ai-products --skill heyeddi-video --skill vue-design-system --skill quasar-foundation --skill primevue-aura --skill aura-design-tokens --skill motion-physics --skill layout-morph --skill fancy-ui-craft --skill cli-interface-design --skill primevue-openprops-architect --skill project-engineering --skill backend-type-bridger --skill composable-patterns --skill verify-build",
+        "gemini-cli": "npx skills add HeyEddi-com/heyeddi-skills -a gemini-cli -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill heyeddi-intake --skill heyeddi-product --skill ux-flow-auditor --skill heyeddi-pr-review --skill heyeddi-pr-respond --skill heyeddi-ci-config --skill heyeddi-ci-guide --skill heyeddi-ci-fails --skill heyeddi-ci-runners --skill taste-penpot --skill heyeddi-design --skill heyeddi-handoff --skill design-system-generalizer --skill visual-auditor --skill visual-verification --skill no-duplicate-ui --skill flutter-engineering --skill flutter-patterns --skill dart-type-bridger --skill design-handoff-flutter --skill heyeddi-gtm --skill heyeddi-site-visibility --skill heyeddi-gtm-content --skill heyeddi-gtm-leads --skill heyeddi-gtm-outbound --skill heyeddi-gtm-growth --skill heyeddi-gtm-agents --skill heyeddi-ops --skill heyeddi-ai-products --skill heyeddi-video --skill vue-design-system --skill quasar-foundation --skill primevue-aura --skill aura-design-tokens --skill motion-physics --skill layout-morph --skill fancy-ui-craft --skill cli-interface-design --skill primevue-openprops-architect --skill project-engineering --skill backend-type-bridger --skill composable-patterns --skill verify-build",
+        "github-copilot": "npx skills add HeyEddi-com/heyeddi-skills -a github-copilot -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill heyeddi-intake --skill heyeddi-product --skill ux-flow-auditor --skill heyeddi-pr-review --skill heyeddi-pr-respond --skill heyeddi-ci-config --skill heyeddi-ci-guide --skill heyeddi-ci-fails --skill heyeddi-ci-runners --skill taste-penpot --skill heyeddi-design --skill heyeddi-handoff --skill design-system-generalizer --skill visual-auditor --skill visual-verification --skill no-duplicate-ui --skill flutter-engineering --skill flutter-patterns --skill dart-type-bridger --skill design-handoff-flutter --skill heyeddi-gtm --skill heyeddi-site-visibility --skill heyeddi-gtm-content --skill heyeddi-gtm-leads --skill heyeddi-gtm-outbound --skill heyeddi-gtm-growth --skill heyeddi-gtm-agents --skill heyeddi-ops --skill heyeddi-ai-products --skill heyeddi-video --skill vue-design-system --skill quasar-foundation --skill primevue-aura --skill aura-design-tokens --skill motion-physics --skill layout-morph --skill fancy-ui-craft --skill cli-interface-design --skill primevue-openprops-architect --skill project-engineering --skill backend-type-bridger --skill composable-patterns --skill verify-build"
+      }
+    },
+    "video": {
+      "pack": "heyeddi-video-skills",
+      "version": "1.0.4",
+      "role": "domain",
+      "description": "Videos made locally with HyperFrames and local voices: cartoons, launches, explainers, data stories, vertical clips, kinetic type.",
+      "stacks": [],
+      "requires": [],
+      "recommends": [],
+      "own": [
+        "heyeddi-video"
+      ],
+      "bundle": [
+        "heyeddi-video"
+      ],
+      "install": {
+        "claude-plugin": "/plugin install heyeddi-video-skills@heyeddi-skills",
+        "claude-code": "npx skills add HeyEddi-com/heyeddi-skills -a claude-code -y --skill heyeddi-video",
+        "cursor": "npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill heyeddi-video",
+        "codex": "npx skills add HeyEddi-com/heyeddi-skills -a codex -y --skill heyeddi-video",
+        "gemini-cli": "npx skills add HeyEddi-com/heyeddi-skills -a gemini-cli -y --skill heyeddi-video",
+        "github-copilot": "npx skills add HeyEddi-com/heyeddi-skills -a github-copilot -y --skill heyeddi-video"
+      }
+    },
+    "vue-ui": {
+      "pack": "heyeddi-vue-ui-skills",
+      "version": "1.0.0",
+      "role": "stack",
+      "description": "Build Vue 3 UI: Quasar shells, PrimeVue Aura, Aura tokens, spring motion, layout morphs, terminal UI.",
+      "stacks": [
+        "vue"
+      ],
+      "requires": [
+        "core",
+        "design"
+      ],
+      "recommends": [
+        "web-engineering"
+      ],
+      "own": [
+        "vue-design-system",
+        "quasar-foundation",
+        "primevue-aura",
+        "aura-design-tokens",
+        "motion-physics",
+        "layout-morph",
+        "fancy-ui-craft",
+        "cli-interface-design",
+        "primevue-openprops-architect"
+      ],
+      "bundle": [
+        "heyeddi",
+        "heyeddi-orchestrator",
+        "heyeddi-setup",
+        "heyeddi-communication",
+        "heyeddi-local-first",
+        "engineering-excellence",
+        "pre-merge-gate",
+        "taste-penpot",
+        "heyeddi-design",
+        "heyeddi-handoff",
+        "design-system-generalizer",
+        "visual-auditor",
+        "visual-verification",
+        "no-duplicate-ui",
+        "vue-design-system",
+        "quasar-foundation",
+        "primevue-aura",
+        "aura-design-tokens",
+        "motion-physics",
+        "layout-morph",
+        "fancy-ui-craft",
+        "cli-interface-design",
+        "primevue-openprops-architect"
+      ],
+      "install": {
+        "claude-plugin": "/plugin install heyeddi-vue-ui-skills@heyeddi-skills",
+        "claude-code": "npx skills add HeyEddi-com/heyeddi-skills -a claude-code -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill taste-penpot --skill heyeddi-design --skill heyeddi-handoff --skill design-system-generalizer --skill visual-auditor --skill visual-verification --skill no-duplicate-ui --skill vue-design-system --skill quasar-foundation --skill primevue-aura --skill aura-design-tokens --skill motion-physics --skill layout-morph --skill fancy-ui-craft --skill cli-interface-design --skill primevue-openprops-architect",
+        "cursor": "npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill taste-penpot --skill heyeddi-design --skill heyeddi-handoff --skill design-system-generalizer --skill visual-auditor --skill visual-verification --skill no-duplicate-ui --skill vue-design-system --skill quasar-foundation --skill primevue-aura --skill aura-design-tokens --skill motion-physics --skill layout-morph --skill fancy-ui-craft --skill cli-interface-design --skill primevue-openprops-architect",
+        "codex": "npx skills add HeyEddi-com/heyeddi-skills -a codex -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill taste-penpot --skill heyeddi-design --skill heyeddi-handoff --skill design-system-generalizer --skill visual-auditor --skill visual-verification --skill no-duplicate-ui --skill vue-design-system --skill quasar-foundation --skill primevue-aura --skill aura-design-tokens --skill motion-physics --skill layout-morph --skill fancy-ui-craft --skill cli-interface-design --skill primevue-openprops-architect",
+        "gemini-cli": "npx skills add HeyEddi-com/heyeddi-skills -a gemini-cli -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill taste-penpot --skill heyeddi-design --skill heyeddi-handoff --skill design-system-generalizer --skill visual-auditor --skill visual-verification --skill no-duplicate-ui --skill vue-design-system --skill quasar-foundation --skill primevue-aura --skill aura-design-tokens --skill motion-physics --skill layout-morph --skill fancy-ui-craft --skill cli-interface-design --skill primevue-openprops-architect",
+        "github-copilot": "npx skills add HeyEddi-com/heyeddi-skills -a github-copilot -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill taste-penpot --skill heyeddi-design --skill heyeddi-handoff --skill design-system-generalizer --skill visual-auditor --skill visual-verification --skill no-duplicate-ui --skill vue-design-system --skill quasar-foundation --skill primevue-aura --skill aura-design-tokens --skill motion-physics --skill layout-morph --skill fancy-ui-craft --skill cli-interface-design --skill primevue-openprops-architect"
+      }
+    },
+    "web-engineering": {
+      "pack": "heyeddi-web-engineering-skills",
+      "version": "1.0.0",
+      "role": "stack",
+      "description": "Vue + FastAPI + Firebase scaffold, shared types, composable patterns, build verification.",
+      "stacks": [
+        "vue",
+        "fastapi",
+        "firebase"
+      ],
+      "requires": [
+        "core"
+      ],
+      "recommends": [
+        "vue-ui",
+        "review"
+      ],
+      "own": [
+        "project-engineering",
+        "backend-type-bridger",
+        "composable-patterns",
+        "verify-build"
+      ],
+      "bundle": [
+        "heyeddi",
+        "heyeddi-orchestrator",
+        "heyeddi-setup",
+        "heyeddi-communication",
+        "heyeddi-local-first",
+        "engineering-excellence",
+        "pre-merge-gate",
+        "project-engineering",
+        "backend-type-bridger",
+        "composable-patterns",
+        "verify-build"
+      ],
+      "install": {
+        "claude-plugin": "/plugin install heyeddi-web-engineering-skills@heyeddi-skills",
+        "claude-code": "npx skills add HeyEddi-com/heyeddi-skills -a claude-code -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill project-engineering --skill backend-type-bridger --skill composable-patterns --skill verify-build",
+        "cursor": "npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill project-engineering --skill backend-type-bridger --skill composable-patterns --skill verify-build",
+        "codex": "npx skills add HeyEddi-com/heyeddi-skills -a codex -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill project-engineering --skill backend-type-bridger --skill composable-patterns --skill verify-build",
+        "gemini-cli": "npx skills add HeyEddi-com/heyeddi-skills -a gemini-cli -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill project-engineering --skill backend-type-bridger --skill composable-patterns --skill verify-build",
+        "github-copilot": "npx skills add HeyEddi-com/heyeddi-skills -a github-copilot -y --skill heyeddi --skill heyeddi-orchestrator --skill heyeddi-setup --skill heyeddi-communication --skill heyeddi-local-first --skill engineering-excellence --skill pre-merge-gate --skill project-engineering --skill backend-type-bridger --skill composable-patterns --skill verify-build"
+      }
+    }
+  },
+  "presets": {
+    "web-app": {
+      "about": "Vue + FastAPI + Firebase product, built end to end",
+      "packages": [
+        "core",
+        "product",
+        "design",
+        "vue-ui",
+        "web-engineering",
+        "review"
+      ]
+    },
+    "flutter-app": {
+      "about": "Flutter + FastAPI + Firebase product",
+      "packages": [
+        "core",
+        "product",
+        "design",
+        "flutter",
+        "review"
+      ]
+    },
+    "ci-only": {
+      "about": "HeyEddi CI on any repo",
+      "packages": [
+        "core",
+        "product",
+        "review",
+        "ci"
+      ]
+    },
+    "design-studio": {
+      "about": "Design identity, Vue UI and visual QA",
+      "packages": [
+        "core",
+        "design",
+        "vue-ui"
+      ]
+    },
+    "marketing": {
+      "about": "Go-to-market, site visibility and video",
+      "packages": [
+        "gtm",
+        "video"
+      ]
+    },
+    "everything": {
+      "about": "All packages",
+      "packages": [
+        "all"
+      ]
+    }
+  }
+}

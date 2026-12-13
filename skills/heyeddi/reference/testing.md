@@ -37,3 +37,12 @@ Use the project's documented test login (env var or local fixture). If there is 
 2. Test or staging, then production: logs, traces, `describe`, `SELECT`, a single object download, look and navigate. Run `@heyeddi-local-first` `check_permission.py` on the command; every preset runs a cheap read without a question. A costly read (a BigQuery scan with no `--maximum_bytes_billed`, a recursive bucket copy, a database dump) asks once.
 
 On any hosted environment: read, never write. Do not create, edit, delete, submit, send, pay, or change settings; those go through `check_permission.py` as writes. Do not run a test that clicks a destructive control. If the bug only shows after a write, reproduce the write locally with the data you observed.
+
+## Where the commands and environments are written down
+
+`.heyeddi/stack.json` can hold them (`reference/skill-packages.md`):
+
+- `testing.layers.<layer>.command` is the command for a layer. Run that one, not a guess.
+- `environments.<env>.access` is `full` only for a local environment. Every hosted environment is `read-only`: the validator rejects `full` there.
+- `testing.environments.<env>.layers` lists the layers that run against that environment. On a read-only environment `smoke` means loading pages and reading status, never submitting a form. `e2e`, `integration` and `load` listed there are flagged by `skill_packages.py check`: they may only look.
+- `login` names the variable or fixture holding the test login. Never a personal account, never a printed value.

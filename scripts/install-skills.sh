@@ -11,10 +11,12 @@ usage() {
 Usage:
   install-skills.sh --all [--global] [--agent <name>] [--project <path>]
   install-skills.sh <skill-name> [--global] [--agent <name>] [--project <path>]
+  install-skills.sh --package <id> [--global] [--agent <name>] [--project <path>]
 
 Installs from skills/<name>/ in this hub using: npx skills add <path> -a <agent>
 
 Options:
+  --package <id>    Install a package and the packages it requires (core, review, ci, ...; see docs/packages.md). Repeatable
   --agent <name>    Target agent for the skills CLI (default: cursor; e.g. claude-code)
   --global          Install for all projects (cursor: ~/.cursor/skills/, claude-code: ~/.claude/skills/)
   --project <path>  Target project directory (default: current directory)
@@ -25,6 +27,7 @@ Examples:
   ./scripts/install-skills.sh visual-auditor --global
   ./scripts/install-skills.sh --all --project ~/Projects/my-vue-app
   ./scripts/install-skills.sh --all --global --agent claude-code
+  ./scripts/install-skills.sh --package core --package review --global --agent claude-code
 EOF
   exit 1
 }
@@ -36,10 +39,15 @@ COPY_FLAG=()
 YES_FLAG=()
 SKILLS=()
 ALL=false
+PACKAGES=()
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --all) ALL=true; shift ;;
+    --package)
+      [[ $# -ge 2 ]] || usage
+      validate_skill_name "$2"
+      PACKAGES+=("$2"); shift 2 ;;
     --global) GLOBAL=true; shift ;;
     --project) PROJECT="$2"; shift 2 ;;
     --agent)
@@ -67,6 +75,23 @@ if $ALL; then
     [[ "$name" == .* ]] && continue
     SKILLS+=("$name")
   done
+fi
+
+for pkg in "${PACKAGES[@]}"; do
+  mapfile -t from_pkg < <(python3 - "$pkg" "${REPO_ROOT}" <<'PY'
+import json, sys
+sys.path.insert(0, sys.argv[2] + "/scripts/lib")
+import packages as pk
+packs = pk.load_packs()
+if sys.argv[1] not in packs:
+    sys.exit(f"unknown package {sys.argv[1]}; ids: {', '.join(packs)}")
+print("\n".join(pk.bundle(packs, sys.argv[1])))
+PY
+)
+  SKILLS+=("${from_pkg[@]}")
+done
+if [[ ${#SKILLS[@]} -gt 0 ]]; then
+  mapfile -t SKILLS < <(printf '%s\n' "${SKILLS[@]}" | awk '!seen[$0]++')
 fi
 
 [[ ${#SKILLS[@]} -eq 0 ]] && usage

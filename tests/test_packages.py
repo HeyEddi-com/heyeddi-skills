@@ -1,0 +1,292 @@
+"""Package model: homes, requirements, generated files, and the stack.json blocks that describe a project."""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts" / "lib"))
+import packages as pk  # noqa: E402
+
+TEMPLATE = ROOT / "templates" / "skill" / "scripts"
+sys.path.insert(0, str(TEMPLATE))
+import _skill_settings as settings  # noqa: E402
+
+HEYEDDI_SCRIPTS = ROOT / "skills" / "heyeddi" / "scripts"
+sys.path.insert(0, str(HEYEDDI_SCRIPTS))
+import _inventory  # noqa: E402
+import _overlap  # noqa: E402
+import _profile  # noqa: E402
+
+
+def test_every_skill_has_exactly_one_home() -> None:
+    assert pk.problems(pk.load_packs()) == []
+
+
+def test_requires_are_acyclic_and_bundles_start_with_dependencies() -> None:
+    packs = pk.load_packs()
+    for pid in packs:
+        order = pk.closure(packs, pid)
+        assert order[-1] == pid
+        for i, name in enumerate(order):
+            assert set(packs[name]["requires"]) <= set(order[:i]), (pid, name)
+
+
+def test_cycle_is_reported() -> None:
+    packs = {"a": {"requires": ["b"], "own": []}, "b": {"requires": ["a"], "own": []}}
+    with pytest.raises(ValueError, match="cycle"):
+        pk.closure(packs, "a")
+
+
+def test_core_stands_alone_and_stays_the_always_on_spine() -> None:
+    core = pk.load_packs()["core"]
+    assert core["requires"] == []
+    assert {"heyeddi", "heyeddi-setup", "heyeddi-local-first", "pre-merge-gate", "engineering-excellence", "heyeddi-communication"} <= set(core["own"])
+
+
+def test_umbrella_ships_every_skill() -> None:
+    packs = pk.load_packs()
+    on_disk = {p.name for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").is_file()}
+    assert set(packs["all"]["skills"]) == on_disk
+
+
+def test_generated_files_are_current() -> None:
+    proc = subprocess.run([sys.executable, str(ROOT / "scripts" / "build-packages.py"), "--check"], capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr
+
+
+def test_marketplaces_list_every_package() -> None:
+    packs = pk.load_packs()
+    for rel in (".claude-plugin/marketplace.json", ".cursor-plugin/marketplace.json"):
+        names = {p["name"] for p in json.loads((ROOT / rel).read_text(encoding="utf-8"))["plugins"]}
+        assert names == {p["plugin"] for p in packs.values()}, rel
+    for pack in packs.values():
+        manifest = json.loads((ROOT / "plugins" / pack["plugin"] / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        assert manifest["name"] == pack["plugin"] and manifest["version"] == pack["version"]
+
+
+# ---- stack.json blocks -------------------------------------------------------------------------
+
+GOOD = {
+    "project": {"kind": "web-app", "stacks": ["vue", "fastapi"]},
+    "skills": {"packages": ["core", "review"], "prefer": {"autonomy": "heyeddi"}, "overlap_policy": "explicit"},
+    "environments": {
+        "local": {"kind": "local", "url": "http://localhost:5173", "access": "full"},
+        "staging": {"kind": "staging", "url": "https://stg.example.com", "branch": "dev", "access": "read-only", "login": "STAGING_TEST_USER"},
+        "production": {"kind": "prod", "branch": "main"},
+    },
+    "deploy": {"strategy": "ci", "targets": {"production": {"method": "ci", "trigger": "merge:main", "approval": "user", "rollback": "redeploy the last tag"}}},
+    "testing": {"layers": {"unit": {"command": "pytest"}}, "environments": {"staging": {"layers": ["smoke"], "login": "STAGING_TEST_USER"}}},
+}
+
+
+@pytest.mark.parametrize("key", list(GOOD))
+def test_good_blocks_validate(key: str) -> None:
+    assert settings.validate(key, GOOD[key]) is None
+
+
+@pytest.mark.parametrize("path,value,fragment", [
+    ("project.kind", "spaceship", "kind is one of"),
+    ("environments.prod", {"kind": "prod", "access": "full"}, "only a local environment may be full"),
+    ("environments.stg", {"kind": "staging", "url": "ftp://x"}, "url starts with"),
+    ("deploy.targets.prod", {"method": "carrier-pigeon"}, "method is one of"),
+    ("deploy.targets.prod", {"method": "ci", "surprise": 1}, "surprise"),
+    ("testing.layers.vibes", {"command": "x"}, "layers are"),
+    ("testing.layers.unit", {"paths": ["a"]}, "command"),
+    ("testing.environments.stg", {"layers": ["telepathy"]}, "layers is a list"),
+    ("skills.overlap_policy", "whatever", "overlap_policy is one of"),
+    ("skills.prefer", {"autonomy": ""}, "prefer maps"),
+])
+def test_bad_values_name_the_field(path: str, value: object, fragment: str) -> None:
+    problem = settings.validate(path, value)
+    assert problem and fragment in problem, problem
+
+
+def test_every_skill_copy_knows_the_new_keys() -> None:
+    template = (TEMPLATE / "_skill_settings.py").read_bytes()
+    stale = [str(p.relative_to(ROOT)) for p in ROOT.glob("skills/*/scripts/_skill_settings.py") if p.read_bytes() != template]
+    assert not stale
+
+
+# ---- inventory, overlaps, profile --------------------------------------------------------------
+
+def _skill(folder: Path, name: str, description: str, author: str | None = None) -> None:
+    (folder / name).mkdir(parents=True)
+    extra = f"author: {author}\n" if author else ""
+    (folder / name / "SKILL.md").write_text(f"---\nname: {name}\ndescription: {description}\n{extra}---\n# {name}\n", encoding="utf-8")
+
+
+@pytest.fixture()
+def machine(tmp_path: Path) -> tuple[Path, Path]:
+    home, project = tmp_path / "home", tmp_path / "proj"
+    project.mkdir()
+    _skill(home / ".claude" / "skills", "heyeddi", "router", "HeyEddi-com")
+    _skill(home / ".claude" / "skills", "heyeddi-orchestrator", "deprecated alias", "HeyEddi-com")
+    _skill(home / ".claude" / "skills", "heyeddi-pr-review", "review a PR", "HeyEddi-com")
+    plugin = home / ".claude" / "plugins" / "cache" / "mkt" / "superpowers" / "1.2.3"
+    (plugin / ".claude-plugin").mkdir(parents=True)
+    (plugin / ".claude-plugin" / "plugin.json").write_text('{"name": "superpowers"}', encoding="utf-8")
+    for name in ("brainstorming", "using-git-worktrees", "test-driven-development", "requesting-code-review"):
+        _skill(plugin / "skills", name, f"{name} helper")
+    _skill(plugin / "skills", "totally-unrelated", "paints fences")
+    # a removed copy and a second copy of one skill
+    _skill(home / ".claude" / "plugins" / ".trash" / "x" / "skills", "brainstorming", "old copy")
+    _skill(project / ".claude" / "skills", "heyeddi-pr-review", "a second install of the reviewer", "HeyEddi-com")
+    return home, project
+
+
+def test_scan_separates_heyeddi_from_third_party_and_skips_trash(machine: tuple[Path, Path]) -> None:
+    home, project = machine
+    inv = _inventory.scan(project, home, "all")
+    qualified = {s["qualified"] for s in inv["skills"]}
+    assert "superpowers:brainstorming" in qualified
+    assert not any("old copy" in s["description"] for s in inv["skills"])
+    assert inv["counts"]["heyeddi"] == 4  # heyeddi, orchestrator, pr-review twice (two paths)
+    assert inv["packages"]["core"]["status"] == "partial"
+    assert inv["packages"]["review"]["status"] == "partial"  # pr-respond missing
+
+
+def test_overlaps_name_a_winner_and_flag_behavior_conflicts(machine: tuple[Path, Path]) -> None:
+    home, project = machine
+    inv = _inventory.scan(project, home, "all")
+    out = _overlap.overlaps(inv["skills"])
+    by_cap = {o["capability"]: o for o in out["overlaps"]}
+    assert by_cap["autonomy"]["kind"] == "behavior-conflict"
+    assert by_cap["autonomy"]["winner"] == "heyeddi" and "superpowers:brainstorming" in by_cap["autonomy"]["keep_for_explicit_use"]
+    assert by_cap["worktrees"]["kind"] == "behavior-conflict"
+    assert by_cap["code-review"]["winner"] == "heyeddi-pr-review"
+    assert "router" not in by_cap, "heyeddi-orchestrator is an alias of heyeddi, not a second router"
+    assert [d["skill"] for d in out["duplicates"]] == ["heyeddi-pr-review"]
+    assert not any("totally-unrelated" in " ".join(o["skills"]) for o in out["overlaps"])
+
+
+def test_prefer_and_policy_decide(machine: tuple[Path, Path]) -> None:
+    home, project = machine
+    skills = _inventory.scan(project, home, "all")["skills"]
+    pick = {o["capability"]: o for o in _overlap.overlaps(skills, prefer={"code-review": "superpowers:requesting-code-review"})["overlaps"]}
+    assert pick["code-review"]["winner"] == "superpowers:requesting-code-review" and pick["code-review"]["why"] == "skills.prefer"
+    third = {o["capability"]: o for o in _overlap.overlaps(skills, policy="third_party")["overlaps"]}
+    assert third["code-review"]["winner"] == "superpowers:requesting-code-review"
+    assert third["autonomy"]["winner"] == "heyeddi", "always-on capabilities stay with HeyEddi whatever the policy says"
+    explicit = {o["capability"]: o for o in _overlap.overlaps(skills, policy="explicit")["overlaps"]}
+    assert explicit["code-review"]["winner"] is None
+
+
+def test_third_party_only_overlaps_are_hidden_unless_asked() -> None:
+    mk = lambda n: {"name": n, "qualified": n, "description": "", "origin": "third_party", "package": None, "path": f"/{n}", "version": None, "seen_in": [{"scope": "user"}], "source": "installed"}  # noqa: E731
+    skills = [mk("docx"), mk("pdf")]
+    assert _overlap.overlaps(skills)["overlaps"] == []
+    assert len(_overlap.overlaps(skills, include_third_party_only=True)["overlaps"]) == 1
+
+
+def test_profile_reads_files_and_names_its_evidence(tmp_path: Path) -> None:
+    (tmp_path / "package.json").write_text(json.dumps({"dependencies": {"vue": "3", "quasar": "2"}, "devDependencies": {"vitest": "1", "@playwright/test": "1"}, "scripts": {"test": "vitest"}}))
+    (tmp_path / "api").mkdir()
+    (tmp_path / "api" / "pyproject.toml").write_text('[project]\ndependencies = ["fastapi", "pytest"]\n')
+    (tmp_path / "firebase.json").write_text("{}")
+    (tmp_path / ".github" / "workflows").mkdir(parents=True)
+    (tmp_path / ".github" / "workflows" / "release.yml").write_text("jobs:\n  deploy:\n    steps:\n      - run: firebase deploy\n")
+    stack = {"git": {"environments": {"production": "main", "staging": "dev"}}}
+    prof = _profile.detect(tmp_path, stack)
+    assert prof["project"]["kind"] == "web-app"
+    assert {"vue", "fastapi", "firebase", "playwright"} <= set(prof["project"]["stacks"])
+    assert prof["testing"]["layers"]["unit"]["command"] in ("npm test", "pytest")
+    assert prof["testing"]["layers"]["e2e"]["command"] == "npx playwright test"
+    assert prof["deploy"]["strategy"] == "ci"
+    assert prof["environments"]["production"] == {"kind": "prod", "branch": "main", "access": "read-only"}
+    assert prof["environments"]["local"]["access"] == "full"
+    assert prof["evidence"]["vue"] == "package.json"
+    for key in ("project", "environments", "testing", "deploy"):
+        assert settings.validate(key, prof[key]) is None, key
+
+
+def _run(*args: str, home: Path) -> subprocess.CompletedProcess[str]:
+    proc = subprocess.run([sys.executable, str(HEYEDDI_SCRIPTS / "skill_packages.py"), *args, "--home", str(home)], capture_output=True, text=True)
+    assert proc.stdout or proc.returncode, proc.stderr
+    return proc
+
+
+def test_recommend_apply_and_check_round_trip(machine: tuple[Path, Path]) -> None:
+    home, project = machine
+    (project / ".heyeddi").mkdir()
+    (project / ".heyeddi" / "stack.json").write_text(json.dumps({"git": {"environments": {"production": "main", "staging": "dev"}}}))
+    (project / "package.json").write_text(json.dumps({"dependencies": {"vue": "3"}}))
+    rec = json.loads(_run("recommend", "--project-root", str(project), "--scope", "all", home=home).stdout)
+    assert rec["packages"]["vue-ui"]["status"] == "none"
+    assert "heyeddi-pr-respond" in rec["install"]["missing_skills"]
+    assert rec["stack_proposal"]["skills"]["packages"][0] == "core"
+    dry = json.loads(_run("apply", "--project-root", str(project), home=home).stdout)
+    assert dry["wrote"] is False and "project" in dry["added"]
+    done = json.loads(_run("apply", "--project-root", str(project), "--write", "--accept-overlaps", home=home).stdout)
+    assert done["wrote"] is True
+    saved = json.loads((project / ".heyeddi" / "stack.json").read_text())
+    assert saved["project"]["kind"] == "site" or saved["project"]["kind"] == "web-app"
+    assert saved["skills"]["prefer"]["autonomy"] == "heyeddi"
+    again = json.loads(_run("apply", "--project-root", str(project), "--write", home=home).stdout)
+    assert again["added"] == [], "a second apply changes nothing"
+    check = _run("check", "--project-root", str(project), home=home)
+    assert json.loads(check.stdout)["ok"] is True
+
+
+def test_check_flags_unsafe_deploy_and_read_only_gaps(tmp_path: Path) -> None:
+    (tmp_path / ".heyeddi").mkdir()
+    stack = {"environments": {"production": {"kind": "prod"}, "staging": {"kind": "staging", "access": "read-only"}},
+             "deploy": {"targets": {"production": {"method": "ci", "approval": "auto"}, "qa": {"method": "manual"}}},
+             "testing": {"environments": {"staging": {"layers": ["e2e"]}}}}
+    (tmp_path / ".heyeddi" / "stack.json").write_text(json.dumps(stack))
+    proc = _run("check", "--project-root", str(tmp_path), "--scope", "project", home=tmp_path)
+    out = json.loads(proc.stdout)
+    assert proc.returncode == 1 and not out["ok"]
+    assert any("approval is auto on a prod" in p for p in out["problems"])
+    assert any("deploy.targets.qa" in w for w in out["warnings"])
+    assert any("read-only environment" in w for w in out["warnings"])
+
+
+# ---- spec validation and export ----------------------------------------------------------------
+
+def _load(script: str):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(script.replace("-", "_"), ROOT / "scripts" / f"{script}.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_every_skill_meets_the_agent_skills_spec() -> None:
+    validate = _load("validate-agent-skills")
+    bad = {p.name: validate.check_skill(p)[0] for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").is_file()}
+    assert {k: v for k, v in bad.items() if v} == {}
+
+
+def test_validator_names_the_problem(tmp_path: Path) -> None:
+    validate = _load("validate-agent-skills")
+    folder = tmp_path / "Wrong_Name"
+    folder.mkdir()
+    (folder / "SKILL.md").write_text("---\nname: other\nversion: 1\n---\nbody\n")
+    errors, warnings = validate.check_skill(folder)
+    assert any("must equal the folder name" in e for e in errors)
+    assert any("description is missing" in e for e in errors)
+    assert any("'version'" in w for w in warnings)
+
+
+def test_spec_clean_export_passes_the_strict_validator(tmp_path: Path) -> None:
+    out = tmp_path / "core"
+    run = subprocess.run([sys.executable, str(ROOT / "scripts" / "export-skills.py"), "--package", "core", "--out", str(out), "--spec-clean"], capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr
+    strict = subprocess.run([sys.executable, str(ROOT / "scripts" / "validate-agent-skills.py"), "--skills-dir", str(out / "skills"), "--strict"], capture_output=True, text=True)
+    assert strict.returncode == 0, strict.stdout
+    assert "metadata:" in (out / "skills" / "heyeddi" / "SKILL.md").read_text()
+    assert "version:" in (ROOT / "skills" / "heyeddi" / "SKILL.md").read_text(), "the SSOT keeps its fields"
+    again = subprocess.run([sys.executable, str(ROOT / "scripts" / "export-skills.py"), "--package", "core", "--out", str(out)], capture_output=True, text=True)
+    assert again.returncode == 1, "an export never writes into a folder that has files"
+
+
+def test_install_script_resolves_a_package() -> None:
+    proc = subprocess.run(["bash", "-c", "set -e; cd " + str(ROOT) + "; python3 - <<'PY'\nimport sys\nsys.path.insert(0,'scripts/lib')\nimport packages as pk\nprint(len(pk.bundle(pk.load_packs(),'ci')))\nPY"], capture_output=True, text=True)
+    assert int(proc.stdout.strip()) == 16
+    assert subprocess.run(["bash", "-n", str(ROOT / "scripts" / "install-skills.sh")]).returncode == 0

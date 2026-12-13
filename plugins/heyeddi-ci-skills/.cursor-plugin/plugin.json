@@ -1,8 +1,8 @@
 {
   "name": "heyeddi-ci-skills",
   "displayName": "HeyEddi CI Skills",
-  "version": "1.10.6",
-  "description": "HeyEddi CI agent skills for https://ci.heyeddi.com \u2014 eddi-ci.yaml, CI respond, fails, Spot runners, guide, plus the permission and merge-gate skills they call. Published skills.sh mirror: HeyEddi-com/heyeddi-ci-skills.",
+  "version": "1.11.0",
+  "description": "HeyEddi CI skills: eddi-ci.yaml config, fails, Spot runners, guide, PR respond, plus the router, setup, permission, engineering, backlog, and merge-gate skills they call.",
   "author": {
     "name": "HeyEddi",
     "email": "eddi@heyeddi.com"

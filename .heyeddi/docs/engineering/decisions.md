@@ -212,3 +212,23 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** provided_fields is an extra column, so existing leads.csv files stay valid. COLUMNS in _leads_schema.py must match templates.md and artifacts.json; a test enforces it.
 
+### 2026-12-12: Packages: one home per skill, bundle generated
+
+**Type:** how-it-works
+
+**Context:** The hub shipped one 50-skill pack plus four overlapping mirrors; every skill mentions taste-penpot and heyeddi-design, so a strict dependency closure would pull in everything.
+
+**How it works:** packs/*.json hold own, requires (hard) and recommends (soft). scripts/build-packages.py generates each bundle (skills), packages.json for the router, both marketplaces and plugin manifests. Soft mentions between skills are not requirements; the router reports a missing mention instead.
+
+**Consequences:** Edit own or requires, run build-packages.py then sync-plugins.sh. test_packages.py fails on drift.
+
+### 2026-12-12: Installed-skill scans see trash, version folders and hub copies
+
+**Type:** gotcha
+
+**Context:** Scanning ~/.claude/plugins listed removed copies (.trash, ~gN folders), several versions of one plugin, and the hub's own skills/ as a second install of every HeyEddi skill.
+
+**What bites:** _inventory skips .trash and ~g folders, names a plugin from .claude-plugin/plugin.json, marks the hub folder source=hub, and overlaps ignore source=hub. Matching unknown third-party skills by keywords needs three points, because 'dashboard' and 'implementation plan' matched stripe skills.
+
+**Consequences:** Tune reference/capabilities.json known lists before keywords; run skill_packages.py overlaps on a real machine after changing either.
+

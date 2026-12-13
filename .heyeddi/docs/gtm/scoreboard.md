@@ -1,5 +1,5 @@
 # Scoreboard
-Status: draft v0.9 | Updated: 2026-11-29 | Owner: founder
+Status: draft v0.9 | Updated: 2026-12-12 | Owner: founder
 
 ## WIG
 Assumption: reach N repos outside HeyEddi that run the pack weekly by 2027-02-27. N: unknown (founder sets). Validate: baseline from the active-repo count below.
@@ -11,11 +11,13 @@ Evidence: the repo collects no telemetry; skills.sh install counts come from the
 ## Lead measures
 1. Stranger conversations held per week with ICP-fit builders.
 2. First-run reports per week: a new user shares a PR or `.heyeddi/` folder made with the pack.
+3. Doctor reports per week: a stranger pastes the output of `skill_packages.py overlaps` and says what they changed.
 
 ## Quality guards
 - Share of conversations that are ICP-fit (guards lead 1).
 - Share of first runs that end in a merged PR (guards lead 2).
 - Repos still using the pack in week three (deliver guard).
+- Share of doctor reports that lead to one package install (guards lead 3: attention that never installs is vanity).
 
 ## Demoted vanity
 Raw skills.sh install count, GitHub stars, X impressions, posts published, skills added to the catalog.

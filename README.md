@@ -4,7 +4,7 @@
 
 **HeyEddi’s open agent toolkit** for [Cursor](https://cursor.com) - free, public, and opinionated. Product intake → design → engineering → QA → PR review in one coherent pack, with a shared `.heyeddi/` workspace so agents and humans stay aligned.
 
-**Status:** **v3.20.2** · 49 skills · [skills-registry.json](skills-registry.json)
+**Status:** **v3.25.0** · 50 skills in 11 packages · [skills-registry.json](skills-registry.json)
 
 ### Who this is for
 
@@ -22,6 +22,32 @@ This hub is the **SSOT** for the full pack. Marketplace plugins for both packs s
 ## About HeyEddi
 
 **HeyEddi** is a **collaborative workspace for agents and humans** - not just a dev agency. Skills and `.heyeddi/` in your repo give agents and your team shared product, design, and engineering context. Need vetted humans for design, engineering, or product work? See **[heyeddi.com/humans](https://heyeddi.com/humans)**.
+
+## Install by package
+
+The skills ship as packages. `core` is the always-on spine; add the rest by job. Full table: [docs/packages.md](docs/packages.md).
+
+| You want | Install |
+|----------|---------|
+| The spine only: router, setup, permission gate, test-first, merge gate | `core` |
+| A Vue + FastAPI + Firebase product, end to end | `core product design vue-ui web-engineering review` |
+| A Flutter product | `core product design flutter review` |
+| HeyEddi CI on any repo | `core product review ci` |
+| Go-to-market, site visibility, video | `gtm video` |
+
+```bash
+/plugin marketplace add HeyEddi-com/heyeddi-skills        # Claude Code
+/plugin install heyeddi-core-skills@heyeddi-skills
+./scripts/install-skills.sh --package core --package review --global --agent claude-code   # from a clone, any agent
+```
+
+Already have other skills installed? `@heyeddi` reads every installed skill, finds the ones that do the same job as a HeyEddi skill (or as each other), says which should win and why, and proposes the packages and `.heyeddi/stack.json` blocks this project needs. It never installs or deletes anything:
+
+```bash
+python3 skills/heyeddi/scripts/skill_packages.py recommend --md
+```
+
+`stack.json` also describes the project: `environments`, `deploy` strategy per environment, and `testing` layers per environment ([docs/stack-json.md](docs/stack-json.md)). Submitting the packages to Claude and other skill directories: [docs/submission.md](docs/submission.md).
 
 ## Install (consumers)
 

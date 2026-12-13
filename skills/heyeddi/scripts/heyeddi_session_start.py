@@ -41,6 +41,31 @@ def project_root(cwd: Path) -> Path:
     return cwd
 
 
+def project_brief(root: Path) -> str | None:
+    """One line from skill_packages.py brief, or None. Project skills only: the hook must stay fast and read nothing from the home folder."""
+    script = SKILLS / "heyeddi" / "scripts" / "skill_packages.py"
+    if not script.is_file() or not (root / ".heyeddi" / "stack.json").is_file():
+        return None
+    try:
+        out = subprocess.run([sys.executable, str(script), "brief", "--project-root", str(root), "--scope", "project"],
+                             capture_output=True, text=True, timeout=10)
+        data = json.loads(out.stdout)
+    except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError):
+        return None
+    parts = []
+    proj = data.get("project") or {}
+    if proj:
+        parts.append(f"{proj.get('kind', 'project')} ({', '.join(proj.get('stacks') or [])})")
+    for label, key in (("packages", "packages"), ("environments", "environments"), ("deploy", "deploy"), ("tests", "tests")):
+        if data.get(key):
+            parts.append(f"{label}: " + ", ".join(f"{k}={v}" for k, v in data[key].items()))
+    if data.get("unresolved"):
+        parts.append("unresolved overlaps: " + ", ".join(data["unresolved"]))
+    if not parts:
+        return None
+    return "- Project brief (stack.json): " + "; ".join(parts) + ". Read the file for detail; `skill_packages.py recommend` proposes missing blocks."
+
+
 def emit(text: str) -> None:
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}}))
 
@@ -99,6 +124,9 @@ def main() -> int:
         )
     if wt.get("config"):
         lines.append("- Config files: " + ", ".join(wt["config"]) + ". Read them before choosing a path, branch, or preset.")
+    brief = project_brief(root) if is_project else None
+    if brief:
+        lines.append(brief)
     lines.append("- Still do: load the heyeddi-communication skill before the first reply, and follow AGENTS.md (router, permissions, worktree claim, gates).")
     mode_file = MODES / f"{mode}.md"
     if mode_file.is_file():

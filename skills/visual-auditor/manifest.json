@@ -1,7 +1,10 @@
 {
   "skill": "visual-auditor",
-  "version": "3.4.2",
-  "settings": ["frontend", "web_port"],
+  "version": "3.4.3",
+  "settings": [
+    "frontend",
+    "web_port"
+  ],
   "tools": [
     {
       "name": "load_visual_context",
@@ -9,11 +12,20 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "route": { "type": "string" },
-          "project_root": { "type": "string" },
-          "write_review": { "type": "boolean" }
+          "route": {
+            "type": "string"
+          },
+          "project_root": {
+            "type": "string"
+          },
+          "write_review": {
+            "type": "boolean"
+          }
         },
-        "required": ["route", "project_root"]
+        "required": [
+          "route",
+          "project_root"
+        ]
       },
       "script": "scripts/load_visual_context.py",
       "readonly": true
@@ -24,14 +36,37 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "route": { "type": "string" },
-          "project_root": { "type": "string" },
-          "widths": { "type": "array", "items": { "type": "integer" } },
-          "preset": { "type": "string", "enum": ["fast", "done", "flagship"] },
-          "check": { "type": "boolean" },
-          "strict": { "type": "boolean" }
+          "route": {
+            "type": "string"
+          },
+          "project_root": {
+            "type": "string"
+          },
+          "widths": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "preset": {
+            "type": "string",
+            "enum": [
+              "fast",
+              "done",
+              "flagship"
+            ]
+          },
+          "check": {
+            "type": "boolean"
+          },
+          "strict": {
+            "type": "boolean"
+          }
         },
-        "required": ["route", "project_root"]
+        "required": [
+          "route",
+          "project_root"
+        ]
       },
       "script": "scripts/audit_ui.py",
       "readonly": true
@@ -42,15 +77,40 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "route": { "type": "string" },
-          "project_root": { "type": "string" },
-          "widths": { "type": "array", "items": { "type": "integer" } },
-          "preset": { "type": "string", "enum": ["fast", "done", "flagship"] },
-          "check": { "type": "boolean" },
-          "strict": { "type": "boolean" },
-          "fixture": { "type": "string" }
+          "route": {
+            "type": "string"
+          },
+          "project_root": {
+            "type": "string"
+          },
+          "widths": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "preset": {
+            "type": "string",
+            "enum": [
+              "fast",
+              "done",
+              "flagship"
+            ]
+          },
+          "check": {
+            "type": "boolean"
+          },
+          "strict": {
+            "type": "boolean"
+          },
+          "fixture": {
+            "type": "string"
+          }
         },
-        "required": ["route", "project_root"]
+        "required": [
+          "route",
+          "project_root"
+        ]
       },
       "script": "scripts/audit_contrast.py",
       "readonly": true
@@ -61,10 +121,16 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "image": { "type": "string" },
-          "check": { "type": "boolean" }
+          "image": {
+            "type": "string"
+          },
+          "check": {
+            "type": "boolean"
+          }
         },
-        "required": ["image"]
+        "required": [
+          "image"
+        ]
       },
       "script": "scripts/audit_geometry.py",
       "readonly": true
@@ -75,15 +141,39 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "route": { "type": "string" },
-          "issue": { "type": "string" },
-          "fix": { "type": "string" },
-          "files": { "type": "string" },
-          "spec_ref": { "type": "string" },
-          "severity": { "type": "string", "enum": ["error", "warn", "info"] }
+          "project_root": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "issue": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          },
+          "files": {
+            "type": "string"
+          },
+          "spec_ref": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "error",
+              "warn",
+              "info"
+            ]
+          }
         },
-        "required": ["project_root", "route", "issue", "fix"]
+        "required": [
+          "project_root",
+          "route",
+          "issue",
+          "fix"
+        ]
       },
       "script": "scripts/append_fix_log.py",
       "readonly": false
@@ -94,15 +184,37 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "route": { "type": "string" },
-          "project_root": { "type": "string" },
-          "widths": { "type": "string" },
-          "preset": { "type": "string", "enum": ["fast", "done", "flagship"] },
-          "strict": { "type": "boolean" },
-          "skip_recapture": { "type": "boolean" },
-          "check": { "type": "boolean" }
+          "route": {
+            "type": "string"
+          },
+          "project_root": {
+            "type": "string"
+          },
+          "widths": {
+            "type": "string"
+          },
+          "preset": {
+            "type": "string",
+            "enum": [
+              "fast",
+              "done",
+              "flagship"
+            ]
+          },
+          "strict": {
+            "type": "boolean"
+          },
+          "skip_recapture": {
+            "type": "boolean"
+          },
+          "check": {
+            "type": "boolean"
+          }
         },
-        "required": ["route", "project_root"]
+        "required": [
+          "route",
+          "project_root"
+        ]
       },
       "script": "scripts/finalize_visual_review.py",
       "readonly": false
@@ -113,10 +225,17 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "route": { "type": "string" },
-          "project_root": { "type": "string" }
+          "route": {
+            "type": "string"
+          },
+          "project_root": {
+            "type": "string"
+          }
         },
-        "required": ["route", "project_root"]
+        "required": [
+          "route",
+          "project_root"
+        ]
       },
       "script": "scripts/layout_tree.py",
       "readonly": true

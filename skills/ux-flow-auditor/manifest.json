@@ -1,7 +1,10 @@
 {
   "skill": "ux-flow-auditor",
-  "version": "1.1.2",
-  "settings": ["frontend", "web_port"],
+  "version": "1.1.3",
+  "settings": [
+    "frontend",
+    "web_port"
+  ],
   "tools": [
     {
       "name": "init_ux_flows",
@@ -9,9 +12,13 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" }
+          "project_root": {
+            "type": "string"
+          }
         },
-        "required": ["project_root"]
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/init_ux_flows.py",
       "readonly": false
@@ -22,11 +29,22 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "task_id": { "type": "string", "description": "Flow id matching .flow.json basename" },
-          "project_root": { "type": "string" },
-          "check": { "type": "boolean", "description": "Exit non-zero if over click budget or step fails" }
+          "task_id": {
+            "type": "string",
+            "description": "Flow id matching .flow.json basename"
+          },
+          "project_root": {
+            "type": "string"
+          },
+          "check": {
+            "type": "boolean",
+            "description": "Exit non-zero if over click budget or step fails"
+          }
         },
-        "required": ["task_id", "project_root"]
+        "required": [
+          "task_id",
+          "project_root"
+        ]
       },
       "script": "scripts/trace_flow.py",
       "readonly": true

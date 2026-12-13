@@ -1,7 +1,15 @@
 {
   "skill": "heyeddi-local-first",
-  "version": "1.2.1",
-  "settings": ["agent.preset", "agent.permissions", "git.default_branch", "git.environments.production", "git.environments.staging", "git.environments.dev", "targets"],
+  "version": "1.2.2",
+  "settings": [
+    "agent.preset",
+    "agent.permissions",
+    "git.default_branch",
+    "git.environments.production",
+    "git.environments.staging",
+    "git.environments.dev",
+    "targets"
+  ],
   "tools": [
     {
       "name": "check_permission",

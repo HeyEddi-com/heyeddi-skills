@@ -25,13 +25,14 @@ def test_full_pack_matches_registry() -> None:
 
 def test_ci_pack_is_subset() -> None:
     full = set(json.loads((PACKS / "heyeddi-skills.json").read_text(encoding="utf-8"))["skills"])
-    ci = set(json.loads((PACKS / "heyeddi-ci-skills.json").read_text(encoding="utf-8"))["skills"])
-    assert ci <= full
-    assert "heyeddi-pr-respond" in ci
-    # The CI skills call these for permissions, the gate, setup, and next steps.
+    ci = json.loads((PACKS / "heyeddi-ci-skills.json").read_text(encoding="utf-8"))
+    assert set(ci["skills"]) <= full
+    assert "heyeddi-pr-respond" in ci["skills"]
+    # The CI skills call these for permissions, the gate, setup, and next steps: they come in through `requires`.
     support = {"heyeddi", "heyeddi-communication", "heyeddi-setup", "heyeddi-local-first", "pre-merge-gate", "engineering-excellence", "heyeddi-product"}
-    assert support <= ci
-    assert all(n.startswith("heyeddi-ci-") or n in support | {"heyeddi-pr-respond"} for n in ci)
+    assert support <= set(ci["skills"])
+    assert set(ci["own"]) == {"heyeddi-ci-config", "heyeddi-ci-guide", "heyeddi-ci-fails", "heyeddi-ci-runners"}
+    assert {"core", "product", "review"} <= set(ci["requires"])
 
 
 def test_write_release_notes(tmp_path: Path) -> None:

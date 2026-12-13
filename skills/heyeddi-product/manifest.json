@@ -1,7 +1,16 @@
 {
   "skill": "heyeddi-product",
-  "version": "1.1.1",
-  "settings": ["backlog.provider", "backlog.mcp.server", "backlog.mcp.project", "docs.provider", "docs.keep", "docs.location", "docs.mcp.server", "docs.mcp.space"],
+  "version": "1.1.2",
+  "settings": [
+    "backlog.provider",
+    "backlog.mcp.server",
+    "backlog.mcp.project",
+    "docs.provider",
+    "docs.keep",
+    "docs.location",
+    "docs.mcp.server",
+    "docs.mcp.space"
+  ],
   "tools": [
     {
       "name": "backlog",
@@ -9,18 +18,50 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "command": { "type": "string", "enum": ["next", "add", "done", "block"] },
-          "local": { "type": "boolean" },
-          "priority": { "type": "string" },
-          "story": { "type": "string" },
-          "docs": { "type": "array", "items": { "type": "string" } },
-          "docs_none": { "type": "string" },
-          "feature": { "type": "string" },
-          "note": { "type": "string" },
-          "reason": { "type": "string" }
+          "project_root": {
+            "type": "string"
+          },
+          "command": {
+            "type": "string",
+            "enum": [
+              "next",
+              "add",
+              "done",
+              "block"
+            ]
+          },
+          "local": {
+            "type": "boolean"
+          },
+          "priority": {
+            "type": "string"
+          },
+          "story": {
+            "type": "string"
+          },
+          "docs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "docs_none": {
+            "type": "string"
+          },
+          "feature": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
         },
-        "required": ["project_root", "command"]
+        "required": [
+          "project_root",
+          "command"
+        ]
       },
       "script": "scripts/backlog.py",
       "readonly": false

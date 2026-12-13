@@ -1,9 +1,17 @@
 {
+  "id": "video",
   "pack": "heyeddi-video-skills",
   "displayName": "HeyEddi Video Skills",
   "description": "Videos made locally with HyperFrames and local voices: cartoons, launches, explainers, data stories, vertical clips, kinetic type.",
   "plugin": "heyeddi-video-skills",
-  "version": "1.0.3",
+  "version": "1.0.4",
+  "role": "domain",
+  "stacks": [],
+  "requires": [],
+  "recommends": [],
+  "own": [
+    "heyeddi-video"
+  ],
   "skills": [
     "heyeddi-video"
   ]
