@@ -135,7 +135,7 @@ Protected branches: `main`, `master`, `git.environments.production`, `git.enviro
 | `api_port` | port 1-65535; default `8090` |
 | `web_port` | port 1-65535; unset means the dev server's own default |
 
-Missing keys mean the same as the defaults: taste on, Penpot when connected, the personal chat mode or `direct`. `write_setup` fills them. Do not quiz which skills to install. `@heyeddi` sees which packs are installed (`heyeddi-skills`, `heyeddi-ci-skills`, `heyeddi-design-skills`).
+Missing keys mean the same as the defaults: taste on, Penpot when connected, the personal chat mode or `direct`. `write_setup` fills them. Do not quiz which skills to install. `@heyeddi` sees which packs are installed (`heyeddi-skills`, `heyeddi-ci-skills`, `heyeddi-designer`).
 
 ## Backlog and documents (stamped on write, not required to pass verify)
 

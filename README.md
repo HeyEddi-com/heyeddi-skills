@@ -37,7 +37,7 @@ The skills ship as packages. `core` is the always-on spine; add the rest by job.
 
 ```bash
 /plugin marketplace add HeyEddi-com/heyeddi-skills        # Claude Code
-/plugin install heyeddi-core-skills@heyeddi-skills
+/plugin install heyeddi-core@heyeddi-skills
 ./scripts/install-skills.sh --package core --package review --global --agent claude-code   # from a clone, any agent
 ```
 

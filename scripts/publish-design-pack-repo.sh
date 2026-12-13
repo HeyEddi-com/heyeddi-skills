@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Materialize packs/heyeddi-design-skills into a skills.sh-ready publish tree
-# (and optionally push to HeyEddi-com/heyeddi-design-skills).
+# Materialize packs/heyeddi-designer into a skills.sh-ready publish tree
+# (and optionally push to HeyEddi-com/heyeddi-designer).
 #
 # SSOT remains this hub. The CI repo is a published mirror for skills.sh / npx.
 set -euo pipefail
@@ -9,10 +9,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=_lib.sh
 source "${SCRIPT_DIR}/_lib.sh"
 
-PACK_FILE="${REPO_ROOT}/packs/heyeddi-design-skills.json"
+PACK_FILE="${REPO_ROOT}/packs/heyeddi-designer.json"
 OUT_DIR=""
 PUSH=0
-REMOTE_REPO="HeyEddi-com/heyeddi-design-skills"
+REMOTE_REPO="HeyEddi-com/heyeddi-designer"
 BRANCH="main"
 
 usage() {
@@ -21,7 +21,7 @@ Usage: $0 --out <dir> [--push] [--repo owner/name] [--branch main]
 
   --out     Destination directory (will be created / refreshed)
   --push    git add/commit/push to --repo (requires gh + write access)
-  --repo    GitHub repo (default: HeyEddi-com/heyeddi-design-skills)
+  --repo    GitHub repo (default: HeyEddi-com/heyeddi-designer)
   --branch  Branch to push (default: main)
 EOF
   exit 1
@@ -86,7 +86,7 @@ version = sys.argv[2]
 skills = sys.argv[3:]
 # Minimal registry so consumers / agents can see pack version
 reg = {
-    "name": "heyeddi-design-skills",
+    "name": "heyeddi-designer",
     "version": version,
     "description": "Design-only HeyEddi agent skills (published mirror; SSOT is HeyEddi-com/heyeddi-skills).",
     "skills": skills,
@@ -97,28 +97,28 @@ PY
 cat > "${OUT_DIR}/README.md" <<EOF
 # HeyEddi Design Skills
 
-[![skills.sh](https://skills.sh/b/HeyEddi-com/heyeddi-design-skills)](https://skills.sh/HeyEddi-com/heyeddi-design-skills)
+[![skills.sh](https://skills.sh/b/HeyEddi-com/heyeddi-designer)](https://skills.sh/HeyEddi-com/heyeddi-designer)
 
 Badge populates after skills.sh indexes the first installs.
 
 Design skills for HeyEddi. \`@taste-penpot\` owns the look in one pass. \`@heyeddi-design\` records personas and tokens, then hands off to Vue or Flutter. Penpot is optional.
 
-**skills.sh:** [skills.sh/heyeddi-com/heyeddi-design-skills](https://www.skills.sh/heyeddi-com/heyeddi-design-skills)
+**skills.sh:** [skills.sh/heyeddi-com/heyeddi-designer](https://www.skills.sh/heyeddi-com/heyeddi-designer)
 
-**SSOT:** skills are authored in [\`HeyEddi-com/heyeddi-skills\`](https://github.com/HeyEddi-com/heyeddi-skills) (pack \`heyeddi-design-skills\`). This repo is the **published skills.sh package** (mirror), not a second authoring tree.
+**SSOT:** skills are authored in [\`HeyEddi-com/heyeddi-skills\`](https://github.com/HeyEddi-com/heyeddi-skills) (pack \`heyeddi-designer\`). This repo is the **published skills.sh package** (mirror), not a second authoring tree.
 
 For the broader open toolkit (design, handoff, human PR review, …), install the hub instead.
 
 ## Install
 
 \`\`\`bash
-npx skills add HeyEddi-com/heyeddi-design-skills -a cursor -y --skill '*'
+npx skills add HeyEddi-com/heyeddi-designer -a cursor -y --skill '*'
 \`\`\`
 
 Pin a release:
 
 \`\`\`bash
-npx skills add https://github.com/HeyEddi-com/heyeddi-design-skills/tree/v${VERSION} -a cursor -y --skill '*'
+npx skills add https://github.com/HeyEddi-com/heyeddi-designer/tree/v${VERSION} -a cursor -y --skill '*'
 \`\`\`
 
 Full open toolkit (design, handoff, human PR review, …):
@@ -151,7 +151,7 @@ npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill '*'
 
 \`\`\`bash
 # from HeyEddi-com/heyeddi-skills
-./scripts/publish-design-pack-repo.sh --out /path/to/heyeddi-design-skills --push
+./scripts/publish-design-pack-repo.sh --out /path/to/heyeddi-designer --push
 \`\`\`
 EOF
 
@@ -177,7 +177,7 @@ if [[ "$PUSH" -eq 1 ]]; then
   if git -C "$OUT_DIR" diff --cached --quiet; then
     echo "No design pack changes to commit"
   else
-    git -C "$OUT_DIR" commit -m "chore: sync heyeddi-design-skills pack v${VERSION} from hub"
+    git -C "$OUT_DIR" commit -m "chore: sync heyeddi-designer pack v${VERSION} from hub"
   fi
   # Tag if missing
   TAG="v${VERSION}"
@@ -190,10 +190,10 @@ if [[ "$PUSH" -eq 1 ]]; then
   if ! gh release view "$TAG" --repo "$REMOTE_REPO" >/dev/null 2>&1; then
     gh release create "$TAG" --repo "$REMOTE_REPO" \
       --title "HeyEddi Design Skills ${TAG}" \
-      --notes "Published mirror of pack \`heyeddi-design-skills\` v${VERSION} from HeyEddi-com/heyeddi-skills.
+      --notes "Published mirror of pack \`heyeddi-designer\` v${VERSION} from HeyEddi-com/heyeddi-skills.
 
 \`\`\`bash
-npx skills add HeyEddi-com/heyeddi-design-skills -a cursor -y --skill '*'
+npx skills add HeyEddi-com/heyeddi-designer -a cursor -y --skill '*'
 \`\`\`
 "
   fi

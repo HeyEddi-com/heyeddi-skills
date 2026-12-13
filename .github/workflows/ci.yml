@@ -54,7 +54,7 @@ jobs:
           reg = {s['name'] for s in reg_doc['skills']}
           full = set(json.load(open('packs/heyeddi-skills.json'))['skills'])
           ci = set(json.load(open('packs/heyeddi-ci-skills.json'))['skills'])
-          design = set(json.load(open('packs/heyeddi-design-skills.json'))['skills'])
+          design = set(json.load(open('packs/heyeddi-designer.json'))['skills'])
           assert full == reg, (full ^ reg)
           assert ci <= full
           assert design <= full

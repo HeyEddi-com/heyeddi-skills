@@ -6,17 +6,17 @@ One file per package. Hand-written: `id`, `pack`, `role`, `own` (the skills whos
 
 | Id | Pack / plugin | Role | Requires |
 |----|---------------|------|----------|
-| `core` | `heyeddi-core-skills` | always-on | none |
-| `product` | `heyeddi-product-skills` | workflow | core |
-| `design` | `heyeddi-design-skills` | workflow | core |
-| `vue-ui` | `heyeddi-vue-ui-skills` | stack | core, design |
-| `web-engineering` | `heyeddi-web-engineering-skills` | stack | core |
-| `flutter` | `heyeddi-flutter-skills` | stack | core, design |
-| `review` | `heyeddi-review-skills` | workflow | core |
+| `core` | `heyeddi-core` | always-on | none |
+| `product` | `heyeddi-discover` | workflow | core |
+| `design` | `heyeddi-designer` | workflow | core |
+| `vue-ui` | `heyeddi-vue` | stack | core, design |
+| `web-engineering` | `heyeddi-fullstack` | stack | core |
+| `flutter` | `heyeddi-flutter` | stack | core, design |
+| `review` | `heyeddi-reviewer` | workflow | core |
 | `ci` | `heyeddi-ci-skills` | domain | core, product, review (public mirror: HeyEddi-com/heyeddi-ci-skills) |
-| `ops` | `heyeddi-ops-skills` | domain | core |
-| `gtm` | `heyeddi-gtm-skills` | domain | none |
-| `video` | `heyeddi-video-skills` | domain | none |
+| `ops` | `heyeddi-operate` | domain | core |
+| `gtm` | `heyeddi-growth` | domain | none |
+| `video` | `heyeddi-studio` | domain | none |
 | `all` | `heyeddi-skills` | umbrella | every package |
 
 A skill has one home. To move one, change `own` in both packs, then run the build.

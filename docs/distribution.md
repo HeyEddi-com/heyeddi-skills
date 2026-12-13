@@ -9,7 +9,7 @@ One SSOT hub ships **three public GitHub repos** (skills.sh indexes repos 1:1):
 | Pack | GitHub (skills.sh) | Marketplace plugin | Contents |
 |------|--------------------|--------------------|----------|
 | `heyeddi-skills` | [`HeyEddi-com/heyeddi-skills`](https://github.com/HeyEddi-com/heyeddi-skills) | `plugins/heyeddi-skills/` | Full product + CI + QA |
-| `heyeddi-design-skills` | [`HeyEddi-com/heyeddi-design-skills`](https://github.com/HeyEddi-com/heyeddi-design-skills) | `plugins/heyeddi-design-skills/` | Design mirror. Not the `heyeddi-design` skill name. |
+| `heyeddi-designer` | [`HeyEddi-com/heyeddi-designer`](https://github.com/HeyEddi-com/heyeddi-designer) | `plugins/heyeddi-designer/` | Design mirror. Not the `heyeddi-design` skill name. |
 | `heyeddi-ci-skills` | [`HeyEddi-com/heyeddi-ci-skills`](https://github.com/HeyEddi-com/heyeddi-ci-skills) | `plugins/heyeddi-ci-skills/` | CI-only published mirror |
 
 Pack manifests: [`packs/`](../packs/). Plugin sync: `./scripts/sync-plugins.sh`. Design mirror: `./scripts/publish-design-pack-repo.sh`. CI mirror: `./scripts/publish-ci-pack-repo.sh`.
@@ -23,7 +23,7 @@ There is **no deploy step** and **no submission form**. Distribution is GitHub +
 | Channel | How consumers get skills | Maintainer action |
 |---------|--------------------------|-------------------|
 | **Full pack CLI** | `npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill '*'` | Keep hub public; tag releases |
-| **Design pack CLI** | `npx skills add HeyEddi-com/heyeddi-design-skills -a cursor -y --skill '*'` | Publish mirror via `publish-design-pack-repo.sh` |
+| **Design pack CLI** | `npx skills add HeyEddi-com/heyeddi-designer -a cursor -y --skill '*'` | Publish mirror via `publish-design-pack-repo.sh` |
 | **CI pack CLI** | `npx skills add HeyEddi-com/heyeddi-ci-skills -a cursor -y --skill '*'` | Publish mirror via `publish-ci-pack-repo.sh` |
 | **skills.sh** | Two pages (full + CI) | Root `skills.sh.json` on each repo |
 | **Pinned version** | `…/tree/v3.4.2` (hub) or `…/tree/v1.2.2` (CI pack) | Tag releases on both repos |
