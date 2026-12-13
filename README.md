@@ -44,6 +44,7 @@ The skills ship as packages. `core` is the always-on spine; add the rest by job.
 Already have other skills installed? `@heyeddi` reads every installed skill, finds the ones that do the same job as a HeyEddi skill (or as each other), says which should win and why, and proposes the packages and `.heyeddi/stack.json` blocks this project needs. It never installs or deletes anything:
 
 ```bash
+python3 skills/heyeddi/scripts/heyeddi_init.py --md --dry-run     # heyeddi init: skills, project, connected apps and where each kind of data lives (drop --dry-run to write)
 python3 skills/heyeddi/scripts/skill_packages.py recommend --md
 python3 skills/heyeddi/scripts/skill_packages.py connectors --md   # which business apps are configured; skills use them when connected
 python3 skills/heyeddi/scripts/skill_packages.py suggest --md      # other publishers' plugins to install next to HeyEddi (sales, marketing, HR, finance, legal ...)

@@ -24,6 +24,7 @@ import _inventory
 import _overlap
 import _profile
 import _connectors
+import _data_routes
 import _suggest
 import _skill_settings as settings
 from _skill_cli import emit, fail
@@ -100,6 +101,15 @@ def recommend(args: argparse.Namespace, root: Path) -> dict[str, Any]:
     for key in ("project", "environments", "testing", "deploy"):
         if profile.get(key) and key not in stack:
             proposal[key] = profile[key]
+    confirmed = _data_routes.confirmed_kinds(stack, _connectors.detect(root, None), getattr(args, "connected", None) or [])
+    declared_conn = stack.get("connectors") if isinstance(stack.get("connectors"), dict) else {}
+    new_conn = {k: {"app": v["app"], "access": "read"} for k, v in confirmed.items() if v["app"] and k not in declared_conn and v["how"] != "stack.json connectors"}
+    if new_conn:
+        proposal["connectors"] = new_conn
+    redo = bool(getattr(args, "redo_data", False))
+    routes = _data_routes.propose({**stack, "connectors": {**declared_conn, **new_conn}, **({"data": {}} if redo else {})}, confirmed)
+    if routes:
+        proposal["data"] = _data_routes.as_block(routes)
     declared = skills_cfg.get("packages")
     if declared is None:
         proposal["skills"] = {"packages": sorted(want, key=lambda p: list(packages).index(p))}
@@ -117,6 +127,7 @@ def recommend(args: argparse.Namespace, root: Path) -> dict[str, Any]:
         "packages": {pid: {"status": inv["packages"][pid]["status"], "why": why} for pid, why in want.items()},
         "install": plan,
         "overlaps": ov["overlaps"], "duplicates": ov["duplicates"], "unresolved": ov["unresolved"],
+        "connectors": confirmed, "data_routes": routes,
         "suggested": _suggest.suggest(inv["skills"], set(want), only_relevant=True),
         "stack_proposal": proposal, "notes": notes,
         "inventory": {"counts": inv["counts"], "agents": inv["agents"]},
@@ -154,6 +165,10 @@ def check(root: Path, inv: dict[str, Any] | None = None) -> dict[str, Any]:
     for name, branch in git_envs.items():
         if name in envs and envs[name].get("branch") not in (None, branch):
             warnings.append(f"environments.{name}.branch is {envs[name]['branch']} but git.environments.{name} is {branch}")
+    if isinstance(stack.get("data"), dict):
+        data_errs, data_warns = _data_routes.problems(stack)
+        problems += data_errs
+        warnings += data_warns
     skills_cfg = stack.get("skills") or {}
     known = _inventory.load_packages()["packages"]
     for pid in skills_cfg.get("packages", []):
@@ -210,6 +225,15 @@ def apply(args: argparse.Namespace, root: Path) -> dict[str, Any]:
                 elif sub == "prefer" and args.accept_overlaps:
                     cur.setdefault("prefer", {}).update(val)
                     added.append("skills.prefer")
+        elif key == "data" and getattr(args, "redo_data", False):
+            if merged.get("data") != value:
+                merged["data"] = value
+                added.append("data")
+        elif key in ("connectors", "data") and isinstance(merged.get(key), dict):
+            for sub_key, val in value.items():
+                if sub_key not in merged[key]:
+                    merged[key][sub_key] = val
+                    added.append(f"{key}.{sub_key}")
         elif key not in merged:
             merged[key] = value
             added.append(key)
@@ -273,6 +297,8 @@ def main() -> int:
     ap.add_argument("--home", default=None, help="home folder to read user and plugin skills from (default ~)")
     ap.add_argument("--md", action="store_true", help="short report instead of JSON")
     ap.add_argument("--write", action="store_true", help="apply: save the merged stack.json (default is a dry run)")
+    ap.add_argument("--connected", action="append", default=[], metavar="KIND=APP", help="an app you found in your own tool list, for example crm=hubspot (repeatable)")
+    ap.add_argument("--redo-data", action="store_true", help="recompute stack.json data routes from the current connectors (replaces the data block)")
     ap.add_argument("--accept-overlaps", action="store_true", help="apply: also write skills.prefer for behavior conflicts")
     args = ap.parse_args()
     root = Path(args.project_root).resolve()

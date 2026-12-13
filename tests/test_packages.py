@@ -19,6 +19,7 @@ import _skill_settings as settings  # noqa: E402
 HEYEDDI_SCRIPTS = ROOT / "skills" / "heyeddi" / "scripts"
 sys.path.insert(0, str(HEYEDDI_SCRIPTS))
 import _connectors  # noqa: E402
+import _data_routes  # noqa: E402
 import _inventory  # noqa: E402
 import _overlap  # noqa: E402
 import _profile  # noqa: E402
@@ -392,3 +393,125 @@ def test_no_skill_text_lets_a_connected_app_send_or_buy() -> None:
     for skill in json.loads((ROOT / "skills/heyeddi/reference/connectors.json").read_text(encoding="utf-8"))["uses"]:
         text = (ROOT / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
         assert "never sends, publishes, charges, deletes or spends" in text, skill
+
+
+CONNECTORS = json.loads((ROOT / "skills/heyeddi/reference/connectors.json").read_text(encoding="utf-8"))
+
+
+def test_data_types_match_the_settings_validator() -> None:
+    assert tuple(CONNECTORS["data_types"]) == settings.DATA_TYPES
+    for dtype, spec in CONNECTORS["data_types"].items():
+        assert set(spec["kinds"]) <= set(settings.CONNECTOR_KINDS), dtype
+        assert spec["write_needs"] in ("draft", "write"), dtype
+        assert spec["repo"].startswith(".heyeddi/"), dtype
+
+
+def test_data_setting_validates_places() -> None:
+    assert settings.validate("data", {"leads": {"read_from": "crm", "write_to": "repo"}}) is None
+    assert settings.validate("data.leads", {"write_to": "crm"}) is None
+    assert "types are" in (settings.validate("data", {"gossip": {"read_from": "repo"}}) or "")
+    assert "repo or a connector kind" in (settings.validate("data", {"leads": {"write_to": "fax"}}) or "")
+
+
+def test_data_routes_read_from_confirmed_apps_and_write_to_the_repo_by_default() -> None:
+    confirmed = {"crm": {"app": "hubspot", "how": "project MCP config"}}
+    rows = {r["type"]: r for r in _data_routes.propose({}, confirmed)}
+    assert rows["leads"]["read_from"] == "crm" and rows["leads"]["write_to"] == "repo"
+    assert "connectors.crm.access to write" in rows["leads"]["why_write"]
+    assert rows["metrics"]["read_from"] == "repo", "no analytics app confirmed"
+    assert set(rows) == set(settings.DATA_TYPES)
+
+
+def test_a_write_is_routed_to_an_app_only_when_stack_json_allows_it() -> None:
+    confirmed = {"crm": {"app": "hubspot", "how": "stack.json connectors"}, "email": {"app": "gmail", "how": "stack.json connectors"}}
+    stack = {"connectors": {"crm": {"app": "hubspot", "access": "write"}, "email": {"app": "gmail", "access": "draft"}}}
+    rows = {r["type"]: r for r in _data_routes.propose(stack, confirmed)}
+    assert rows["leads"]["write_to"] == "crm"
+    assert rows["drafts"]["write_to"] == "email", "draft access is enough for drafts"
+    assert rows["touches"]["write_to"] == "crm"
+    stack["connectors"]["crm"]["access"] = "read"
+    assert {r["type"]: r for r in _data_routes.propose(stack, confirmed)}["leads"]["write_to"] == "repo"
+    stack["connectors"]["crm"]["access"] = "none"
+    assert {r["type"]: r for r in _data_routes.propose(stack, confirmed)}["leads"]["read_from"] != "crm"
+
+
+def test_existing_data_choices_are_never_overwritten() -> None:
+    rows = _data_routes.propose({"data": {"leads": {"read_from": "repo", "write_to": "repo"}}}, {"crm": {"app": "hubspot", "how": "x"}})
+    assert "leads" not in {r["type"] for r in rows}
+
+
+def test_check_rejects_a_write_the_access_does_not_allow() -> None:
+    errs, warns = _data_routes.problems({"connectors": {"crm": {"access": "read"}}, "data": {"leads": {"write_to": "crm"}}})
+    assert any("access is read; write is needed" in e for e in errs)
+    errs, _ = _data_routes.problems({"connectors": {"crm": {"access": "none"}}, "data": {"leads": {"read_from": "crm"}}})
+    assert any("access is none" in e for e in errs)
+    errs, warns = _data_routes.problems({"connectors": {"crm": {"access": "write"}}, "data": {"leads": {"write_to": "crm"}}})
+    assert errs == [] and any("leaves the repository" in w for w in warns)
+
+
+def _init(project: Path, home: Path, *extra: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run([sys.executable, str(HEYEDDI_SCRIPTS / "heyeddi_init.py"), "--project-root", str(project), "--home", str(home), *extra],
+                          capture_output=True, text=True, timeout=180)
+
+
+@pytest.fixture()
+def fresh_project(tmp_path: Path) -> tuple[Path, Path]:
+    project, home = tmp_path / "project", tmp_path / "home"
+    project.mkdir()
+    home.mkdir()
+    subprocess.run(["git", "init", "-q", str(project)], check=True)
+    (project / "package.json").write_text(json.dumps({"dependencies": {"vue": "3"}}))
+    (project / ".mcp.json").write_text(json.dumps({"mcpServers": {"hubspot": {"command": "npx", "env": {"TOKEN": "secret-xyz"}}}}))
+    return project, home
+
+
+def test_init_dry_run_writes_nothing(fresh_project: tuple[Path, Path]) -> None:
+    project, home = fresh_project
+    before = sorted(p.name for p in project.iterdir())
+    proc = _init(project, home, "--dry-run")
+    assert proc.returncode == 0, proc.stderr
+    out = json.loads(proc.stdout)
+    assert [s["step"] for s in out["steps"]] == list(range(1, 9)) and out["dry_run"] is True
+    assert sorted(p.name for p in project.iterdir()) == before
+
+
+def test_init_sets_up_a_project_once_and_never_leaks_a_secret(fresh_project: tuple[Path, Path]) -> None:
+    project, home = fresh_project
+    first = _init(project, home, "--connected", "email=gmail")
+    assert first.returncode == 0, first.stderr
+    stack = json.loads((project / ".heyeddi" / "stack.json").read_text())
+    assert stack["connectors"]["crm"] == {"app": "hubspot", "access": "read"}
+    assert stack["connectors"]["email"] == {"app": "gmail", "access": "read"}
+    assert stack["data"]["leads"] == {"read_from": "crm", "write_to": "repo"}
+    assert set(stack["data"]) == set(settings.DATA_TYPES)
+    assert "secret-xyz" not in json.dumps(stack) and "secret-xyz" not in first.stdout
+    assert (project / "AGENTS.md").is_file()
+    again = json.loads(_init(project, home, "--connected", "email=gmail").stdout)
+    assert again["steps"][6]["added"] == [], "a second run changes nothing"
+
+
+def test_init_follows_a_raised_access_only_with_redo_data(fresh_project: tuple[Path, Path]) -> None:
+    project, home = fresh_project
+    assert _init(project, home).returncode == 0
+    path = project / ".heyeddi" / "stack.json"
+    stack = json.loads(path.read_text())
+    stack["connectors"]["crm"]["access"] = "write"
+    path.write_text(json.dumps(stack))
+    _init(project, home)
+    assert json.loads(path.read_text())["data"]["leads"]["write_to"] == "repo", "saved choices are never overwritten"
+    assert _init(project, home, "--redo-data").returncode == 0
+    assert json.loads(path.read_text())["data"]["leads"]["write_to"] == "crm"
+
+
+def test_init_rejects_a_bad_connected_flag(fresh_project: tuple[Path, Path]) -> None:
+    project, home = fresh_project
+    proc = _init(project, home, "--dry-run", "--connected", "fax=acme")
+    assert proc.returncode != 0 and "KIND=APP" in (proc.stdout + proc.stderr)
+
+
+def test_manifest_lists_init_and_the_new_commands() -> None:
+    manifest = json.loads((ROOT / "skills/heyeddi/manifest.json").read_text(encoding="utf-8"))
+    tools = {x["name"]: x for x in manifest["tools"]}
+    assert "heyeddi_init" in tools
+    assert {"suggest", "connectors"} <= set(tools["skill_packages"]["parameters"]["properties"]["command"]["enum"])
+    assert {"connectors", "data"} <= set(manifest["settings"])

@@ -299,6 +299,74 @@
           }
         }
       }
+    },
+    "data": {
+      "type": "object",
+      "description": "Where each kind of data is read from and written to: repo or a connector kind. heyeddi init proposes it.",
+      "propertyNames": {
+        "enum": [
+          "leads",
+          "touches",
+          "drafts",
+          "evidence",
+          "metrics",
+          "revenue",
+          "backlog",
+          "incidents",
+          "content",
+          "documents"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "read_from": {
+            "enum": [
+              "repo",
+              "crm",
+              "email",
+              "calendar",
+              "docs",
+              "sheets",
+              "analytics",
+              "social",
+              "support",
+              "billing",
+              "ticketing",
+              "code-host",
+              "monitoring",
+              "warehouse",
+              "chat",
+              "meetings",
+              "ads",
+              "enrichment"
+            ]
+          },
+          "write_to": {
+            "enum": [
+              "repo",
+              "crm",
+              "email",
+              "calendar",
+              "docs",
+              "sheets",
+              "analytics",
+              "social",
+              "support",
+              "billing",
+              "ticketing",
+              "code-host",
+              "monitoring",
+              "warehouse",
+              "chat",
+              "meetings",
+              "ads",
+              "enrichment"
+            ]
+          }
+        }
+      }
     }
   }
 }
