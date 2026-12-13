@@ -1,6 +1,6 @@
 ---
 source:
-  - PR-URL (add after the pull request opens)
+  - https://github.com/HeyEddi-com/heyeddi-skills/pull/107 (add after the pull request opens)
 pillar: Skills that do not fight each other
 channel: blog (heyeddi.com) and first-person post (hi.heyeddi.com)
 status: draft, blocked until the PR URL exists and the site work is approved

@@ -1,6 +1,6 @@
 ---
 source:
-  - PR-URL (add after the pull request opens)
+  - https://github.com/HeyEddi-com/heyeddi-skills/pull/107 (add after the pull request opens)
 pillar: Skills that do not fight each other
 channel: x
 status: draft, blocked until the PR URL exists
@@ -26,7 +26,7 @@ Others have reported it. We wrote a check that reads every skill folder on your 
 
 Read-only. Installs nothing, deletes nothing.
 
-PR-URL
+https://github.com/HeyEddi-com/heyeddi-skills/pull/107
 
 ## Claim map
 
