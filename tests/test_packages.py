@@ -18,6 +18,7 @@ import _skill_settings as settings  # noqa: E402
 
 HEYEDDI_SCRIPTS = ROOT / "skills" / "heyeddi" / "scripts"
 sys.path.insert(0, str(HEYEDDI_SCRIPTS))
+import _connectors  # noqa: E402
 import _inventory  # noqa: E402
 import _overlap  # noqa: E402
 import _profile  # noqa: E402
@@ -331,3 +332,63 @@ def test_packages_index_lists_suggestions_per_package() -> None:
     assert index["suggestedFile"] == "suggested-skills.json"
     assert "sales" in index["packages"]["gtm"]["suggests"]
     assert "finance" not in {p for v in index["packages"].values() for p in v["suggests"]}
+
+
+def test_connectors_setting_validates_kind_and_access() -> None:
+    assert settings.validate("connectors", {"crm": {"app": "hubspot", "access": "write"}, "email": {"access": "draft"}}) is None
+    assert settings.validate("connectors.crm", {"app": "hubspot", "access": "read"}) is None
+    assert "kinds are" in (settings.validate("connectors", {"fax": {"access": "read"}}) or "")
+    assert "access is one of" in (settings.validate("connectors", {"crm": {"access": "send"}}) or "")
+    assert settings.validate("connectors", {"crm": {"app": "hubspot", "token": "x"}}) is not None
+
+
+def test_app_names_match_whole_words_only() -> None:
+    assert _connectors.kind_of("plugin:sales:close") == ("crm", "close")
+    assert _connectors.kind_of("mcp__google_calendar__list_events") == ("calendar", "google-calendar")
+    assert _connectors.kind_of("mcp__hubspot__search_crm_objects") == ("crm", "hubspot")
+    assert _connectors.kind_of("closed-source-thing") is None
+    assert _connectors.kind_of("plugin:small-business:shopify") is None
+
+
+def test_detect_reads_server_names_and_never_secrets(tmp_path: Path) -> None:
+    home, project = tmp_path / "home", tmp_path / "project"
+    (home / ".claude" / "plugins" / "p").mkdir(parents=True)
+    project.mkdir()
+    (project / ".mcp.json").write_text(json.dumps({"mcpServers": {"hubspot": {"command": "npx", "env": {"HUBSPOT_TOKEN": "pat-secret-value"}}}}))
+    (home / ".claude" / "plugins" / "p" / ".mcp.json").write_text(json.dumps({"gmail": {"type": "http", "url": "https://example.test/mcp"}}))
+    found = _connectors.detect(project, home)
+    assert {(r["kind"], r["app"]) for r in found} == {("crm", "hubspot"), ("email", "gmail")}
+    assert "pat-secret-value" not in json.dumps(found) and "example.test" not in json.dumps(found)
+
+
+def test_connector_status_defaults_to_read_and_honours_stack() -> None:
+    found = [{"kind": "crm", "app": "hubspot", "server": "hubspot", "file": "x"}]
+    plain = _connectors.status({}, found)["kinds"]
+    assert plain["crm"]["configured"] and plain["crm"]["access"] == "read"
+    assert not plain["email"]["configured"] and plain["email"]["access"] == "none"
+    stack = {"connectors": {"crm": {"access": "write"}, "email": {"app": "gmail", "access": "draft"}}}
+    set_ = _connectors.status(stack, found)["kinds"]
+    assert set_["crm"]["access"] == "write" and set_["email"]["app"] == "gmail" and set_["email"]["access"] == "draft"
+    assert _connectors.status({"connectors": {"crm": {"access": "none"}}}, found)["kinds"]["crm"]["access"] == "none"
+
+
+def test_connector_map_names_real_skills_and_kinds() -> None:
+    data = json.loads((ROOT / "skills/heyeddi/reference/connectors.json").read_text(encoding="utf-8"))
+    assert set(data["kinds"]) == set(settings.CONNECTOR_KINDS)
+    apps = [a for k in data["kinds"].values() for a in k["apps"]]
+    assert len(apps) == len(set(apps)), "one app belongs to one kind"
+    for skill, uses in data["uses"].items():
+        assert (ROOT / "skills" / skill / "SKILL.md").is_file(), skill
+        assert set(uses) <= set(data["kinds"]), skill
+        assert all(v["does"] and v["without"] for v in uses.values()), skill
+
+
+def test_connected_apps_sections_match_the_map() -> None:
+    proc = subprocess.run([sys.executable, str(ROOT / "scripts/sync-connected-apps.py"), "--check"], capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr
+
+
+def test_no_skill_text_lets_a_connected_app_send_or_buy() -> None:
+    for skill in json.loads((ROOT / "skills/heyeddi/reference/connectors.json").read_text(encoding="utf-8"))["uses"]:
+        text = (ROOT / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
+        assert "never sends, publishes, charges, deletes or spends" in text, skill

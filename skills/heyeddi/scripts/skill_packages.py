@@ -5,6 +5,7 @@
   overlaps    skills that do the same job, with a winner and a stack.json patch
   recommend   packages to install, overlaps to settle, and stack.json blocks for this project
   check       cross-field problems in .heyeddi/stack.json (deploy, testing, environments, skills)
+  connectors  which business apps are connected (CRM, mail, analytics ...) and what each skill does with them
   suggest     other people's plugins worth installing next to HeyEddi packages (sales, marketing, ...)
   brief       a short summary of the project for the start of a session
   apply       write the proposed blocks into stack.json (only keys not set yet; --write to save)
@@ -22,6 +23,7 @@ from typing import Any
 import _inventory
 import _overlap
 import _profile
+import _connectors
 import _suggest
 import _skill_settings as settings
 from _skill_cli import emit, fail
@@ -252,6 +254,12 @@ def to_md(cmd: str, data: dict[str, Any]) -> str:
         lines += suggested_md(data["suggested"], only_available=True)
     elif cmd == "suggest":
         lines += suggested_md(data)
+    elif cmd == "connectors":
+        lines += ["Configured apps (confirm each one has tools in your tool list before using it):", ""]
+        for kind, k in data["kinds"].items():
+            if k["configured"]:
+                lines.append(f"- {kind}: {k['app']} configured, access {k['access']}" + (f", used by {', '.join(k['used_by'])}" if k["used_by"] else ""))
+        lines += ["", "Rules:", ""] + [f"- {r}" for r in data["rules"]] + ["", data["note"]]
     else:
         lines.append("```json\n" + json.dumps(data, indent=2) + "\n```")
     return "\n".join(lines)
@@ -259,7 +267,7 @@ def to_md(cmd: str, data: dict[str, Any]) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["scan", "overlaps", "recommend", "suggest", "check", "brief", "apply"])
+    ap.add_argument("command", choices=["scan", "overlaps", "recommend", "suggest", "connectors", "check", "brief", "apply"])
     ap.add_argument("--project-root", default=".")
     ap.add_argument("--scope", choices=["project", "user", "all"], default="all", help="where to look for installed skills (default all)")
     ap.add_argument("--home", default=None, help="home folder to read user and plugin skills from (default ~)")
@@ -279,6 +287,10 @@ def main() -> int:
         out = _overlap.overlaps(inventory(args, root)["skills"], cfg.get("overlap_policy", "heyeddi"), cfg.get("prefer"), cfg.get("disabled"))
     elif args.command == "recommend":
         out = recommend(args, root)
+    elif args.command == "connectors":
+        stack, _ = load_stack(root)
+        home = None if args.scope == "project" else Path(args.home).expanduser() if args.home else Path.home()
+        out = _connectors.status(stack, _connectors.detect(root, home))
     elif args.command == "suggest":
         inv = inventory(args, root)
         stack, _ = load_stack(root)

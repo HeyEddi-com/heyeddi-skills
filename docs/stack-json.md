@@ -13,6 +13,7 @@ Existing keys (`git`, `agent`, `design`, `communication`, `backlog`, `docs`, `ta
 | `environments` | Per name: `kind` (local, dev, staging, prod), `url`, `branch`, `access`, `login` | `git.environments`, the dev server port |
 | `deploy` | `strategy`, and per environment `method`, `trigger`, `command`, `approval`, `verify`, `rollback` | `.github/workflows`, `firebase.json`, `vercel.json`, `eddi-ci.yaml` |
 | `testing` | `layers` (layer to command) and per environment which `layers` run and which `login` | `package.json` scripts, `pytest`, `pubspec.yaml` |
+| `connectors` | Per kind (`crm`, `email`, `calendar`, `analytics`, `billing`, `support`, `ticketing`, `monitoring`, and more): `app` and `access` (`none`, `read`, `draft`, `write`; default `read`) | `.mcp.json`, plugin `.mcp.json` files, and the app tools in the agent's tool list |
 
 ```json
 {
@@ -54,6 +55,7 @@ Existing keys (`git`, `agent`, `design`, `communication`, `backlog`, `docs`, `ta
 - Only a `local` environment may have `access: full`. A hosted environment (dev, staging, prod) is read and navigated, never written to ([`reference/testing.md`](../skills/heyeddi/reference/testing.md)). `check` warns when `e2e`, `integration` or `load` is listed for a read-only environment: those layers may only look there.
 - A `prod` deploy target with `approval: auto` is an error. Production deploys wait for the user.
 - A `prod` target without `rollback` is a warning; `@heyeddi-ops` writes the runbook section.
+- `connectors.<kind>.access` never means permission to send, publish, charge or delete: those need a yes in chat for that action. `draft` allows unsent drafts, `write` allows creating and updating records ([connected apps](../skills/heyeddi/reference/connected-apps.md)).
 - `deploy.targets.<name>` and `testing.environments.<name>` should name an entry in `environments`.
 - `environments.<name>.branch` should match `git.environments.<name>`.
 - `skills.packages` entries must be known package ids; installed state is compared with what `scan` finds.

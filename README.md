@@ -45,6 +45,7 @@ Already have other skills installed? `@heyeddi` reads every installed skill, fin
 
 ```bash
 python3 skills/heyeddi/scripts/skill_packages.py recommend --md
+python3 skills/heyeddi/scripts/skill_packages.py connectors --md   # which business apps are configured; skills use them when connected
 python3 skills/heyeddi/scripts/skill_packages.py suggest --md      # other publishers' plugins to install next to HeyEddi (sales, marketing, HR, finance, legal ...)
 ```
 

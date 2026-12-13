@@ -8,7 +8,7 @@ author: HeyEddi-com
 
 # HeyEddi
 
-**Settings (on activation):** run `python3 .agents/skills/heyeddi/scripts/_skill_settings.py --project-root .` and use the values it prints (`git.default_branch`, `git.pr_base`, `git.worktrees`, `git.worktree_root`, `frontend`, `communication.mode`, `project`, `skills`, `environments`, `deploy`, `testing`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
+**Settings (on activation):** run `python3 .agents/skills/heyeddi/scripts/_skill_settings.py --project-root .` and use the values it prints (`git.default_branch`, `git.pr_base`, `git.worktrees`, `git.worktree_root`, `frontend`, `communication.mode`, `project`, `skills`, `environments`, `deploy`, `testing`, `connectors`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 **The router.** Invoke `@heyeddi`. `@heyeddi-orchestrator` is a deprecated alias for this skill.
 
@@ -57,6 +57,7 @@ The hub ships as packages (`core` is always on; `product`, `design`, `vue-ui`, `
 python .agents/skills/heyeddi/scripts/skill_packages.py recommend --md   # packages to add, overlaps, stack.json proposal
 python .agents/skills/heyeddi/scripts/skill_packages.py overlaps --md    # who does the same job, who wins, why
 python .agents/skills/heyeddi/scripts/skill_packages.py suggest --md     # other publishers' plugins to install next to HeyEddi (not bundled)
+python .agents/skills/heyeddi/scripts/skill_packages.py connectors --md  # which business apps are configured; skills use them when connected (reference/connected-apps.md)
 python .agents/skills/heyeddi/scripts/skill_packages.py check            # deploy / testing / environments sanity
 python .agents/skills/heyeddi/scripts/skill_packages.py apply --write    # save proposals for keys not set yet
 ```
@@ -116,7 +117,7 @@ If `.heyeddi/docs/intake/skill-routing.json` exists, **follow route order**.
 | `load_workflow_context.py` | Sibling opinions + checklist for route |
 | `append_pillar_opinion.py` | Log opinion; request UX/design/product response |
 | `bounded_run.py` | Run a long command (tests, audit, gate, render) with a deadline; returns passed, failed, or timeout with the output tail (`reference/bounded-waits.md`) |
-| `skill_packages.py` | Scan every installed skill (any author), find overlaps and duplicates, recommend packages and `stack.json` blocks, check deploy/testing settings, suggest other publishers' plugins, session brief (`reference/skill-packages.md`) |
+| `skill_packages.py` | Scan every installed skill (any author), find overlaps and duplicates, recommend packages and `stack.json` blocks, check deploy/testing settings, suggest other publishers' plugins, list configured business apps, session brief (`reference/skill-packages.md`) |
 | `session_worktree.py` | Mark which session owns a worktree; gate commit, merge, and delete by role (`reference/session-worktrees.md`) |
 
 ## When the task is complete: suggest next skills

@@ -55,6 +55,7 @@ KEYS: dict[str, dict[str, Any]] = {
     "environments": {"kind": "environments", "default": {}},
     "deploy": {"kind": "deploy", "default": {}},
     "testing": {"kind": "testing", "default": {}},
+    "connectors": {"kind": "connectors", "default": {}},
     "design.penpot": {"kind": "enum", "choices": ("auto", "on", "off"), "default": "auto"},
     "communication.mode": {
         "kind": "enum", "choices": ("direct", "explain", "audhd", "caveman"), "scope": "person", "default": "direct",
@@ -94,9 +95,14 @@ ENV_KINDS = ("local", "dev", "staging", "prod")
 ENV_ACCESS = ("full", "read-only")
 DEPLOY_METHODS = ("ci", "git-push", "cli", "manual")
 DEPLOY_APPROVALS = ("auto", "ask", "user")
+CONNECTOR_KINDS = (
+    "crm", "email", "calendar", "docs", "sheets", "analytics", "social", "support", "billing", "ticketing",
+    "code-host", "monitoring", "warehouse", "chat", "meetings", "ads", "enrichment",
+)
+CONNECTOR_ACCESS = ("none", "read", "draft", "write")
 TEST_LAYERS = ("unit", "integration", "component", "e2e", "smoke", "visual", "contract", "security", "load")
 # Object keys whose nested paths (deploy.targets.prod.method) validate through the parent.
-OBJECT_KEYS = ("project", "skills", "environments", "deploy", "testing")
+OBJECT_KEYS = ("project", "skills", "environments", "deploy", "testing", "connectors")
 PERSON_KEYS = tuple(k for k, spec in KEYS.items() if spec.get("scope") == "person")
 
 
@@ -327,6 +333,22 @@ def _check_testing(value: Any) -> str | None:
     return None
 
 
+def _check_connectors(value: Any) -> str | None:
+    """connectors.<kind>: {app, access}. access defaults to read when an app of that kind is connected."""
+    if not isinstance(value, dict):
+        return "an object that maps a connector kind to {app, access}"
+    for kind, row in value.items():
+        what = f"connectors.{kind}"
+        if kind not in CONNECTOR_KINDS or not isinstance(row, dict):
+            return f"{what} is an object; kinds are {', '.join(CONNECTOR_KINDS)}"
+        problem = _first(_only(row, ("app", "access"), what), _opt_str(row, "app", what))
+        if problem:
+            return problem
+        if row.get("access", "read") not in CONNECTOR_ACCESS:
+            return f"{what}.access is one of {', '.join(CONNECTOR_ACCESS)}"
+    return None
+
+
 def _problem(spec: dict[str, Any], value: Any) -> str | None:
     """What is wrong with `value`, or None when it is valid."""
     kind = spec["kind"]
@@ -360,7 +382,7 @@ def _problem(spec: dict[str, Any], value: Any) -> str | None:
         return _check_targets(value)
     if kind == "ai":
         return _check_ai(value)
-    if kind in ("project", "skills", "environments", "deploy", "testing"):
+    if kind in OBJECT_KEYS:
         return globals()[f"_check_{kind}"](value)
     raise ValueError(f"unknown kind {kind}")
 

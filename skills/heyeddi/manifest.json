@@ -12,7 +12,8 @@
     "skills",
     "environments",
     "deploy",
-    "testing"
+    "testing",
+    "connectors"
   ],
   "tools": [
     {
@@ -212,7 +213,7 @@
           },
           "mode": {
             "type": "string",
-            "description": "Sub-command just finished (shape, craft, audit, sync, \u2026)"
+            "description": "Sub-command just finished (shape, craft, audit, sync, …)"
           }
         },
         "required": [

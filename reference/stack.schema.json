@@ -256,6 +256,49 @@
           }
         }
       }
+    },
+    "connectors": {
+      "type": "object",
+      "description": "Business apps a skill may use when they are connected. access defaults to read.",
+      "propertyNames": {
+        "enum": [
+          "crm",
+          "email",
+          "calendar",
+          "docs",
+          "sheets",
+          "analytics",
+          "social",
+          "support",
+          "billing",
+          "ticketing",
+          "code-host",
+          "monitoring",
+          "warehouse",
+          "chat",
+          "meetings",
+          "ads",
+          "enrichment"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "app": {
+            "type": "string",
+            "minLength": 1
+          },
+          "access": {
+            "enum": [
+              "none",
+              "read",
+              "draft",
+              "write"
+            ]
+          }
+        }
+      }
     }
   }
 }
