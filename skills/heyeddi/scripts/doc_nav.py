@@ -53,7 +53,7 @@ def load_map(root: Path) -> dict[str, dict]:
 
 
 def allowed_hosts(sources: dict[str, dict]) -> set[str]:
-    return {urllib.parse.urlparse(r["url"]).hostname for r in sources.values() if r.get("url")}
+    return {h for r in sources.values() if r.get("url") and (h := urllib.parse.urlparse(r["url"]).hostname)}
 
 
 # ---------- text helpers (pure) ----------
@@ -127,6 +127,19 @@ def cache_base(url: str) -> Path:
     return cache_dir() / hashlib.sha256(url.encode()).hexdigest()[:20]
 
 
+class _SameHosts(urllib.request.HTTPRedirectHandler):
+    """Refuse a redirect to a host no map entry names, before any request is sent to it."""
+
+    def __init__(self, hosts: set[str]):
+        self.hosts = hosts
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target = urllib.parse.urlparse(newurl)
+        if target.scheme != "https" or target.hostname not in self.hosts:
+            raise urllib.error.URLError(f"redirect to {newurl} refused: no map entry names that host")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def _get(url: str, hosts: set[str], meta: dict | None = None) -> tuple[int, str, dict]:
     """GET with validators. Returns (status, text, headers). 304 gives empty text."""
     headers = {"Accept": "text/markdown, text/plain;q=0.9, */*;q=0.1", "User-Agent": "heyeddi-doc-nav"}
@@ -135,9 +148,8 @@ def _get(url: str, hosts: set[str], meta: dict | None = None) -> tuple[int, str,
     if meta and meta.get("last_modified"):
         headers["If-Modified-Since"] = meta["last_modified"]
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as r:  # noqa: S310 - https and host checked by the caller
-            if urllib.parse.urlparse(r.geturl()).hostname not in hosts:
-                raise OSError(f"redirected to a host no map entry names: {r.geturl()}")
+        opener = urllib.request.build_opener(_SameHosts(hosts))
+        with opener.open(urllib.request.Request(url, headers=headers), timeout=30) as r:  # noqa: S310 - https and host checked by the caller, redirects by _SameHosts
             return r.status, r.read().decode("utf-8", "replace"), dict(r.headers)
     except urllib.error.HTTPError as e:
         if e.code == 304:

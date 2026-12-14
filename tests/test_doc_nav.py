@@ -142,3 +142,16 @@ def test_outline_skips_headings_inside_code_fences():
 def test_the_script_runs_from_the_command_line(project):
     done = subprocess.run([sys.executable, str(SCRIPT), "--project-root", str(project), "list"], capture_output=True, text=True)
     assert done.returncode == 0 and "docs\tlocal" in done.stdout and "ext\tremote" in done.stdout
+
+
+def test_a_redirect_to_another_host_is_refused_before_it_is_followed():
+    handler = nav._SameHosts({"docs.example.com"})
+    req = nav.urllib.request.Request("https://docs.example.com/a")
+    for target in ("https://169.254.169.254/latest", "http://docs.example.com/b", "https://evil.com/x"):
+        with pytest.raises(nav.urllib.error.URLError, match="refused"):
+            handler.redirect_request(req, None, 302, "Found", {}, target)
+    assert handler.redirect_request(req, None, 302, "Found", {}, "https://docs.example.com/b") is not None
+
+
+def test_a_map_url_without_a_host_allows_nothing():
+    assert nav.allowed_hosts({"x": {"url": "https:///nohost", "about": "x"}}) == set()
