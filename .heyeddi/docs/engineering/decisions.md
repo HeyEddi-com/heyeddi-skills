@@ -272,3 +272,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** Document follow-ups in next audit.
 
+### 2026-12-13: Motion AI Kit is the docs layer for motion; presets and slop rules stay ours
+
+**Type:** decision
+
+**Context:** Motion AI Kit (motion.dev/ai-kit) gives agents a free /motion skill and docs MCP; Motion+ features are paid.
+
+**Decision:** motion-physics keeps its three @vueuse/motion presets and anti-slop rules. Motion code outside the presets goes through the kit's docs search (package motion, Vue port motion-v). Free tier only; Motion+ is never installed or required, it goes under Needs you.
+
+**Consequences:** Where the kit's advice disagrees with the slop rules, the rules win. Kit absent: write presets from the skill and say so.
+

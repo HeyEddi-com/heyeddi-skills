@@ -8,6 +8,7 @@ Two Chrome packs sit beside those skills. They do not replace them.
 |------|-----|
 | **Modern Web Guidance** | Guides for accessibility, forms, motion, performance, security, and Baseline. Includes the modernization scan that **finds problems** in existing HTML, CSS, JS/TS, Vue/framework files, and `package.json`. |
 | **Chrome DevTools for agents** | Live Chrome: performance traces, memory, throttled CPU, `prefers-reduced-motion`, console. Localhost only. |
+| **Motion AI Kit** | Official Motion library skill and `motion` MCP server (`npx motion-ai`). Searches the current Motion docs so agents stop importing the retired `framer-motion`. Free part only; Motion+ is paid and never installed for the user. Rules: `@motion-physics`. |
 
 Playwright stays the screenshot and signed-in flow tool (`@visual-verification`, `@visual-auditor`, `reference/testing.md` flows). DevTools does not replace those captures.
 

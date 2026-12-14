@@ -1,6 +1,6 @@
 {
   "name": "heyeddi-fullstack",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Vue + FastAPI + Firebase scaffold, shared types, composable patterns, build verification.",
   "author": {
     "name": "HeyEddi",
