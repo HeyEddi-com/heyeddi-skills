@@ -85,3 +85,24 @@ def test_session_start_shows_how_to_run_test_and_where_to_look(tmp_path: Path) -
     assert "Not written down yet" not in text
     (tmp_path / ".heyeddi" / "stack.json").write_text(json.dumps({"project": {"kind": "api", "stacks": []}}))
     assert "Not written down yet: project.about" in session.project_brief(tmp_path)
+
+
+def test_a_map_entry_has_a_path_or_a_url_but_not_both(tmp_path):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ss", Path(__file__).resolve().parents[1] / "templates" / "skill" / "scripts" / "_skill_settings.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    ok = {"a": {"path": "docs", "about": "x"}, "b": {"url": "https://docs.example.com/llms.txt", "about": "y"}}
+    assert mod._check_map(ok) is None
+    assert mod._check_map({"a": {"path": "docs", "url": "https://x.dev/", "about": "x"}})
+    assert mod._check_map({"a": {"about": "x"}})
+    assert mod._check_map({"a": {"url": "http://x.dev/llms.txt", "about": "x"}})
+    assert mod._check_map({"a": {"url": "https://x.dev/llms.txt"}})
+
+
+def test_a_motion_dependency_adds_the_motion_docs_source(tmp_path):
+    (tmp_path / "package.json").write_text(json.dumps({"dependencies": {"motion-v": "^1.0.0"}}))
+    row = _profile.detect(tmp_path)["map"]["motion"]
+    assert row["url"] == "https://motion.dev/llms.txt" and "path" not in row
+    (tmp_path / "package.json").write_text(json.dumps({"dependencies": {"vue": "^3"}}))
+    assert "motion" not in _profile.detect(tmp_path)["map"]

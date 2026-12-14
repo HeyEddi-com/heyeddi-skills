@@ -73,7 +73,7 @@ def project_brief(root: Path) -> str | None:
     if data.get("deploy"):
         lines.append("  - Deploy: " + ", ".join(f"{k}={v}" for k, v in data["deploy"].items()))
     if data.get("map"):
-        lines.append("  - Open when it applies: " + "; ".join(f"{k}: {v['path']} ({v['about']})" for k, v in data["map"].items()))
+        lines.append("  - Open when it applies: " + "; ".join(f"{k}: {v.get('path') or v.get('url')} ({v['about']})" for k, v in data["map"].items()))
     if data.get("packages"):
         lines.append("  - Skill packages: " + ", ".join(f"{k}={v}" for k, v in data["packages"].items()))
     if data.get("unresolved"):

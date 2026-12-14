@@ -1,6 +1,6 @@
 {
   "name": "heyeddi-core",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "The always-on spine: router, setup gate, chat style, permission gate, engineering audit and merge gate. Every other HeyEddi package builds on it.",
   "author": {
     "name": "HeyEddi",
