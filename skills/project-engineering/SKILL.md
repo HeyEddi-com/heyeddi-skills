@@ -65,7 +65,7 @@ Every HeyEddi app should have a **`.heyeddi/`** folder (created by `scaffold_sta
 3. **`scaffold_stack --stack auto`**: fills gaps (preferred over `scaffold_vue` alone).
 4. **`ensure_npm`** + **`ensure_python`** as needed (`ensure_python` installs the dev extras: pytest and ruff).
 5. **`dev_server_info`**: all local servers (Vue :5173, API :8090, Firebase emulators :4000).
-6. **Plan gate (always-on):** `@engineering-excellence` `check_engineering_plan --check` before feature code; read reuse-catalog.
+6. **Plan gate (always-on):** `@engineering-excellence` `check_engineering_plan --check` before feature code; read the `map` entries in stack.json that apply, architecture first.
 7. Per feature, write the failing test first (`@heyeddi` `reference/testing.md`; `write_test_stub` gives a starting file), then implement until it passes. Stop after 3 tries on the same failure and report it under **Needs you** (`@heyeddi` `reference/bounded-waits.md`).
 8. **`run_tests`** + **`run_backend_tests`**.
 9. **Change gate (always-on):** `audit_engineering --check` (errors fail; warns advisory).

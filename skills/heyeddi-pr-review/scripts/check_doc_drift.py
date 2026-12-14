@@ -12,6 +12,16 @@ from _pr_context import load_context
 from _skill_cli import emit, resolve_project_root
 
 
+def _architecture_path(root: Path, eng_dir: Path) -> Path:
+    """The note `map.architecture` in stack.json points to; the engineering folder's file when the entry is absent."""
+    try:
+        row = (json.loads((root / ".heyeddi" / "stack.json").read_text(encoding="utf-8")).get("map") or {}).get("architecture") or {}
+    except (OSError, ValueError, AttributeError):
+        row = {}
+    path = root / row["path"] if isinstance(row, dict) and row.get("path") else eng_dir / "architecture.md"
+    return path if path.resolve().is_relative_to(root.resolve()) else eng_dir / "architecture.md"
+
+
 def routes_in_product(text: str) -> list[str]:
     routes: list[str] = []
     for match in re.finditer(r"`(/[^`]+)`", text):
@@ -83,8 +93,8 @@ def main() -> None:
                     }
                 )
 
-    if api_changed and eng_dir.is_dir():
-        arch = eng_dir / "architecture.md"
+    if api_changed:
+        arch = _architecture_path(root, eng_dir)
         if arch.is_file():
             arch_text = arch.read_text(encoding="utf-8")
             for path in api_changed:
@@ -102,8 +112,8 @@ def main() -> None:
                 {
                     "severity": "info",
                     "doc": str(eng_dir.relative_to(root)),
-                    "message": "API changed but no engineering docs folder: run @engineering-excellence init",
-                    "suggestion": "init_engineering_docs then document API surface",
+                    "message": "API changed but no architecture note: map.architecture in stack.json points at nothing",
+                    "suggestion": "Write the architecture note from the code and add map.architecture to stack.json",
                 }
             )
 

@@ -15,7 +15,7 @@ from _skill_cli import emit, fail, resolve_project_root
 def _load_flow(root: Path, task_id: str) -> dict:
     path = ux_flows_dir(root) / f"{task_id}.flow.json"
     if not path.is_file():
-        fail(f"Flow definition missing: {path.relative_to(root)}: run init_ux_flows.py")
+        fail(f"Flow definition missing: {path.relative_to(root)}: write it from a task in product.md (SKILL.md has the schema)")
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -132,16 +132,23 @@ def _write_report(root: Path, flow: dict, result: dict) -> Path:
         lines.extend(["", f"Screenshot: `{result['screenshot']}`", ""])
     if result.get("error"):
         lines.extend(["## Error", "", result["error"], ""])
-    lines.extend(
-        [
-            "## Friction notes",
-            "",
-            "*(Agent fills: dead ends, extra navigation, mobile regressions.)*",
-            "",
-        ]
-    )
-    path.write_text("\n".join(lines), encoding="utf-8")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
+
+
+INDEX_HEADER = "# UX flows index\n\nOne row per traced task, updated by `trace_flow.py`.\n\n| Task ID | Goal | Route | Max clicks | Last run | Result |\n|---------|------|-------|------------|----------|--------|\n"
+
+
+def _update_index(root: Path, flow: dict, result: dict) -> None:
+    """Upsert the row for a task that was really traced. The index is never written before a trace."""
+    index = ux_flows_index(root)
+    task_id = flow.get("task_id", "flow")
+    row = (f"| [{task_id}](ux-flows/{task_id}.md) | {flow.get('goal', '')} | `{flow.get('start_route', '/')}` | "
+           f"{result.get('max_clicks', '?')} | {date.today().isoformat()} | {'PASS' if result.get('ok') else 'FAIL'} |")
+    lines = index.read_text(encoding="utf-8").splitlines() if index.is_file() else INDEX_HEADER.splitlines()
+    kept = [line for line in lines if not line.startswith(f"| [{task_id}](")]
+    index.parent.mkdir(parents=True, exist_ok=True)
+    index.write_text("\n".join(kept) + "\n" + row + "\n", encoding="utf-8")
 
 
 def trace_flow(root: Path, task_id: str) -> dict:
@@ -151,6 +158,7 @@ def trace_flow(root: Path, task_id: str) -> dict:
     if result.get("skipped"):
         return result
     report = _write_report(root, flow, result)
+    _update_index(root, flow, result)
     return {
         **result,
         "task_id": task_id,

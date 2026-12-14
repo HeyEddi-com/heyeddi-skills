@@ -262,3 +262,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** Document follow-ups in next audit.
 
+### 2026-12-13: Init scripts that wrote empty docs are removed; forms stay only where check fails on TODO
+
+**Type:** decision
+
+**Context:** Review of every doc-writing skill after the stack.json index change. heyeddi-product init wrote a backlog with a placeholder row plus an empty reviews table and a generic features README. ux-flow-auditor init wrote an invented update-profile flow with made-up selectors and an index row for it, and every trace report carried an Agent fills placeholder. GTM skills scaffold nothing and check headings, so they were already right.
+
+**Decision:** heyeddi-product and ux-flow-auditor lose their init scripts. backlog.py add creates backlog.md with the first item. trace_flow creates and updates the ux-flows.md row only for a task it traced. ops_docs and ai_design keep --init because their --check fails while any TODO remains, so a placeholder cannot pass a gate. pr-review drift reads map.architecture. heyeddi-gtm tells the agent to add map.gtm.
+
+**Consequences:** Document follow-ups in next audit.
+

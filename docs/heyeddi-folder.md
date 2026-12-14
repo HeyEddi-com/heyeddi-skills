@@ -50,12 +50,13 @@ We publish **free, open [Cursor Agent Skills](https://github.com/HeyEddi-com/hey
 6. **Design skills** write to `.heyeddi/design.md` and `.heyeddi/designs/` (product.md often from `@heyeddi-intake` first). New looks also write `designs/<feature>/identity-thinking.md` (project / peers / stance) and `identity-options.md` (**3 to 5** What/Why/How options) **before** craft - see [design-excellence.md](./design-excellence.md).
 7. **Always-on** - `@heyeddi` (router), `@engineering-excellence` (plan + change gates), prose anti-slop. See [always-on-skills.md](always-on-skills.md).
 8. **QA skills** write reports to `.heyeddi/docs/` (e.g. `ship-report.md`). PR skills write nothing per PR here: their scratch lives in the system temp folder.
-9. **Engineering excellence** maintains `.heyeddi/docs/engineering/` and audit reports (`engineering-audit-<date>.md`).
-10. **UX flow auditor** maintains `.heyeddi/docs/ux-flows/` and index `ux-flows.md`.
-11. **Visual auditor** writes contrast reports and screenshots to `.heyeddi/audits/visual/` (not repo-root `.visual-audit/`).
-12. **Skill orchestrator** - `.heyeddi/` stays current **automatically** when any HeyEddi skill tool runs (refreshes `skills-index.*` when missing). Optional explicit full sync: `@heyeddi` `sync`.
-13. **Audience-driven design** - `product.md` Personas + Per-route intent drive `@heyeddi-design`; see `docs/design-excellence.md`.
-14. **Legacy paths** at repo root (`PRODUCT.md`, `DESIGN.md`, `designs/`, `.visual-audit/`) still readable - skills write to `.heyeddi/` first.
+9. **No templated docs.** A skill creates a doc when it has real content: the first backlog item creates `backlog.md`, the first trace creates `ux-flows.md`, the first lesson creates `lessons.md`. An init that writes headings, `TODO` rows or an invented example is wrong: a gate that only checks the file exists passes it. Where a skill must hand over a form (`ops_docs.py --init`, `ai_design.py --init`), its `--check` fails until every `TODO` is replaced. A doc worth opening gets a `map` entry in `.heyeddi/stack.json`.
+10. **Engineering excellence** maintains `.heyeddi/docs/engineering/` and audit reports (`engineering-audit-<date>.md`).
+11. **UX flow auditor** maintains `.heyeddi/docs/ux-flows/` and index `ux-flows.md`.
+12. **Visual auditor** writes contrast reports and screenshots to `.heyeddi/audits/visual/` (not repo-root `.visual-audit/`).
+13. **Skill orchestrator** - `.heyeddi/` stays current **automatically** when any HeyEddi skill tool runs (refreshes `skills-index.*` when missing). Optional explicit full sync: `@heyeddi` `sync`.
+14. **Audience-driven design** - `product.md` Personas + Per-route intent drive `@heyeddi-design`; see `docs/design-excellence.md`.
+15. **Legacy paths** at repo root (`PRODUCT.md`, `DESIGN.md`, `designs/`, `.visual-audit/`) still readable - skills write to `.heyeddi/` first.
 
 ## Path resolution
 

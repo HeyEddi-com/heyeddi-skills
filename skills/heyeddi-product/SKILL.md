@@ -55,7 +55,6 @@ See `reference/subagents.md`. **Delegate research to specialists** via Task; you
 Read **`reference/pm-review.md`** and **`reference/delegation.md`**.
 
 ```
-init_product_docs          (once per project)
 load_product_context
 audit_product
 check_features

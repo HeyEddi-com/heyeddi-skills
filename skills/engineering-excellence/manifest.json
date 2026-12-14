@@ -9,7 +9,7 @@
   "tools": [
     {
       "name": "init_engineering_docs",
-      "description": "Scaffold .heyeddi/docs/engineering/ (architecture, reuse catalog, decisions).",
+      "description": "Write the cost budget .heyeddi/docs/engineering/budget.json. No prose doc is templated.",
       "parameters": {
         "type": "object",
         "properties": {

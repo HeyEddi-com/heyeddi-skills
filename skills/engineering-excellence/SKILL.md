@@ -22,7 +22,7 @@ Simple solutions that scale: documented so the next agent does not over-build or
 
 - **Every chat** that proposes an implementation plan or edits code
 - After a feature ships: capture how it works
-- Before adding abstractions: check reuse catalog
+- Before adding abstractions: search the code for what exists
 - Refactor / architecture review: KISS, YAGNI, SOLID
 - User asks: "don't over-engineer", "document the system", "engineering notes"
 - A change moves the bill (more CPU, memory, or instances, scale to zero off, new managed service, model calls, heavy reads or writes, schedules, polling, bigger CI runners): estimate its monthly cost
