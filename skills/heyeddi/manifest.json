@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi",
-  "version": "3.11.3",
+  "version": "3.12.0",
   "settings": [
     "git.default_branch",
     "git.pr_base",
@@ -14,7 +14,9 @@
     "deploy",
     "testing",
     "connectors",
-    "data"
+    "data",
+    "commands",
+    "map"
   ],
   "tools": [
     {

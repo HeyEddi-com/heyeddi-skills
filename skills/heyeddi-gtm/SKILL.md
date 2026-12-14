@@ -1,8 +1,8 @@
 ---
 name: heyeddi-gtm
 description: "Go-to-market operating system for any product repo and its website, from the Modern GTM book series: motion, ICP and Dunford positioning, evidence log, scoreboard (WIG, lag, lead, quality), offer, pricing, channels, founder-led sales, weekly cadence, AI policy, one-pager and 90-day plan, written to .heyeddi/docs/gtm/. Drafts from the repo and site, marks every unproven claim as an assumption, and never invents customers or numbers. Also routes to the pack's other skills: site visibility, content, leads, outbound, growth, GTM agents. Use for GTM, positioning, ICP, launch plan, pricing, 'how do we get customers', or 'who is this for'."
-version: 1.0.2
-product-version: 3.26.1
+version: 1.0.3
+product-version: 3.27.0
 author: HeyEddi-com
 ---
 
@@ -27,7 +27,7 @@ Paths starting with `scripts/` or `reference/` are relative to this skill's fold
 3. **Draft in spine order.** motion-map, icp, positioning, evidence-log, scoreboard, offer, pricing, channels, sales-spine, cadence, ai-policy. Decisions and rules per step: `reference/spine.md`. Required headings and filled examples: `reference/artifacts.md`.
 4. **Stranger test** the ICP and write the result under `## Stranger test`.
 5. **Compress last.** `one-pager.md`, then `plan-90-day.md`. Days 1-30 prove the primary channel and install the cadence (`reference/spine.md` section 11), and they also hold the validation tasks from every Open question.
-6. **Check.** `python3 scripts/check_artifacts.py --project <repo> --check`. Exit 1 lists missing files and headings. Use `--present-only` while the packet is partial. Fix every error. Treat warnings (evidence without a source, placeholders, dashes) as work too.
+6. **Check.** `python3 scripts/check_artifacts.py --project <repo> --check`. Exit 1 lists missing files and headings. Use `--present-only` while the packet is partial. Fix every error. Treat warnings (evidence without a source, placeholders, dashes) as work too. No file of the packet exists before you write it from the repo or the user: nothing is scaffolded. Add `map.gtm` (`{"path": ".heyeddi/docs/gtm/one-pager.md", "about": "positioning, ICP and the plan in one page"}`) to `.heyeddi/stack.json` with `@heyeddi-setup` `write_setup.py --json`, so the next session finds it.
 7. **Report.** Files written, how many `Evidence:` and `Assumption:` lines (the checker counts them), whether the pitch gate below passes, and the founder's question list.
 
 ## Pitch gate

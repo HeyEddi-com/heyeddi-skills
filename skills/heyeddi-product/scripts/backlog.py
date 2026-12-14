@@ -143,7 +143,13 @@ def _choices(root: Path, key: str, default: str) -> dict:
     return {**block, "provider": block.get("provider") or default}
 
 
+HEADER = "# Product backlog\n\nStatus is `planned`, `done`, or `blocked`. A build run repeats `backlog.py next` until no item is left.\n\n"
+
+
 def add_item(path: Path, feature: str, priority: str, story: str) -> dict:
+    if not path.is_file():  # the first real item creates the file: nothing is written before there is something to list
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(HEADER + "| Priority | Feature / route | User story (summary) | Status | Notes |\n|---|---|---|---|---|\n", encoding="utf-8")
     text = path.read_text(encoding="utf-8")
     rows = parse_backlog(text)
     if any(row["feature"].strip("`") == feature.strip("`") and row["status"].lower() not in CLOSED for row in rows):
@@ -155,7 +161,7 @@ def add_item(path: Path, feature: str, priority: str, story: str) -> dict:
         header = list(COLUMNS)
         after = next((i for i, line in enumerate(lines) if set(line.strip()) <= set("|-: ") and "-" in line), None)
         if after is None:
-            fail("backlog.md has no table: run init_product_docs.py")
+            fail("backlog.md has no table: add the first item with backlog.py add")
     row = {"priority": priority, "feature": feature, "story": story, "status": "planned", "notes": ""}
     cells = [row.get(name, "").replace("|", "\\|") for name in header]
     if not lines[after].endswith("\n"):
@@ -227,11 +233,11 @@ def main() -> None:
         return
 
     path = _find(root, product_docs_dir(root).relative_to(root) / "backlog.md")
-    if not path.is_file():
+    if not path.is_file() and args.command != "add":
         if args.command == "next":
             emit({"status": "no_backlog", "item": None, "path": str(path)})
             return
-        fail(f"missing {path}: run init_product_docs.py")
+        fail(f"missing {path}: nothing to change; add the first item with backlog.py add")
 
     if args.command == "next":
         emit(next_item(parse_backlog(path.read_text(encoding="utf-8"))))

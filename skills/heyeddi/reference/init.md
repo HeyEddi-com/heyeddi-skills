@@ -56,11 +56,20 @@ Install or delete a skill. Send, publish, charge or delete anything. Copy data f
 
 ## The docs step
 
-The map holds one row per doc: path, owner skill, what it holds, when it must change, which data it carries, and who creates it. It is built from the installed skills and `skills.packages`, so a project only gets docs it has an owner for. Sources: `reference/docs-map.json` and each GTM skill's `scripts/artifacts.json`.
+The map holds one row per doc: path, owner skill, what it holds, when it must change, which data it carries, and the data route it carries. It is built from the installed skills and `skills.packages`, so a project only gets docs it has an owner for. Sources: `reference/docs-map.json` and each GTM skill's `scripts/artifacts.json`.
 
-- **Created at init:** the engineering docs and workflow docs (their own scaffolders), plus stubs for the product backlog, the ops threat model and lessons, and the GTM packet when the `gtm` package is wanted. A stub starts with `<!-- heyeddi:stub -->`, lists the required headings, and holds no facts. The owner skill deletes the first line when it fills the doc in.
-- **Created later by their owner:** everything else (feature stories, runbooks, design, leads, outbound, growth). They are in the map from the start.
+- **Created at init:** only the map and its instructions. No doc is created empty or from a template: a file with headings and no facts reads like documentation and holds none.
+- **Created by their owner, when it has real content:** architecture, backlog, feature stories, runbooks, design, leads, outbound, growth. They are in the map from the start. A doc worth opening also gets a `map` entry in `stack.json`.
 - **`.heyeddi/docs/README.md`:** the map and six instructions for keeping docs current. Your own notes outside the `docs-map` markers are kept.
 - **`.heyeddi/docs/docs-map.json`:** the same map for tools and other agents. It has no dates, so a rerun changes nothing.
 
-`docs_sync.py check` reports `missing` (a scaffolded doc was deleted), `drift` (the map or README block no longer matches what the map would say), `stubs`, `incomplete` (required headings missing), `maybe_stale` (files next to the doc changed and the doc did not) and `not_created`. `missing` and `drift` fail `pre-merge-gate`; the rest is guidance.
+`docs_sync.py check` reports `drift` (the map or README block no longer matches what the map would say), `stubs` (a doc with the old stub marker, or one of the generic files older versions wrote, listed under `legacy_templates` in `docs-map.json`), `index` (`problems`: a `stack.json` `map` path that is missing, outside the repo or empty; `gaps`: `project.about`, `testing.layers`, `commands` or `map.architecture` not written down yet), `incomplete` (required headings missing) and `maybe_stale` (files next to the doc changed and the doc did not). `drift`, `stubs` and `index.problems` fail `pre-merge-gate`; gaps and the rest are guidance.
+
+## The project index
+
+`stack.json` is the one file an agent reads to learn how to work in the project. `heyeddi_init.py` fills what the repo shows (`package.json` scripts, `uv.lock`, pytest, key files that exist) and never invents a value:
+
+- `project.about`: one line a person writes.
+- `commands`: install, dev, build, lint and similar. Tests are not here.
+- `testing.layers`: the command per layer. `testing.environments`: which layers run where, and the login variable name for a hosted one.
+- `map`: `{path, about}` per file worth opening (architecture, decisions, CI, tests). The session start prints all of it, with what is still missing.

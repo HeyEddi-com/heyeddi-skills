@@ -1,36 +1,40 @@
 # Architecture
 
-**Last updated:** 2026-11-06
+How this hub is built. Read it before changing structure, packaging or the shared scripts.
 
-How this system works: modules, data flow, and boundaries. Update when structure changes.
+## One tree, many outputs
 
-## Stack
+`skills/<name>/` is the only place a skill lives. Everything else is generated from it or points at it.
 
-Read `.heyeddi/stack.json` and summarize here after `@project-engineering` scaffold.
+| Part | Path | What it does |
+|------|------|--------------|
+| A skill | `skills/<name>/` | `SKILL.md` (instructions), `manifest.json` (tools and the `settings` keys it reads), `scripts/` (stdlib Python the tools run), `reference/`, `context/`. New ones start from `templates/skill/` via `scripts/new-skill.sh`. |
+| A package | `packs/<pack>.json` | Hand-written: `own` (skills whose home it is), `requires`, `recommends`, `stacks`, `version`. 11 packages plus the `heyeddi-skills` umbrella. |
+| Generated from packs | `plugins/`, both marketplace files, `skills/heyeddi/reference/packages.json` | Built by `scripts/build-packages.py`; `scripts/sync-plugins.sh --link` links skills into each plugin. Never edit by hand. |
+| Version | `skills-registry.json` | Hub version and skill list. `tests/test_version_bump.py` fails when released content changes without a bump; run `scripts/sync-skill-frontmatter.py` after bumping. |
+| Release | `.github/workflows/release.yml`, `scripts/release-packages.py` | A merge to `main` publishes the hub; each package is tagged `<pack>-v<version>` with notes and a plugin archive. |
 
-## Module map
+## The router and the project index
 
-| Layer | Location | Responsibility |
-|-------|----------|----------------|
-| Views / pages | `src/views/` | Route UI only: no business rules |
-| Components | `src/components/` | Reusable UI; layout vs feature |
-| Composables | `src/composables/` | Client state + API calls |
-| Services / API | `src/services/` or `backend/` | Business logic, persistence |
-| Router | `src/router/` | Paths only: thin |
+`skills/heyeddi` is the always-on router. Its `scripts/` hold the pieces other skills lean on:
 
-## Data flow
+- `heyeddi_init.py` fills `.heyeddi/stack.json` from what the repo shows (`_profile.py` reads manifests, scripts and CI files; nothing is guessed), then writes the docs map.
+- `.heyeddi/stack.json` is the project index: `commands`, `testing` (command per layer, layers per environment), `environments`, `deploy`, and `map` (files worth opening). `_skill_settings.py` validates it; `_index.py` reports gaps and dead `map` paths.
+- `docs_sync.py` writes `.heyeddi/docs/README.md` and `docs-map.json` from `reference/docs-map.json` plus each GTM skill's `artifacts.json`. It never creates a doc: owners write them from real content, and `check` flags generic or empty ones.
+- `context_index.py` indexes `.heyeddi/docs/engineering/decisions.md` (decisions, gotchas, how-it-works) so a session can search it.
 
-1. User action in view
-2. Composable or service call
-3. API / store
-4. Reactive UI update
+## Hooks (installed into `~/.claude/hooks/` by `worktree_guard.py --install`)
 
-## Boundaries (SOLID)
+| Hook | Script | Effect |
+|------|--------|--------|
+| SessionStart | `heyeddi_session_start.py`, `context_index.py --hook` | Puts setup state, chat mode, the stack.json index and recent decision titles into the session. |
+| PreToolUse | `worktree_guard.py` | Blocks edits and git writes in a worktree this session does not own. |
+| Stop | `finish_guard.py` | Refuses to end a turn with unfinished state. |
 
-- **Single responsibility:** one reason to change per file
-- **Open/closed:** extend via composables/wrappers, not forks
-- **Dependency direction:** views → composables → services: not the reverse
+## Shared copies
 
-## What not to build
+`_skill_settings.py` exists once per skill and must match `templates/skill/scripts/_skill_settings.py` byte for byte (`tests/test_packages.py`). Change the template, then copy it into every `skills/*/scripts/`.
 
-See `reuse-catalog.md` before adding new abstractions.
+## Tests and evals
+
+`tests/` is pytest over the scripts (no network, no model calls). `scripts/test-skills.py` smoke-tests every manifest tool against `fixtures/`. `evals/` runs real agents against cases and costs model calls; `scripts/release-gate.sh` runs pytest, skill-security, smoke and the evals before a release.

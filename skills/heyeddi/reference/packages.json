@@ -3,13 +3,13 @@
   "suggestedFile": "suggested-skills.json",
   "hub": {
     "repository": "https://github.com/HeyEddi-com/heyeddi-skills",
-    "version": "3.26.1",
+    "version": "3.27.0",
     "marketplace": "heyeddi-skills"
   },
   "packages": {
     "ci": {
       "pack": "heyeddi-ci-skills",
-      "version": "1.11.2",
+      "version": "1.11.3",
       "role": "domain",
       "description": "HeyEddi CI skills: eddi-ci.yaml config, fails, Spot runners, guide, PR respond, plus the router, setup, permission, engineering, backlog, and merge-gate skills they call.",
       "stacks": [],
@@ -55,7 +55,7 @@
     },
     "core": {
       "pack": "heyeddi-core",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "role": "always-on",
       "description": "The always-on spine: router, setup gate, chat style, permission gate, engineering audit and merge gate. Every other HeyEddi package builds on it.",
       "stacks": [],
@@ -96,7 +96,7 @@
     },
     "design": {
       "pack": "heyeddi-designer",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "role": "workflow",
       "description": "Design identity and look (taste-penpot), product design context and handoff, visual QA, and design-system generalization. Stack-neutral.",
       "stacks": [],
@@ -147,7 +147,7 @@
     },
     "product": {
       "pack": "heyeddi-discover",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "role": "workflow",
       "description": "Product intake, user stories and acceptance criteria, and UX flow audits: from a vague prompt to a briefed backlog.",
       "stacks": [],
@@ -188,7 +188,7 @@
     },
     "flutter": {
       "pack": "heyeddi-flutter",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "role": "stack",
       "description": "Flutter + FastAPI + Firebase scaffold, Riverpod patterns, Dart types from OpenAPI and Firestore, Material 3 handoff.",
       "stacks": [
@@ -240,7 +240,7 @@
     },
     "web-engineering": {
       "pack": "heyeddi-fullstack",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "role": "stack",
       "description": "Vue + FastAPI + Firebase scaffold, shared types, composable patterns, build verification.",
       "stacks": [
@@ -289,7 +289,7 @@
     },
     "gtm": {
       "pack": "heyeddi-growth",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "role": "domain",
       "description": "Go-to-market from the Modern GTM books plus site visibility: GTM packet, search and AI-answer visibility, content from shipped work, leads, outbound drafts, growth, and GTM agents.",
       "stacks": [],
@@ -332,7 +332,7 @@
     },
     "ops": {
       "pack": "heyeddi-operate",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "role": "domain",
       "description": "Threat model, runbooks and incident lessons; how to build AI products with models (tiers, thinking, evals).",
       "stacks": [],
@@ -374,7 +374,7 @@
     },
     "review": {
       "pack": "heyeddi-reviewer",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "role": "workflow",
       "description": "Review a PR like a human reviewer, then respond to every review comment with fixes and in-thread replies.",
       "stacks": [],
@@ -415,7 +415,7 @@
     },
     "all": {
       "pack": "heyeddi-skills",
-      "version": "3.26.1",
+      "version": "3.27.0",
       "role": "umbrella",
       "description": "HeyEddi open agent toolkit: opinionated product, design, engineering, QA, and PR skills (Vue/FastAPI/Firebase + Flutter).",
       "stacks": [],
@@ -522,7 +522,7 @@
     },
     "vue-ui": {
       "pack": "heyeddi-vue",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "role": "stack",
       "description": "Build Vue 3 UI: Quasar shells, PrimeVue Aura, Aura tokens, spring motion, layout morphs, terminal UI.",
       "stacks": [

@@ -8,7 +8,9 @@ Existing keys (`git`, `agent`, `design`, `communication`, `backlog`, `docs`, `ta
 
 | Block | Says | Filled from |
 |-------|------|-------------|
-| `project` | `kind` (web-app, api, mobile-app, library, cli, site, infra, monorepo, other), `stacks` | `package.json`, `pyproject.toml`, `pubspec.yaml`, `firebase.json`, `*.tf` |
+| `project` | `name`, `about` (one line, written by a person), `kind` (web-app, api, mobile-app, library, cli, site, infra, monorepo, other), `stacks` | `package.json`, `pyproject.toml`, `pubspec.yaml`, `firebase.json`, `*.tf` (not `about`) |
+| `commands` | Name to shell command: `install`, `dev`, `build`, `lint`, anything else the project runs. Test commands live in `testing` | `package.json` scripts, `uv.lock`, ruff |
+| `map` | Name to `{path, about}`: the files worth opening and when (architecture, decisions, CI, tests). Paths are relative to the repo and must exist | files that exist: `README.md`, `AGENTS.md`, `docs/architecture.md`, `.github/workflows`, `tests` |
 | `skills` | `packages` wanted, `disabled` skills, `prefer` (capability to skill), `overlap_policy` | `skill_packages.py recommend` |
 | `environments` | Per name: `kind` (local, dev, staging, prod), `url`, `branch`, `access`, `login` | `git.environments`, the dev server port |
 | `deploy` | `strategy`, and per environment `method`, `trigger`, `command`, `approval`, `verify`, `rollback` | `.github/workflows`, `firebase.json`, `vercel.json`, `eddi-ci.yaml` |
@@ -62,6 +64,10 @@ Existing keys (`git`, `agent`, `design`, `communication`, `backlog`, `docs`, `ta
 - `environments.<name>.branch` should match `git.environments.<name>`.
 - `skills.packages` entries must be known package ids; installed state is compared with what `scan` finds.
 
+## The index
+
+This file is where an agent learns how to work in the project, so the answer to "how do I test this?" is never a search. `commands`, `testing` and `map` hold the facts; `docs_sync.py check` fails a `map` path that points at nothing or at an empty file and lists the keys still missing (`project.about`, `testing.layers`, `commands`, `map.architecture`). No doc is created from a template to fill a gap: the gap is written from the real code.
+
 ## Session start
 
-`heyeddi_session_start.py` runs `skill_packages.py brief` and adds one block to the session context: project, packages with status, environments, deploy methods, test layers per environment, unresolved overlaps. Skills read the same keys through their `manifest.json` `settings` list.
+`heyeddi_session_start.py` runs `skill_packages.py brief` and adds a **Project index** block to the session context: what the project is, commands, test commands per layer, which layers run in each environment (and the login variable name), environments, deploy methods, the `map` with each file's reason, skill packages, unresolved overlaps, and what is not written down yet. Skills read the same keys through their `manifest.json` `settings` list.

@@ -5,7 +5,7 @@
 - NEVER write architecture notes at repo root: use `.heyeddi/docs/engineering/`
 - NEVER mix engineering ADRs into `.heyeddi/design.md` Decision log
 - NEVER add abstraction before second use case (YAGNI)
-- NEVER skip `reuse-catalog.md` update when introducing shared module
+- NEVER add a shared module without checking the code for an existing one, and update the `map.architecture` note when it changes where things live
 - NEVER fatten router files with business rules (SOLID)
 - NEVER treat **error**-severity audit findings as optional
 - NEVER block merge solely on **warn**/info without user `--strict` ask

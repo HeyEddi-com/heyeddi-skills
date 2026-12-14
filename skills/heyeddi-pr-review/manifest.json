@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi-pr-review",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "settings": [
     "git.pr_base"
   ],

@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 import _inventory
+import _index
 import _overlap
 import _profile
 import _connectors
@@ -98,7 +99,7 @@ def recommend(args: argparse.Namespace, root: Path) -> dict[str, Any]:
     plan = install_plan(want, inv, packages, agents)
 
     proposal: dict[str, Any] = {}
-    for key in ("project", "environments", "testing", "deploy"):
+    for key in ("project", "environments", "testing", "commands", "map", "deploy"):
         if profile.get(key) and key not in stack:
             proposal[key] = profile[key]
     confirmed = _data_routes.confirmed_kinds(stack, _connectors.detect(root, None), getattr(args, "connected", None) or [])
@@ -162,6 +163,7 @@ def check(root: Path, inv: dict[str, Any] | None = None) -> dict[str, Any]:
                 warnings.append(f"testing.environments.{name}: layer {layer} has no command in testing.layers")
         if envs[name].get("access") != "full" and {"e2e", "integration", "load"} & set(row.get("layers", [])):
             warnings.append(f"testing.environments.{name}: e2e, integration and load run against a read-only environment; they may only look and navigate (reference/testing.md)")
+    problems += _index.problems(root, stack)
     for name, branch in git_envs.items():
         if name in envs and envs[name].get("branch") not in (None, branch):
             warnings.append(f"environments.{name}.branch is {envs[name]['branch']} but git.environments.{name} is {branch}")
@@ -185,6 +187,7 @@ def check(root: Path, inv: dict[str, Any] | None = None) -> dict[str, Any]:
         for skill in skills_cfg.get("disabled", []):
             if skill not in names:
                 warnings.append(f"skills.disabled: {skill} is not installed")
+    warnings += [f"stack.json has no {gap}" for gap in _index.gaps(stack)]
     return {"stack_json": str(path) if path else None, "ok": not problems, "problems": problems, "warnings": warnings}
 
 
@@ -197,8 +200,14 @@ def brief(args: argparse.Namespace, root: Path) -> dict[str, Any]:
     envs = {n: f"{e['kind']}{'/' + e['access'] if e.get('access') else ''}" for n, e in (stack.get("environments") or {}).items()}
     deploy = {n: f"{t['method']}{'/' + t['approval'] if t.get('approval') else ''}" for n, t in ((stack.get("deploy") or {}).get("targets") or {}).items()}
     tests = {n: ",".join(r["layers"]) for n, r in ((stack.get("testing") or {}).get("environments") or {}).items()}
+    testing = stack.get("testing") or {}
     return {
         "project": stack.get("project") or None,
+        "commands": stack.get("commands") or None,
+        "test_commands": {n: r["command"] for n, r in (testing.get("layers") or {}).items()} or None,
+        "map": stack.get("map") or None,
+        "test_logins": {n: r["login"] for n, r in (testing.get("environments") or {}).items() if r.get("login")} or None,
+        "gaps": _index.gaps(stack),
         "packages": {pid: s["status"] for pid, s in inv["packages"].items() if s["status"] != "none"},
         "skills": inv["counts"],
         "environments": envs or None, "deploy": deploy or None, "tests": tests or None,
@@ -229,7 +238,7 @@ def apply(args: argparse.Namespace, root: Path) -> dict[str, Any]:
             if merged.get("data") != value:
                 merged["data"] = value
                 added.append("data")
-        elif key in ("connectors", "data") and isinstance(merged.get(key), dict):
+        elif key in ("connectors", "data", "commands", "map") and isinstance(merged.get(key), dict):
             for sub_key, val in value.items():
                 if sub_key not in merged[key]:
                     merged[key][sub_key] = val

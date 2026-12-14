@@ -219,6 +219,7 @@ def test_verify_setup_skill_shows_that_skills_keys(tmp_path: Path, home: Path) -
     assert out["settings"] == {
         "git.pr_base": {"value": "dev", "source": "project"},
         "ai": {"value": {}, "source": "default"},
+        "map": {"value": {}, "source": "default"},
     }
 
 

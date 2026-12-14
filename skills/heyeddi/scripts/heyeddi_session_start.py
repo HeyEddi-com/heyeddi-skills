@@ -42,7 +42,9 @@ def project_root(cwd: Path) -> Path:
 
 
 def project_brief(root: Path) -> str | None:
-    """One line from skill_packages.py brief, or None. Project skills only: the hook must stay fast and read nothing from the home folder."""
+    """The project index from stack.json as a few lines: what it is, commands, tests per environment, files to open, what is missing.
+
+    Project skills only: the hook must stay fast and read nothing from the home folder."""
     script = SKILLS / "heyeddi" / "scripts" / "skill_packages.py"
     if not script.is_file() or not (root / ".heyeddi" / "stack.json").is_file():
         return None
@@ -52,18 +54,35 @@ def project_brief(root: Path) -> str | None:
         data = json.loads(out.stdout)
     except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError):
         return None
-    parts = []
+    lines = []
     proj = data.get("project") or {}
     if proj:
-        parts.append(f"{proj.get('kind', 'project')} ({', '.join(proj.get('stacks') or [])})")
-    for label, key in (("packages", "packages"), ("environments", "environments"), ("deploy", "deploy"), ("tests", "tests")):
-        if data.get(key):
-            parts.append(f"{label}: " + ", ".join(f"{k}={v}" for k, v in data[key].items()))
+        what = f"{proj.get('kind', 'project')} ({', '.join(proj.get('stacks') or [])})"
+        lines.append(f"  - What: {proj['about']} [{what}]" if proj.get("about") else f"  - What: {what}")
+    if data.get("commands"):
+        lines.append("  - Commands: " + "; ".join(f"{k}: `{v}`" for k, v in data["commands"].items()))
+    if data.get("test_commands"):
+        lines.append("  - Test layers: " + "; ".join(f"{k}: `{v}`" for k, v in data["test_commands"].items()))
+    if data.get("tests"):
+        logins = data.get("test_logins") or {}
+        lines.append("  - Tests per environment: " + "; ".join(
+            f"{k} runs {v}" + (f" (login: {logins[k]})" if k in logins else "") for k, v in data["tests"].items())
+            + ". Hosted environments are looked at, never written to.")
+    if data.get("environments"):
+        lines.append("  - Environments: " + ", ".join(f"{k}={v}" for k, v in data["environments"].items()))
+    if data.get("deploy"):
+        lines.append("  - Deploy: " + ", ".join(f"{k}={v}" for k, v in data["deploy"].items()))
+    if data.get("map"):
+        lines.append("  - Open when it applies: " + "; ".join(f"{k}: {v['path']} ({v['about']})" for k, v in data["map"].items()))
+    if data.get("packages"):
+        lines.append("  - Skill packages: " + ", ".join(f"{k}={v}" for k, v in data["packages"].items()))
     if data.get("unresolved"):
-        parts.append("unresolved overlaps: " + ", ".join(data["unresolved"]))
-    if not parts:
+        lines.append("  - Unresolved skill overlaps: " + ", ".join(data["unresolved"]))
+    if data.get("gaps"):
+        lines.append("  - Not written down yet: " + "; ".join(data["gaps"]) + ". Fill them from the real code in this change, not from a template.")
+    if not lines:
         return None
-    return "- Project brief (stack.json): " + "; ".join(parts) + ". Read the file for detail; `skill_packages.py recommend` proposes missing blocks."
+    return "- Project index (.heyeddi/stack.json: the one place for how to run, test and find things; read it before asking the user):\n" + "\n".join(lines)
 
 
 def emit(text: str) -> None:

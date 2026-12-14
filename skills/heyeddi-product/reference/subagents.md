@@ -2,7 +2,6 @@
 
 | Phase | Subagent | Script / delegate |
 |-------|----------|-------------------|
-| Init docs | `shell` | `init_product_docs.py` |
 | Context | `shell` | `load_product_context.py` |
 | Audit / check | `shell` | `audit_product.py`, `check_features.py` |
 | UX research | `shell` | `@ux-flow-auditor` `trace_flow` |

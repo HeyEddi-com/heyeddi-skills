@@ -1,8 +1,8 @@
 ---
 name: heyeddi-product
 description: "Product leadership: user stories, acceptance criteria, backlog, end-to-end reviews. Verifies the product works and is useful; delegates UX flow, design critique, visual contrast, and engineering audits; synthesizes plans and change recommendations. Use after @heyeddi-intake, before ship, or when the user asks for PM review, user stories, acceptance criteria, or \"is this feature good enough?\""
-version: 1.1.3
-product-version: 3.26.1
+version: 1.1.4
+product-version: 3.27.0
 author: HeyEddi-com
 ---
 
@@ -55,7 +55,6 @@ See `reference/subagents.md`. **Delegate research to specialists** via Task; you
 Read **`reference/pm-review.md`** and **`reference/delegation.md`**.
 
 ```
-init_product_docs          (once per project)
 load_product_context
 audit_product
 check_features

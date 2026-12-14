@@ -1,28 +1,11 @@
 {
   "skill": "ux-flow-auditor",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "settings": [
     "frontend",
     "web_port"
   ],
   "tools": [
-    {
-      "name": "init_ux_flows",
-      "description": "Scaffold .heyeddi/docs/ux-flows.md and example flow definition.",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "project_root": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "project_root"
-        ]
-      },
-      "script": "scripts/init_ux_flows.py",
-      "readonly": false
-    },
     {
       "name": "trace_flow",
       "description": "Run Playwright task flow; write click metrics to .heyeddi/docs/ux-flows/.",

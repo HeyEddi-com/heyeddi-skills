@@ -1,7 +1,6 @@
 # Examples: TaskFlow dashboard review
 
 ```bash
-python scripts/init_product_docs.py --project-root .
 python scripts/load_product_context.py --project-root .
 python scripts/audit_product.py --project-root . --check
 python scripts/write_feature_spec.py --project-root . --json '{

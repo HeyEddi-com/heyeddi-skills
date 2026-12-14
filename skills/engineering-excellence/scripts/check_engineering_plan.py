@@ -11,41 +11,17 @@ import argparse
 import json
 from pathlib import Path
 
-from _heyeddi_paths import engineering_docs_dir
+from _heyeddi_paths import architecture_findings
 from _skill_cli import emit, fail, resolve_project_root
 
-REQUIRED_DOCS = ("architecture.md", "reuse-catalog.md", "decisions.md")
-
 def _docs_status(root: Path) -> list[dict]:
-    eng = engineering_docs_dir(root)
-    findings: list[dict] = []
-    for name in REQUIRED_DOCS:
-        path = eng / name
-        if not path.is_file():
-            findings.append(
-                {
-                    "principle": "Documentation",
-                    "severity": "error",
-                    "file": f".heyeddi/docs/engineering/{name}",
-                    "message": "Missing: run init_engineering_docs.py before implementing",
-                }
-            )
-        elif path.stat().st_size < 100:
-            findings.append(
-                {
-                    "principle": "Documentation",
-                    "severity": "warn",
-                    "file": f".heyeddi/docs/engineering/{name}",
-                    "message": "Stub doc: expand before large features",
-                }
-            )
-    return findings
+    return architecture_findings(root)
 
 
 def check_engineering_plan(root: Path, plan_text: str | None, plan_label: str) -> dict:
     findings = _docs_status(root)
     checklist = [
-        "Read .heyeddi/docs/engineering/reuse-catalog.md",
+        "Read the stack.json map entries that apply (architecture first), then search the code for what already exists before adding a module",
         "Prefer extend existing modules over new abstractions",
         "Keep views/routers thin; services/composables hold logic",
         "Does the change move the bill? Yes when it adds CPU, memory, or instances, turns off scale to "

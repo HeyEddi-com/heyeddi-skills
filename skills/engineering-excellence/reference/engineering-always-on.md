@@ -10,8 +10,8 @@ This skill is **always on** for every chat that plans or changes code. Not only 
 
 Every implementation plan must pass:
 
-1. `init_engineering_docs` if `.heyeddi/docs/engineering/` is missing
-2. Read `reuse-catalog.md` before proposing new components/composables/services
+1. `init_engineering_docs` if `.heyeddi/docs/engineering/budget.json` is missing (it writes the budget only)
+2. Read the `map` entries in `.heyeddi/stack.json` that apply (architecture first) and search the code before proposing new components/composables/services
 3. Run:
 
    ```bash
@@ -63,5 +63,5 @@ python .agents/skills/engineering-excellence/scripts/estimate_change_cost.py --p
 | Severity | Examples | Gate |
 |----------|----------|------|
 | **error** | Missing required engineering doc files; extreme oversized modules; change over budget | Fails `--check` |
-| **warn** | Large files, fat handlers, stub docs, change over the warn line | Advisory |
+| **warn** | Large files, fat handlers, an architecture entry that points at nothing, change over the warn line | Advisory |
 | **info** | Abstraction name hints, missing smoke specs | Advisory |

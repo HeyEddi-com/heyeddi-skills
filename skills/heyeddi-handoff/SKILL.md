@@ -1,8 +1,8 @@
 ---
 name: heyeddi-handoff
 description: "Implements screens from briefs, wireframes, or designer screenshots. Vue 3 with Quasar shells and PrimeVue Aura. Two-pass for PNGs; single-pass from confirmed brief.md. Chains to @vue-design-system and @visual-auditor."
-version: 1.5.3
-product-version: 3.26.1
+version: 1.5.4
+product-version: 3.27.0
 author: HeyEddi-com
 ---
 
@@ -53,7 +53,7 @@ mockup text.
 
 ### Pass 2: Implementer (build)
 
-5. **Plan gate:** `python .agents/skills/engineering-excellence/scripts/check_engineering_plan.py --project-root <root> --check` (init docs if missing; read reuse-catalog).
+5. **Plan gate:** `python .agents/skills/engineering-excellence/scripts/check_engineering_plan.py --project-root <root> --check` (read the `map` entries in stack.json that apply, architecture first).
 6. Read `reference/handoff-to-code.md` + `mockup-brief.md` Implementation spec.
 7. Update `tokens.css` from spec: **no same-name aliases** (`--size-6: var(--size-6)` breaks spacing). Run `python scripts/verify_tokens.py --check`.
 8. Build the frame with Quasar (`q-layout`, `q-drawer`, `q-header`) per `@quasar-foundation`.

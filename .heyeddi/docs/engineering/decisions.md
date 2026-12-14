@@ -242,3 +242,33 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** tests/test_worktree_guard.py covers both. Run worktree_guard.py --install to refresh the copy in ~/.claude/hooks.
 
+### 2026-12-13: stack.json is the project index; no doc is created from a template
+
+**Type:** decision
+
+**Context:** Agents kept missing how to test and how the system fits. The scaffold wrote a Vue architecture template, an empty reuse catalog, backlog stubs and workflow logs; the plan gate only checked those files existed, so a template passed. The session brief showed layer names, never commands.
+
+**Decision:** stack.json holds commands, testing (command per layer, layers per environment), project.about and map (path and why for each file worth opening). _profile fills them from files that exist. The session start prints them with what is still missing. docs_sync sync creates no doc and check fails generic or empty ones and dead map paths. The plan gate reads map.architecture: no entry warns, an entry pointing at nothing or an empty file fails.
+
+**Consequences:** Document follow-ups in next audit.
+
+### 2026-12-13: A gate that checks a file exists is satisfied by its template
+
+**Type:** gotcha
+
+**Context:** check_engineering_plan required architecture.md and reuse-catalog.md to exist and be over 100 bytes, so init_engineering_docs wrote Vue-shaped templates that every project passed and no one filled.
+
+**What bites:** Gate on a value that needs real content: a stack.json map path that exists and is not empty, and a docs check that reports the old generic files (legacy_templates in docs-map.json). Never write a placeholder to satisfy a gate.
+
+**Consequences:** Document follow-ups in next audit.
+
+### 2026-12-13: Init scripts that wrote empty docs are removed; forms stay only where check fails on TODO
+
+**Type:** decision
+
+**Context:** Review of every doc-writing skill after the stack.json index change. heyeddi-product init wrote a backlog with a placeholder row plus an empty reviews table and a generic features README. ux-flow-auditor init wrote an invented update-profile flow with made-up selectors and an index row for it, and every trace report carried an Agent fills placeholder. GTM skills scaffold nothing and check headings, so they were already right.
+
+**Decision:** heyeddi-product and ux-flow-auditor lose their init scripts. backlog.py add creates backlog.md with the first item. trace_flow creates and updates the ux-flows.md row only for a task it traced. ops_docs and ai_design keep --init because their --check fails while any TODO remains, so a placeholder cannot pass a gate. pr-review drift reads map.architecture. heyeddi-gtm tells the agent to add map.gtm.
+
+**Consequences:** Document follow-ups in next audit.
+

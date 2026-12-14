@@ -1,8 +1,8 @@
 ---
 name: ux-flow-auditor
 description: "Traces user task flows with Playwright: click depth, step success, friction: and writes reports to .heyeddi/docs/ux-flows/. Use when measuring ease of use, clicks to complete a task, or onboarding friction. Not for static visual critique (use heyeddi-design critique) or layout screenshots (use visual-auditor)."
-version: 1.1.4
-product-version: 3.26.1
+version: 1.1.5
+product-version: 3.27.0
 author: HeyEddi-com
 ---
 
@@ -40,20 +40,19 @@ See `reference/subagents.md`. Run `trace_flow.py` via **Task `shell`** (needs de
 ## Pipeline
 
 ```
-init_ux_flows          → ux-flows.md index + example .flow.json
-define steps in ux-flows/<task>.flow.json
-trace_flow --task-id   → ux-flows/<task>.md + audit screenshot
+define steps in ux-flows/<task>.flow.json (from a task in product.md and selectors in the real app)
+trace_flow --task-id   → ux-flows/<task>.md + ux-flows.md index row + audit screenshot
 agent fixes friction, re-traces, notes it in the report
 ```
 
 ## Instructions
 
 1. Ensure `.heyeddi/product.md` defines user tasks (optional context).
-2. `python scripts/init_ux_flows.py --project-root <root>` once per project.
-3. Add or edit ` .heyeddi/docs/ux-flows/<task-id>.flow.json` with steps (`expect`, `fill`, `click`).
+2. Nothing is scaffolded: no example flow, no empty index. The first trace writes `ux-flows.md` and the report.
+3. Write or edit ` .heyeddi/docs/ux-flows/<task-id>.flow.json` with steps (`expect`, `fill`, `click`).
 4. Start dev server; set `DEV_SERVER_URL` if not `http://localhost:5173`.
 5. `python scripts/trace_flow.py --task-id <id> --project-root <root> --check`
-6. Fix every failed step and friction point in the app code, then re-run `trace_flow --check` until it passes. Record what you fixed under **Friction notes** in the report. Stop after 3 tries on the same failure and report it under **Needs you** (`@heyeddi` `reference/bounded-waits.md`).
+6. Fix every failed step and friction point in the app code, then re-run `trace_flow --check` until it passes. Add what you fixed under a **Friction notes** heading in the report, from what the trace showed. Stop after 3 tries on the same failure and report it under **Needs you** (`@heyeddi` `reference/bounded-waits.md`).
 
 ## Flow JSON schema
 
