@@ -227,6 +227,10 @@ def test_a_relative_worktree_path_after_cd_into_a_locked_folder_lands_outside_it
         "mkdir -p {new}",
         "mkdir -p {new} && git worktree add -b feat/x {new}/x dev",
         "mkdir -p {new} && python3 {script} path --topic feat-x --plain",
+        "git worktree add -b feat/x $(python3 {script} path --topic feat-x --plain) dev",
+        'git worktree add -b feat/x "$(python3 {script} path --topic feat-x --plain)" origin/main',
+        "git -C {main} worktree add -b feat/x $(python3 {script} path --path {main} --topic feat-x --plain) dev",
+        "cd {main} && git worktree add -b feat/x $(python3 {script} path --topic feat-x --plain) dev",
     ],
 )
 def test_preparing_a_new_worktree_from_a_locked_folder_is_allowed(locked_main: Path, template: str) -> None:
@@ -238,4 +242,19 @@ def test_preparing_a_new_worktree_from_a_locked_folder_is_allowed(locked_main: P
 @pytest.mark.parametrize("command", ["mkdir -p {main}/sub", "mkdir sub", "mkdir -p ../wts/x {main}/sub", "mkdir $HOME/x"])
 def test_mkdir_inside_the_locked_folder_is_still_denied(locked_main: Path, command: str) -> None:
     command = command.format(main=locked_main)
+    assert _decide("s-other", locked_main, "Bash", command=command) == "deny", command
+
+
+@pytest.mark.parametrize(
+    "template",
+    [
+        "git worktree add -b feat/x $(python3 {script} claim --path {main} --task t) dev",
+        "git worktree add -b feat/x $(rm -rf {main}) dev",
+        "git worktree add -b feat/x $(python3 {script} path --topic x --plain; touch {main}/f) dev",
+        "git worktree add -b feat/x `python3 {script} path --topic x --plain` dev",
+        "git worktree add -b feat/x $(python3 {script} path --topic x --plain)/../../main/sub dev",
+    ],
+)
+def test_other_substitutions_stay_denied(locked_main: Path, template: str) -> None:
+    command = template.format(main=locked_main, script=SCRIPTS / "session_worktree.py")
     assert _decide("s-other", locked_main, "Bash", command=command) == "deny", command
