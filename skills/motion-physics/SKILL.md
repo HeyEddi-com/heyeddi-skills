@@ -1,7 +1,7 @@
 ---
 name: motion-physics
 description: "Spring micro-interactions for Vue 3 using @vueuse/motion. Use when introducing cards, dialogs, lists, hover, or press feedback. Forbids linear spatial easing, long staggers, and looping motion unless a loading state was requested."
-version: 1.0.4
+version: 1.1.0
 product-version: 3.27.0
 author: HeyEddi-com
 ---
@@ -69,6 +69,17 @@ When a moment matches a preset, use the preset. The directive defaults apply onl
 
 - Interactive elements: `{ type: 'spring', stiffness: 350, damping: 25 }`
 - Dialogs and overlays: `{ type: 'spring', stiffness: 280, damping: 22 }` (same as `modalEnter`)
+
+## Motion AI Kit (docs and checks for anything outside the three presets)
+
+[Motion AI Kit](https://motion.dev/ai-kit) is the official skill and MCP server from the Motion library (motion.dev). The free part (MIT) is the `/motion` skill and a `motion` MCP server that searches the current Motion docs. Install it once per machine or project: `npx motion-ai` (pick the project or global scope and the agent), then turn the `motion` MCP server on in the agent's MCP settings.
+
+- A moment that matches a preset above uses the preset. The kit is not needed.
+- A moment the presets do not cover (scroll-linked motion, gestures, SVG paths, layout or shared-element animation, a CSS-only spring) is built with Motion, not hand-rolled. When the `motion` MCP server is connected, search its docs first. Do not write Motion API calls from memory: models often import from the retired `framer-motion` name. The package is `motion`, and its Vue port is `motion-v`. Confirm the import and the API in the docs search before you use either.
+- The anti-AI-slop rules below apply to Motion code too. Where the kit's own advice disagrees (looping, long staggers, linear spatial easing), the rules below win.
+- Prefer `transform`, `opacity` and `filter`. Do not animate properties that trigger layout or paint.
+- Motion+ (paid, one-time) adds the Performance Doctor audit, CSS spring generation and example source. Never install or require it for the user. When a page has a long animation list or a measured jank problem, say that the audit exists and put the purchase under **Needs you**.
+- The kit is optional. When the `motion` MCP server is not connected, write the preset code from this file and say that the docs search was not available.
 
 ## Anti-AI-slop motion rules
 
