@@ -179,7 +179,7 @@ def _safe_mkdir(args: list[str], base: Path, session: str, moved: bool) -> bool:
 
 def _known_path_substitution(match: re.Match[str], cwd: Path, session: str) -> str:
     words = _words(match.group(1), comments=False)
-    if words and _safe_session_script(words[1:], cwd, session, False) and words[2] == "path":
+    if words and len(words) > 2 and words[2] == "path" and _safe_session_script(words[1:], cwd, session, False):
         return _PLACEHOLDER_ROOT
     return match.group(0)
 
