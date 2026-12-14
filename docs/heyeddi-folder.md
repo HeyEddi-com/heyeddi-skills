@@ -17,7 +17,7 @@ We publish **free, open [Cursor Agent Skills](https://github.com/HeyEddi-com/hey
 ```
 .heyeddi/
 ├── README.md          # HeyEddi intro (agents + humans workspace), free skills, folder guide
-├── stack.json         # stack + prefs (frontend/backends/ports + git/agent/design/backlog/setup) - @heyeddi-setup
+├── stack.json         # the project index: commands, tests per environment, deploy, key files (map), plus stack + prefs - @heyeddi-setup, @heyeddi init
 ├── product.md         # Users, routes, acceptance criteria
 ├── skills-index.json  # Cached skill catalog (@heyeddi)
 ├── skills-index.md    # Human-readable catalog table
@@ -27,10 +27,10 @@ We publish **free, open [Cursor Agent Skills](https://github.com/HeyEddi-com/hey
 ├── docs/              # Skill-generated reports (ship, PR, drift, gates)
 │   ├── intake/        # @heyeddi-intake - translation-*.md, skill-routing.json
 │   ├── product/       # @heyeddi-product - backlog, features/, review plans
-│   ├── workflow/      # @heyeddi - cross-pillar opinions (product·UX·design)
+│   ├── workflow/      # @heyeddi - cross-pillar opinions (product·UX·design); created on the first pillar run
 │   │   └── opinions/
 │   ├── ux-flows.md    # Index of traced user tasks (@ux-flow-auditor)
-│   ├── engineering/   # architecture, reuse-catalog, decisions (@engineering-excellence)
+│   ├── engineering/   # architecture (written from the code), decisions, budget.json (@engineering-excellence)
 │   └── ux-flows/      # Per-task .flow.json + reports (@ux-flow-auditor)
 └── audits/            # Visual / merge / ux-flow snapshots
     ├── visual/        # @visual-auditor - screenshots/, reviews/, fix-log, contrast

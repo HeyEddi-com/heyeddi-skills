@@ -127,11 +127,14 @@ def run_docs_sync_check(root: Path, rows: list[tuple[str, str, str]]) -> None:
         rows.append(("docs-sync", "FAIL", " ".join(out.split())[:200]))
         return
     if not data["ok"]:
-        parts = [f"missing {', '.join(data['missing'][:3])}"] if data["missing"] else []
+        parts = [f"generic or empty {', '.join(data['stubs'][:3])}"] if data["stubs"] else []
         parts += [f"out of step {', '.join(data['drift'])}"] if data["drift"] else []
-        rows.append(("docs-sync", "FAIL", f"{'; '.join(parts)}. Run: {data['fix']}"[:200]))
+        parts += data["index"]["problems"][:2]
+        rows.append(("docs-sync", "FAIL", f"{'; '.join(parts)}. Fix: {data['fix']}"[:200]))
         return
-    note = f"{data['docs']} docs, {len(data['stubs'])} stubs"
+    note = f"{data['docs']} docs"
+    if data["index"]["gaps"]:
+        note += "; stack.json index lacks " + ", ".join(g.split(" ")[0] for g in data["index"]["gaps"])
     if data["maybe_stale"]:
         note += "; check these still match the change: " + ", ".join(m["path"] for m in data["maybe_stale"][:4])
     rows.append(("docs-sync", "PASS", note[:200]))

@@ -10,7 +10,7 @@ Every HeyEddi skill that changes code follows this. TDD is the default. It is no
 2. Run it and read the failure.
 3. Write the code.
 4. Run it green, then refactor.
-5. Run the project's test command for everything you touched. Run the full suite before the PR when it is fast.
+5. Run the project's test command for everything you touched. The commands are `testing.layers` in `.heyeddi/stack.json` and the session start prints them; if a layer you need has none, add it from the repo (`package.json`, `pyproject.toml`, CI file) in the same change. Run the full suite before the PR when it is fast.
 
 ## Pick the layers
 

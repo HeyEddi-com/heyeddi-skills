@@ -1,8 +1,8 @@
 ---
 name: heyeddi
 description: "ALWAYS-ON router named @heyeddi. On every invoke: first run ensure_always_on_agents (or sync) so project AGENTS.md + Cursor alwaysApply gates exist: never chat-only. Then discover skills, sync .heyeddi/, and route. Design talk goes to @taste-penpot first then @heyeddi-design. Vue UI follows @vue-design-system. @heyeddi-orchestrator is a deprecated alias. Use at every session start, on ambiguous tasks, when connecting product, UX, and design, and for 'heyeddi init', 'initialize', 'start', 'setup' or 'configure' of a project."
-version: 3.11.3
-product-version: 3.26.1
+version: 3.12.0
+product-version: 3.27.0
 author: HeyEddi-com
 ---
 
@@ -116,7 +116,7 @@ It saves only keys that are not set yet, so it is safe to run again. Apps start 
 
 ### Keeping docs current
 
-Every doc in `.heyeddi/docs/README.md` has an owner skill. After you run an owner skill, update its docs in the same change. Before you finish, run `docs_sync.py check`: fix what it lists as `missing` or `drift`, and look at `maybe_stale`. After `skills.packages`, `connectors` or `data` change, run `docs_sync.py sync`. `pre-merge-gate` runs the same check. A doc that starts with `<!-- heyeddi:stub -->` has no facts yet.
+Every doc in `.heyeddi/docs/README.md` has an owner skill. After you run an owner skill, update its docs in the same change. Before you finish, run `docs_sync.py check`: fix what it lists as `drift`, `stubs` or `index.problems`, fill what `index.gaps` lists from the real code, and look at `maybe_stale`. After `skills.packages`, `connectors` or `data` change, run `docs_sync.py sync`. `pre-merge-gate` runs the same check. No doc is created empty: a doc that starts with `<!-- heyeddi:stub -->`, or is a generic file from an older version, is reported as a stub. Write it or delete it. How to run, test and find things lives in `stack.json` (`commands`, `testing`, `map`), which the session start prints.
 
 ## Tools
 
@@ -135,7 +135,7 @@ Every doc in `.heyeddi/docs/README.md` has an owner skill. After you run an owne
 | `append_pillar_opinion.py` | Log opinion; request UX/design/product response |
 | `bounded_run.py` | Run a long command (tests, audit, gate, render) with a deadline; returns passed, failed, or timeout with the output tail (`reference/bounded-waits.md`) |
 | `heyeddi_init.py` | `heyeddi init`: workspace, setup, skills, project, apps, data routes, save, docs, verify (`reference/init.md`) |
-| `docs_sync.py` | `sync` scaffolds the missing docs and writes the docs map and its instructions; `check` lists missing, out-of-step, stub and maybe-stale docs; `map` prints the map (`reference/init.md`) |
+| `docs_sync.py` | `sync` writes the docs map and its instructions (it creates no doc); `check` lists out-of-step, generic or empty, and maybe-stale docs, plus `stack.json` index problems and gaps; `map` prints the map (`reference/init.md`) |
 | `skill_packages.py` | Scan every installed skill (any author), find overlaps and duplicates, recommend packages and `stack.json` blocks, check deploy/testing settings, suggest other publishers' plugins, list configured business apps, session brief (`reference/skill-packages.md`) |
 | `session_worktree.py` | Mark which session owns a worktree; gate commit, merge, and delete by role (`reference/session-worktrees.md`) |
 

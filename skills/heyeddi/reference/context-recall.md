@@ -4,6 +4,8 @@
 
 A project's memory is the markdown in its own `.heyeddi/`, committed and reviewed like code. There is no database, background service, or automatic capture.
 
+Decisions and gotchas are one source. How to run, test and find things is another: `stack.json` (`commands`, `testing`, `map`), printed at session start as the **Project index** with what is still missing.
+
 ## Read: index first, entry on demand
 
 ```bash

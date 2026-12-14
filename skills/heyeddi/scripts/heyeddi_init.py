@@ -8,7 +8,7 @@
   5. apps        which business apps are configured, and which are confirmed
   6. data        for each kind of data: read from the repo or an app, write to the repo or an app
   7. save        write only the stack.json keys that are not set yet
-  8. docs        scaffold the docs this project has an owner for, write the docs map and its instructions
+  8. docs        write the docs map and its instructions (no doc is created empty: owners write them from real content)
   9. verify      validate stack.json and the cross-checks
 
 Same files in, same answer out. Nothing is installed or deleted, nothing is sent anywhere,
@@ -151,12 +151,12 @@ def main() -> int:
     else:
         stack_now, _ = sp.load_stack(root)
     docs = docs_sync.sync(root, stack_now, write=not args.dry_run)
-    made = docs.get("created") or docs.get("would_create") or []
+    verdict = docs_sync.check(root, stack_now, None) if not args.dry_run else {"stubs": [], "index": {"gaps": [], "problems": []}}
+    todo = [f"write or delete {p}" for p in verdict["stubs"]] + [f"fill stack.json: {g}" for g in verdict["index"]["gaps"]]
     steps.append(step(
         8, "docs", "ok",
-        f"{docs['docs']} docs in the map; " + (f"{'created' if not args.dry_run else 'would create'} {len(made)} stub or scaffold files" if made else "nothing missing")
-        + f"; instructions in {docs_sync.README_REL}",
-        created=made, updated=docs.get("updated") or docs.get("would_update") or [],
+        f"{docs['docs']} docs in the map; instructions in {docs_sync.README_REL}" + (f"; still to write: {len(todo)}" if todo else ""),
+        updated=docs.get("updated") or docs.get("would_update") or [], todo=todo,
     ))
 
     # 9 verify

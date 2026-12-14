@@ -55,6 +55,8 @@ KEYS: dict[str, dict[str, Any]] = {
     "environments": {"kind": "environments", "default": {}},
     "deploy": {"kind": "deploy", "default": {}},
     "testing": {"kind": "testing", "default": {}},
+    "commands": {"kind": "commands", "default": {}},
+    "map": {"kind": "map", "default": {}},
     "connectors": {"kind": "connectors", "default": {}},
     "data": {"kind": "data", "default": {}},
     "design.penpot": {"kind": "enum", "choices": ("auto", "on", "off"), "default": "auto"},
@@ -105,7 +107,7 @@ DATA_TYPES = ("leads", "touches", "drafts", "evidence", "metrics", "revenue", "b
 DATA_PLACES = ("repo",) + CONNECTOR_KINDS
 TEST_LAYERS = ("unit", "integration", "component", "e2e", "smoke", "visual", "contract", "security", "load")
 # Object keys whose nested paths (deploy.targets.prod.method) validate through the parent.
-OBJECT_KEYS = ("project", "skills", "environments", "deploy", "testing", "connectors", "data")
+OBJECT_KEYS = ("project", "skills", "environments", "deploy", "testing", "commands", "map", "connectors", "data")
 PERSON_KEYS = tuple(k for k, spec in KEYS.items() if spec.get("scope") == "person")
 
 
@@ -230,10 +232,11 @@ def _first(*checks: str | None) -> str | None:
 
 def _check_project(value: Any) -> str | None:
     if not isinstance(value, dict):
-        return "an object with name, kind and stacks"
+        return "an object with name, about, kind and stacks"
     return _first(
-        _only(value, ("name", "kind", "stacks"), "project"),
+        _only(value, ("name", "about", "kind", "stacks"), "project"),
         _opt_str(value, "name", "project"),
+        _opt_str(value, "about", "project"),
         _opt_enum(value, "kind", PROJECT_KINDS, "project"),
         _opt_list(value, "stacks", "project"),
     )
@@ -330,6 +333,38 @@ def _check_testing(value: Any) -> str | None:
             None if isinstance(names, list) and all(n in TEST_LAYERS for n in names)
             else f"{what}.layers is a list of {', '.join(TEST_LAYERS)}",
             _opt_str(row, "login", what),
+        )
+        if problem:
+            return problem
+    return None
+
+
+def _check_commands(value: Any) -> str | None:
+    """commands.<name>: the shell command that does it (install, dev, build, lint, ...). Tests live in `testing`."""
+    if not isinstance(value, dict):
+        return 'an object like {"install": "uv sync", "lint": "ruff check ."}'
+    for name, command in value.items():
+        if not _nonempty(name) or name in TEST_LAYERS or not _nonempty(command):
+            return (f"commands.{name} is a non-empty command string" if name not in TEST_LAYERS
+                    else f"commands.{name}: test commands belong in testing.layers.{name}.command")
+    return None
+
+
+def _check_map(value: Any) -> str | None:
+    """map.<name>: {path, about}, a file or folder an agent should open, and why. The path is relative to the repo."""
+    if not isinstance(value, dict):
+        return 'an object like {"architecture": {"path": "docs/architecture.md", "about": "modules and data flow"}}'
+    for name, row in value.items():
+        what = f"map.{name}"
+        if not _nonempty(name) or not isinstance(row, dict):
+            return f"{what} is an object with path and about"
+        path = row.get("path")
+        problem = _first(
+            _only(row, ("path", "about"), what),
+            None if _nonempty(path) else f"{what}.path is a non-empty string",
+            None if not _nonempty(path) or not (path.startswith(("/", "~")) or ".." in Path(path).parts)
+            else f"{what}.path is relative to the repo, without .. (got {path})",
+            None if _nonempty(row.get("about")) else f"{what}.about is one line saying when to open it",
         )
         if problem:
             return problem

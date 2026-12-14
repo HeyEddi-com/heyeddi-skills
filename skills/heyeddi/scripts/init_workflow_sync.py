@@ -13,40 +13,9 @@ from _workflow_paths import (
     active_context_path,
     opinions_dir,
     opinion_path,
-    readme_path,
     sync_log_path,
     workflow_dir,
 )
-
-README = """# Workflow sync: product · UX · design
-
-**Date:** {today}
-
-Three pillars share one route/feature. **Whenever one pillar runs, all three maintain opinions and docs.**
-
-| Pillar | Skill | Primary docs |
-|--------|-------|----------------|
-| **Product** | `@heyeddi-product` | `.heyeddi/docs/product/`, `product.md` |
-| **UX** | `@ux-flow-auditor` | `.heyeddi/docs/ux-flows/` |
-| **Design** | `@heyeddi-design` | `.heyeddi/design.md`, `.heyeddi/designs/` |
-
-## Tools (`@heyeddi`)
-
-```
-init_workflow_sync
-load_workflow_context --route /path
-append_pillar_opinion --pillar product|ux|design --route /path --opinion "…"
-```
-
-## Rules
-
-1. **Start** any pillar workflow with `load_workflow_context`.
-2. **End** with `append_pillar_opinion`: cite docs you updated.
-3. **Siblings** must respond: product run → UX + design opinions; UX run → product AC + design layout; design run → product scope + UX flow notes.
-4. Read `opinions/*.md` before changing a route another pillar touched recently.
-
-See hub `docs/cross-pillar-workflow.md` and `reference/cross-pillar-workflow.md` in `@heyeddi`.
-"""
 
 OPINION_HEADER = """# {pillar} opinions
 
@@ -67,11 +36,6 @@ def scaffold_workflow(root: Path, *, force: bool = False) -> dict:
 
     created: list[str] = []
     today = date.today().isoformat()
-
-    readme = readme_path(root)
-    if not readme.is_file() or force:
-        readme.write_text(README.format(today=today), encoding="utf-8")
-        created.append(str(readme.relative_to(root)))
 
     for pillar in PILLARS:
         path = opinion_path(root, pillar)

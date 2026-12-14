@@ -8,7 +8,7 @@ import re
 from datetime import date
 from pathlib import Path
 
-from _heyeddi_paths import engineering_docs_dir, product_md, skill_docs_dir
+from _heyeddi_paths import architecture_findings, product_md, skill_docs_dir
 from _skill_cli import emit, fail, resolve_project_root
 
 MAX_FILE_LINES = 400
@@ -179,30 +179,7 @@ def scan_ci(root: Path) -> list[dict]:
 
 
 def _check_docs(root: Path) -> list[dict]:
-    issues: list[dict] = []
-    eng = engineering_docs_dir(root)
-    required = ("architecture.md", "reuse-catalog.md", "decisions.md")
-    for name in required:
-        path = eng / name
-        if not path.is_file():
-            issues.append(
-                {
-                    "principle": "Documentation",
-                    "severity": "error",
-                    "file": f".heyeddi/docs/engineering/{name}",
-                    "message": "Missing: run init_engineering_docs.py",
-                }
-            )
-        elif path.stat().st_size < 100:
-            issues.append(
-                {
-                    "principle": "Documentation",
-                    "severity": "warn",
-                    "file": str(path.relative_to(root)),
-                    "message": "Stub: expand engineering notes",
-                }
-            )
-    return issues
+    return architecture_findings(root)
 
 
 def _write_report(root: Path, findings: list[dict]) -> Path:
@@ -228,8 +205,8 @@ def _write_report(root: Path, findings: list[dict]) -> Path:
             "",
             "## Next steps",
             "",
-            "1. Update `.heyeddi/docs/engineering/architecture.md` if modules changed",
-            "2. Add reuse entries before creating new wrappers",
+            "1. Update the file `map.architecture` points to if modules changed",
+            "2. Search the code for an existing module before creating a new wrapper",
             "3. `append_decision.py` for non-obvious trade-offs",
             "",
         ]

@@ -229,7 +229,8 @@ def budget_gate(total_high: float, budget: dict, has_budget: bool, *, reads_per_
 def record_approval(root: Path, reason: str, total_high: float) -> str | None:
     decisions = engineering_docs_dir(root) / "decisions.md"
     if not decisions.is_file():
-        return None
+        decisions.parent.mkdir(parents=True, exist_ok=True)
+        decisions.write_text("# Engineering decisions\n", encoding="utf-8")
     block = (
         f"\n### {date.today().isoformat()}: Cost approved over budget\n\n"
         f"**Context:** Cost gate estimated up to ${total_high:,.2f}/month for this change.\n\n"

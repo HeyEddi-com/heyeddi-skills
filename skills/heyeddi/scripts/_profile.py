@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-SKIP = {".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build", ".next", ".dart_tool", "worktrees", "wt"}
+SKIP = {".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build", ".next", ".dart_tool", "worktrees", "wt", "fixtures", "evals", "examples", "templates", "scaffold"}
 JS_STACKS = {"vue": "vue", "quasar": "vue", "primevue": "vue", "react": "react", "next": "react", "svelte": "svelte", "nuxt": "vue"}
 PY_STACKS = {"fastapi": "fastapi", "django": "django", "flask": "flask"}
 
@@ -52,6 +52,60 @@ def _js_deps(path: Path) -> dict[str, str]:
     return {**data.get("dependencies", {}), **data.get("devDependencies", {})} if isinstance(data, dict) else {}
 
 
+# package.json script name -> the command name it fills. A script we do not know is left alone.
+JS_COMMANDS = {"dev": "dev", "start": "dev", "serve": "dev", "build": "build", "lint": "lint", "format": "format", "typecheck": "typecheck", "type-check": "typecheck"}
+# (name, path, why an agent opens it). Only paths that exist are proposed; nothing here is invented.
+KEY_FILES = (
+    ("readme", "README.md", "what the project is and how to set it up"),
+    ("agents", "AGENTS.md", "rules every agent session follows here"),
+    ("contributing", "CONTRIBUTING.md", "how to propose a change"),
+    ("architecture", ".heyeddi/docs/engineering/architecture.md", "how the parts fit: read before changing structure"),
+    ("architecture", "docs/architecture.md", "how the parts fit: read before changing structure"),
+    ("architecture", "ARCHITECTURE.md", "how the parts fit: read before changing structure"),
+    ("decisions", ".heyeddi/docs/engineering/decisions.md", "past decisions and gotchas: search with context_index.py --query"),
+    ("product", ".heyeddi/product.md", "who the product is for and what it must do"),
+    ("design", ".heyeddi/design.md", "tokens, identity and the design decision log"),
+    ("ci", ".github/workflows", "what CI runs and deploys"),
+    ("ci", "eddi-ci.yaml", "what CI runs and deploys"),
+    ("tests", "tests", "where the tests live"),
+    ("tests", "test", "where the tests live"),
+)
+
+
+def _commands(files: list[Path], rel: dict[Path, str], names: dict[str, Path], scripts: dict[str, str], uv: bool, evidence: dict[str, str]) -> dict[str, str]:
+    """Commands a file already defines: package.json scripts, uv, ruff. Tests are `testing.layers`, not here."""
+    out: dict[str, str] = {}
+
+    def put(name: str, command: str, why: str) -> None:
+        if name not in out:
+            out[name] = command
+            evidence[f"commands.{name}"] = why
+
+    pkg = next((f for f in files if f.name == "package.json" and len(Path(rel[f]).parts) == min(len(Path(rel[g]).parts) for g in files if g.name == "package.json")), None)
+    if pkg is not None:
+        runner = "pnpm" if "pnpm-lock.yaml" in names else "yarn" if "yarn.lock" in names else "npm"
+        put("install", f"{runner} install", rel[pkg])
+        for script, name in JS_COMMANDS.items():
+            if script in scripts:
+                put(name, f"{runner} run {script}", rel[pkg])
+    pyproject = names.get("pyproject.toml")
+    if pyproject is not None:
+        text = _read(pyproject)
+        if uv:
+            put("install", "uv sync", "uv.lock")
+        if re.search(r"^\[tool\.ruff", text, re.M) or re.search(r"\bruff\b", text):
+            put("lint", "uv run ruff check ." if uv else "ruff check .", rel[pyproject])
+    return out
+
+
+def _map(root: Path, files: list[Path], rel: dict[Path, str]) -> dict[str, dict[str, str]]:
+    out: dict[str, dict[str, str]] = {}
+    for name, path, about in KEY_FILES:
+        if name not in out and (root / path).exists():
+            out[name] = {"path": path, "about": about}
+    return out
+
+
 def detect(root: Path, stack: dict[str, Any] | None = None) -> dict[str, Any]:
     stack = stack or {}
     files = _files(root)
@@ -66,11 +120,14 @@ def detect(root: Path, stack: dict[str, Any] | None = None) -> dict[str, Any]:
             evidence[token] = why
 
     scripts: dict[str, str] = {}
+    # Commands come from the manifest nearest the root: a nested package.json is a sub-project, not this one.
+    shallowest = min((f for f in files if f.name == "package.json"), key=lambda f: len(Path(rel[f]).parts), default=None)
     for f in files:
         if f.name == "package.json":
             deps = _js_deps(f)
             try:
-                scripts.update({k: v for k, v in json.loads(_read(f)).get("scripts", {}).items() if k not in scripts})
+                if f is shallowest:
+                    scripts.update(json.loads(_read(f)).get("scripts", {}))
             except (json.JSONDecodeError, AttributeError):
                 pass
             for dep, token in JS_STACKS.items():
@@ -135,12 +192,16 @@ def detect(root: Path, stack: dict[str, Any] | None = None) -> dict[str, Any]:
     if "playwright" in stacks or "cypress" in stacks:
         e2e = "npm run test:e2e" if "test:e2e" in scripts else "npx playwright test" if "playwright" in stacks else "npx cypress run"
         layer("e2e", e2e, pkg)
+    uv = "uv.lock" in names
     if "pytest" in stacks:
-        layer("unit", "pytest", evidence["pytest"])
+        layer("unit", "uv run pytest" if uv else "pytest", evidence["pytest"])
     if "flutter" in stacks:
         layer("unit", "flutter test", "pubspec.yaml")
     if "terraform" in stacks:
         layer("contract", "terraform validate", evidence.get("terraform", "*.tf"))
+
+    commands = _commands(files, rel, names, scripts, uv, evidence)
+    key_files = _map(root, files, rel)
 
     # Deploy: what the repo already does.
     deploy_hits: list[tuple[str, str, str]] = []
@@ -186,6 +247,8 @@ def detect(root: Path, stack: dict[str, Any] | None = None) -> dict[str, Any]:
         "project": {"kind": kind, "stacks": stacks},
         "environments": envs,
         "testing": {"layers": layers} if layers else {},
+        "commands": commands,
+        "map": key_files,
         "deploy": deploy,
         "evidence": evidence,
         "deploy_hits": [{"tool": t, "method": m, "file": r} for t, m, r in deploy_hits],

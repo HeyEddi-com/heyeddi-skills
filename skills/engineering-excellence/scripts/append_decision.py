@@ -10,7 +10,7 @@ from pathlib import Path
 from _heyeddi_paths import engineering_docs_dir
 from _skill_cli import emit, fail, resolve_project_root
 
-INIT_ENGINEERING = "Run init_engineering_docs.py first."
+HEADER = "# Engineering decisions\n\nDecisions, trade-offs, gotchas and how-it-works notes. Read back with `context_index.py --query <text>`.\n"
 BODY_LABEL = {"decision": "Decision", "trade-off": "Trade-off", "gotcha": "What bites", "how-it-works": "How it works"}
 CONTEXT_INDEX = Path(__file__).resolve().parents[2] / "heyeddi" / "scripts" / "context_index.py"
 
@@ -37,7 +37,8 @@ def main() -> None:
     root = resolve_project_root(args.project_root)
     decisions = engineering_docs_dir(root) / "decisions.md"
     if not decisions.is_file():
-        fail(INIT_ENGINEERING)
+        decisions.parent.mkdir(parents=True, exist_ok=True)
+        decisions.write_text(HEADER, encoding="utf-8")
 
     today = date.today().isoformat()
     block = f"""

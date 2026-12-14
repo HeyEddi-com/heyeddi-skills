@@ -242,3 +242,23 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** tests/test_worktree_guard.py covers both. Run worktree_guard.py --install to refresh the copy in ~/.claude/hooks.
 
+### 2026-12-13: stack.json is the project index; no doc is created from a template
+
+**Type:** decision
+
+**Context:** Agents kept missing how to test and how the system fits. The scaffold wrote a Vue architecture template, an empty reuse catalog, backlog stubs and workflow logs; the plan gate only checked those files existed, so a template passed. The session brief showed layer names, never commands.
+
+**Decision:** stack.json holds commands, testing (command per layer, layers per environment), project.about and map (path and why for each file worth opening). _profile fills them from files that exist. The session start prints them with what is still missing. docs_sync sync creates no doc and check fails generic or empty ones and dead map paths. The plan gate reads map.architecture: no entry warns, an entry pointing at nothing or an empty file fails.
+
+**Consequences:** Document follow-ups in next audit.
+
+### 2026-12-13: A gate that checks a file exists is satisfied by its template
+
+**Type:** gotcha
+
+**Context:** check_engineering_plan required architecture.md and reuse-catalog.md to exist and be over 100 bytes, so init_engineering_docs wrote Vue-shaped templates that every project passed and no one filled.
+
+**What bites:** Gate on a value that needs real content: a stack.json map path that exists and is not empty, and a docs check that reports the old generic files (legacy_templates in docs-map.json). Never write a placeholder to satisfy a gate.
+
+**Consequences:** Document follow-ups in next audit.
+

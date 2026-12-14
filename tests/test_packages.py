@@ -525,18 +525,15 @@ def test_docs_map_entries_are_complete_and_point_at_real_things() -> None:
     paths = [d["path"] for d in DOCS_MAP["docs"]]
     assert len(paths) == len(set(paths))
     for d in DOCS_MAP["docs"]:
-        assert d["scaffold"] in ("stub", "script", "workflow", "none"), d["path"]
+        assert "scaffold" not in d, f"{d['path']}: no doc is created from a template"
         assert (ROOT / "skills" / d["owner"] / "SKILL.md").is_file(), d["owner"]
         assert d["purpose"] and d["update_when"] and isinstance(d["watch"], list), d["path"]
-        if d["scaffold"] == "stub":
-            assert d["headings"], d["path"]
-        if d["scaffold"] == "script":
-            assert (ROOT / "skills" / d["owner"] / "scripts" / d["script"]).is_file(), d["path"]
         if d.get("data"):
             assert d["data"] in settings.DATA_TYPES, d["path"]
     for skill in DOCS_MAP["registries"]["skills"]:
         assert (ROOT / "skills" / skill / "scripts" / "artifacts.json").is_file(), skill
     assert DOCS_MAP["marker"].startswith("<!--")
+    assert not any(p.endswith("reuse-catalog.md") for p in paths), "a catalog nobody fills holds no facts"
 
 
 def test_docs_are_built_only_for_wanted_packages_and_carry_their_data_route() -> None:
@@ -547,8 +544,7 @@ def test_docs_are_built_only_for_wanted_packages_and_carry_their_data_route() ->
     assert not [p for p in by if p.startswith(".heyeddi/docs/gtm/")], "gtm is not a wanted package"
     assert by[".heyeddi/docs/product/backlog.md"]["data"] == {"type": "backlog", "read_from": "ticketing", "write_to": "repo"}
     gtm = {e["path"]: e for e in docs_sync.build(ROOT, {"skills": {"packages": ["core", "gtm"]}})}
-    assert gtm[".heyeddi/docs/gtm/icp.md"]["scaffold"] == "stub" and gtm[".heyeddi/docs/gtm/icp.md"]["headings"]
-    assert gtm[".heyeddi/docs/gtm/leads/schema.md"]["scaffold"] == "none", "sub-skill packets are made when that skill first runs"
+    assert gtm[".heyeddi/docs/gtm/icp.md"]["headings"]
     assert not [p for p in gtm if "<" in p]
 
 
@@ -556,46 +552,75 @@ def _docs(project: Path, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run([sys.executable, str(HEYEDDI_SCRIPTS / "docs_sync.py"), *args, "--project-root", str(project)], capture_output=True, text=True, timeout=120)
 
 
-def test_sync_scaffolds_once_keeps_notes_and_never_overwrites(fresh_project: tuple[Path, Path]) -> None:
+def _written(project: Path) -> list[str]:
+    return sorted(p.relative_to(project).as_posix() for p in (project / ".heyeddi" / "docs").rglob("*") if p.is_file())
+
+
+def test_init_creates_no_doc_from_a_template(fresh_project: tuple[Path, Path]) -> None:
     project, home = fresh_project
     assert _init(project, home).returncode == 0
-    backlog = project / ".heyeddi/docs/product/backlog.md"
-    assert backlog.read_text().startswith(docs_sync.MARKER) and "## Now" in backlog.read_text()
-    assert (project / ".heyeddi/docs/engineering/decisions.md").is_file() and (project / ".heyeddi/docs/workflow/README.md").is_file()
+    assert _written(project) == [".heyeddi/docs/README.md", ".heyeddi/docs/docs-map.json"], "only the map and its instructions"
+
+
+def test_sync_keeps_notes_and_never_creates_or_overwrites(fresh_project: tuple[Path, Path]) -> None:
+    project, home = fresh_project
+    assert _init(project, home).returncode == 0
     readme = project / ".heyeddi/docs/README.md"
     readme.write_text(readme.read_text() + "\nMy own note.\n")
-    backlog.write_text("# Backlog\n\n## Now\n\n- real work\n")
     out = json.loads(_docs(project, "sync").stdout)
-    assert out["created"] == [] and out["updated"] == []
-    assert "My own note." in readme.read_text(), "text outside the markers is kept"
-    assert "real work" in backlog.read_text(), "a filled doc is never overwritten"
+    assert out["updated"] == [] and "My own note." in readme.read_text(), "text outside the markers is kept"
+    assert _written(project) == [".heyeddi/docs/README.md", ".heyeddi/docs/docs-map.json"]
 
 
-def test_check_reports_missing_drift_stubs_and_stale_hints(fresh_project: tuple[Path, Path]) -> None:
+def test_check_reports_drift_generic_docs_and_stale_hints(fresh_project: tuple[Path, Path]) -> None:
     project, home = fresh_project
     assert _init(project, home).returncode == 0
-    ok = json.loads(_docs(project, "check").stdout)
-    assert ok["ok"] and ".heyeddi/docs/product/backlog.md" in ok["stubs"]
-    (project / ".heyeddi/docs/engineering/reuse-catalog.md").unlink()
+    assert json.loads(_docs(project, "check").stdout)["ok"]
     (project / ".heyeddi/docs/README.md").write_text("# edited\n")
+    eng = project / ".heyeddi/docs/engineering"
+    eng.mkdir(parents=True)
+    (eng / "architecture.md").write_text("# Architecture\n\nRead `.heyeddi/stack.json` and summarize here after `@project-engineering` scaffold.\n")
+    (eng / "reuse-catalog.md").write_text("| *(empty: agent fills after audit)* | | |\n")
     proc = _docs(project, "check")
     bad = json.loads(proc.stdout)
     assert proc.returncode == 1 and not bad["ok"]
-    assert ".heyeddi/docs/engineering/reuse-catalog.md" in bad["missing"] and ".heyeddi/docs/README.md" in bad["drift"]
-    assert "docs_sync.py sync" in bad["fix"]
-    assert json.loads(_docs(project, "sync").stdout)["created"] == [".heyeddi/docs/engineering/reuse-catalog.md"]
+    assert ".heyeddi/docs/README.md" in bad["drift"]
+    assert {".heyeddi/docs/engineering/architecture.md", ".heyeddi/docs/engineering/reuse-catalog.md"} <= set(bad["stubs"])
+    assert "docs_sync.py sync" in bad["fix"] and "delete it" in bad["fix"]
+    (eng / "architecture.md").write_text("# Architecture\n\nThe router sends every request to a skill script.\n")
+    (eng / "reuse-catalog.md").unlink()
+    _docs(project, "sync")
     assert json.loads(_docs(project, "check").stdout)["ok"]
     subprocess.run(["git", "-C", str(project), "add", "-A"], check=True)
     subprocess.run(["git", "-C", str(project), "-c", "user.name=t", "-c", "user.email=t@example.test", "commit", "-qm", "init"], check=True)
-    (project / "src" / "components").mkdir(parents=True)
-    (project / "src" / "components" / "Card.vue").write_text("<template/>")
+    (project / "src" / "router").mkdir(parents=True)
+    (project / "src" / "router" / "index.ts").write_text("export {}")
     stale = json.loads(_docs(project, "check", "--since", "HEAD").stdout)["maybe_stale"]
-    assert any(s["path"] == ".heyeddi/docs/engineering/reuse-catalog.md" for s in stale)
+    assert any(s["path"] == ".heyeddi/docs/engineering/architecture.md" for s in stale)
+
+
+def test_check_fails_on_a_map_entry_that_points_at_nothing_and_lists_gaps(fresh_project: tuple[Path, Path]) -> None:
+    project, home = fresh_project
+    assert _init(project, home).returncode == 0
+    stack = json.loads((project / ".heyeddi/stack.json").read_text())
+    ok = json.loads(_docs(project, "check").stdout)
+    assert ok["index"]["problems"] == [] and any(g.startswith("map.architecture") for g in ok["index"]["gaps"])
+    stack["map"] = {"architecture": {"path": "docs/architecture.md", "about": "how the parts fit"}}
+    (project / ".heyeddi/stack.json").write_text(json.dumps(stack))
+    bad = json.loads(_docs(project, "check").stdout)
+    assert not bad["ok"] and "docs/architecture.md does not exist" in bad["index"]["problems"][0]
+    (project / "docs").mkdir()
+    (project / "docs/architecture.md").write_text("")
+    assert "is empty" in json.loads(_docs(project, "check").stdout)["index"]["problems"][0]
+    (project / "docs/architecture.md").write_text("# Architecture\n\nViews call composables; composables call the api.\n")
+    good = json.loads(_docs(project, "check").stdout)
+    assert good["ok"] and not any(g.startswith("map.architecture") for g in good["index"]["gaps"])
 
 
 def test_incomplete_docs_name_the_missing_headings(fresh_project: tuple[Path, Path]) -> None:
     project, home = fresh_project
     assert _init(project, home).returncode == 0
+    (project / ".heyeddi/docs/product").mkdir(parents=True)
     (project / ".heyeddi/docs/product/backlog.md").write_text("# Backlog\n\n## Now\n")
     inc = json.loads(_docs(project, "check").stdout)["incomplete"]
     assert inc and inc[0]["path"] == ".heyeddi/docs/product/backlog.md" and "Shipped" in inc[0]["missing_headings"]
@@ -615,10 +640,13 @@ def test_the_merge_gate_checks_the_docs_map(fresh_project: tuple[Path, Path]) ->
     project, home = fresh_project
     assert _gate_row(project)[:2] == ("docs-sync", "SKIP"), "no docs map yet"
     assert _init(project, home).returncode == 0
-    assert _gate_row(project)[1] == "PASS"
-    (project / ".heyeddi/docs/engineering/architecture.md").unlink()
     row = _gate_row(project)
-    assert row[1] == "FAIL" and "architecture.md" in row[2] and "docs_sync.py sync" in row[2]
+    assert row[1] == "PASS" and "map.architecture" in row[2], "gaps are listed, not blocking"
+    eng = project / ".heyeddi/docs/engineering"
+    eng.mkdir(parents=True)
+    (eng / "architecture.md").write_text("Read `.heyeddi/stack.json` and summarize here after `@project-engineering` scaffold.\n")
+    row = _gate_row(project)
+    assert row[1] == "FAIL" and "architecture.md" in row[2] and "write each stub" in row[2]
 
 
 RELEASE_PACKAGES = ROOT / "scripts" / "release-packages.py"
