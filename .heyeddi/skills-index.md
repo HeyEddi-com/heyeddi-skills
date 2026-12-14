@@ -1,6 +1,6 @@
 # HeyEddi skills index
 
-Generated: `2026-12-14T04:43:47Z` (minimal auto-sync)
+Generated: `2026-12-14T23:21:56Z` (minimal auto-sync)
 
 | Skill | Version |
 |-------|---------|
@@ -13,6 +13,8 @@ Generated: `2026-12-14T04:43:47Z` (minimal auto-sync)
 | `design-system-generalizer` | 1.1.5 |
 | `engineering-excellence` | 1.11.0 |
 | `fancy-ui-craft` | 1.0.3 |
+| `figma` |  -  |
+| `find-skills` |  -  |
 | `flutter-engineering` | 1.1.5 |
 | `flutter-patterns` | 1.0.3 |
 | `heyeddi` | 3.13.0 |
@@ -40,7 +42,12 @@ Generated: `2026-12-14T04:43:47Z` (minimal auto-sync)
 | `heyeddi-setup` | 1.5.3 |
 | `heyeddi-site-visibility` | 1.0.2 |
 | `heyeddi-video` | 1.0.2 |
+| `hyperframes` |  -  |
+| `hyperframes-cli` |  -  |
+| `hyperframes-registry` |  -  |
+| `last30days` | 4.8.1 |
 | `layout-morph` | 1.0.3 |
+| `media-use` |  -  |
 | `motion-physics` | 1.1.0 |
 | `no-duplicate-ui` | 1.0.2 |
 | `pre-merge-gate` | 2.4.5 |
@@ -48,6 +55,8 @@ Generated: `2026-12-14T04:43:47Z` (minimal auto-sync)
 | `primevue-openprops-architect` | 1.0.3 |
 | `project-engineering` | 1.2.6 |
 | `quasar-foundation` | 1.0.4 |
+| `remotion-to-hyperframes` |  -  |
+| `slideshow` |  -  |
 | `taste-penpot` | 1.8.4 |
 | `ux-flow-auditor` | 1.1.5 |
 | `verify-build` | 1.0.4 |
