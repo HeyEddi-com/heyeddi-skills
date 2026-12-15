@@ -98,11 +98,19 @@ def _commands(files: list[Path], rel: dict[Path, str], names: dict[str, Path], s
     return out
 
 
+# dependency names -> (url, about). Remote docs an agent reads with `doc_nav.py`, only when the project depends on the library.
+DOC_SETS = {"motion": ({"motion", "motion-v", "framer-motion"}, "https://motion.dev/llms.txt", "Motion animation library docs: find a page with doc_nav.py, never write its API from memory")}
+
+
 def _map(root: Path, files: list[Path], rel: dict[Path, str]) -> dict[str, dict[str, str]]:
     out: dict[str, dict[str, str]] = {}
     for name, path, about in KEY_FILES:
         if name not in out and (root / path).exists():
             out[name] = {"path": path, "about": about}
+    # Doc sets the project's own dependencies come with. A url entry is also the host allowlist for doc_nav.py.
+    for f in files:
+        if f.name == "package.json" and DOC_SETS["motion"][0] & set(_js_deps(f)):
+            out.setdefault("motion", {"url": DOC_SETS["motion"][1], "about": DOC_SETS["motion"][2]})
     return out
 
 

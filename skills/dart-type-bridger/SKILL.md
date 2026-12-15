@@ -1,8 +1,8 @@
 ---
 name: dart-type-bridger
 description: Syncs a local FastAPI OpenAPI file to Dart model stubs and reads Firestore schema hints for Flutter projects. Use when writing Flutter repositories against FastAPI or Firebase backends.
-version: 1.1.4
-product-version: 3.28.1
+version: 1.1.5
+product-version: 3.28.2
 author: HeyEddi-com
 paths:
   - "lib/models/**"

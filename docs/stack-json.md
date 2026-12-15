@@ -10,7 +10,7 @@ Existing keys (`git`, `agent`, `design`, `communication`, `backlog`, `docs`, `ta
 |-------|------|-------------|
 | `project` | `name`, `about` (one line, written by a person), `kind` (web-app, api, mobile-app, library, cli, site, infra, monorepo, other), `stacks` | `package.json`, `pyproject.toml`, `pubspec.yaml`, `firebase.json`, `*.tf` (not `about`) |
 | `commands` | Name to shell command: `install`, `dev`, `build`, `lint`, anything else the project runs. Test commands live in `testing` | `package.json` scripts, `uv.lock`, ruff |
-| `map` | Name to `{path, about}`: the files worth opening and when (architecture, decisions, CI, tests). Paths are relative to the repo and must exist | files that exist: `README.md`, `AGENTS.md`, `docs/architecture.md`, `.github/workflows`, `tests` |
+| `map` | Name to `{path, about}` or `{url, about}`: what is worth opening and when (architecture, decisions, CI, tests). A `path` is relative to the repo and must exist. A `url` is an https docs index (llms.txt style) and also the only remote host `doc_nav.py` may read | files that exist: `README.md`, `AGENTS.md`, `docs/architecture.md`, `.github/workflows`, `tests`; `motion` (url) when `package.json` depends on `motion`, `motion-v` or `framer-motion` |
 | `skills` | `packages` wanted, `disabled` skills, `prefer` (capability to skill), `overlap_policy` | `skill_packages.py recommend` |
 | `environments` | Per name: `kind` (local, dev, staging, prod), `url`, `branch`, `access`, `login` | `git.environments`, the dev server port |
 | `deploy` | `strategy`, and per environment `method`, `trigger`, `command`, `approval`, `verify`, `rollback` | `.github/workflows`, `firebase.json`, `vercel.json`, `eddi-ci.yaml` |
@@ -67,6 +67,8 @@ Existing keys (`git`, `agent`, `design`, `communication`, `backlog`, `docs`, `ta
 ## The index
 
 This file is where an agent learns how to work in the project, so the answer to "how do I test this?" is never a search. `commands`, `testing` and `map` hold the facts; `docs_sync.py check` fails a `map` path that points at nothing or at an empty file and lists the keys still missing (`project.about`, `testing.layers`, `commands`, `map.architecture`). No doc is created from a template to fill a gap: the gap is written from the real code.
+
+`@heyeddi` `scripts/doc_nav.py` reads the `map` sources without loading whole files: `list`, `outline`, `find`, `section`, `grep`, `read`. A ref is a map key, a repo path, `skill:<name>/<file>`, or `<key>:<page>` for a remote source. Local files are read live, so there is no index to rebuild. Remote pages are cached with their ETag, re-checked once a day, and refetched once when a section or grep misses. `doc_nav.py check` reports a remote source that changed (exit 1); `doc_nav.py refresh [key]` rebuilds it on demand.
 
 ## Session start
 

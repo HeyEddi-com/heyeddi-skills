@@ -351,19 +351,25 @@ def _check_commands(value: Any) -> str | None:
 
 
 def _check_map(value: Any) -> str | None:
-    """map.<name>: {path, about}, a file or folder an agent should open, and why. The path is relative to the repo."""
+    """map.<name>: {path|url, about}, something an agent should open, and why.
+
+    path: a file or folder, relative to the repo. url: https docs index (llms.txt style) whose host the doc reader may fetch.
+    """
     if not isinstance(value, dict):
         return 'an object like {"architecture": {"path": "docs/architecture.md", "about": "modules and data flow"}}'
     for name, row in value.items():
         what = f"map.{name}"
         if not _nonempty(name) or not isinstance(row, dict):
-            return f"{what} is an object with path and about"
-        path = row.get("path")
+            return f"{what} is an object with path (or url) and about"
+        path, url = row.get("path"), row.get("url")
+        if _nonempty(path) == _nonempty(url):
+            return f"{what} has exactly one of path or url"
         problem = _first(
-            _only(row, ("path", "about"), what),
-            None if _nonempty(path) else f"{what}.path is a non-empty string",
+            _only(row, ("path", "url", "about"), what),
             None if not _nonempty(path) or not (path.startswith(("/", "~")) or ".." in Path(path).parts)
             else f"{what}.path is relative to the repo, without .. (got {path})",
+            None if not _nonempty(url) or (url.startswith("https://") and " " not in url)
+            else f"{what}.url is an https:// link (got {url})",
             None if _nonempty(row.get("about")) else f"{what}.about is one line saying when to open it",
         )
         if problem:

@@ -1,6 +1,6 @@
 {
   "name": "heyeddi-flutter",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Flutter + FastAPI + Firebase scaffold, Riverpod patterns, Dart types from OpenAPI and Firestore, Material 3 handoff.",
   "author": {
     "name": "HeyEddi",

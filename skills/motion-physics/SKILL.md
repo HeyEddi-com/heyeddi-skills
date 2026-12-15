@@ -1,8 +1,8 @@
 ---
 name: motion-physics
 description: "Spring micro-interactions for Vue 3 using @vueuse/motion. Use when introducing cards, dialogs, lists, hover, or press feedback. Forbids linear spatial easing, long staggers, and looping motion unless a loading state was requested."
-version: 1.1.0
-product-version: 3.28.1
+version: 1.2.1
+product-version: 3.28.2
 author: HeyEddi-com
 ---
 
@@ -70,16 +70,23 @@ When a moment matches a preset, use the preset. The directive defaults apply onl
 - Interactive elements: `{ type: 'spring', stiffness: 350, damping: 25 }`
 - Dialogs and overlays: `{ type: 'spring', stiffness: 280, damping: 22 }` (same as `modalEnter`)
 
-## Motion AI Kit (docs and checks for anything outside the three presets)
+## Motion docs (anything outside the three presets)
 
-[Motion AI Kit](https://motion.dev/ai-kit) is the official skill and MCP server from the Motion library (motion.dev). The free part (MIT) is the `/motion` skill and a `motion` MCP server that searches the current Motion docs. Install it once per machine or project: `npx motion-ai` (pick the project or global scope and the agent), then turn the `motion` MCP server on in the agent's MCP settings.
+A moment the presets do not cover (scroll-linked motion, gestures, SVG paths, layout or shared-element animation, a CSS-only spring) is built with the Motion library, not hand-rolled. Do not write Motion API calls from memory: models often import from the retired `framer-motion` name. The packages are `motion` (vanilla), `motion/react` and `motion-v` (Vue). All are free (MIT).
 
-- A moment that matches a preset above uses the preset. The kit is not needed.
-- A moment the presets do not cover (scroll-linked motion, gestures, SVG paths, layout or shared-element animation, a CSS-only spring) is built with Motion, not hand-rolled. When the `motion` MCP server is connected, search its docs first. Do not write Motion API calls from memory: models often import from the retired `framer-motion` name. The package is `motion`, and its Vue port is `motion-v`. Confirm the import and the API in the docs search before you use either.
-- The anti-AI-slop rules below apply to Motion code too. Where the kit's own advice disagrees (looping, long staggers, linear spatial easing), the rules below win.
-- Prefer `transform`, `opacity` and `filter`. Do not animate properties that trigger layout or paint.
-- Motion+ (paid, one-time) adds the Performance Doctor audit, CSS spring generation and example source. Never install or require it for the user. When a page has a long animation list or a measured jank problem, say that the audit exists and put the purchase under **Needs you**.
-- The kit is optional. When the `motion` MCP server is not connected, write the preset code from this file and say that the docs search was not available.
+Read the docs on demand with `@heyeddi` `doc_nav.py`. No MCP server and no install. It prints the part you ask for, so a 19 KB page never lands in context whole.
+
+1. The `motion` source must be in `.heyeddi/stack.json` `map`: `{"url": "https://motion.dev/llms.txt", "about": "Motion animation library docs"}`. `doc_nav.py list` shows it. When the project uses Motion and the entry is missing, add it: that entry is also what lets `doc_nav.py` fetch from motion.dev at all.
+2. Find the page: `python .agents/skills/heyeddi/scripts/doc_nav.py find motion vue scroll`. Add `vue` for a Vue project.
+3. See what is on it: `doc_nav.py outline motion:/docs/vue-use-scroll` (headings with line numbers and sizes).
+4. Read only what you need: `doc_nav.py section motion:/docs/vue-use-scroll "Usage"`, or `doc_nav.py grep motion:/docs/vue-use-scroll "offset"`. `read` prints the whole page capped at 6000 characters: use it for a short page only.
+5. Take the import and the API from the page, not from memory. A page marked Motion+ (paid) is not in the free packages: do not use it.
+6. The docs change. A section or grep that misses on a cached page refetches it once by itself. `doc_nav.py check` says whether the site changed since it was cached, and `doc_nav.py refresh motion` rebuilds the cache on demand (the user can ask for this too).
+7. Without network, say the docs were not read and write the presets from this file.
+
+Motion also ships an optional kit ([Motion AI Kit](https://motion.dev/ai-kit)): a `/motion` skill plus a hosted `motion` MCP server that searches the same docs. Do not install it for the user. An MCP server adds its tool definitions to every session, and the Markdown pages already give the same docs for nothing until a page is read. If the user asks for it: `claude mcp add --scope user --transport http motion https://mcp.motion.dev` (Claude Code), or add `"motion": {"url": "https://mcp.motion.dev"}` under `mcpServers` in `~/.cursor/mcp.json` (Cursor). Both take effect when the agent next reloads its MCP servers (`/mcp` in Claude Code). Motion+ (paid) adds a performance audit and example source: never install or require it; put it under **Needs you** when it would help.
+
+The anti-AI-slop rules below apply to Motion code too. Where Motion's own advice disagrees (looping, long staggers, linear spatial easing), the rules below win. Prefer `transform`, `opacity` and `filter`. Do not animate properties that trigger layout or paint.
 
 ## Anti-AI-slop motion rules
 

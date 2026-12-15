@@ -4,7 +4,7 @@
   "displayName": "HeyEddi Operate",
   "description": "Threat model, runbooks and incident lessons; how to build AI products with models (tiers, thinking, evals).",
   "plugin": "heyeddi-operate",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "role": "domain",
   "stacks": [],
   "requires": [

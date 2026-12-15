@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "HeyEddi open agent toolkit as installable packages: core spine, product, design, Vue UI, web and Flutter engineering, review, CI, ops, GTM and video.",
-    "version": "3.28.1"
+    "version": "3.28.2"
   },
   "plugins": [
     {
       "name": "heyeddi-ci-skills",
       "source": "./plugins/heyeddi-ci-skills",
       "description": "HeyEddi CI skills: eddi-ci.yaml config, fails, Spot runners, guide, PR respond, plus the router, setup, permission, engineering, backlog, and merge-gate skills they call.",
-      "version": "1.11.5",
+      "version": "1.11.6",
       "category": "productivity",
       "keywords": [
         "agent-skills",
@@ -25,7 +25,7 @@
       "name": "heyeddi-core",
       "source": "./plugins/heyeddi-core",
       "description": "The always-on spine: router, setup gate, chat style, permission gate, engineering audit and merge gate. Every other HeyEddi package builds on it.",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "category": "developer-tools",
       "keywords": [
         "agent-skills",
@@ -37,7 +37,7 @@
       "name": "heyeddi-designer",
       "source": "./plugins/heyeddi-designer",
       "description": "Design identity and look (taste-penpot), product design context and handoff, visual QA, and design-system generalization. Stack-neutral.",
-      "version": "2.0.4",
+      "version": "2.0.5",
       "category": "developer-tools",
       "keywords": [
         "agent-skills",
@@ -49,7 +49,7 @@
       "name": "heyeddi-discover",
       "source": "./plugins/heyeddi-discover",
       "description": "Product intake, user stories and acceptance criteria, and UX flow audits: from a vague prompt to a briefed backlog.",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "category": "developer-tools",
       "keywords": [
         "agent-skills",
@@ -61,7 +61,7 @@
       "name": "heyeddi-flutter",
       "source": "./plugins/heyeddi-flutter",
       "description": "Flutter + FastAPI + Firebase scaffold, Riverpod patterns, Dart types from OpenAPI and Firestore, Material 3 handoff.",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "category": "developer-tools",
       "keywords": [
         "agent-skills",
@@ -74,7 +74,7 @@
       "name": "heyeddi-fullstack",
       "source": "./plugins/heyeddi-fullstack",
       "description": "Vue + FastAPI + Firebase scaffold, shared types, composable patterns, build verification.",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "category": "developer-tools",
       "keywords": [
         "agent-skills",
@@ -101,7 +101,7 @@
       "name": "heyeddi-operate",
       "source": "./plugins/heyeddi-operate",
       "description": "Threat model, runbooks and incident lessons; how to build AI products with models (tiers, thinking, evals).",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "category": "productivity",
       "keywords": [
         "agent-skills",
@@ -113,7 +113,7 @@
       "name": "heyeddi-reviewer",
       "source": "./plugins/heyeddi-reviewer",
       "description": "Review a PR like a human reviewer, then respond to every review comment with fixes and in-thread replies.",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "category": "developer-tools",
       "keywords": [
         "agent-skills",
@@ -125,7 +125,7 @@
       "name": "heyeddi-skills",
       "source": "./plugins/heyeddi-skills",
       "description": "HeyEddi open agent toolkit: opinionated product, design, engineering, QA, and PR skills (Vue/FastAPI/Firebase + Flutter).",
-      "version": "3.28.1",
+      "version": "3.28.2",
       "category": "developer-tools",
       "keywords": [
         "agent-skills",
@@ -149,7 +149,7 @@
       "name": "heyeddi-vue",
       "source": "./plugins/heyeddi-vue",
       "description": "Build Vue 3 UI: Quasar shells, PrimeVue Aura, Aura tokens, spring motion, layout morphs, terminal UI.",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "category": "developer-tools",
       "keywords": [
         "agent-skills",
