@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi-pr-respond",
-  "version": "2.5.6",
+  "version": "2.5.7",
   "settings": [
     "git.pr_base",
     "git.default_branch",

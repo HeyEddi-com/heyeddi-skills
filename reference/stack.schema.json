@@ -390,7 +390,6 @@
       "additionalProperties": {
         "type": "object",
         "required": [
-          "path",
           "about"
         ],
         "additionalProperties": false,
@@ -402,8 +401,34 @@
           "about": {
             "type": "string",
             "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://\\S+$"
           }
-        }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "path"
+            ],
+            "not": {
+              "required": [
+                "url"
+              ]
+            }
+          },
+          {
+            "required": [
+              "url"
+            ],
+            "not": {
+              "required": [
+                "path"
+              ]
+            }
+          }
+        ]
       }
     }
   }

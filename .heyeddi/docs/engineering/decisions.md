@@ -282,3 +282,23 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** Where the kit's advice disagrees with the slop rules, the rules win. Kit absent: write presets from the skill and say so.
 
+### 2026-12-14: Motion docs are read as Markdown on demand, no MCP server
+
+**Type:** decision
+
+**Context:** Motion AI Kit installs a hosted MCP that searches the docs. An MCP adds tool definitions to every session. motion.dev serves every docs page as Markdown and an llms.txt index.
+
+**Decision:** motion-physics tells the agent to fetch llms.txt and the one .md page it needs. The kit and its MCP are optional and never installed for the user. Supersedes the entry above on using the kit's docs search.
+
+**Consequences:** No standing token cost. The agent needs web access to motion.dev.
+
+### 2026-12-14: doc_nav.py reads any map source by section; remote caches rebuild on drift
+
+**Type:** decision
+
+**Context:** Agents loaded whole doc pages into context. A remote docs index (Motion) could go stale; local docs cannot, they are read live.
+
+**Decision:** stack.json map entries take path or url. @heyeddi doc_nav.py lists, outlines, finds, greps and prints one section of any source, including skill:<name>/<file>. The hosts named in map urls are the only remote hosts it fetches. Remote pages keep ETag and Last-Modified, are rechecked daily, refetch once on a miss, and check/refresh rebuild on demand.
+
+**Consequences:** No MCP server is needed for docs. Local sources need no stored index, so no drift to rebuild. The motion map entry is added by project detection when package.json depends on motion, motion-v or framer-motion.
+

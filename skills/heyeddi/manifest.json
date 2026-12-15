@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi",
-  "version": "3.13.0",
+  "version": "3.14.1",
   "settings": [
     "git.default_branch",
     "git.pr_base",
@@ -216,7 +216,7 @@
           },
           "mode": {
             "type": "string",
-            "description": "Sub-command just finished (shape, craft, audit, sync, …)"
+            "description": "Sub-command just finished (shape, craft, audit, sync, \u2026)"
           }
         },
         "required": [
@@ -547,6 +547,31 @@
       },
       "script": "scripts/docs_sync.py",
       "readonly": false
+    },
+    {
+      "name": "doc_nav",
+      "description": "Read docs without loading whole files. Sources are the stack.json map (a path or an https docs index): list, outline, find, section, grep, read, check (remote drift), refresh (rebuild a remote cache). Also skill:<name>/<file>.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_root": {
+            "type": "string"
+          },
+          "command": {
+            "type": "string",
+            "description": "list, outline, find, section, grep, read, check, refresh"
+          },
+          "ref": {
+            "type": "string",
+            "description": "map key, repo path, skill:<name>/<file>, or <key>:<page>"
+          }
+        },
+        "required": [
+          "command"
+        ]
+      },
+      "script": "scripts/doc_nav.py",
+      "readonly": true
     }
   ]
 }

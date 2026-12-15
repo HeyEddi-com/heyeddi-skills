@@ -28,6 +28,8 @@ def problems(root: Path, stack: dict[str, Any]) -> list[str]:
     out = []
     base = root.resolve()
     for name, row in (stack.get("map") or {}).items():
+        if "path" not in row:  # a url entry: the settings check validates it, nothing on disk to look at
+            continue
         target = (root / row["path"]).resolve()
         if not target.is_relative_to(base) or not target.exists():
             out.append(f"map.{name}.path {row['path']} does not exist: fix the path or remove the entry")
