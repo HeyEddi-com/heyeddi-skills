@@ -35,6 +35,9 @@ _READ_ONLY_GIT = {"status", "log", "diff", "show", "rev-parse", "ls-files", "ls-
 _SEPARATORS = {"&&", "||", ";", "|", "&"}
 # Redirects that write nowhere. A backslash before one changes its meaning, so it must follow a space.
 _NO_WRITE_REDIRECT = re.compile(r"(?<!\S)(?:[12]?>{1,2}[ \t]*/dev/null|&>[ \t]*/dev/null|[12]?>&[12])(?=$|[\s;&|])")
+# `$(python3 .../session_worktree.py path ...)` as a whole word: the one substitution the deny message itself recommends.
+_PATH_SUBSTITUTION = re.compile(r"""(?<![^\s"'])\$\(\s*(python3?\s+[^\s()`$;&|<>"']+\s+path(?:\s+[^()`$;&|<>"'\n]*)?)\)(?=$|[\s"';&|])""")
+_PLACEHOLDER_ROOT = "/nonexistent-worktree-root/new"  # outside every worktree
 _GH_PR_LOOK = {"view", "list", "checks", "diff", "status"}
 _WORKTREE_ADD_FLAGS = {"--detach", "-d", "--track", "--no-track", "-q", "--quiet", "--lock", "--checkout", "--no-checkout"}
 _FETCH_FLAGS = {"--all", "--prune", "-p", "--tags", "-t", "--no-tags", "-q", "--quiet", "-v", "--verbose"}
@@ -174,8 +177,16 @@ def _safe_mkdir(args: list[str], base: Path, session: str, moved: bool) -> bool:
     )
 
 
+def _known_path_substitution(match: re.Match[str], cwd: Path, session: str) -> str:
+    words = _words(match.group(1), comments=False)
+    if words and len(words) > 2 and words[2] == "path" and _safe_session_script(words[1:], cwd, session, False):
+        return _PLACEHOLDER_ROOT
+    return match.group(0)
+
+
 def _read_only(command: str, cwd: Path, session: str) -> bool:
     """True when nothing here can change another session's worktree."""
+    command = _PATH_SUBSTITUTION.sub(lambda m: _known_path_substitution(m, cwd, session), command)
     if "$(" in command or "`" in command or "<(" in command:
         return False
     words = _words(_NO_WRITE_REDIRECT.sub(" ", command), comments=False)

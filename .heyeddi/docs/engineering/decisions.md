@@ -282,6 +282,16 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** Where the kit's advice disagrees with the slop rules, the rules win. Kit absent: write presets from the skill and say so.
 
+### 2026-12-14: Worktree guard denied the worktree command its own deny message recommends
+
+**Type:** gotcha
+
+**Context:** The deny text told agents to run git worktree add with a command substitution of session_worktree.py path. The guard rejected every command containing a substitution, so a session in a repo owned by another session could not start a worktree and stopped.
+
+**What bites:** A substitution is allowed only as a whole word and only when it is session_worktree.py path, which prints a path. It is replaced by a placeholder outside every worktree before the read-only check. Any other substitution, backticks, a suffix on it, or a different subcommand stays denied.
+
+**Consequences:** tests/test_worktree_guard.py covers the allowed forms and the denied lookalikes. Run worktree_guard.py --install to refresh the copy in ~/.claude/hooks.
+
 ### 2026-12-14: Motion docs are read as Markdown on demand, no MCP server
 
 **Type:** decision
