@@ -269,6 +269,8 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         with one_heavy_job():
             return subprocess.run(command, env={**os.environ, **extra}).returncode
+    # No lock here on purpose: story and character speak through `say` above, which holds
+    # one_heavy_job(); a second flock of the same file would deadlock. asset locks inventory.lock.
     if args.command in ("story", "character"):
         import story
 
