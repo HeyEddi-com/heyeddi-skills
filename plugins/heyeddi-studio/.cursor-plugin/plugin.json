@@ -1,8 +1,8 @@
 {
   "name": "heyeddi-studio",
   "displayName": "HeyEddi Studio",
-  "version": "1.0.4",
-  "description": "Videos made locally with HyperFrames and local voices: cartoons, launches, explainers, data stories, vertical clips, kinetic type.",
+  "version": "1.1.0",
+  "description": "Videos and still images made locally with HyperFrames and local voices: cartoons, launches, explainers, data stories, vertical clips, kinetic type, posters, cards, charts, icons.",
   "author": {
     "name": "HeyEddi",
     "email": "eddi@heyeddi.com"

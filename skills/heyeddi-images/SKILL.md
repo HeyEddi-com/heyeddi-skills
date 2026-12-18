@@ -1,0 +1,61 @@
+---
+name: heyeddi-images
+description: "Makes finished still images from code, locally, with HyperFrames: posters, social cards, backdrops, charts from real data, app icons, and hand-written HTML/SVG/canvas/WebGL stills. Checks the token cost first and says so when a model call would be cheaper. Use when asked to generate, draw, render, or mock up an image, poster, cover, card, chart, icon, or texture with code. Not for photographs or painterly art of real scenes (use an image model) and not for posting."
+version: 0.2.0
+product-version: 3.29.0
+author: HeyEddi-com
+---
+
+# HeyEddi images
+
+The finished PNG on this machine is the output. Same engine as `heyeddi-video`, one frame instead of a film. Posting is not part of this skill.
+
+## Cost gate (first, every time)
+
+Code is cheaper than a model only when the same code makes many images. One-off art in hand-written code costs far more tokens than a model prompt: a detailed portrait drawn in code measured about 21,000 tokens, a model prompt is a few hundred.
+
+1. A request that fits a kind (`python3 scripts/images.py kinds`) goes straight to `make`. About 2,000 tokens with one look at the result.
+2. Anything else: run `python3 scripts/images.py plan custom --code-bytes <planned size> --views 3`. Exit 3 means tell the user the estimate in one line and offer a model first. Build custom code only when the user still wants it, or when code is the point: exact text, real data, a template used again, no network, a repeatable file.
+3. Never match words in the request to decide. The plan measures sizes.
+
+## Before the first image
+
+1. Needs the `video` package (`heyeddi-video` next to this skill) for Chrome, the lock and telemetry off. Then once per machine: `python3 scripts/images.py setup` (fonts and three.js into `~/.cache/heyeddi-video/images`; licences: OFL fonts, MIT three.js).
+2. Read `reference/image-types.md` for what each kind is for and what code cannot do.
+
+`scripts/` paths are relative to this skill's folder: use the absolute path from elsewhere.
+
+## Make a named kind
+
+```
+python3 scripts/images.py make poster -o out.png --set title="Ship small" --set palette=paper
+python3 scripts/images.py make chart  -o out.png --set 'data=[{"label":"W1","value":12}]' --set unit=%
+python3 scripts/images.py make icon   -o out.png --set glyph=spark --transparent --scale 2
+```
+
+- Kinds: poster, card, backdrop, chart, icon. Palettes: ember, ocean, paper, forest, rose. Fonts: inter, fraunces, space-grotesk, instrument-serif, jetbrains-mono. `images.py kinds` lists every parameter.
+- `--scale 2|3` exports at more pixels (checked at 3200x1800 from a 1600x900 page). `--transparent` gives a PNG with alpha (checked).
+- Same parameters give the same pixels.
+
+## Hand-written image (after the cost gate)
+
+1. `python3 scripts/images.py new <parent> <name> --size 1600x900`, edit `index.html`.
+2. Fonts and libraries are copied into the project. No CDN, no Google Fonts.
+3. `python3 scripts/images.py shot <project> -o out.png --size 1600x900`.
+
+## Look
+
+A passing command does not show how it looks. Open the PNG every time. Two defects passed every automatic check while building this skill: a chart whose script failed (the title still drew), and a hard line across an icon. Several images: build one contact sheet and open that once.
+
+## Truth rules
+
+- Text and numbers on the image come from the person, the repo, or their data. A chart draws exactly the data given.
+- Anything you invent or imitate is labelled on the image. A code-drawn portrait "after" a painting says so.
+- Code cannot make a photograph. Do not promise one. Say which parts code drew.
+- Local only: no image model, no upload, no `hyperframes` commands that leave the machine (`video.py` refuses them; never pass `--describe`).
+
+## Not built or not checked
+
+- Diagram, shader and 3D (three.js, path tracing) kinds are not built. three.js is installed by `setup`; a scene can be written by hand, but it was not tested here.
+- A GPU is used when present. Without one, WebGL falls back to software and is slow.
+- Sizes above 8000 px a side are refused.

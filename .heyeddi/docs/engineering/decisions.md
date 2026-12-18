@@ -312,3 +312,23 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** No MCP server is needed for docs. Local sources need no stored index, so no drift to rebuild. The motion map entry is added by project detection when package.json depends on motion, motion-v or framer-motion.
 
+### 2026-12-17: Code-made images check their token cost first, from sizes
+
+**Type:** decision
+
+**Context:** A detailed portrait drawn in hand-written canvas code cost about 21,000 tokens across two writes and three looks. A model prompt is a few hundred. Code only wins when the same code makes many images.
+
+**Decision:** heyeddi-images runs images.py plan before custom code: it estimates tokens from planned code bytes and views, exit 3 means tell the user and offer a model first. Named kinds (poster, card, backdrop, chart, icon) skip the gate. The gate never matches words in the request.
+
+**Consequences:** A one-off request costs one line of estimate instead of a long build. The budget is 4000 tokens in kinds.py.
+
+### 2026-12-17: A chart script that failed still passed every automatic image check
+
+**Type:** gotcha
+
+**Context:** The chart template declared const top. In a page script that clashes with window.top and stops the script. The PNG still had the title, so size, not-flat and alpha checks passed with an empty chart.
+
+**What bites:** Open every finished image. The skill says so and names this case. Template scripts avoid names that exist on window (top, name, status, length).
+
+**Consequences:** Checks prove the file is a PNG of the right size, not that it looks right.
+

@@ -2,17 +2,19 @@
   "id": "video",
   "pack": "heyeddi-studio",
   "displayName": "HeyEddi Studio",
-  "description": "Videos made locally with HyperFrames and local voices: cartoons, launches, explainers, data stories, vertical clips, kinetic type.",
+  "description": "Videos and still images made locally with HyperFrames and local voices: cartoons, launches, explainers, data stories, vertical clips, kinetic type, posters, cards, charts, icons.",
   "plugin": "heyeddi-studio",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "role": "domain",
   "stacks": [],
   "requires": [],
   "recommends": [],
   "own": [
-    "heyeddi-video"
+    "heyeddi-video",
+    "heyeddi-images"
   ],
   "skills": [
-    "heyeddi-video"
+    "heyeddi-video",
+    "heyeddi-images"
   ]
 }

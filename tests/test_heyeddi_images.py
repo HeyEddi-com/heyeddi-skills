@@ -1,0 +1,104 @@
+"""heyeddi-images: cost gate by measured size, safe pages, honest checks on the finished PNG."""
+from __future__ import annotations
+
+import json
+import random
+import struct
+import zlib
+from pathlib import Path
+
+import pytest
+
+from _skill_loader import load_skill_script
+
+images = load_skill_script("heyeddi-images", "images")
+kinds = load_skill_script("heyeddi-images", "kinds")
+
+
+def png(path: Path, width: int, height: int, color_type: int = 2, noisy: bool = True) -> Path:
+    channels = {2: 3, 6: 4}[color_type]
+    rows = b"".join(b"\x00" + (random.Random(y).randbytes(width * channels) if noisy else bytes([9]) * (width * channels)) for y in range(height))
+    def chunk(tag: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data))
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, color_type, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+    return path
+
+
+def test_every_kind_has_a_template_and_no_template_reaches_the_network():
+    for name in kinds.KINDS:
+        text = (kinds.TEMPLATES / f"{name}.html").read_text()
+        assert "http://" not in text.replace("http://www.w3.org/2000/svg", "")
+        assert "https://" not in text and "cdn." not in text
+
+
+@pytest.mark.parametrize("text,expected", [("1600x900", (1600, 900)), (" 64X64 ", (64, 64))])
+def test_size_parses(text, expected):
+    assert kinds.parse_size(text) == expected
+
+
+@pytest.mark.parametrize("text", ["900", "1600*900", "9000x100", "x"])
+def test_bad_sizes_are_refused(text):
+    with pytest.raises(ValueError):
+        kinds.parse_size(text)
+
+
+def test_unknown_parameter_palette_font_and_broken_json_are_refused():
+    with pytest.raises(ValueError, match="no parameter"):
+        kinds.resolve_params("poster", {"colour": "red"})
+    with pytest.raises(ValueError, match="palette"):
+        kinds.resolve_params("poster", {"palette": "neon"})
+    with pytest.raises(ValueError, match="font"):
+        kinds.resolve_params("poster", {"display": "comic"})
+    with pytest.raises(ValueError, match="JSON"):
+        kinds.resolve_params("chart", {"data": "[1,"})
+
+
+def test_text_is_escaped_so_a_title_cannot_inject_markup():
+    params = kinds.resolve_params("poster", {"title": "<script>alert(1)</script> & $x"})
+    page = kinds.build_page("poster", params, (1600, 900), False)
+    assert "<script>alert(1)</script>" not in page
+    assert "&lt;script&gt;" in page
+
+
+def test_json_params_cannot_close_the_script_tag():
+    params = kinds.resolve_params("chart", {"data": json.dumps([{"label": "</script><b>", "value": 3}])})
+    page = kinds.build_page("chart", params, (1600, 900), False)
+    assert "</script><b>" not in page
+
+
+def test_transparent_page_has_no_background():
+    params = kinds.resolve_params("icon", {})
+    assert "background:transparent" in kinds.build_page("icon", params, (512, 512), True)
+
+
+def test_plan_sends_a_big_custom_image_back_to_the_user_and_lets_a_kind_through(capsys):
+    class A:  # the arguments argparse would build
+        mode = "custom"; set = []; code_bytes = 26000; files = []; views = 3; rewrites = 2.0; budget = 0
+    assert images.plan(A) == 3
+    assert json.loads(capsys.readouterr().out)["verdict"] == "TELL_USER_FIRST"
+    A.mode, A.set = "make", ["title=Hi"]
+    assert images.plan(A) == 0
+    assert json.loads(capsys.readouterr().out)["verdict"] == "GO"
+
+
+def test_plan_does_not_read_the_words_of_the_request(capsys):
+    class A:
+        mode = "custom"; set = []; code_bytes = 2000; files = []; views = 1; rewrites = 1.0; budget = 0
+    assert images.plan(A) == 0  # small code passes whatever it is for
+
+
+def test_verify_accepts_a_good_png_and_names_each_problem(tmp_path):
+    good = png(tmp_path / "a.png", 40, 30)
+    assert images.verify_png(good, (40, 30), False) == []
+    assert any("wanted 50x30" in p for p in images.verify_png(good, (50, 30), False))
+    assert any("alpha" in p for p in images.verify_png(good, (40, 30), True))
+    assert images.verify_png(tmp_path / "missing.png", None, False)
+    (tmp_path / "t.txt").write_text("nope")
+    assert any("not a PNG" in p for p in images.verify_png(tmp_path / "t.txt", None, False))
+
+
+def test_verify_flags_a_flat_image_when_imagemagick_is_present(tmp_path):
+    flat = png(tmp_path / "f.png", 80, 60, noisy=False)
+    facts = images.png_facts(flat)
+    if "std_dev" in facts:
+        assert any("flat" in p or "empty" in p for p in images.verify_png(flat, None, False))

@@ -172,6 +172,7 @@ Install counts on the leaderboard come from the Vercel CLI's own [install teleme
 | `heyeddi-ai-products` | Build AI products and brief subagents: smallest context, model tier and thinking level per step by eval (Anthropic, OpenAI, Google), loop caps, reviewer feedback with a decision ledger, cost per accepted output. `.heyeddi/docs/ai/` |
 | `heyeddi-communication` | Always-on chat style, four modes in `stack.json`: `direct`, `explain`, `audhd`, `caveman`. Facts vs assumptions, ask only on need, decode other people's messages |
 | `heyeddi-video` | Local videos with HyperFrames: cartoons, launches, explainers, data, vertical captions, kinetic type |
+| `heyeddi-images` | Local still images from code: posters, cards, backdrops, charts, icons. Checks the token cost first and says when a model call is cheaper |
 | `heyeddi-gtm` | GTM packet from the Modern GTM books in `.heyeddi/docs/gtm/`: ICP, positioning, scoreboard, offer, pricing, channels, 90-day plan. Routes to the GTM pack |
 | `heyeddi-site-visibility` | Search and AI-answer visibility: crawlers, sitemap, meta, schema, llms.txt, prerender. Fixes the site source |
 | `heyeddi-gtm-content` | Posts from merged PRs and releases, each claim linked to its source; content engine. Drafts only |
