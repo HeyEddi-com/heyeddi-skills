@@ -1,7 +1,7 @@
 ---
 name: heyeddi-images
-description: "Makes finished still images from code, locally, with HyperFrames: posters, social cards, backdrops, charts from real data, app icons, and hand-written HTML/SVG/canvas/WebGL stills. Checks the token cost first and says so when a model call would be cheaper. Use when asked to generate, draw, render, or mock up an image, poster, cover, card, chart, icon, or texture with code. Not for photographs or painterly art of real scenes (use an image model) and not for posting."
-version: 0.3.0
+description: "Makes finished still images from code, locally, with HyperFrames: posters, social cards, stat and quote cards, diagrams, charts from real data, app icons, shader art, lit 3D objects, backdrops, and hand-written HTML/SVG/canvas/WebGL stills. Checks the token cost first and says so when a model call would be cheaper. Use when asked to generate, draw, render, or mock up an image, poster, cover, card, chart, icon, or texture with code. Not for photographs or painterly art of real scenes (use an image model) and not for posting."
+version: 0.4.0
 product-version: 3.29.0
 author: HeyEddi-com
 ---
@@ -33,7 +33,7 @@ python3 scripts/images.py make chart  -o out.png --set 'data=[{"label":"W1","val
 python3 scripts/images.py make icon   -o out.png --set glyph=spark --transparent --scale 2
 ```
 
-- Kinds: poster, card, stat (one big number), quote, backdrop, chart, icon. Palettes: ember, ocean, paper, forest, rose, or generated: `--set palette=hue:250:triadic:dark`. Fonts: inter, fraunces, space-grotesk, instrument-serif, jetbrains-mono. `images.py kinds` lists every parameter.
+- Kinds: poster, card, stat (one big number), quote, diagram (boxes and arrows from your nodes), chart, icon, backdrop, shader (aurora, plasma, marble), scene3d (knot, sphere, ico, torus). Palettes: ember, ocean, paper, forest, rose, or generated: `--set palette=hue:250:triadic:dark`. Fonts: inter, fraunces, space-grotesk, instrument-serif, jetbrains-mono. `images.py kinds` lists every parameter.
 - `--scale 2|3` exports at more pixels (checked at 3200x1800 from a 1600x900 page). `--transparent` gives a PNG with alpha (checked).
 - Same parameters give the same pixels.
 
@@ -58,8 +58,9 @@ A passing command does not show how it looks. Open the PNG every time. Defects t
 - Code cannot make a photograph. Do not promise one. Say which parts code drew.
 - Local only: no image model, no upload, no `hyperframes` commands that leave the machine (`video.py` refuses them; never pass `--describe`).
 
-## Not built or not checked
+## Not checked
 
-- Diagram, shader and 3D (three.js, path tracing) kinds are not built. three.js is installed by `setup`; a scene can be written by hand, but it was not tested here.
-- A GPU is used when present. Without one, WebGL falls back to software and is slow.
+- shader and scene3d need WebGL. A GPU is used when present; without one Chrome falls back to software and renders slowly. Both were checked only on this machine's hardware GPU.
+- Path tracing is not part of a kind. A hand-written scene can use the `hyperframes` `path-tracing.md` reference, untested here.
+- The diagram lays out by the column and row you give. It does no automatic layout and no edge routing around boxes.
 - Sizes above 8000 px a side are refused.

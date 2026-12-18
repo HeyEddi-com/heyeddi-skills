@@ -45,5 +45,5 @@ Promise.all([...document.fonts].map(f => f.load().catch(() => null))).then(() =>
     if (sz.length > 1) { const steps = sz.slice(1).map((s, i) => sz[i] / s), gold = [1.618, 2.618, 4.236, 6.854, 11.09];
       const near = r => gold.some(g => Math.abs(r / g - 1) < .1);
       out.push({ level: 'info', rule: 'scale', el: 'type', detail: 'steps between sizes: ' + steps.map(r => r.toFixed(2)).join(', ') + (steps.every(near) ? ' (all golden)' : ' (not all on the golden scale)') }); } }
-  document.body.setAttribute('data-lint', JSON.stringify({ findings: out, texts: texts.map(t => ({ name: t.name.toLowerCase(), x: t.r.left, y: t.r.top, w: t.r.width, h: t.r.height, fs: t.fs, color: t.color })) }));
+  document.body.setAttribute('data-lint', JSON.stringify({ findings: out, texts: texts.map(t => ({ name: t.name.toLowerCase(), text: (t.n.textContent || '').trim().slice(0, 24), x: t.r.left, y: t.r.top, w: t.r.width, h: t.r.height, fs: t.fs, color: t.color })) }));
 } catch (e) { document.body.setAttribute('data-lint-error', String(e && e.message || e)); } }, 30));

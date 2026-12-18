@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi-images",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "tools": [
     {
       "name": "images",
@@ -9,7 +9,7 @@
         "type": "object",
         "properties": {
           "command": { "type": "string", "enum": ["setup", "kinds", "plan", "make", "new", "shot", "verify"], "description": "Subcommand" },
-          "kind": { "type": "string", "description": "poster, card, backdrop, chart or icon" },
+          "kind": { "type": "string", "description": "poster, card, stat, quote, diagram, chart, icon, backdrop, shader or scene3d" },
           "output": { "type": "string", "description": "PNG path" }
         },
         "required": ["command"]

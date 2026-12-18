@@ -342,3 +342,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** Chrome dump-dom needs a fresh user-data-dir and font loading plus a timer, not requestAnimationFrame, or it returns nothing about one run in four. A fitted headline breaks the golden scale on purpose and the lint says so.
 
+### 2026-12-17: The lint hid SVG shapes when it hid text, and Chrome dump-dom was flaky
+
+**Type:** gotcha
+
+**Context:** To measure contrast the page is rendered with its text hidden. A style that set fill transparent on every element also hid SVG rects, so diagram label pills vanished and a clean label measured 3.8:1. Separately, chrome --dump-dom returned nothing about one run in four.
+
+**What bites:** Hide text only (color and -webkit-text-fill-color, plus fill on text and tspan). Load fonts explicitly, wait with a timer instead of requestAnimationFrame, use a fresh --user-data-dir per run, and retry up to three times.
+
+**Consequences:** Lint findings name the measured text. WebGL kinds skip drawing when the page URL ends in #lint so the lint never waits on software GPU.
+

@@ -130,3 +130,48 @@ def test_templates_do_not_declare_names_that_clash_with_window():
     import re
     for path in kinds.TEMPLATES.glob("*.html"):
         assert not re.search(r"\b(?:const|let|var)\s+(top|name|status|length|parent|self|event|origin)\b", path.read_text()), path.name
+
+
+def test_diagram_edges_must_point_at_real_nodes_and_ids_must_be_unique():
+    nodes = json.dumps([{"id": "a", "label": "A", "col": 0, "row": 0}, {"id": "b", "label": "B", "col": 1, "row": 0}])
+    kinds.resolve_params("diagram", {"nodes": nodes, "edges": json.dumps([{"from": "a", "to": "b"}])})
+    with pytest.raises(ValueError, match="does not exist"):
+        kinds.resolve_params("diagram", {"nodes": nodes, "edges": json.dumps([{"from": "a", "to": "zzz"}])})
+    with pytest.raises(ValueError, match="unique"):
+        kinds.resolve_params("diagram", {"nodes": json.dumps([{"id": "a", "label": "A", "col": 0, "row": 0}] * 2), "edges": "[]"})
+    with pytest.raises(ValueError, match="whole numbers"):
+        kinds.resolve_params("diagram", {"nodes": json.dumps([{"id": "a", "label": "A", "col": "x", "row": 0}]), "edges": "[]"})
+
+
+@pytest.mark.parametrize("kind,key,value", [("shader", "style", "lava"), ("scene3d", "shape", "cube"), ("chart", "type", "pie")])
+def test_unknown_style_shape_or_chart_type_is_refused(kind, key, value):
+    with pytest.raises(ValueError, match="is one of"):
+        kinds.resolve_params(kind, {key: value})
+
+
+def test_chart_data_must_be_numbers():
+    with pytest.raises(ValueError, match="number value"):
+        kinds.resolve_params("chart", {"data": json.dumps([{"label": "a", "value": "12"}])})
+    with pytest.raises(ValueError, match="number value"):
+        kinds.resolve_params("chart", {"data": json.dumps([{"label": "a", "value": -1}])})
+
+
+def test_scene3d_vendors_three_and_the_lint_hides_only_text(tmp_path):
+    import shutil
+    modules = tmp_path / "m"
+    build = modules / "node_modules" / "three" / "build"
+    build.mkdir(parents=True)
+    for name in ("three.module.js", "three.core.js"):
+        (build / name).write_text("//")
+    for family in ("fraunces", "inter"):
+        package, files, _ = kinds.FONTS[family]
+        folder = modules / "node_modules" / package / "files"
+        folder.mkdir(parents=True, exist_ok=True)
+        for filename, _, _ in files:
+            (folder / filename).write_bytes(b"x")
+    project = tmp_path / "p"
+    project.mkdir()
+    used = kinds.vendor(project, "scene3d", kinds.resolve_params("scene3d", {}), modules)
+    assert "three" in used and (project / "vendor" / "three.module.js").exists()
+    source = (Path(images.__file__)).read_text()
+    assert "text,tspan{fill:transparent!important}" in source and "*{color:transparent!important;fill" not in source

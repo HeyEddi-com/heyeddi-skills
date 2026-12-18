@@ -1,6 +1,6 @@
 # Skills index
 
-**Generated:** 2026-12-18T04:18:08Z · **Maintained by:** `@heyeddi`
+**Generated:** 2026-12-18T04:29:49Z · **Maintained by:** `@heyeddi`
 
 Cached catalog: read this instead of every `SKILL.md` at session start. Refresh after installing skills: `write_skills_index --project-root .`
 
@@ -34,7 +34,7 @@ Cached catalog: read this instead of every `SKILL.md` at session start. Refresh 
 | heyeddi-gtm-leads | @heyeddi-gtm-leads | yes | "Builds lead lists an agent can research and a human can trust, from the Modern GTM Operator Track book 1: an ICP car... |
 | heyeddi-gtm-outbound | @heyeddi-gtm-outbound | yes | "Plans and drafts one-to-one outbound without getting banned, from the Modern GTM Operator Track book 5: outbound mat... |
 | heyeddi-handoff | @heyeddi-handoff | yes | "Implements screens from briefs, wireframes, or designer screenshots. Vue 3 with Quasar shells and PrimeVue Aura. Two... |
-| heyeddi-images | @heyeddi-images | yes | "Makes finished still images from code, locally, with HyperFrames: posters, social cards, backdrops, charts from real... |
+| heyeddi-images | @heyeddi-images | yes | "Makes finished still images from code, locally, with HyperFrames: posters, social cards, stat and quote cards, diagr... |
 | heyeddi-intake | @heyeddi-intake | yes | "Translates vague user prompts into HeyEddi product docs (personas, route intent, voice), route-specific handoff arti... |
 | heyeddi-local-first | @heyeddi-local-first | yes | "ALWAYS-ON permission and local-first gate for every agent. check_permission.py decides allow / ask / deny for commit... |
 | heyeddi-ops | @heyeddi-ops | yes | "Operating documents for a system: threat model with accepted risks, runbook (setup, verify, failure, rotation, rollb... |

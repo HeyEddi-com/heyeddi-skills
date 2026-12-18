@@ -140,6 +140,28 @@ KINDS: dict[str, dict] = {
             "unit": "",
         },
     },
+    "diagram": {
+        "about": "Boxes and arrows laid out in columns and rows. Every label comes from you.",
+        "size": (1600, 900),
+        "params": {
+            "title": "How a request flows",
+            "palette": "paper",
+            "display": "space-grotesk",
+            "text": "inter",
+            "nodes": '[{"id":"a","label":"Request","col":0,"row":1},{"id":"b","label":"Router","col":1,"row":1},{"id":"c","label":"Cache","col":2,"row":0},{"id":"d","label":"Database","col":2,"row":2},{"id":"e","label":"Response","col":3,"row":1}]',
+            "edges": '[{"from":"a","to":"b"},{"from":"b","to":"c","label":"hit"},{"from":"b","to":"d","label":"miss"},{"from":"c","to":"e"},{"from":"d","to":"e"}]',
+        },
+    },
+    "shader": {
+        "about": "Generative art from a fragment shader on the GPU: aurora, plasma or marble. No text.",
+        "size": (1920, 1080),
+        "params": {"style": "aurora", "palette": "ocean", "seed": "3", "grain": "0.35"},
+    },
+    "scene3d": {
+        "about": "A lit 3D object with glossy material and soft shadow (three.js): knot, sphere, ico, torus.",
+        "size": (1600, 900),
+        "params": {"shape": "knot", "palette": "ember", "seed": "5", "title": "", "display": "fraunces", "text": "inter"},
+    },
     "stat": {
         "about": "One big number with a label and a source line. The number is yours, never made up.",
         "size": (1600, 900),
@@ -168,9 +190,9 @@ def estimate_tokens(chars: int, views: int = 2, rewrites: float = 1.0) -> int:
     return int(chars / CHARS_PER_TOKEN * rewrites) + views * VIEW_TOKENS
 
 
-LINT = {"icon": {"skip": ["bounds", "size", "hierarchy", "contrast", "overlap"]}, "backdrop": {"skip": ["bounds", "size", "hierarchy", "contrast", "overlap"]}}
+LINT = {"shader": {"skip": ["bounds", "size", "hierarchy", "contrast", "overlap", "tight"]}, "icon": {"skip": ["bounds", "size", "hierarchy", "contrast", "overlap"]}, "backdrop": {"skip": ["bounds", "size", "hierarchy", "contrast", "overlap"]}}
 
-LINT_SKIP_CONTRAST = {"icon", "backdrop"}
+LINT_SKIP_CONTRAST = {"icon", "backdrop", "shader"}
 
 PARAM_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 
@@ -214,7 +236,31 @@ def resolve_params(kind: str, overrides: dict[str, str]) -> dict[str, str]:
                 json.loads(params[key])
             except json.JSONDecodeError as error:
                 raise ValueError(f"{key} must be JSON: {error}") from error
+    check_structure(kind, params)
     return params
+
+
+ENUMS = {"shader": {"style": ("aurora", "plasma", "marble")}, "scene3d": {"shape": ("knot", "sphere", "ico", "torus")}, "chart": {"type": ("bar", "line")}}
+
+
+def check_structure(kind: str, params: dict[str, str]) -> None:
+    for key, allowed in ENUMS.get(kind, {}).items():
+        if params[key] not in allowed:
+            raise ValueError(f"{kind} {key} is one of {', '.join(allowed)}, got {params[key]!r}")
+    if kind == "diagram":
+        nodes, edges = json.loads(params["nodes"]), json.loads(params["edges"])
+        if not nodes or not all(isinstance(n, dict) and {"id", "label", "col", "row"} <= n.keys() and isinstance(n["col"], int) and isinstance(n["row"], int) for n in nodes):
+            raise ValueError("diagram nodes need id, label, col and row (whole numbers)")
+        ids = [n["id"] for n in nodes]
+        if len(set(ids)) != len(ids):
+            raise ValueError("diagram node ids must be unique")
+        for edge in edges:
+            if edge.get("from") not in ids or edge.get("to") not in ids:
+                raise ValueError(f"diagram edge {edge} points at a node that does not exist; nodes: {', '.join(ids)}")
+    if kind == "chart":
+        data = json.loads(params["data"])
+        if not data or not all(isinstance(d, dict) and "label" in d and isinstance(d.get("value"), (int, float)) and d["value"] >= 0 for d in data):
+            raise ValueError("chart data is a list of {label, value} with a number value of 0 or more")
 
 
 def font_faces(names: list[str]) -> str:

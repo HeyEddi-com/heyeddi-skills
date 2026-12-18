@@ -8,6 +8,9 @@
 | quote | pull quote with attribution | 1600x900 | named kind |
 | backdrop | wallpaper, hero, slide background | 1920x1080 | named kind |
 | chart | bar or line from real numbers | 1600x900 | named kind |
+| diagram | boxes and arrows from your nodes, col and row | 1600x900 | named kind |
+| shader | generative art on the GPU: aurora, plasma, marble | 1920x1080 | named kind |
+| scene3d | glossy lit 3D object with soft shadow | 1600x900 | named kind |
 | icon | app icon, transparent PNG | 1024x1024 | named kind |
 | custom | one-off HTML/SVG/canvas | any | plan first |
 
@@ -15,7 +18,7 @@
 
 1. HTML/CSS/SVG: gradients, shadows, real type, SVG filters. Sharp text and edges.
 2. Canvas and WebGL: noise, lighting, procedural texture.
-3. Path tracing: slow without a GPU (see the `hyperframes` skill, `path-tracing.md`). Not tested here.
+3. Path tracing: slow without a GPU (see the `hyperframes` skill, `path-tracing.md`). Not tested here. The `scene3d` kind is rung 2: raster WebGL with an environment map, key light, rim light and a shadow catcher.
 
 ## Measured
 

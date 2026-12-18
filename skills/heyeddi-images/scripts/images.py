@@ -148,7 +148,7 @@ def lint_page(video, project: Path) -> dict:
     for attempt in range(3):
         with video.one_heavy_job(), tempfile.TemporaryDirectory(prefix="heyeddi-chrome-profile-") as profile:
             result = subprocess.run(
-                [chrome, "--no-sandbox", "--disable-gpu", f"--user-data-dir={profile}", f"--virtual-time-budget={6000 + attempt * 6000}", "--dump-dom", f"file://{project / 'index.html'}"],
+                [chrome, "--no-sandbox", "--disable-gpu", f"--user-data-dir={profile}", f"--virtual-time-budget={6000 + attempt * 6000}", "--dump-dom", f"file://{project / 'index.html'}#lint"],
                 capture_output=True, text=True, timeout=120,
             )
         found = re.search(r'data-lint="([^"]*)"', result.stdout)
@@ -169,7 +169,7 @@ def background_contrast(video, project: Path, size: tuple[int, int], texts: list
     with tempfile.TemporaryDirectory(prefix="heyeddi-image-bg-") as scratch:
         bg = Path(scratch) / "project"
         shutil.copytree(project, bg, ignore=shutil.ignore_patterns(".hyperframes"))
-        page = (bg / "index.html").read_text().replace("</head>", "<style>*{color:transparent!important;fill:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important}</style></head>", 1)
+        page = (bg / "index.html").read_text().replace("</head>", "<style>*{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important}text,tspan{fill:transparent!important}</style></head>", 1)
         (bg / "index.html").write_text(page)
         shot = Path(scratch) / "bg.png"
         if snapshot(video, bg, shot, size, 1):
@@ -187,7 +187,7 @@ def background_contrast(video, project: Path, size: tuple[int, int], texts: list
             worst = min(kinds.contrast(fg, "#" + s) for s in samples)
             need = 3 if item["fs"] >= smallest * 0.05 else 4.5
             if worst < need:
-                findings.append({"level": "error" if worst < 3 else "warn", "rule": "contrast", "el": item["name"], "detail": f"measured {worst:.1f}:1 on the pixels under it, needs {need}:1"})
+                findings.append({"level": "error" if worst < 3 else "warn", "rule": "contrast", "el": f'{item["name"]} "{item.get("text", "")}"', "detail": f"measured {worst:.1f}:1 on the pixels under it, needs {need}:1"})
     return findings
 
 
