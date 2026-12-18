@@ -104,6 +104,12 @@ def test_firebase_kubectl_helm_aws_pulumi() -> None:
     assert _action("gsutil rm gs://bucket/object") == ACTION_DENY
     assert _action("bq ls") == ACTION_ALLOW
     assert _action("bq query --nouse_legacy_sql 'DELETE FROM t'") == ACTION_DENY
+    assert _action("bq query --nouse_legacy_sql 'SELECT * FROM t'") == ACTION_ALLOW
+    assert _action("gsutil cp gs://bucket/object ./object") == ACTION_ALLOW
+    assert _action("gsutil cp ./object gs://bucket/object") == ACTION_DENY
+    assert _action("gsutil cp gs://a/x gs://b/x") == ACTION_DENY
+    assert _action("aws s3 cp s3://bucket/key ./key") == ACTION_ALLOW
+    assert _action("aws s3 sync ./dir s3://bucket/dir") == ACTION_DENY
 
 
 def test_check_exits_1_on_apply_and_0_on_plan() -> None:
@@ -173,3 +179,11 @@ def test_install_user_hook_merges(tmp_path: Path) -> None:
     for name in ("classify_command.py", "permission_policy.py", "check_permission.py"):
         assert (cursor / "hooks" / name).is_file()
     assert data["hooks"]["beforeMCPExecution"][0]["failClosed"] is True
+
+
+def test_gcloud_storage_uploads_and_deletes_are_writes() -> None:
+    assert _action("gcloud storage cp gs://bucket/a ./a") == ACTION_ALLOW
+    assert _action("gcloud storage cat gs://bucket/a") == ACTION_ALLOW
+    assert _action("gcloud storage cp ./a gs://bucket/a") == ACTION_DENY
+    assert _action("gcloud storage rm gs://bucket/a") == ACTION_DENY
+    assert _action("gcloud storage mv gs://bucket/a ./a") == ACTION_DENY

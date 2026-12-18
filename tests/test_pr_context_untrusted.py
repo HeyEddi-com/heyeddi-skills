@@ -145,3 +145,32 @@ def test_sample_fixture_still_loads(tmp_path: Path) -> None:
     assert "title" not in data
     cached = json.loads((tmp_path / data["untrusted_payload_path"]).read_text(encoding="utf-8"))
     assert OPEN in cached["title"]
+
+
+def test_pr_review_writes_nothing_per_pr_in_the_project(tmp_path: Path) -> None:
+    """PR scratch lives in the system temp folder; .heyeddi/docs gets no pr-<N>-* files."""
+    import os
+
+    project = tmp_path / "project"
+    project.mkdir()
+    temp = tmp_path / "temp"
+    temp.mkdir()
+    env = {**os.environ, "TMPDIR": str(temp)}
+    common = ["--project-root", str(project)]
+    fetch = subprocess.run(
+        [sys.executable, str(SCRIPTS / "fetch_pr_context.py"), "--pr", "42", "--fixture", str(FIXTURE), *common],
+        check=True, capture_output=True, text=True, env=env,
+    )
+    write = subprocess.run(
+        [sys.executable, str(SCRIPTS / "write_pr_review.py"), "--pr", "42", "--force", *common],
+        check=True, capture_output=True, text=True, env=env,
+    )
+    verify = subprocess.run(
+        [sys.executable, str(SCRIPTS / "verify_pr_review.py"), "--pr", "42", *common],
+        capture_output=True, text=True, env=env,
+    )
+    assert list(project.rglob("pr-*")) == []
+    for path in (json.loads(fetch.stdout)["untrusted_payload_path"], json.loads(write.stdout)["report"]):
+        assert Path(path).is_relative_to(temp)
+        assert Path(path).is_file()
+    assert "report file missing" not in verify.stdout

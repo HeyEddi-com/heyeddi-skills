@@ -92,11 +92,13 @@ def test_unknown_item_fails_without_writing(tmp_path: Path) -> None:
     assert path.read_text(encoding="utf-8") == BACKLOG
 
 
-def test_stub_backlog_is_not_an_empty_backlog(tmp_path: Path) -> None:
-    init = SCRIPT.parent / "init_product_docs.py"
-    subprocess.run([sys.executable, str(init), "--project-root", str(tmp_path)], check=True, capture_output=True)
-    _, data, _ = _run(tmp_path, "next")
-    assert data["status"] == "unfilled"
+def test_the_first_added_item_creates_the_backlog(tmp_path: Path) -> None:
+    assert not (tmp_path / ".heyeddi/docs/product").exists(), "nothing is created before there is an item"
+    code, data, _ = _run(tmp_path, "add", "/billing", "--priority", "P0", "--story", "Pay an invoice")
+    assert code == 0 and data["item"]["feature"] == "/billing"
+    _, nxt, _ = _run(tmp_path, "next")
+    assert nxt["item"]["feature"] == "/billing"
+    assert sorted(p.name for p in (tmp_path / ".heyeddi/docs/product").iterdir()) == ["backlog.md"]
 
 
 def test_missing_backlog_is_reported(tmp_path: Path) -> None:

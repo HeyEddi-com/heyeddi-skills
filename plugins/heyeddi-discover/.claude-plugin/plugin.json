@@ -1,0 +1,17 @@
+{
+  "name": "heyeddi-discover",
+  "version": "1.0.6",
+  "description": "Product intake, user stories and acceptance criteria, and UX flow audits: from a vague prompt to a briefed backlog.",
+  "author": {
+    "name": "HeyEddi",
+    "email": "eddi@heyeddi.com"
+  },
+  "homepage": "https://github.com/HeyEddi-com/heyeddi-skills",
+  "repository": "https://github.com/HeyEddi-com/heyeddi-skills",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "heyeddi",
+    "product"
+  ]
+}

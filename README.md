@@ -4,7 +4,7 @@
 
 **HeyEddi’s open agent toolkit** for [Cursor](https://cursor.com) - free, public, and opinionated. Product intake → design → engineering → QA → PR review in one coherent pack, with a shared `.heyeddi/` workspace so agents and humans stay aligned.
 
-**Status:** **v3.11.0** · 41 skills · [skills-registry.json](skills-registry.json)
+**Status:** **v3.25.0** · 50 skills in 11 packages · [skills-registry.json](skills-registry.json)
 
 ### Who this is for
 
@@ -22,6 +22,35 @@ This hub is the **SSOT** for the full pack. Marketplace plugins for both packs s
 ## About HeyEddi
 
 **HeyEddi** is a **collaborative workspace for agents and humans** - not just a dev agency. Skills and `.heyeddi/` in your repo give agents and your team shared product, design, and engineering context. Need vetted humans for design, engineering, or product work? See **[heyeddi.com/humans](https://heyeddi.com/humans)**.
+
+## Install by package
+
+The skills ship as packages. `core` is the always-on spine; add the rest by job. Full table: [docs/packages.md](docs/packages.md). Other publishers' plugins to install next to them (sales, marketing, HR, finance, legal): [docs/suggested-skills.md](docs/suggested-skills.md).
+
+| You want | Install |
+|----------|---------|
+| The spine only: router, setup, permission gate, test-first, merge gate | `core` |
+| A Vue + FastAPI + Firebase product, end to end | `core product design vue-ui web-engineering review` |
+| A Flutter product | `core product design flutter review` |
+| HeyEddi CI on any repo | `core product review ci` |
+| Go-to-market, site visibility, video | `gtm video` |
+
+```bash
+/plugin marketplace add HeyEddi-com/heyeddi-skills        # Claude Code
+/plugin install heyeddi-core@heyeddi-skills
+./scripts/install-skills.sh --package core --package review --global --agent claude-code   # from a clone, any agent
+```
+
+Already have other skills installed? `@heyeddi` reads every installed skill, finds the ones that do the same job as a HeyEddi skill (or as each other), says which should win and why, and proposes the packages and `.heyeddi/stack.json` blocks this project needs. It never installs or deletes anything:
+
+```bash
+python3 skills/heyeddi/scripts/heyeddi_init.py --md --dry-run     # heyeddi init: skills, project, connected apps and where each kind of data lives (drop --dry-run to write)
+python3 skills/heyeddi/scripts/skill_packages.py recommend --md
+python3 skills/heyeddi/scripts/skill_packages.py connectors --md   # which business apps are configured; skills use them when connected
+python3 skills/heyeddi/scripts/skill_packages.py suggest --md      # other publishers' plugins to install next to HeyEddi (sales, marketing, HR, finance, legal ...)
+```
+
+`stack.json` also describes the project: `environments`, `deploy` strategy per environment, and `testing` layers per environment ([docs/stack-json.md](docs/stack-json.md)). Submitting the packages to Claude and other skill directories: [docs/submission.md](docs/submission.md).
 
 ## Install (consumers)
 
@@ -115,7 +144,7 @@ Install counts on the leaderboard come from the Vercel CLI's own [install teleme
 | Skill | Role |
 |-------|------|
 | `heyeddi` | Discover @skills and suggest pipelines from `skill-routing.json` |
-| `heyeddi-setup` | Ensure `.heyeddi/stack.json` has stack + git/tools/agent prefs |
+| `heyeddi-setup` | Ensure `.heyeddi/stack.json` has stack + git/agent prefs; `verify_setup --skill <name>` shows what one skill reads |
 | `heyeddi-intake` | User prompt → `product.md`, mockups, intake JSON, routing |
 | `heyeddi-product` | PM review - stories, AC, usefulness; orchestrates UX/design/engineering research |
 | `heyeddi-design` | Design from scratch - briefs, wireframes, craft (Vue) |
@@ -140,7 +169,17 @@ Install counts on the leaderboard come from the Vercel CLI's own [install teleme
 | `heyeddi-local-first` | Local Terraform and config first. `terraform plan` warns. `classify_command.py --check` exits 1 on apply and other live cloud writes |
 | `engineering-excellence` | KISS/YAGNI/DRY/SOLID and CI hardening audits + `.heyeddi/docs/engineering/` |
 | `heyeddi-ops` | Threat model, runbooks, incident lessons, teardown in `.heyeddi/docs/ops/` |
+| `heyeddi-ai-products` | Build AI products and brief subagents: smallest context, model tier and thinking level per step by eval (Anthropic, OpenAI, Google), loop caps, reviewer feedback with a decision ledger, cost per accepted output. `.heyeddi/docs/ai/` |
+| `heyeddi-communication` | Always-on chat style, four modes in `stack.json`: `direct`, `explain`, `audhd`, `caveman`. Facts vs assumptions, ask only on need, decode other people's messages |
 | `heyeddi-video` | Local videos with HyperFrames: cartoons, launches, explainers, data, vertical captions, kinetic type |
+| `heyeddi-images` | Local still images from code: posters, cards, stat and quote cards, diagrams, charts, icons, shader art, lit 3D objects, backdrops. Golden-ratio type, OKLCH palettes, a measured layout and contrast lint. Checks the token cost first and says when a model call is cheaper |
+| `heyeddi-gtm` | GTM packet from the Modern GTM books in `.heyeddi/docs/gtm/`: ICP, positioning, scoreboard, offer, pricing, channels, 90-day plan. Routes to the GTM pack |
+| `heyeddi-site-visibility` | Search and AI-answer visibility: crawlers, sitemap, meta, schema, llms.txt, prerender. Fixes the site source |
+| `heyeddi-gtm-content` | Posts from merged PRs and releases, each claim linked to its source; content engine. Drafts only |
+| `heyeddi-gtm-leads` | Lead lists with sources, a gold set, scoring and a review queue |
+| `heyeddi-gtm-outbound` | One-to-one outbound from real triggers, with checked drafts. A person sends |
+| `heyeddi-gtm-growth` | North star, wedge, activation audit from code, retention loops, growth bets |
+| `heyeddi-gtm-agents` | Design and ship GTM agents: job test, roles, contracts, evals, gates, runbook |
 | `heyeddi-ci-config` | Author `eddi-ci.yaml` from the live policy contract (Reviewer + optional Spot; GHA-first) |
 | `heyeddi-ci-guide` | HeyEddi CI commands, auth matrix, Spot runners, feedback paths |
 | `@heyeddi-pr-respond` | Respond to all PR review feedback (human + HeyEddi CI) |

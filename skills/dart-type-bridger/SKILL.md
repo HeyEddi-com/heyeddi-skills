@@ -1,8 +1,8 @@
 ---
 name: dart-type-bridger
 description: Syncs a local FastAPI OpenAPI file to Dart model stubs and reads Firestore schema hints for Flutter projects. Use when writing Flutter repositories against FastAPI or Firebase backends.
-version: 1.0.1
-product-version: 3.11.0
+version: 1.1.5
+product-version: 3.30.0
 author: HeyEddi-com
 paths:
   - "lib/models/**"
@@ -11,6 +11,8 @@ paths:
 ---
 
 # Dart Type Bridger
+
+**Settings (on activation):** run `python3 .agents/skills/dart-type-bridger/scripts/_skill_settings.py --project-root .` and use the values it prints (`api_port`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 ## When to use
 

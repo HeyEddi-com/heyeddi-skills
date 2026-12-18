@@ -1,6 +1,6 @@
 {
   "skill": "flutter-patterns",
-  "version": "1.0.1",
+  "version": "1.0.3",
   "tools": [
     {
       "name": "validate_provider",

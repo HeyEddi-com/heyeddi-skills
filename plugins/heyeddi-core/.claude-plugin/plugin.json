@@ -1,0 +1,17 @@
+{
+  "name": "heyeddi-core",
+  "version": "1.0.6",
+  "description": "The always-on spine: router, setup gate, chat style, permission gate, engineering audit and merge gate. Every other HeyEddi package builds on it.",
+  "author": {
+    "name": "HeyEddi",
+    "email": "eddi@heyeddi.com"
+  },
+  "homepage": "https://github.com/HeyEddi-com/heyeddi-skills",
+  "repository": "https://github.com/HeyEddi-com/heyeddi-skills",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "core",
+    "heyeddi"
+  ]
+}

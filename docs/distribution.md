@@ -1,5 +1,7 @@
 # Skill distribution
 
+**Packages (2026-12-12):** the hub now ships 11 packages and an umbrella, each a Claude Code and Cursor plugin; see [packages.md](packages.md) and [submission.md](submission.md). The sections below describe the three original mirrors.
+
 **Date:** 2026-08-11 · **Release:** v3.4.2 · **Brand:** **HeyEddi Skills** (`heyeddi-skills`)
 
 One SSOT hub ships **three public GitHub repos** (skills.sh indexes repos 1:1):
@@ -7,7 +9,7 @@ One SSOT hub ships **three public GitHub repos** (skills.sh indexes repos 1:1):
 | Pack | GitHub (skills.sh) | Marketplace plugin | Contents |
 |------|--------------------|--------------------|----------|
 | `heyeddi-skills` | [`HeyEddi-com/heyeddi-skills`](https://github.com/HeyEddi-com/heyeddi-skills) | `plugins/heyeddi-skills/` | Full product + CI + QA |
-| `heyeddi-design-skills` | [`HeyEddi-com/heyeddi-design-skills`](https://github.com/HeyEddi-com/heyeddi-design-skills) | `plugins/heyeddi-design-skills/` | Design mirror. Not the `heyeddi-design` skill name. |
+| `heyeddi-designer` | [`HeyEddi-com/heyeddi-designer`](https://github.com/HeyEddi-com/heyeddi-designer) | `plugins/heyeddi-designer/` | Design mirror. Not the `heyeddi-design` skill name. |
 | `heyeddi-ci-skills` | [`HeyEddi-com/heyeddi-ci-skills`](https://github.com/HeyEddi-com/heyeddi-ci-skills) | `plugins/heyeddi-ci-skills/` | CI-only published mirror |
 
 Pack manifests: [`packs/`](../packs/). Plugin sync: `./scripts/sync-plugins.sh`. Design mirror: `./scripts/publish-design-pack-repo.sh`. CI mirror: `./scripts/publish-ci-pack-repo.sh`.
@@ -21,7 +23,7 @@ There is **no deploy step** and **no submission form**. Distribution is GitHub +
 | Channel | How consumers get skills | Maintainer action |
 |---------|--------------------------|-------------------|
 | **Full pack CLI** | `npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill '*'` | Keep hub public; tag releases |
-| **Design pack CLI** | `npx skills add HeyEddi-com/heyeddi-design-skills -a cursor -y --skill '*'` | Publish mirror via `publish-design-pack-repo.sh` |
+| **Design pack CLI** | `npx skills add HeyEddi-com/heyeddi-designer -a cursor -y --skill '*'` | Publish mirror via `publish-design-pack-repo.sh` |
 | **CI pack CLI** | `npx skills add HeyEddi-com/heyeddi-ci-skills -a cursor -y --skill '*'` | Publish mirror via `publish-ci-pack-repo.sh` |
 | **skills.sh** | Two pages (full + CI) | Root `skills.sh.json` on each repo |
 | **Pinned version** | `…/tree/v3.4.2` (hub) or `…/tree/v1.2.2` (CI pack) | Tag releases on both repos |
@@ -37,8 +39,11 @@ On every push to `main` (and via **Actions → Release → Run workflow**), [`.g
    - Assets: `heyeddi-skills.json`, `heyeddi-ci-skills.json`
 4. Materializes + pushes the CI pack mirror to `HeyEddi-com/heyeddi-ci-skills` when secret `CI_PACK_PUSH_TOKEN` is set (contents:write on the CI mirror); otherwise run `publish-ci-pack-repo.sh` locally
 5. If the hub tag **already exists**, no-ops (idempotent)
+6. **Releases every package on its own** with `scripts/release-packages.py`: one tag per pack, `<pack>-v<version>` (for example `heyeddi-core-v1.0.1`), notes with the install lines and what it requires, and two assets: the pack JSON and `<pack>-<version>.tar.gz` (the plugin folder with every skill in it). A tag that exists is skipped, so a package is released again only when its version in `packs/<pack>.json` goes up. Package releases are not marked Latest: the hub release keeps that.
 
 PR [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) also syncs packs and asserts registry ↔ full pack consistency before pytest.
+
+**Per package:** `python3 scripts/release-packages.py --dry-run` lists which packages would be released; `--notes heyeddi-vue` prints one package's notes. Pin a package with `…/tree/heyeddi-vue-v1.0.1`.
 
 **Maintainer flow:** bump version in the PR → `python3 scripts/sync-skill-frontmatter.py` → `./scripts/sync-plugins.sh` → merge to `main` → Release workflow tags hub + syncs CI mirror.
 
@@ -90,10 +95,10 @@ Logos: `plugins/heyeddi-skills/assets/logo.svg` (and CI plugin assets). After ed
                             └─────────────────────────┘
 ```
 
-- **Standalone skill repo** — `SKILL.md` at repository root (not under `.cursor/`).
-- **Collection hub** — aggregates under `skills/<name>/`.
-- **CI publish repo** — mirror of CI pack only (`publish-ci-pack-repo.sh`).
-- **Consumer project** — install via `scripts/install-skills.sh` or `npx skills add`.
+- **Standalone skill repo**: `SKILL.md` at repository root (not under `.cursor/`).
+- **Collection hub**: aggregates under `skills/<name>/`.
+- **CI publish repo**: mirror of CI pack only (`publish-ci-pack-repo.sh`).
+- **Consumer project**: install via `scripts/install-skills.sh` or `npx skills add`.
 
 ## Prefix
 

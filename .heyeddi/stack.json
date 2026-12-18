@@ -1,0 +1,138 @@
+{
+  "git": {
+    "preset": "custom",
+    "environments": {
+      "production": "main",
+      "staging": "main",
+      "dev": "dev"
+    },
+    "pr_base": "main",
+    "default_branch": "main",
+    "custom_workflow": "Trunk: feature branches PR into main. The dev and staging branches do not exist in this repo.",
+    "worktrees": true
+  },
+  "agent": {
+    "preset": "balanced"
+  },
+  "setup": {
+    "version": 1,
+    "updated": "2026-11-29"
+  },
+  "design": {
+    "taste": "on",
+    "penpot": "auto"
+  },
+  "communication": {
+    "mode": "audhd"
+  },
+  "backlog": {
+    "provider": "local"
+  },
+  "docs": {
+    "provider": "repo",
+    "keep": [
+      "README.md",
+      ".heyeddi/product.md",
+      ".heyeddi/docs/"
+    ]
+  },
+  "project": {
+    "name": "heyeddi-skills",
+    "about": "The HeyEddi skills hub: one tree of agent skills (skills/<name>/) packaged into 11 installable packages for Claude Code, Cursor and skills.sh.",
+    "kind": "library",
+    "stacks": [
+      "python",
+      "pytest",
+      "agent-skills",
+      "node"
+    ]
+  },
+  "commands": {
+    "install": "uv sync --group dev",
+    "sync_plugins": "./scripts/sync-plugins.sh --link",
+    "build_packages": "python scripts/build-packages.py",
+    "sync_frontmatter": "python scripts/sync-skill-frontmatter.py",
+    "new_skill": "./scripts/new-skill.sh <name> [description]",
+    "release_gate": "uv run poe release-gate-quick"
+  },
+  "testing": {
+    "layers": {
+      "unit": {
+        "command": "uv run pytest tests -q",
+        "paths": [
+          "tests"
+        ]
+      },
+      "smoke": {
+        "command": "uv run poe test"
+      },
+      "security": {
+        "command": "uv run poe skill-security"
+      },
+      "e2e": {
+        "command": "uv run python scripts/run-evals.py --keep-sandbox --judge-timeout 900 heyeddi-suggest"
+      }
+    },
+    "environments": {
+      "local": {
+        "layers": [
+          "unit",
+          "smoke",
+          "security"
+        ]
+      }
+    }
+  },
+  "environments": {
+    "local": {
+      "kind": "local",
+      "access": "full"
+    }
+  },
+  "map": {
+    "readme": {
+      "path": "README.md",
+      "about": "what the hub is, install by package"
+    },
+    "agents": {
+      "path": "AGENTS.md",
+      "about": "rules every agent session follows here"
+    },
+    "architecture": {
+      "path": ".heyeddi/docs/engineering/architecture.md",
+      "about": "how skills, packs, plugins, hooks and the stack.json index fit: read before changing structure"
+    },
+    "decisions": {
+      "path": ".heyeddi/docs/engineering/decisions.md",
+      "about": "past decisions and gotchas: search with context_index.py --query"
+    },
+    "packages": {
+      "path": "docs/packages.md",
+      "about": "which package owns which skill, presets, install"
+    },
+    "stack_json": {
+      "path": "docs/stack-json.md",
+      "about": "every stack.json key and what reads it"
+    },
+    "testing": {
+      "path": "docs/testing-skills.md",
+      "about": "how skills are smoke-tested against fixtures"
+    },
+    "distribution": {
+      "path": "docs/distribution.md",
+      "about": "mirrors, marketplace and skills.sh publishing"
+    },
+    "ci": {
+      "path": ".github/workflows",
+      "about": "ci.yml runs packs, pytest, smoke and skill-security; release.yml publishes on merge"
+    },
+    "tests": {
+      "path": "tests",
+      "about": "pytest over the skill scripts"
+    },
+    "skill_template": {
+      "path": "templates/skill",
+      "about": "starting point for a new skill and the master copy of shared helpers"
+    }
+  }
+}

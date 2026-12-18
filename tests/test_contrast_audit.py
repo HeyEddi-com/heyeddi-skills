@@ -91,3 +91,29 @@ def test_fixture_check_exits_nonzero() -> None:
         cwd=script.parent,
     )
     assert result.returncode == 1
+
+
+def test_probe_counts_the_elements_own_background() -> None:
+    """A white button on a black section is black-on-white, not black-on-black."""
+    import pytest
+
+    sync_api = pytest.importorskip("playwright.sync_api")
+    probe = (REPO / "skills" / "visual-auditor" / "scripts" / "contrast_probe.js").read_text(encoding="utf-8")
+    html = """
+    <body style="margin:0;background:#000">
+      <section style="background:#000;padding:40px">
+        <a href="#" style="display:inline-block;background:#fff;color:#000;padding:12px 20px;font:16px sans-serif">Agenda</a>
+      </section>
+    </body>
+    """
+    with sync_api.sync_playwright() as p:
+        try:
+            browser = p.chromium.launch()
+        except Exception as exc:  # browser binary not installed
+            pytest.skip(f"chromium not available: {exc}")
+        page = browser.new_page()
+        page.set_content(html)
+        result = page.evaluate(f"() => {{ {probe}\n return runContrastProbe(); }}")
+        browser.close()
+    errors = [v for v in result.get("violations", []) if v.get("severity") == "error"]
+    assert errors == [], errors

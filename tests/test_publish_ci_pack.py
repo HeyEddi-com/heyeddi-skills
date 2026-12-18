@@ -17,6 +17,11 @@ def test_publish_ci_pack_materialize(tmp_path: Path) -> None:
         assert (out / "skills" / name / "SKILL.md").is_file(), name
     assert (out / "LICENSE").is_file()
     assert (out / "README.md").is_file()
+    # The release sync runs rsync --delete, so the mirror keeps only what this
+    # script writes. The Reviewer policy must be part of it.
+    assert (out / "eddi-ci.yaml").read_text(encoding="utf-8") == (
+        ROOT / "eddi-ci.yaml"
+    ).read_text(encoding="utf-8")
     assert (out / "skills.sh.json").is_file()
     reg = json.loads((out / "skills-registry.json").read_text(encoding="utf-8"))
     assert reg["version"] == pack["version"]

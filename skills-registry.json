@@ -1,5 +1,5 @@
 {
-  "version": "3.11.0",
+  "version": "3.30.0",
   "repository": "https://github.com/HeyEddi-com/heyeddi-skills",
   "install": "npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill '*'",
   "skills": [
@@ -10,6 +10,10 @@
     {
       "name": "heyeddi-orchestrator",
       "description": "Deprecated alias for @heyeddi"
+    },
+    {
+      "name": "heyeddi-communication",
+      "description": "ALWAYS-ON chat style with four modes set in stack.json (direct, explain, audhd, caveman): answer first, facts vs assumptions, ask only on need; decodes other people's messages"
     },
     {
       "name": "heyeddi-product",
@@ -140,8 +144,44 @@
       "description": "Local video with HyperFrames: cartoons, launches, explainers, data stories, vertical captions, kinetic type"
     },
     {
+      "name": "heyeddi-images",
+      "description": "Local still images from code: posters, cards, backdrops, charts, icons. Estimates token cost first and says when a model call is cheaper"
+    },
+    {
+      "name": "heyeddi-gtm",
+      "description": "GTM packet from the Modern GTM books: motion, ICP, positioning, evidence, scoreboard, offer, pricing, channels, 90-day plan"
+    },
+    {
+      "name": "heyeddi-site-visibility",
+      "description": "Search and AI-answer visibility: crawlers, sitemap, meta, schema, llms.txt, prerender; fixes the site source"
+    },
+    {
+      "name": "heyeddi-gtm-content",
+      "description": "Content engine and shipped-work posts: every claim links to its PR or release; drafts only"
+    },
+    {
+      "name": "heyeddi-gtm-leads",
+      "description": "Lead lists with sources, gold set, scoring and a review queue; no guessed emails"
+    },
+    {
+      "name": "heyeddi-gtm-outbound",
+      "description": "One-to-one outbound from real triggers, sequences, deliverability; checked drafts, a person sends"
+    },
+    {
+      "name": "heyeddi-gtm-growth",
+      "description": "North star, wedge, activation audit from code, retention loops, growth bets with kill rules"
+    },
+    {
+      "name": "heyeddi-gtm-agents",
+      "description": "Design and ship GTM agents: job test, roles, contracts, evals, gates, runbook"
+    },
+    {
       "name": "heyeddi-ops",
       "description": "Threat model, runbooks, incident lessons and teardown under .heyeddi/docs/ops/"
+    },
+    {
+      "name": "heyeddi-ai-products",
+      "description": "Build AI products and brief subagents the HeyEddi way: smallest context, model tier and thinking level per step by eval (Anthropic, OpenAI, Google), loop caps, reviewer feedback ledger, cost per accepted output"
     },
     {
       "name": "engineering-excellence",

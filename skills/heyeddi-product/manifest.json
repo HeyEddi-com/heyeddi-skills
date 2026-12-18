@@ -1,6 +1,16 @@
 {
   "skill": "heyeddi-product",
-  "version": "1.0.1",
+  "version": "1.1.5",
+  "settings": [
+    "backlog.provider",
+    "backlog.mcp.server",
+    "backlog.mcp.project",
+    "docs.provider",
+    "docs.keep",
+    "docs.location",
+    "docs.mcp.server",
+    "docs.mcp.space"
+  ],
   "tools": [
     {
       "name": "backlog",
@@ -8,40 +18,52 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "command": { "type": "string", "enum": ["next", "add", "done", "block"] },
-          "local": { "type": "boolean" },
-          "priority": { "type": "string" },
-          "story": { "type": "string" },
-          "docs": { "type": "array", "items": { "type": "string" } },
-          "docs_none": { "type": "string" },
-          "feature": { "type": "string" },
-          "note": { "type": "string" },
-          "reason": { "type": "string" }
-        },
-        "required": ["project_root", "command"]
-      },
-      "script": "scripts/backlog.py",
-      "readonly": false
-    },
-    {
-      "name": "init_product_docs",
-      "description": "Scaffold .heyeddi/docs/product/ backlog, features README, reviews index.",
-      "parameters": {
-        "type": "object",
-        "properties": {
           "project_root": {
             "type": "string"
           },
-          "force": {
+          "command": {
+            "type": "string",
+            "enum": [
+              "next",
+              "add",
+              "done",
+              "block"
+            ]
+          },
+          "local": {
             "type": "boolean"
+          },
+          "priority": {
+            "type": "string"
+          },
+          "story": {
+            "type": "string"
+          },
+          "docs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "docs_none": {
+            "type": "string"
+          },
+          "feature": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
           }
         },
         "required": [
-          "project_root"
+          "project_root",
+          "command"
         ]
       },
-      "script": "scripts/init_product_docs.py",
+      "script": "scripts/backlog.py",
       "readonly": false
     },
     {
@@ -83,7 +105,7 @@
     },
     {
       "name": "write_feature_spec",
-      "description": "Write features/<slug>.md from JSON \u2014 user stories and acceptance criteria.",
+      "description": "Write features/<slug>.md from JSON — user stories and acceptance criteria.",
       "parameters": {
         "type": "object",
         "properties": {

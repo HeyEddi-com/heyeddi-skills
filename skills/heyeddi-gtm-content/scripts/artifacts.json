@@ -1,0 +1,68 @@
+{
+  "skill": "heyeddi-gtm-content",
+  "root": ".heyeddi/docs/gtm",
+  "files": [
+    {
+      "file": "content/voice.md",
+      "required_headings": [
+        "Who it's for",
+        "Who it's against",
+        "Category",
+        "Proof posture",
+        "Banned claims",
+        "Words we use",
+        "Words we never use",
+        "Exemplars",
+        "Who posts"
+      ]
+    },
+    {
+      "file": "content/library.md",
+      "required_headings": [
+        "Rows",
+        "Big 5 gaps"
+      ]
+    },
+    {
+      "file": "content/pillars.md",
+      "required_headings": [
+        "Pillars",
+        "Formats",
+        "Off-limits angles",
+        "Rotation"
+      ]
+    },
+    {
+      "file": "content/calendar.md",
+      "required_headings": [
+        "Factory",
+        "Buffer",
+        "Calendar",
+        "Handoff",
+        "Measurement"
+      ]
+    },
+    {
+      "file": "content/qa.md",
+      "required_headings": [
+        "Checklist",
+        "Hard fails",
+        "Known-bad suite",
+        "Edit tags",
+        "Log"
+      ]
+    }
+  ],
+  "drafts": [
+    {
+      "glob": "content/drafts/*.md",
+      "front_matter": [
+        "source",
+        "pillar",
+        "channel",
+        "status"
+      ],
+      "source_required": true
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 ---
 name: project-engineering
 description: "Ensures HeyEddi projects have the right engineering stack: Vue (Vite/Vitest), FastAPI backend, or Firebase tooling. Audits gaps, scaffolds as needed, installs deps, runs tests, documents local dev servers. Use when the repo is thin or before design/feature work on any HeyEddi app."
-version: 1.1.1
-product-version: 3.11.0
+version: 1.2.7
+product-version: 3.30.0
 author: HeyEddi-com
 paths:
   - "package.json"
@@ -15,6 +15,8 @@ paths:
 ---
 
 # Project Engineering
+
+**Settings (on activation):** run `python3 .agents/skills/project-engineering/scripts/_skill_settings.py --project-root .` and use the values it prints (`frontend`, `backends`, `api_port`, `web_port`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 Baseline **code engineering** for HeyEddi **Vue** apps. For **Flutter** frontends use `@flutter-engineering` instead. Detects which stacks apply and adds the **correct tooling**: not one-size-fits-all.
 
@@ -63,8 +65,8 @@ Every HeyEddi app should have a **`.heyeddi/`** folder (created by `scaffold_sta
 3. **`scaffold_stack --stack auto`**: fills gaps (preferred over `scaffold_vue` alone).
 4. **`ensure_npm`** + **`ensure_python`** as needed (`ensure_python` installs the dev extras: pytest and ruff).
 5. **`dev_server_info`**: all local servers (Vue :5173, API :8090, Firebase emulators :4000).
-6. **Plan gate (always-on):** `@engineering-excellence` `check_engineering_plan --check` before feature code; read reuse-catalog.
-7. Per feature, write the failing test first (`@heyeddi` `reference/testing.md`; `write_test_stub` gives a starting file), then implement until it passes.
+6. **Plan gate (always-on):** `@engineering-excellence` `check_engineering_plan --check` before feature code; read the `map` entries in stack.json that apply, architecture first.
+7. Per feature, write the failing test first (`@heyeddi` `reference/testing.md`; `write_test_stub` gives a starting file), then implement until it passes. Stop after 3 tries on the same failure and report it under **Needs you** (`@heyeddi` `reference/bounded-waits.md`).
 8. **`run_tests`** + **`run_backend_tests`**.
 9. **Change gate (always-on):** `audit_engineering --check` (errors fail; warns advisory).
 10. **`verify-build`** + **`pre-merge-gate`**.
@@ -96,4 +98,4 @@ Run `dev_server_info` for project-specific steps. Each server needs its **own te
 python .agents/skills/heyeddi/scripts/suggest_next_skill.py --current-skill project-engineering --project-root .
 ```
 
-Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. In a build request, once the request is done, run `python .agents/skills/heyeddi-product/scripts/backlog.py --project-root . next`, build the item it returns through merge below production, and repeat until it returns none. Only new work nobody asked for goes under **Next** in the final summary, in one line; never list leftovers there. See `@heyeddi` `reference/next-skill-handoff.md` and `reference/autonomy.md`.
+Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. What happens after the request is done (backlog, merges, the final summary) follows `@heyeddi` `reference/autonomy.md`. Anything from the request you could not finish goes under **Needs you** with the reason. See `@heyeddi` `reference/next-skill-handoff.md`.

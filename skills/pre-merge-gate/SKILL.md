@@ -1,12 +1,14 @@
 ---
 name: pre-merge-gate
 description: "Ship gate after review→respond: setup, stack tests/build/analyze, engineering + prose, optional UI contrast, and with --signoff/--pr also git-clean, CI checks, and unresolved review threads. Any FAIL exits 1. Use before claiming merge-ready or merging to main."
-version: 2.1.0
-product-version: 3.11.0
+version: 2.4.6
+product-version: 3.30.0
 author: HeyEddi-com
 ---
 
 # Pre-merge Gate
+
+**Settings (on activation):** run `python3 .agents/skills/pre-merge-gate/scripts/_skill_settings.py --project-root .` and use the values it prints (`git.pr_base`, `git.default_branch`, `git.environments.production`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 Final **merge readiness** gate. It does **not** replace `@heyeddi-pr-review` (line findings) or `@heyeddi-pr-respond` (thread replies).
 
@@ -47,7 +49,7 @@ The script **exits 1** if any check is `FAIL`. Do not treat a markdown `BLOCKED`
 
 2. Local-only smoke (no PR/CI/thread checks): omit `--signoff` / `--pr`.
 3. Read the report: each check is PASS/FAIL/SKIP. Optional `--json` appends a machine payload.
-4. Fix FAILs and re-run until exit 0.
+4. Fix FAILs and re-run until exit 0. Stop after 3 tries on the same FAIL and report it under **Needs you** (`@heyeddi` `reference/bounded-waits.md`).
 
 **Eval / harness:** use `--skip-visual-audit` when Playwright is unavailable in the agent turn.
 
@@ -71,9 +73,10 @@ The script **exits 1** if any check is `FAIL`. Do not treat a markdown `BLOCKED`
 | test / build / vue-tsc | `package.json` present (vue-tsc only if Vue deps) |
 | backend-pytest / backend-f821 | `backend/` present |
 | dart-analyze / flutter-test | `pubspec.yaml` present |
+| docs-sync | `@heyeddi docs_sync.py check` when `.heyeddi/docs/docs-map.json` exists (run `heyeddi init`): a deleted doc or an out-of-step map fails; docs next to changed files are listed |
 | duplicate-ui | skill installed |
-| prose-audit | defaults + changed `*.md` globs from PR/diff |
-| engineering-audit | `@engineering-excellence --check` |
+| prose-audit | defaults + changed `*.md` globs from PR/diff; fails only on issues in changed files (see below) |
+| engineering-audit | `@engineering-excellence --check`; fails only on errors in changed files (see below) |
 | cost-estimate | `@engineering-excellence estimate_change_cost --check` (over budget → FAIL until the user approves, then pass `--cost-approved "<reason>"`) |
 | contrast-audit | product routes (see visual rules) |
 
@@ -86,7 +89,7 @@ The script **exits 1** if any check is `FAIL`. Do not treat a markdown `BLOCKED`
 | pr-checks | `gh pr checks` failing/pending → FAIL. No checks reported passes only when the repo configures no CI |
 | pr-review-threads | unresolved review threads → FAIL (run respond), except those declined as below |
 | signoff-emergency-skips | `--skip-backend` / setup / engineering / cost → FAIL |
-| visual | with a frontend, routes, and `.heyeddi/product.md`: missing Playwright or no reachable app → FAIL (not silent SKIP) |
+| visual | with a frontend, routes, and `.heyeddi/product.md`: no reachable app → FAIL. No Python with Playwright → FAIL when the PR changes UI files, SKIP with the reason when it does not |
 
 ### Declined threads
 
@@ -94,15 +97,21 @@ An unresolved thread passes only when its last reply is the PR author's and star
 
 ### Pending checks
 
-Run `gh pr checks <N> --watch` in the background until they finish, then rerun the gate.
+Run `@heyeddi-ci-fails` `watch_checks --pr <N>` in the background and read its JSON result, then rerun the gate. A `pending` or `none` outcome goes under **Needs you** with the check names. Rules: `@heyeddi` `reference/bounded-waits.md`.
 
 ### Backend runner
 
 With `uv.lock` / `[tool.uv]` or `poetry.lock` / `[tool.poetry]` (in `backend/` or the root), pytest and ruff run through `uv run` / `poetry run`. Install missing dependencies with the same tool. Otherwise `backend/.venv` or the system Python is used.
 
+### Changed files only
+
+The prose and engineering audits still scan the whole repo, but only findings in files the PR changes block the merge. The rest shows as `repo-wide N (info)` in the row. Changed means the PR's file list (`gh pr diff --name-only`), or without a PR everything that differs from the merge base with the branch PRs target (`git.pr_base` or `git.default_branch` in `.heyeddi/stack.json`, else `origin/HEAD`, else main or master), including uncommitted and untracked files. Gate reports and auto-sync files do not count. Editing a file that already breaks a rule, such as a file over 800 lines, still fails: fix it while you are there. When git cannot tell what changed, the whole repo is judged. `--all-files` restores whole-repo judging.
+
+Run on their own, `verify_prose.py` and `audit_engineering.py` judge the whole repo. Pass `--files <path>...` to judge only those files.
+
 ### Visual audit
 
-SKIP when there is no frontend or `.heyeddi/product.md` lists no routes. With `DEV_SERVER_URL` set, that server is audited. Otherwise the gate starts `npm run dev` on a free port and stops it afterwards. A frontend without an `npm run dev` script (Flutter web): start it yourself, set `DEV_SERVER_URL`, and stop it when done.
+SKIP when there is no frontend or `.heyeddi/product.md` lists no routes. The audit runs with the first Python that can import Playwright: `$HEYEDDI_PLAYWRIGHT_PYTHON`, the Python running the gate, the project `.venv`, the project Poetry environment, then `python3` and `python` on PATH. The probe runs in the project folder, so a pyenv shim picks the project's version. With `DEV_SERVER_URL` set, that server is audited. Otherwise the gate starts `npm run dev` on a free port and stops it afterwards. A frontend without an `npm run dev` script (Flutter web): start it yourself, set `DEV_SERVER_URL`, and stop it when done.
 
 ### Approved cost
 
@@ -112,6 +121,8 @@ Only after the user approved the spend: `pre_merge_gate.py --signoff --cost-appr
 
 - `--cost-approved "<reason>"`: pass the user's cost approval to `estimate_change_cost --approved`
 
+- `--all-files`: prose and engineering audits fail on findings anywhere in the repo, as before
+- `--base <ref>`: without a PR, judge files changed since the merge base with `<ref>` (for example `origin/dev` when PRs target dev)
 - `--skip-duplicate-ui`, `--skip-prose-audit`, `--skip-visual-audit`, `--skip-flutter`, `--skip-git-clean`
 - Emergency only (blocked under sign-off): `--skip-backend`, `--skip-engineering-audit`, `--skip-setup-audit`, `--skip-cost-estimate`
 - `--no-pr` with `--signoff`: local sign-off without PR/CI/thread checks (still git-clean + emergency ban)
@@ -129,4 +140,4 @@ Only after the user approved the spend: `pre_merge_gate.py --signoff --cost-appr
 python .agents/skills/heyeddi/scripts/suggest_next_skill.py --current-skill pre-merge-gate --project-root .
 ```
 
-Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. In a build request, once the request is done, run `python .agents/skills/heyeddi-product/scripts/backlog.py --project-root . next`, build the item it returns through merge below production, and repeat until it returns none. Only new work nobody asked for goes under **Next** in the final summary, in one line; never list leftovers there. See `@heyeddi` `reference/next-skill-handoff.md` and `reference/autonomy.md`.
+Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. What happens after the request is done (backlog, merges, the final summary) follows `@heyeddi` `reference/autonomy.md`. Anything from the request you could not finish goes under **Needs you** with the reason. See `@heyeddi` `reference/next-skill-handoff.md`.

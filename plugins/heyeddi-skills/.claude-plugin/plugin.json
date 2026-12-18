@@ -1,0 +1,17 @@
+{
+  "name": "heyeddi-skills",
+  "version": "3.30.0",
+  "description": "HeyEddi open agent toolkit: opinionated product, design, engineering, QA, and PR skills (Vue/FastAPI/Firebase + Flutter).",
+  "author": {
+    "name": "HeyEddi",
+    "email": "eddi@heyeddi.com"
+  },
+  "homepage": "https://github.com/HeyEddi-com/heyeddi-skills",
+  "repository": "https://github.com/HeyEddi-com/heyeddi-skills",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "all",
+    "heyeddi"
+  ]
+}

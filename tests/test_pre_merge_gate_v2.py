@@ -174,3 +174,19 @@ def test_a_secret_in_a_context_doc_fails_the_gate(tmp_path: Path) -> None:
 
 def test_no_context_docs_skips_the_secret_check(tmp_path: Path) -> None:
     assert "| context-secrets | SKIP |" in _run(tmp_path, *_local_skips()).stdout
+
+
+def test_changed_prose_globs_skip_the_rulebook(tmp_path: Path) -> None:
+    """The rulebook quotes every banned word on purpose; scanning it always fails."""
+    sys.path.insert(0, str(ROOT / "skills" / "pre-merge-gate" / "scripts"))
+    import pre_merge_gate
+
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    for name in ("docs/prose-anti-slop.md", "skills/a/context/PROSE_ANTI_SLOP.md", "skills/a/SKILL.md"):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text("x\n", encoding="utf-8")
+    subprocess.run(["git", "add", "-A"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"], cwd=tmp_path, check=True)
+    for name in ("docs/prose-anti-slop.md", "skills/a/context/PROSE_ANTI_SLOP.md", "skills/a/SKILL.md"):
+        (tmp_path / name).write_text("y\n", encoding="utf-8")
+    assert pre_merge_gate.changed_prose_globs(tmp_path, None) == ["skills/a/SKILL.md"]

@@ -1,6 +1,7 @@
 """Session markers: owner, contributors, and what each may do in a worktree."""
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -43,7 +44,13 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path]:
     (main / "a.txt").write_text("a\n", encoding="utf-8")
     _git(main, "add", "a.txt")
     _git(main, "commit", "-qm", "base")
-    wt = tmp_path / "wt-feature"
+    home = tmp_path / "heyeddi-home"
+    home.mkdir()
+    (home / "preferences.json").write_text(
+        json.dumps({"git": {"worktree_root": str(tmp_path / "wts")}}), encoding="utf-8"
+    )
+    monkeypatch.setenv("HEYEDDI_HOME", str(home))
+    wt = tmp_path / "wts" / "main" / "wt-feature"
     _git(main, "worktree", "add", "-q", "-b", "feature", str(wt))
     return main, wt
 
@@ -157,3 +164,55 @@ def test_cli_without_session_fails(repo: tuple[Path, Path]) -> None:
     _, wt = repo
     with pytest.raises(SystemExit):
         sw.main(["claim", "--path", str(wt)])
+
+
+def test_path_follows_project_then_personal_then_default(
+    repo: tuple[Path, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    main, wt = repo
+    assert sw.worktree_path(wt, "fix/login")["path"] == str(tmp_path / "wts" / "main" / "fix-login")
+    assert sw.worktree_root(main)["source"] == "personal"
+
+    (main / ".heyeddi").mkdir()
+    (main / ".heyeddi" / "stack.json").write_text(
+        json.dumps({"git": {"worktree_root": "../project-wts"}}), encoding="utf-8"
+    )
+    info = sw.worktree_root(wt)  # a linked worktree still reads the main checkout's stack.json
+    assert info["source"] == "project"
+    assert info["dir"] == str(tmp_path / "project-wts" / "main")
+
+    monkeypatch.setenv("HEYEDDI_HOME", str(tmp_path / "nobody"))
+    (main / ".heyeddi" / "stack.json").write_text("{}", encoding="utf-8")
+    info = sw.worktree_root(main)
+    assert info["source"] == "default"
+    assert info["root"] == str(Path(sw.DEFAULT_WORKTREE_ROOT).expanduser().resolve())
+
+
+def test_claim_refuses_a_new_worktree_in_the_wrong_place(repo: tuple[Path, Path], tmp_path: Path) -> None:
+    main, _ = repo
+    stray = tmp_path / "main-redesign"  # next to the repo: the habit this check stops
+    _git(main, "worktree", "add", "-q", "-b", "redesign", str(stray))
+    out = sw.claim(stray, "s-owner", task="redesign", pr=None)
+    assert out["ok"] is False
+    assert out["expected"] == str(tmp_path / "wts" / "main" / "main-redesign")
+    assert "git.worktree_root" in out["reason"]
+    assert sw.load_marker(stray) is None
+
+
+def test_claim_keeps_working_on_an_existing_marker_anywhere(repo: tuple[Path, Path], tmp_path: Path) -> None:
+    main, _ = repo
+    old = tmp_path / "old-place"
+    _git(main, "worktree", "add", "-q", "-b", "old", str(old))
+    sw._save(old, {"version": 1, "owner": "s-owner", "sessions": [], "history": []})
+    assert sw.claim(old, "s-owner", task=None, pr="https://example.invalid/pr/1")["ok"] is True
+
+
+def test_main_checkout_claim_is_not_location_checked(repo: tuple[Path, Path]) -> None:
+    main, _ = repo
+    assert sw.claim(main, "s-owner", task="hotfix", pr=None)["ok"] is True
+
+
+def test_cli_path_plain(repo: tuple[Path, Path], tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    main, _ = repo
+    assert sw.main(["path", "--path", str(main), "--topic", "feat-x", "--plain"]) == 0
+    assert capsys.readouterr().out.strip() == str(tmp_path / "wts" / "main" / "feat-x")

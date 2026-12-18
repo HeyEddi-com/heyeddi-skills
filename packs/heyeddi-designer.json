@@ -1,0 +1,42 @@
+{
+  "id": "design",
+  "pack": "heyeddi-designer",
+  "displayName": "HeyEddi Designer",
+  "description": "Design identity and look (taste-penpot), product design context and handoff, visual QA, and design-system generalization. Stack-neutral.",
+  "plugin": "heyeddi-designer",
+  "version": "2.0.6",
+  "role": "workflow",
+  "stacks": [],
+  "requires": [
+    "core"
+  ],
+  "recommends": [
+    "vue-ui",
+    "flutter"
+  ],
+  "own": [
+    "taste-penpot",
+    "heyeddi-design",
+    "heyeddi-handoff",
+    "design-system-generalizer",
+    "visual-auditor",
+    "visual-verification",
+    "no-duplicate-ui"
+  ],
+  "skills": [
+    "heyeddi",
+    "heyeddi-orchestrator",
+    "heyeddi-setup",
+    "heyeddi-communication",
+    "heyeddi-local-first",
+    "engineering-excellence",
+    "pre-merge-gate",
+    "taste-penpot",
+    "heyeddi-design",
+    "heyeddi-handoff",
+    "design-system-generalizer",
+    "visual-auditor",
+    "visual-verification",
+    "no-duplicate-ui"
+  ]
+}

@@ -1,14 +1,26 @@
 {
   "skill": "flutter-engineering",
-  "version": "1.0.1",
+  "version": "1.1.6",
+  "settings": [
+    "frontend",
+    "backends",
+    "api_port",
+    "web_port"
+  ],
   "tools": [
     {
       "name": "audit_scaffold",
       "description": "Audit Flutter, FastAPI, and Firebase layers; returns per-stack gaps.",
       "parameters": {
         "type": "object",
-        "properties": { "project_root": { "type": "string" } },
-        "required": ["project_root"]
+        "properties": {
+          "project_root": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/audit_scaffold.py",
       "readonly": true
@@ -19,15 +31,29 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
+          "project_root": {
+            "type": "string"
+          },
           "stack": {
             "type": "string",
-            "enum": ["auto", "flutter", "fastapi", "firebase", "full"]
+            "enum": [
+              "auto",
+              "flutter",
+              "fastapi",
+              "firebase",
+              "full"
+            ]
           },
-          "force": { "type": "boolean" },
-          "dry_run": { "type": "boolean" }
+          "force": {
+            "type": "boolean"
+          },
+          "dry_run": {
+            "type": "boolean"
+          }
         },
-        "required": ["project_root"]
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/scaffold_stack.py",
       "readonly": false
@@ -38,11 +64,19 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "force": { "type": "boolean" },
-          "dry_run": { "type": "boolean" }
+          "project_root": {
+            "type": "string"
+          },
+          "force": {
+            "type": "boolean"
+          },
+          "dry_run": {
+            "type": "boolean"
+          }
         },
-        "required": ["project_root"]
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/scaffold_flutter.py",
       "readonly": false
@@ -53,10 +87,16 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "force": { "type": "boolean" }
+          "project_root": {
+            "type": "string"
+          },
+          "force": {
+            "type": "boolean"
+          }
         },
-        "required": ["project_root"]
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/ensure_flutter.py",
       "readonly": false
@@ -67,10 +107,16 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "route": { "type": "string" }
+          "project_root": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          }
         },
-        "required": ["project_root"]
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/dev_server_info.py",
       "readonly": true
@@ -80,8 +126,14 @@
       "description": "Run flutter test.",
       "parameters": {
         "type": "object",
-        "properties": { "project_root": { "type": "string" } },
-        "required": ["project_root"]
+        "properties": {
+          "project_root": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/run_tests.py",
       "readonly": true
@@ -92,10 +144,16 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "skip_build": { "type": "boolean" }
+          "project_root": {
+            "type": "string"
+          },
+          "skip_build": {
+            "type": "boolean"
+          }
         },
-        "required": ["project_root"]
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/verify_build.py",
       "readonly": true
@@ -105,8 +163,14 @@
       "description": "Run pytest in backend/.",
       "parameters": {
         "type": "object",
-        "properties": { "project_root": { "type": "string" } },
-        "required": ["project_root"]
+        "properties": {
+          "project_root": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/run_backend_tests.py",
       "readonly": true

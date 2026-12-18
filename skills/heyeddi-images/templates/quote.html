@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=$w, height=$h"/><style>
+$base_css
+*{box-sizing:border-box}html,body{margin:0;width:${w}px;height:${h}px;overflow:hidden;background:$base_bg}
+#root{position:relative;width:${w}px;height:${h}px;overflow:hidden}
+#root{background:radial-gradient(60% 80% at 0 0,color-mix(in srgb,var(--a1) 28%,transparent) 0,transparent 60%),var(--bg);color:var(--ink)}
+.wrap{position:absolute;left:var(--m);right:var(--m);top:var(--m);bottom:var(--m);display:flex;flex-direction:column}
+.mark{font:400 var(--s5)/.8 var(--display);color:var(--a1);height:var(--s3);overflow:hidden}
+blockquote{margin:var(--s1) 0 var(--s1);max-width:80%;font:400 var(--s2)/1.12 var(--display);letter-spacing:var(--track);text-wrap:balance}
+.who{margin-top:auto;font:600 var(--s0) var(--text);color:var(--ink)}
+.role{margin-top:calc(var(--s0)*.5);font:500 calc(var(--s0)/1.618034) var(--text);color:var(--muted)}
+</style></head><body><div id="root" data-composition-id="main" data-no-timeline data-start="0" data-duration="1" data-width="$w" data-height="$h">
+<div class="wrap"><div class="mark">&ldquo;</div><blockquote data-fit="5">$quote</blockquote><div class="who">$who</div><div class="role">$role</div></div>
+</div></body></html>

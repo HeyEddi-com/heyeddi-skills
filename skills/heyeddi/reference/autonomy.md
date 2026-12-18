@@ -12,7 +12,8 @@ A request to build, fix, or change something approves the whole pipeline for it:
 
 ## Never end the turn for
 
-- A "go". A request or an approved plan covers every step, phase, and ticket in it. Finish one, start the next. `scripts/finish_guard.py` is a Stop hook that sends the agent back to work
+- A "go". A request or an approved plan covers every step, phase, and ticket in it. Finish one, start the next. `scripts/finish_guard.py` is a Stop hook that sends the agent back to work while a worktree it owns has uncommitted changes, unpushed commits, or no passing `pre-merge-gate --signoff` at HEAD
+- A check that takes long. Run the full suite, the audit, the cost check, and the gate in the background (`run_in_background`) through `bounded_run`, and read its JSON result (`reference/bounded-waits.md`). "It would take an hour" is not a reason to skip a check
 
 - A status report or a gate result
 - Confirming a plan you were asked to carry out
@@ -57,12 +58,13 @@ The backlog is work to do, not a place to park it. When the request is done, tak
 | `check_permission` exits 2 (ask) | Ask once for that step. Keep doing everything else. Batch it with other open questions. |
 | `check_permission` exits 1 (deny) | Not a pause. Hand that one step to the user or the pipeline and finish the rest. |
 | Two readings lead to a different data model, public API, or irreversible migration, and the repo cannot settle it | Build what does not depend on the answer, then ask once. |
+| The request is unclear: readings lead to different deliverables, so a wrong guess throws away most of the work, and the chat, repo, `.heyeddi/`, and documented defaults cannot settle it (`@heyeddi-communication` need test) | Build what does not depend on the answer, then ask once: at most 3 questions, each with your recommended answer. Any other gap: write `Reading this as: …`, record it, keep going. |
 | The request is itself a design or discovery conversation ("design", "redesign", "new look", `@heyeddi-design shape`, `@heyeddi-intake`) | The identity gate, brief confirmation, and discovery interview run as written. In a build request they do not stop: see `@taste-penpot` `references/identity-gate.md`. |
 | A secret or login only the user has | Do the rest; list it under **Needs you**. |
 
 ## Cost
 
-`estimate_change_cost.py` runs after edits and never stops the work. If the plan names a cost driver, put its $/month in the plan and continue. Over budget: keep the change on the branch and make the cost warning the first line of the final summary, with the range, top drivers, and the cheaper option. The merge is the decision point: `@pre-merge-gate` fails an over-budget change until the user approves it (`--approved "<reason>"`). When the user asked to hear about cost before building, warn first and continue only after their answer.
+`estimate_change_cost.py` never stops the work and stays silent when the diff moves no spend. Only when the change moves the bill (more CPU, memory, or instances, scale to zero off, a new managed service, model calls, heavy reads or writes, schedules, polling, bigger runners), put its $/month in the plan and continue. Otherwise say nothing about cost. Over budget: keep the change on the branch and make the cost warning the first line of the final summary, with the range, top drivers, and the cheaper option. The merge is the decision point: `@pre-merge-gate` fails an over-budget change until the user approves it (`--approved "<reason>"`). When the user asked to hear about cost before building, warn first and continue only after their answer.
 
 ## Final summary
 
@@ -74,5 +76,5 @@ One message at the end, in this order. Leave out empty sections. Every PR, issue
 **Tests:** layers run (unit / integration / frontend), layers skipped and why
 **Assumptions:** defaults you picked and where they are recorded
 **Needs you:** only what you cannot do yourself: batched questions from the pause table, asks from check_permission, denied steps, missing secrets or logins
-**Next:** new work nobody asked for, one line at most. Never leftovers from this request
+**Next:** new work nobody asked for, one line at most. Leftovers from this request are done, or listed under **Needs you** with the reason
 ```

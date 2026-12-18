@@ -17,7 +17,6 @@ SETUP = SKILLS / "heyeddi-setup" / "scripts"
 sys.path.insert(0, str(HEYEDDI))
 sys.path.insert(0, str(SKILLS / "heyeddi-local-first" / "scripts"))
 
-import finish_guard  # noqa: E402
 from permission_policy import PRESETS, ask_at_least  # noqa: E402
 
 ENV = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
@@ -155,44 +154,6 @@ def test_a_reply_on_one_route_does_not_answer_another(tmp_path: Path) -> None:
     _opine(tmp_path, "product", "/a")
     assert _opine(tmp_path, "ux", "/ab")["request_pillars"] == ["product", "design"]
     assert _pending(tmp_path, "/a")
-
-
-# --- 20: Go the language is not a "go" ------------------------------------------------------------
-
-
-@pytest.mark.parametrize(
-    "ending",
-    [
-        "Rebuilt the Go service and its tests pass.",
-        "Updated the go.mod file.",
-        "Done: the Go, Vue and API layers.",
-        "Bumped your go toolchain to 1.25.",
-        "The app now works on the go.",
-        "I'd say Go is the better fit, and the port is done.",
-        "We need the go compiler in CI, and it is installed now.",
-        "Ported to the Go.",
-    ],
-)
-def test_mentions_of_go_pass(ending: str) -> None:
-    assert not finish_guard.decide({"last_assistant_message": ending}), ending
-
-
-@pytest.mark.parametrize(
-    "ending",
-    [
-        'Phase 2 is ready for your "go".',
-        "I need your go before merging.",
-        "Phase 2 starts on your go.",
-        "I still need the go-ahead.",
-        "Awaiting the go to continue.",
-        "Say go and I will start.",
-        "Give me the 'go' and I'll push.",
-        "If you say go, I'll finish the PR.",
-        "I was waiting for your go on RR-2.",
-    ],
-)
-def test_real_go_waits_are_blocked(ending: str) -> None:
-    assert finish_guard.decide({"last_assistant_message": ending}), ending
 
 
 # --- 23, 24, 25: wording that made agents stop or fail ----------------------------------------------

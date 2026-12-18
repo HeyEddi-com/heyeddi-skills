@@ -1,0 +1,147 @@
+{
+  "skill": "heyeddi-gtm-outbound",
+  "root": ".heyeddi/docs/gtm",
+  "files": [
+    {
+      "file": "outbound/economics.md",
+      "required_headings": [
+        "Cohort math",
+        "Costs",
+        "Offer",
+        "Assumptions"
+      ]
+    },
+    {
+      "file": "outbound/triggers.md",
+      "required_headings": [
+        "Trigger types",
+        "Include and exclude",
+        "Rings",
+        "Suppression",
+        "Reject log"
+      ]
+    },
+    {
+      "file": "outbound/research-table.md",
+      "required_headings": [
+        "Waterfall",
+        "Column decisions",
+        "Email status",
+        "Allowed evidence"
+      ]
+    },
+    {
+      "file": "outbound/insight-cards.md",
+      "required_headings": [
+        "Cards"
+      ]
+    },
+    {
+      "file": "outbound/tool-map.md",
+      "required_headings": [
+        "Tool map"
+      ]
+    },
+    {
+      "file": "outbound/architectures.md",
+      "required_headings": [
+        "Architecture A",
+        "Architecture B",
+        "Architecture C",
+        "Chooser",
+        "Opt-out line",
+        "Sender line",
+        "Denylist"
+      ]
+    },
+    {
+      "file": "outbound/qa-report.md",
+      "required_headings": [
+        "Batch",
+        "Hard fails",
+        "Soft fails",
+        "Decision"
+      ]
+    },
+    {
+      "file": "outbound/sequence.md",
+      "required_headings": [
+        "Channel choice",
+        "Touches",
+        "Stop rule",
+        "Suppression",
+        "Branches",
+        "Enrollment checklist"
+      ]
+    },
+    {
+      "file": "outbound/deliverability.md",
+      "required_headings": [
+        "Sending domain",
+        "Authentication",
+        "Daily cap and ramp",
+        "Bounce rule",
+        "Legal basis by region"
+      ]
+    },
+    {
+      "file": "outbound/reply-ops.md",
+      "required_headings": [
+        "Reply taxonomy",
+        "Experiment",
+        "Approval record"
+      ]
+    }
+  ],
+  "csv": [
+    {
+      "file": "outbound/list-slice.csv",
+      "columns": [
+        "person",
+        "role",
+        "company",
+        "domain",
+        "ring",
+        "region",
+        "trigger",
+        "trigger_source",
+        "trigger_date",
+        "fit_note",
+        "source",
+        "best_channel",
+        "language",
+        "legal_basis",
+        "email",
+        "email_status",
+        "signal_url",
+        "theme_id",
+        "status"
+      ]
+    },
+    {
+      "file": "outbound/consent-log.csv",
+      "columns": [
+        "name",
+        "number",
+        "region",
+        "agreed_to",
+        "how",
+        "when",
+        "source"
+      ],
+      "optional": true
+    }
+  ],
+  "drafts": [
+    {
+      "glob": "outbound/messages/*/*.md",
+      "front_matter": [
+        "lead",
+        "channel",
+        "architecture",
+        "status"
+      ],
+      "max_words": 120
+    }
+  ]
+}

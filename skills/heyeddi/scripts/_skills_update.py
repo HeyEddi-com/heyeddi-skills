@@ -82,7 +82,12 @@ def _install_skills_roots(project_root: Path, orchestrator_scripts: Path) -> lis
 
 
 def installed_hub_version(project_root: Path, orchestrator_scripts: Path) -> tuple[str | None, list[str]]:
-    """Return (max product-version or version among installed skills, sample names)."""
+    """Return (max hub product-version among installed skills, sample names).
+
+    Only HeyEddi skills carry `product-version` (stamped by sync-skill-frontmatter).
+    A plain `version` belongs to the skill itself or to a third-party skill
+    installed in the same tree, so it never counts as the hub version.
+    """
     best: str | None = None
     samples: list[str] = []
     for skills_root in _install_skills_roots(project_root, orchestrator_scripts):
@@ -93,7 +98,7 @@ def installed_hub_version(project_root: Path, orchestrator_scripts: Path) -> tup
             if not skill_md.is_file():
                 continue
             meta = _parse_frontmatter(skill_md)
-            ver = meta.get("product-version") or meta.get("version") or ""
+            ver = meta.get("product-version") or ""
             if not ver:
                 continue
             name = meta.get("name") or path.name

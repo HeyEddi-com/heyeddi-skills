@@ -1,6 +1,10 @@
 {
   "skill": "design-handoff-flutter",
-  "version": "1.1.1",
+  "version": "1.2.5",
+  "settings": [
+    "frontend",
+    "web_port"
+  ],
   "tools": [
     {
       "name": "load_handoff",
@@ -8,11 +12,20 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "route": { "type": "string" },
-          "feature": { "type": "string" }
+          "project_root": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "feature": {
+            "type": "string"
+          }
         },
-        "required": ["project_root", "route"]
+        "required": [
+          "project_root",
+          "route"
+        ]
       },
       "script": "scripts/load_handoff.py",
       "readonly": true
@@ -23,14 +36,29 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "route": { "type": "string" },
-          "feature": { "type": "string" },
-          "check": { "type": "boolean" },
-          "sync_design": { "type": "boolean" },
-          "dry_run": { "type": "boolean" }
+          "project_root": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "feature": {
+            "type": "string"
+          },
+          "check": {
+            "type": "boolean"
+          },
+          "sync_design": {
+            "type": "boolean"
+          },
+          "dry_run": {
+            "type": "boolean"
+          }
         },
-        "required": ["project_root", "route"]
+        "required": [
+          "project_root",
+          "route"
+        ]
       },
       "script": "scripts/describe_handoff.py",
       "readonly": false
@@ -41,12 +69,27 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "route": { "type": "string" },
-          "phase": { "type": "string", "enum": ["shell", "full"] },
-          "check": { "type": "boolean" }
+          "project_root": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "shell",
+              "full"
+            ]
+          },
+          "check": {
+            "type": "boolean"
+          }
         },
-        "required": ["project_root", "route"]
+        "required": [
+          "project_root",
+          "route"
+        ]
       },
       "script": "scripts/verify_handoff.py",
       "readonly": true
@@ -57,11 +100,19 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "theme_path": { "type": "string" },
-          "check": { "type": "boolean" }
+          "project_root": {
+            "type": "string"
+          },
+          "theme_path": {
+            "type": "string"
+          },
+          "check": {
+            "type": "boolean"
+          }
         },
-        "required": ["project_root"]
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/verify_tokens.py",
       "readonly": true
@@ -72,10 +123,16 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "check": { "type": "boolean" }
+          "project_root": {
+            "type": "string"
+          },
+          "check": {
+            "type": "boolean"
+          }
         },
-        "required": ["project_root"]
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/verify_theme.py",
       "readonly": true

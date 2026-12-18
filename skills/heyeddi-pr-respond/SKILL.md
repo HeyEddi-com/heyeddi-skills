@@ -1,12 +1,14 @@
 ---
 name: heyeddi-pr-respond
 description: "Respond to all PR review feedback: human reviewers, @heyeddi-pr-review inline findings, HeyEddi CI. Same GitHub user who left the review is fine. Auto-fix, commit+push, in-thread replies, CI check first. Not the reviewer skill (use heyeddi-pr-review) and not the merge gate (use pre-merge-gate)."
-version: 2.4.2
-product-version: 3.11.0
+version: 2.5.7
+product-version: 3.30.0
 author: HeyEddi-com
 ---
 
 # HeyEddi PR Respond
+
+**Settings (on activation):** run `python3 .agents/skills/heyeddi-pr-respond/scripts/_skill_settings.py --project-root .` and use the values it prints (`git.pr_base`, `git.default_branch`, `git.environments.production`, `git.environments.staging`, `git.environments.dev`, `agent.preset`, `agent.permissions`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 **PR author response to every review source**: human teammates, **`@heyeddi-pr-review` line findings**, bots, and **HeyEddi CI**.
 
@@ -31,7 +33,7 @@ On any PR work, **do not ask** whether to fix findings, check CI, or post thread
 2. **Fix** valid review items automatically
 3. **Commit + push** automatically
 4. **Post** every reply in-thread automatically
-5. **Finish**: watch checks until green, run the pre-merge gate, merge. Merge into dev / test / staging yourself once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's **authorize merge** in the current turn; never run it earlier.
+5. **Finish**: watch checks with `watch_checks` until green or the 15-minute deadline, run the pre-merge gate, merge. Merge into dev / test / staging yourself once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's **authorize merge** in the current turn; never run it earlier.
 
 ## No project scratch files
 
@@ -132,12 +134,13 @@ post_thread_replies --pr <N> --replies-text '...'   → also resolves threads wh
 → on any resolve_errors entry: resolve that thread (MCP resolve_review_thread)
 verify_response --pr <N> --replies-text '...' --use-inventory --live --check
 → optional one Summary after verify
-gh pr checks <N> --watch                  → run in the background until every check finishes
+watch_checks --pr <N>                 → background; its JSON is the result: green, failed (names, links, log tail), pending, none, moved
 gh run view <run-id> --log-failed         → read each failure; fix, commit, push, watch again
 gh run rerun <run-id> --failed            → flaky or infrastructure failure with no code cause (once, then treat it as real)
 pre_merge_gate.py --signoff --project-root .  → (.agents/skills/pre-merge-gate/scripts/) fix every FAIL and rerun
 assert_no_merge --check --base <baseRefName> --planned-command "gh pr merge <N>" --project-root .
 gh pr merge <N> --merge                   → base below production: run it. Production base: only after authorize merge
+watch_run --workflow release.yml --sha <merge commit> --tag <vX.Y.Z>  → only when the repo has a release workflow; failed = log tail under Needs you
 ```
 
 Merge into dev / test / staging yourself once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's **authorize merge** in the current turn; never run it earlier.
@@ -179,4 +182,4 @@ Reply in-thread with decline rationale; suggest debate or `support@heyeddi.com`.
 python .agents/skills/heyeddi/scripts/suggest_next_skill.py --current-skill heyeddi-pr-respond --project-root .
 ```
 
-Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. In a build request, once the request is done, run `python .agents/skills/heyeddi-product/scripts/backlog.py --project-root . next`, build the item it returns through merge below production, and repeat until it returns none. Only new work nobody asked for goes under **Next** in the final summary, in one line; never list leftovers there. See `@heyeddi` `reference/next-skill-handoff.md` and `reference/autonomy.md`.
+Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. What happens after the request is done (backlog, merges, the final summary) follows `@heyeddi` `reference/autonomy.md`. Anything from the request you could not finish goes under **Needs you** with the reason. See `@heyeddi` `reference/next-skill-handoff.md`.

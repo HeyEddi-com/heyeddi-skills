@@ -7,6 +7,7 @@ import json
 from datetime import date, datetime
 
 from _skill_cli import emit, fail, resolve_project_root
+from init_workflow_sync import scaffold_workflow
 from _workflow_paths import (
     VALID_PILLARS,
     active_context_path,
@@ -36,7 +37,7 @@ def main() -> None:
 
     root = resolve_project_root(args.project_root)
     if not workflow_dir(root).is_dir():
-        fail("missing .heyeddi/docs/workflow/: run init_workflow_sync first")
+        scaffold_workflow(root)  # the first pillar run creates the logs; nothing is made before there is something to log
 
     docs = [d.strip() for d in args.docs_updated.split(",") if d.strip()]
     requested = [p.strip() for p in args.request_pillars.split(",") if p.strip()]

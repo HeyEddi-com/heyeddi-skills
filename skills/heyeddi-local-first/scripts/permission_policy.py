@@ -9,6 +9,12 @@ The policy lives in `.heyeddi/stack.json` under `agent`:
 
 Levels: auto (do it), ask (one question to the user), deny (never).
 Hard limits apply after the preset and overrides. No preset can lift them.
+
+Reads run in every environment under every preset: logs, describe, list,
+SELECT, a download of one object. A read that can cost real money or load a
+live system (a BigQuery scan with no byte cap, a recursive bucket download, a
+database dump) is `read_costly` and asks once. Writes, infrastructure changes,
+and anything that changes production stay gated by `write`.
 """
 from __future__ import annotations
 
@@ -25,7 +31,7 @@ DENY = "deny"
 LEVELS = (AUTO, ASK, DENY)
 _RANK = {AUTO: 0, ASK: 1, DENY: 2}
 
-ACTIONS = ("commit", "push", "push_protected", "pr", "merge", "release")
+ACTIONS = ("commit", "push", "push_protected", "pr", "merge", "release", "read_costly")
 ENVS = ("dev", "staging", "prod")
 DEFAULT_PRESET = "balanced"
 
@@ -37,7 +43,8 @@ PRESETS: dict[str, dict[str, Any]] = {
         "pr": ASK,
         "merge": ASK,
         "release": ASK,
-        "read": {"dev": AUTO, "staging": ASK, "prod": ASK},
+        "read_costly": ASK,
+        "read": {"dev": AUTO, "staging": AUTO, "prod": AUTO},
         "write": {"dev": ASK, "staging": DENY, "prod": DENY},
     },
     "balanced": {
@@ -47,6 +54,7 @@ PRESETS: dict[str, dict[str, Any]] = {
         "pr": AUTO,
         "merge": AUTO,
         "release": ASK,
+        "read_costly": ASK,
         "read": {"dev": AUTO, "staging": AUTO, "prod": AUTO},
         "write": {"dev": AUTO, "staging": ASK, "prod": DENY},
     },
@@ -57,6 +65,7 @@ PRESETS: dict[str, dict[str, Any]] = {
         "pr": AUTO,
         "merge": AUTO,
         "release": AUTO,
+        "read_costly": ASK,
         "read": {"dev": AUTO, "staging": AUTO, "prod": AUTO},
         "write": {"dev": AUTO, "staging": AUTO, "prod": ASK},
     },
@@ -74,7 +83,7 @@ _ENV_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 _TARGET_FLAGS = frozenset({
     "--project", "--context", "--kube-context", "--cluster", "--host", "-h", "--profile",
     "--stack", "--environment", "--env", "--instance", "--database", "--dbname", "-d",
-    "--site", "--target", "--server", "--url", "--account",
+    "--site", "--target", "--server", "--url", "--account", "--project_id", "--uri",
 })
 _LOCAL_HOST = re.compile(r"(?<![a-z0-9.])(localhost|127\.0\.0\.1|0\.0\.0\.0|::1)(?![a-z0-9])", re.I)
 

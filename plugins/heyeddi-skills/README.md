@@ -1,26 +1,19 @@
-# HeyEddi Skills (Cursor plugin)
+# HeyEddi Skills
 
-**HeyEddi open agent toolkit** — full **heyeddi-skills** Marketplace bundle (opinionated product → design → engineering → QA → PR). Skill trees under `skills/` are **per-skill links** from [`packs/heyeddi-skills.json`](../../packs/heyeddi-skills.json):
+HeyEddi open agent toolkit: opinionated product, design, engineering, QA, and PR skills (Vue/FastAPI/Firebase + Flutter).
 
-```bash
-./scripts/sync-plugins.sh --pack heyeddi-skills
+Package id `all` (umbrella). Requires: `ci`, `core`, `design`, `product`, `flutter`, `web-engineering`, `gtm`, `ops`, `review`, `video`, `vue-ui`. 51 skills.
+
+Install in Claude Code:
+
+```
+/plugin install heyeddi-skills --marketplace HeyEddi-com/heyeddi-skills
 ```
 
-Do **not** replace `skills/` with a single symlink to `../../skills` (unsafe `rm -rf`).
-
-Sister pack: **heyeddi-ci-skills** (CI-only for [ci.heyeddi.com](https://ci.heyeddi.com)) — [`../heyeddi-ci-skills/`](../heyeddi-ci-skills/) or sibling repo [`HeyEddi-com/heyeddi-ci-skills`](https://github.com/HeyEddi-com/heyeddi-ci-skills).
-
-## Install via CLI (consumers)
+Generated from [`packs/heyeddi-skills.json`](../../packs/heyeddi-skills.json) by `scripts/build-packages.py`:
 
 ```bash
-npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill '*'
+./scripts/build-packages.py && ./scripts/sync-plugins.sh
 ```
 
-## Install via Cursor
-
-- **Team Marketplace:** Settings → Plugins → Team Marketplaces → Import `https://github.com/HeyEddi-com/heyeddi-skills`
-- Assign **heyeddi-skills** (full) and/or **heyeddi-ci-skills** (CI-only)
-
-## Components
-
-39 skills — see [skills-registry.json](../../skills-registry.json) and the [hub README](../../README.md).
+See [docs/packages.md](../../docs/packages.md).

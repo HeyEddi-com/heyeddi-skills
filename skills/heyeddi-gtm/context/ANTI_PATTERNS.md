@@ -1,0 +1,24 @@
+# Anti-patterns
+
+- NEVER invent a customer quote, testimonial, logo, case study, or customer count. Write `unknown` or an Open question.
+- NEVER invent a number: conversion rate, win rate, price, target, or cost. Copy it from a named source or write `unknown`.
+- NEVER write a factual line without `Evidence:` (with a source) or `Assumption:` (with `Validate:`).
+- NEVER mark a customer claim as validated because the homepage or README says it. Site copy is a claim, not stranger evidence.
+- NEVER count friends, investors, or portfolio intros as stranger evidence.
+- NEVER write the one-pager first. Build in spine order and compress last.
+- NEVER declare "hybrid" or four equal motions. Name one primary and at most one secondary.
+- NEVER confuse a channel with a motion ("we're a LinkedIn company").
+- NEVER put adjectives a stranger cannot verify on the ICP card ("innovative", "values quality").
+- NEVER leave out status quo ("do nothing") from competitive alternatives.
+- NEVER name real companies as dream or trap examples on the founder's behalf.
+- NEVER leave a Not item without a reason and a revisit date.
+- NEVER run a Now bet without appetite, no-gos, and a kill rule.
+- NEVER put activity metrics (sends, sessions, drafts) on the scoreboard as goals. Demote them in writing.
+- NEVER set more than one primary WIG or more than five scoreboard lines.
+- NEVER lead positioning, offer, or the one-pager with "AI". The spine must work if AI is never mentioned.
+- NEVER recommend free forever for a sales-assisted motion, or a proposal before COI.
+- NEVER ignore cost to deliver, including AI usage, when drafting pricing.
+- NEVER approve prospect-facing AI output above the `draft` autonomy level, or any AI workload without a hard cost cap.
+- NEVER recommend scraping, sockpuppets, fake personalization, or bulk sends that break platform terms.
+- NEVER fill an Open question with a confident guess. Marking the gap is the point.
+- NEVER edit product code or copy while building the packet. The packet lives in `.heyeddi/docs/gtm/` only.

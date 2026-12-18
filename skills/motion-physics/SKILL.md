@@ -1,8 +1,8 @@
 ---
 name: motion-physics
 description: "Spring micro-interactions for Vue 3 using @vueuse/motion. Use when introducing cards, dialogs, lists, hover, or press feedback. Forbids linear spatial easing, long staggers, and looping motion unless a loading state was requested."
-version: 1.0.1
-product-version: 3.11.0
+version: 1.2.1
+product-version: 3.30.0
 author: HeyEddi-com
 ---
 
@@ -70,6 +70,24 @@ When a moment matches a preset, use the preset. The directive defaults apply onl
 - Interactive elements: `{ type: 'spring', stiffness: 350, damping: 25 }`
 - Dialogs and overlays: `{ type: 'spring', stiffness: 280, damping: 22 }` (same as `modalEnter`)
 
+## Motion docs (anything outside the three presets)
+
+A moment the presets do not cover (scroll-linked motion, gestures, SVG paths, layout or shared-element animation, a CSS-only spring) is built with the Motion library, not hand-rolled. Do not write Motion API calls from memory: models often import from the retired `framer-motion` name. The packages are `motion` (vanilla), `motion/react` and `motion-v` (Vue). All are free (MIT).
+
+Read the docs on demand with `@heyeddi` `doc_nav.py`. No MCP server and no install. It prints the part you ask for, so a 19 KB page never lands in context whole.
+
+1. The `motion` source must be in `.heyeddi/stack.json` `map`: `{"url": "https://motion.dev/llms.txt", "about": "Motion animation library docs"}`. `doc_nav.py list` shows it. When the project uses Motion and the entry is missing, add it: that entry is also what lets `doc_nav.py` fetch from motion.dev at all.
+2. Find the page: `python .agents/skills/heyeddi/scripts/doc_nav.py find motion vue scroll`. Add `vue` for a Vue project.
+3. See what is on it: `doc_nav.py outline motion:/docs/vue-use-scroll` (headings with line numbers and sizes).
+4. Read only what you need: `doc_nav.py section motion:/docs/vue-use-scroll "Usage"`, or `doc_nav.py grep motion:/docs/vue-use-scroll "offset"`. `read` prints the whole page capped at 6000 characters: use it for a short page only.
+5. Take the import and the API from the page, not from memory. A page marked Motion+ (paid) is not in the free packages: do not use it.
+6. The docs change. A section or grep that misses on a cached page refetches it once by itself. `doc_nav.py check` says whether the site changed since it was cached, and `doc_nav.py refresh motion` rebuilds the cache on demand (the user can ask for this too).
+7. Without network, say the docs were not read and write the presets from this file.
+
+Motion also ships an optional kit ([Motion AI Kit](https://motion.dev/ai-kit)): a `/motion` skill plus a hosted `motion` MCP server that searches the same docs. Do not install it for the user. An MCP server adds its tool definitions to every session, and the Markdown pages already give the same docs for nothing until a page is read. If the user asks for it: `claude mcp add --scope user --transport http motion https://mcp.motion.dev` (Claude Code), or add `"motion": {"url": "https://mcp.motion.dev"}` under `mcpServers` in `~/.cursor/mcp.json` (Cursor). Both take effect when the agent next reloads its MCP servers (`/mcp` in Claude Code). Motion+ (paid) adds a performance audit and example source: never install or require it; put it under **Needs you** when it would help.
+
+The anti-AI-slop rules below apply to Motion code too. Where Motion's own advice disagrees (looping, long staggers, linear spatial easing), the rules below win. Prefer `transform`, `opacity` and `filter`. Do not animate properties that trigger layout or paint.
+
 ## Anti-AI-slop motion rules
 
 - No linear transitions: never use `ease-in-out` or `linear` timing for spatial movements (`x`, `y`, `scale`). Always use spring damping.
@@ -90,4 +108,4 @@ When a moment matches a preset, use the preset. The directive defaults apply onl
 python .agents/skills/heyeddi/scripts/suggest_next_skill.py --current-skill motion-physics --project-root .
 ```
 
-Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. In a build request, once the request is done, run `python .agents/skills/heyeddi-product/scripts/backlog.py --project-root . next`, build the item it returns through merge below production, and repeat until it returns none. Only new work nobody asked for goes under **Next** in the final summary, in one line; never list leftovers there. See `@heyeddi` `reference/next-skill-handoff.md` and `reference/autonomy.md`.
+Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. What happens after the request is done (backlog, merges, the final summary) follows `@heyeddi` `reference/autonomy.md`. Anything from the request you could not finish goes under **Needs you** with the reason. See `@heyeddi` `reference/next-skill-handoff.md`.

@@ -57,6 +57,8 @@ for name in "${SKILL_NAMES[@]}"; do
 done
 
 cp -a "${REPO_ROOT}/LICENSE" "${OUT_DIR}/LICENSE"
+# HeyEddi Reviewer policy: the release sync deletes files this script does not write.
+cp -a "${REPO_ROOT}/eddi-ci.yaml" "${OUT_DIR}/eddi-ci.yaml"
 
 # skills.sh grouping for CI pack only
 python3 - "$OUT_DIR" "${SKILL_NAMES[@]}" <<'PY'
@@ -139,11 +141,16 @@ npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill '*'
 | \`@heyeddi-ci-runners\` | Spot: GHA overflow/always and sealed \`pipeline:\` jobs |
 | \`@heyeddi-ci-guide\` | Commands, auth, feedback paths |
 | \`@heyeddi\` | Router, working agreement, next step |
+| \`@heyeddi-communication\` | Chat style mode from \`stack.json\`, ask only on need |
 | \`@heyeddi-setup\` | Repo preferences |
 | \`@heyeddi-local-first\` | Permission check for commit, push, PR, merge |
 | \`@pre-merge-gate\` | Merge readiness |
 | \`@engineering-excellence\` | Engineering and cost audits |
 | \`@heyeddi-product\` | Backlog and product review |
+| \`@heyeddi-orchestrator\` | Deprecated alias for \`@heyeddi\` |
+| \`@heyeddi-intake\` | Prompt to product brief |
+| \`@ux-flow-auditor\` | User flow audit |
+| \`@heyeddi-pr-review\` | Review a PR with inline findings |
 
 ## Product honesty
 

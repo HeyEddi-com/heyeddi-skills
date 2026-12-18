@@ -1,6 +1,10 @@
 {
   "skill": "heyeddi-handoff",
-  "version": "1.4.2",
+  "version": "1.5.5",
+  "settings": [
+    "frontend",
+    "web_port"
+  ],
   "tools": [
     {
       "name": "load_handoff",

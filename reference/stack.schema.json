@@ -1,0 +1,435 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/HeyEddi-com/heyeddi-skills/blob/main/reference/stack.schema.json",
+  "title": "HeyEddi .heyeddi/stack.json",
+  "description": "Editor schema for the blocks the orchestrator reads. The runtime check is _skill_settings.py; this file mirrors it for editors. Keys not listed here (git, agent, design, communication, backlog, docs, targets, ai, ports, setup) are allowed.",
+  "type": "object",
+  "properties": {
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "web-app",
+            "api",
+            "mobile-app",
+            "library",
+            "cli",
+            "site",
+            "infra",
+            "monorepo",
+            "other"
+          ]
+        },
+        "stacks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "about": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "skills": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "packages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "disabled": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "prefer": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "overlap_policy": {
+          "enum": [
+            "heyeddi",
+            "third_party",
+            "explicit"
+          ]
+        }
+      }
+    },
+    "environments": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "local",
+              "dev",
+              "staging",
+              "prod"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https?://"
+          },
+          "branch": {
+            "type": "string",
+            "minLength": 1
+          },
+          "access": {
+            "enum": [
+              "full",
+              "read-only"
+            ]
+          },
+          "login": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Name of an environment variable or fixture. Never a secret."
+          }
+        },
+        "if": {
+          "properties": {
+            "access": {
+              "const": "full"
+            }
+          },
+          "required": [
+            "access"
+          ]
+        },
+        "then": {
+          "properties": {
+            "kind": {
+              "const": "local"
+            }
+          }
+        }
+      }
+    },
+    "deploy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "strategy": {
+          "enum": [
+            "ci",
+            "git-push",
+            "cli",
+            "manual",
+            "none"
+          ]
+        },
+        "targets": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "method"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "method": {
+                "enum": [
+                  "ci",
+                  "git-push",
+                  "cli",
+                  "manual"
+                ]
+              },
+              "trigger": {
+                "type": "string",
+                "minLength": 1
+              },
+              "command": {
+                "type": "string",
+                "minLength": 1
+              },
+              "approval": {
+                "enum": [
+                  "auto",
+                  "ask",
+                  "user"
+                ]
+              },
+              "verify": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rollback": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "testing": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "layers": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "unit",
+              "integration",
+              "component",
+              "e2e",
+              "smoke",
+              "visual",
+              "contract",
+              "security",
+              "load"
+            ]
+          },
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "command": {
+                "type": "string",
+                "minLength": 1
+              },
+              "paths": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "environments": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "layers"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "layers": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "unit",
+                    "integration",
+                    "component",
+                    "e2e",
+                    "smoke",
+                    "visual",
+                    "contract",
+                    "security",
+                    "load"
+                  ]
+                }
+              },
+              "login": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "connectors": {
+      "type": "object",
+      "description": "Business apps a skill may use when they are connected. access defaults to read.",
+      "propertyNames": {
+        "enum": [
+          "crm",
+          "email",
+          "calendar",
+          "docs",
+          "sheets",
+          "analytics",
+          "social",
+          "support",
+          "billing",
+          "ticketing",
+          "code-host",
+          "monitoring",
+          "warehouse",
+          "chat",
+          "meetings",
+          "ads",
+          "enrichment"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "app": {
+            "type": "string",
+            "minLength": 1
+          },
+          "access": {
+            "enum": [
+              "none",
+              "read",
+              "draft",
+              "write"
+            ]
+          }
+        }
+      }
+    },
+    "data": {
+      "type": "object",
+      "description": "Where each kind of data is read from and written to: repo or a connector kind. heyeddi init proposes it.",
+      "propertyNames": {
+        "enum": [
+          "leads",
+          "touches",
+          "drafts",
+          "evidence",
+          "metrics",
+          "revenue",
+          "backlog",
+          "incidents",
+          "content",
+          "documents"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "read_from": {
+            "enum": [
+              "repo",
+              "crm",
+              "email",
+              "calendar",
+              "docs",
+              "sheets",
+              "analytics",
+              "social",
+              "support",
+              "billing",
+              "ticketing",
+              "code-host",
+              "monitoring",
+              "warehouse",
+              "chat",
+              "meetings",
+              "ads",
+              "enrichment"
+            ]
+          },
+          "write_to": {
+            "enum": [
+              "repo",
+              "crm",
+              "email",
+              "calendar",
+              "docs",
+              "sheets",
+              "analytics",
+              "social",
+              "support",
+              "billing",
+              "ticketing",
+              "code-host",
+              "monitoring",
+              "warehouse",
+              "chat",
+              "meetings",
+              "ads",
+              "enrichment"
+            ]
+          }
+        }
+      }
+    },
+    "commands": {
+      "type": "object",
+      "propertyNames": {
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "map": {
+      "type": "object",
+      "propertyNames": {
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "about"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://\\S+$"
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "path"
+            ],
+            "not": {
+              "required": [
+                "url"
+              ]
+            }
+          },
+          {
+            "required": [
+              "url"
+            ],
+            "not": {
+              "required": [
+                "path"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

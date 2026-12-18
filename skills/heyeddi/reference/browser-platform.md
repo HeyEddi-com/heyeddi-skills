@@ -8,6 +8,7 @@ Two Chrome packs sit beside those skills. They do not replace them.
 |------|-----|
 | **Modern Web Guidance** | Guides for accessibility, forms, motion, performance, security, and Baseline. Includes the modernization scan that **finds problems** in existing HTML, CSS, JS/TS, Vue/framework files, and `package.json`. |
 | **Chrome DevTools for agents** | Live Chrome: performance traces, memory, throttled CPU, `prefers-reduced-motion`, console. Localhost only. |
+| **Motion docs** | The Motion library publishes every docs page as Markdown (`https://motion.dev/llms.txt`). It is a `url` entry in the `stack.json` `map` (added when `package.json` depends on `motion`, `motion-v` or `framer-motion`). `@heyeddi` `doc_nav.py` finds a page and prints one section, so no MCP server is installed and no page fills the context. Rules: `@motion-physics`. |
 
 Playwright stays the screenshot and signed-in flow tool (`@visual-verification`, `@visual-auditor`, `reference/testing.md` flows). DevTools does not replace those captures.
 

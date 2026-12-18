@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Claude Code PreToolUse hook: only the owner session writes in a claimed worktree.
 
+A claimed folder is locked for edits and for anything that changes its checkout or history. It stays
+open for looking, for `git worktree add`, for `git branch <new> [<start>]`, for `session_worktree.py path`,
+and for `mkdir` outside it: a new branch or worktree can start from a locked folder, such as the main
+checkout on dev, without touching it.
+
 Reads the hook event on stdin. A worktree with a session marker owned by
 another session refuses file edits and any shell command that is not clearly
 read-only. Moving ownership (`--user-approved`) always asks the user.
@@ -30,10 +35,15 @@ _READ_ONLY_GIT = {"status", "log", "diff", "show", "rev-parse", "ls-files", "ls-
 _SEPARATORS = {"&&", "||", ";", "|", "&"}
 # Redirects that write nowhere. A backslash before one changes its meaning, so it must follow a space.
 _NO_WRITE_REDIRECT = re.compile(r"(?<!\S)(?:[12]?>{1,2}[ \t]*/dev/null|&>[ \t]*/dev/null|[12]?>&[12])(?=$|[\s;&|])")
+# `$(python3 .../session_worktree.py path ...)` as a whole word: the one substitution the deny message itself recommends.
+_PATH_SUBSTITUTION = re.compile(r"""(?<![^\s"'])\$\(\s*(python3?\s+[^\s()`$;&|<>"']+\s+path(?:\s+[^()`$;&|<>"'\n]*)?)\)(?=$|[\s"';&|])""")
+_PLACEHOLDER_ROOT = "/nonexistent-worktree-root/new"  # outside every worktree
 _GH_PR_LOOK = {"view", "list", "checks", "diff", "status"}
 _WORKTREE_ADD_FLAGS = {"--detach", "-d", "--track", "--no-track", "-q", "--quiet", "--lock", "--checkout", "--no-checkout"}
 _FETCH_FLAGS = {"--all", "--prune", "-p", "--tags", "-t", "--no-tags", "-q", "--quiet", "-v", "--verbose"}
 _CLAIM_FLAGS = {"--path", "--task", "--pr", "--session"}  # exact: argparse accepts abbreviations
+_BRANCH_CREATE_FLAGS = {"--no-track", "--track", "-q", "--quiet"}
+_REF_NAME = re.compile(r"[A-Za-z0-9_][\w./@{}^~-]*")
 _BRANCH_LOOK_FLAGS = {"--list", "-a", "--all", "-r", "--remotes", "--show-current", "-v", "-vv", "--verbose", "--no-color"}
 
 
@@ -95,6 +105,17 @@ def _adds_own_worktree(args: list[str], base: Path, session: str, moved: bool) -
     return len(positional) in (1, 2) and _not_foreign(_resolve(base, positional[0], moved), session)
 
 
+def _creates_branch(args: list[str]) -> bool:
+    """`git branch <new> [<start>]`: a new ref only. No checkout moves, so the folder is untouched."""
+    names = [a for a in args if not a.startswith("-")]
+    flags = [a for a in args if a.startswith("-")]
+    return (
+        1 <= len(names) <= 2
+        and all(f in _BRANCH_CREATE_FLAGS for f in flags)
+        and all(_REF_NAME.fullmatch(n) for n in names)
+    )
+
+
 def _safe_git(args: list[str], base: Path, session: str, moved: bool) -> bool:
     while len(args) > 1 and args[0] == "-C":
         entered = _resolve(base, args[1], moved)
@@ -116,7 +137,9 @@ def _safe_git(args: list[str], base: Path, session: str, moved: bool) -> bool:
         return all(a in _FETCH_FLAGS or re.fullmatch(r"[A-Za-z0-9_][\w./-]*", a) for a in rest)
     if sub == "branch":
         flags = [a for a in rest if a.startswith("-")]
-        return all(f in _BRANCH_LOOK_FLAGS for f in flags) and (len(flags) == len(rest) or "--list" in flags)
+        if all(f in _BRANCH_LOOK_FLAGS for f in flags) and (len(flags) == len(rest) or "--list" in flags):
+            return True
+        return _creates_branch(rest)
     return False
 
 
@@ -136,7 +159,7 @@ def _safe_session_script(args: list[str], base: Path, session: str, moved: bool)
     except OSError:
         return False
     sub, rest = args[1], args[2:]
-    if sub in {"list", "check"}:
+    if sub in {"list", "check", "path"}:  # path only prints where a new worktree goes
         return True
     flags = [a for a in rest if a.startswith("-")]
     if sub != "claim" or "--path" not in rest[:-1] or any(f not in _CLAIM_FLAGS for f in flags):
@@ -145,8 +168,25 @@ def _safe_session_script(args: list[str], base: Path, session: str, moved: bool)
     return all(_not_foreign(_resolve(base, p, moved), session) for p in paths)
 
 
+def _safe_mkdir(args: list[str], base: Path, session: str, moved: bool) -> bool:
+    """`mkdir [-p] <dir>...` where every folder lands outside a foreign worktree (the worktree root)."""
+    names = [a for a in args if not a.startswith("-")]
+    flags = [a for a in args if a.startswith("-")]
+    return bool(names) and all(f in {"-p", "--parents"} for f in flags) and all(
+        _not_foreign(_resolve(base, n, moved), session) for n in names
+    )
+
+
+def _known_path_substitution(match: re.Match[str], cwd: Path, session: str) -> str:
+    words = _words(match.group(1), comments=False)
+    if words and len(words) > 2 and words[2] == "path" and _safe_session_script(words[1:], cwd, session, False):
+        return _PLACEHOLDER_ROOT
+    return match.group(0)
+
+
 def _read_only(command: str, cwd: Path, session: str) -> bool:
     """True when nothing here can change another session's worktree."""
+    command = _PATH_SUBSTITUTION.sub(lambda m: _known_path_substitution(m, cwd, session), command)
     if "$(" in command or "`" in command or "<(" in command:
         return False
     words = _words(_NO_WRITE_REDIRECT.sub(" ", command), comments=False)
@@ -166,12 +206,23 @@ def _read_only(command: str, cwd: Path, session: str) -> bool:
             elif name == "gh":
                 if len(rest) < 2 or rest[0] != "pr" or rest[1] not in _GH_PR_LOOK:
                     return False
+            elif name == "mkdir":
+                if not _safe_mkdir(rest, cwd, session, moved):
+                    return False
             elif name in {"python", "python3"}:
                 if not _safe_session_script(rest, cwd, session, moved):
                     return False
             elif name not in _READ_ONLY or (name == "rg" and any(a.startswith("--pre") for a in rest)):
                 return False
-            moved = moved or name == "cd"
+            if name == "cd":
+                # An absolute target keeps later relative paths resolvable. A relative one (`cd ..`) can
+                # differ between the shell's logical path and the real one, so it loses track.
+                absolute = len(rest) == 1 and rest[0].startswith(("/", "~"))
+                target = _resolve(cwd, rest[0], moved) if absolute else None
+                if target is None:
+                    moved = True
+                else:
+                    cwd = target
         segment = []
     return True
 
@@ -187,7 +238,9 @@ def _foreign(paths: list[Path], session: str) -> tuple[Path, str] | None:
 def _deny(path: Path, owner: str) -> tuple[str, str]:
     return "deny", (
         f"{path} belongs to session {owner}. Only the owner writes there. "
-        "Make your own worktree, or ask the user to hand it off."
+        "Do not clone the repo. Make your own worktree from here: "
+        "`git worktree add -b <branch> $(python3 ~/.claude/hooks/session_worktree.py path --topic <topic> --plain) <start>`, "
+        "or ask the user to hand it off."
     )
 
 
@@ -231,7 +284,8 @@ def install(claude_dir: Path) -> None:
     hooks = claude_dir / "hooks"
     hooks.mkdir(parents=True, exist_ok=True)
     here = Path(__file__).resolve().parent
-    for name in ("worktree_guard.py", "session_worktree.py", "finish_guard.py", "context_index.py"):
+    for name in ("worktree_guard.py", "session_worktree.py", "finish_guard.py", "context_index.py",
+                 "heyeddi_session_start.py"):
         shutil.copy2(here / name, hooks / name)
     settings = claude_dir / "settings.json"
     data = json.loads(settings.read_text(encoding="utf-8")) if settings.is_file() else {}
@@ -249,6 +303,9 @@ def install(claude_dir: Path) -> None:
     recall = f'python3 "{hooks / "context_index.py"}" --hook'
     if not any(h.get("command") == recall for e in starts for h in e.get("hooks", [])):
         starts.append({"hooks": [{"type": "command", "command": recall}]})
+    begin = f'python3 "{hooks / "heyeddi_session_start.py"}"'
+    if not any(h.get("command") == begin for e in starts for h in e.get("hooks", [])):
+        starts.append({"hooks": [{"type": "command", "command": begin, "timeout": 30}]})
     settings.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 

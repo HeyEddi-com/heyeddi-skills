@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write .heyeddi/docs/pr-N-review.md from PR review tool outputs."""
+"""Write pr-N-review.md in the system temp folder from PR review tool outputs."""
 from __future__ import annotations
 
 import argparse
@@ -7,7 +7,7 @@ import json
 from datetime import date
 from pathlib import Path
 
-from _heyeddi_paths import pr_review_path, skill_docs_dir
+from _heyeddi_paths import pr_review_path
 from _pr_context import load_context
 from _skill_cli import emit, fail, resolve_project_root
 from _untrusted_doc import UNTRUSTED_NOTE, is_already_wrapped, wrap_untrusted_doc
@@ -221,15 +221,13 @@ def main() -> None:
         gate_md = read_text(gate_path)
 
     report = build_report(args.pr, ctx, drift, audit, gate_md)
-    out_dir = skill_docs_dir(root)
-    out_dir.mkdir(parents=True, exist_ok=True)
     out_path.write_text(report, encoding="utf-8")
 
     emit(
         json.dumps(
             {
                 "pr": args.pr,
-                "report": str(out_path.relative_to(root)),
+                "report": str(out_path),
                 "sections": REQUIRED_SECTIONS,
             },
             indent=2,

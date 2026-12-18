@@ -1,0 +1,28 @@
+{
+  "name": "heyeddi-studio",
+  "displayName": "HeyEddi Studio",
+  "version": "1.2.0",
+  "description": "Videos and still images made locally with HyperFrames and local voices: cartoons, launches, explainers, data stories, vertical clips, kinetic type, posters, cards, charts, icons.",
+  "author": {
+    "name": "HeyEddi",
+    "email": "eddi@heyeddi.com"
+  },
+  "homepage": "https://github.com/HeyEddi-com/heyeddi-skills",
+  "repository": "https://github.com/HeyEddi-com/heyeddi-skills",
+  "license": "MIT",
+  "logo": "assets/logo.svg",
+  "keywords": [
+    "heyeddi",
+    "video",
+    "agent-skills",
+    "hyperframes",
+    "tts"
+  ],
+  "category": "developer-tools",
+  "tags": [
+    "skills",
+    "video",
+    "heyeddi"
+  ],
+  "skills": "./skills/"
+}

@@ -9,14 +9,12 @@ from _always_on_agents import ensure_always_on_agents
 from _catalog import find_hub_root, write_skills_index
 from _skill_cli import emit, resolve_project_root
 from _skills_update import check_skills_update
-from init_workflow_sync import scaffold_workflow
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Sync .heyeddi/ workspace for installed skills")
     parser.add_argument("--project-root", default=None)
     parser.add_argument("--hub-root", default=None)
-    parser.add_argument("--skip-workflow", action="store_true")
     parser.add_argument(
         "--skip-always-on-agents",
         action="store_true",
@@ -57,11 +55,6 @@ def main() -> None:
 
     if not args.skip_always_on_agents:
         payload["always_on_agents"] = ensure_always_on_agents(project_root)
-
-    workflow_readme = project_root / ".heyeddi" / "docs" / "workflow" / "README.md"
-    if not args.skip_workflow and not workflow_readme.is_file():
-        payload["workflow"] = scaffold_workflow(project_root)
-        payload["workflow_initialized"] = workflow_readme.is_file()
 
     if not args.skip_update_check:
         payload["skills_update"] = check_skills_update(

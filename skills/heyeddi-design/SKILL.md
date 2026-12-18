@@ -1,12 +1,14 @@
 ---
 name: heyeddi-design
 description: "Product design partner for @taste-penpot. Use on design, UI, look, polish, or handoff AFTER taste locks identity (identity gate: designer thinking in .heyeddi/, then 3-5 What/Why/How options when unset) and the look. Records personas, route job, and tokens into .heyeddi/design.md, then hands off to @heyeddi-handoff or @design-handoff-flutter. Does not invent a second palette, type system, or multi-step aesthetic. Blocks handoff unless taste layout hard gates pass (no text-wall, hifi.html when MCP cannot Flex, visual QA). Screenshot gate still applies before done."
-version: 2.13.3
-product-version: 3.11.0
+version: 2.14.5
+product-version: 3.30.0
 author: HeyEddi-com
 ---
 
 # HeyEddi Design
+
+**Settings (on activation):** run `python3 .agents/skills/heyeddi-design/scripts/_skill_settings.py --project-root .` and use the values it prints (`design.penpot`, `frontend`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 **Stack-agnostic UI design** for HeyEddi apps: discovery, briefs, critique, and design-system documentation. **Implementation** (Vue, Flutter, CSS in components) belongs to stack skills: see `reference/implement-routing.md`.
 
@@ -72,7 +74,7 @@ Read **`reference/cross-pillar-handoff.md`**. Bookend **craft**, **critique**, *
 3f. Read `reference/audience-design.md` when shaping, crafting, or polishing **any user-facing route**.
 3g. Read `reference/design-ambition.md` on **flagship routes**.
 3h. Read `reference/aesthetic-direction.md` on **any user-facing route**.
-3i. Read `context/PROSE_ANTI_SLOP.md` whenever you author prose (briefs, `design.md`, chat, docs, books). Writing anti-slop is general-use, not UI-only.
+3i. Read `context/PROSE_ANTI_SLOP.md` whenever you author prose (briefs, `design.md`, chat, docs, books). Writing anti-slop is general-use, not UI-only. `scripts/verify_prose.py --check` judges the whole scan; `--files <path>...` fails only on issues in those files and reports the rest as `repo_issue_count` (`@pre-merge-gate` passes the PR's changed files).
 3j. Read `reference/visual-tools.md` during **`explore`**, **`shape`**, and **`critique`** on flagship routes: use **GenerateImage** for direction probes and **Canvas** for compare/brief/critique summaries when the IDE provides them.
 3k. Before **craft** / handoff: read `@heyeddi` `reference/browser-platform.md` when the pass edits existing web UI, and run `legacy-scan` on those files first. Design-only passes (brief, tokens, Penpot) skip the scan. Then confirm `@taste-penpot` **layout hard gates A-G** (`taste-penpot/references/layout-hard-gates.md`): no text-wall; design system + real fonts; Flex only if reflow real (else absolute 8px / `hifi.html`); export PNG (not audit alone); no orphan empty pages. Missing any gate → run the taste pass again yourself and fix it (build request with a blocked PNG export: Gate D fallback), then continue. Do not invent a second look to paper over a text-wall.
 4. After **shape** (brief confirmed), **critique**, or **polish**, append to **Decision log** in `.heyeddi/design.md`.
@@ -133,4 +135,4 @@ See `context/VOCABULARY.md`, `context/ANTI_PATTERNS.md`, `context/PROSE_ANTI_SLO
 python .agents/skills/heyeddi/scripts/suggest_next_skill.py --current-skill heyeddi-design --project-root .
 ```
 
-Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. In a build request, once the request is done, run `python .agents/skills/heyeddi-product/scripts/backlog.py --project-root . next`, build the item it returns through merge below production, and repeat until it returns none. Only new work nobody asked for goes under **Next** in the final summary, in one line; never list leftovers there. See `@heyeddi` `reference/next-skill-handoff.md` and `reference/autonomy.md`.
+Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. What happens after the request is done (backlog, merges, the final summary) follows `@heyeddi` `reference/autonomy.md`. Anything from the request you could not finish goes under **Needs you** with the reason. See `@heyeddi` `reference/next-skill-handoff.md`.

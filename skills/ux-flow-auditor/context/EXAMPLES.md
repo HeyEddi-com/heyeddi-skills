@@ -1,12 +1,6 @@
 
 # Examples: UX flow auditor
 
-## Init
-
-```bash
-python scripts/init_ux_flows.py --project-root .
-```
-
 ## Trace settings save flow
 
 ```bash

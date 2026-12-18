@@ -98,6 +98,11 @@ def _write_minimal_index(project_root: Path, skills_root: Path) -> dict[str, Any
     }
 
 
+def is_project_folder(root: Path) -> bool:
+    """Only a repo or an existing HeyEddi project gets .heyeddi/ and AGENTS.md written into it."""
+    return any((root / marker).exists() for marker in (".git", ".heyeddi", "AGENTS.md"))
+
+
 def ensure_heyeddi(
     project_root: Path,
     *,
@@ -111,6 +116,9 @@ def ensure_heyeddi(
 
     if once_per_process:
         _ENSURED.add(key)
+
+    if not is_project_folder(project_root):
+        return {"status": "skipped", "reason": "not a project folder (no .git, .heyeddi or AGENTS.md)"}
 
     heyeddi = project_root / ".heyeddi"
     heyeddi.mkdir(parents=True, exist_ok=True)

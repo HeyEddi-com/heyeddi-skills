@@ -1,20 +1,40 @@
 {
+  "id": "ci",
   "pack": "heyeddi-ci-skills",
   "displayName": "HeyEddi CI Skills",
   "description": "HeyEddi CI skills: eddi-ci.yaml config, fails, Spot runners, guide, PR respond, plus the router, setup, permission, engineering, backlog, and merge-gate skills they call.",
   "plugin": "heyeddi-ci-skills",
-  "version": "1.5.0",
-  "skills": [
+  "version": "1.11.7",
+  "role": "domain",
+  "stacks": [],
+  "requires": [
+    "core",
+    "product",
+    "review"
+  ],
+  "recommends": [],
+  "own": [
     "heyeddi-ci-config",
     "heyeddi-ci-guide",
-    "heyeddi-pr-respond",
     "heyeddi-ci-fails",
-    "heyeddi-ci-runners",
+    "heyeddi-ci-runners"
+  ],
+  "skills": [
     "heyeddi",
+    "heyeddi-orchestrator",
     "heyeddi-setup",
+    "heyeddi-communication",
     "heyeddi-local-first",
-    "pre-merge-gate",
     "engineering-excellence",
-    "heyeddi-product"
+    "pre-merge-gate",
+    "heyeddi-intake",
+    "heyeddi-product",
+    "ux-flow-auditor",
+    "heyeddi-pr-review",
+    "heyeddi-pr-respond",
+    "heyeddi-ci-config",
+    "heyeddi-ci-guide",
+    "heyeddi-ci-fails",
+    "heyeddi-ci-runners"
   ]
 }

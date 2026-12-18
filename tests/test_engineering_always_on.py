@@ -22,52 +22,52 @@ from _next_skill import suggest_next_skill  # noqa: E402
 
 
 def _init_docs(project: Path) -> None:
-    script = ENG_SCRIPTS / "init_engineering_docs.py"
-    proc = subprocess.run(
-        [sys.executable, str(script), "--project-root", str(project), "--force"],
-        cwd=str(ENG_SCRIPTS),
-        capture_output=True,
-        text=True,
-    )
-    assert proc.returncode == 0, proc.stderr or proc.stdout
+    """A documented project: stack.json points map.architecture at a real file. Nothing is templated."""
+    (project / ".heyeddi").mkdir(parents=True, exist_ok=True)
+    (project / "ARCHITECTURE.md").write_text("# Architecture\n\nThe api calls the store; the store owns every write.\n", encoding="utf-8")
+    (project / ".heyeddi" / "stack.json").write_text(
+        json.dumps({"map": {"architecture": {"path": "ARCHITECTURE.md", "about": "how the parts fit"}}}), encoding="utf-8")
 
 
-def test_plan_gate_errors_when_docs_missing(tmp_path: Path) -> None:
+def _dangling_docs(project: Path) -> None:
+    (project / ".heyeddi").mkdir(parents=True, exist_ok=True)
+    (project / ".heyeddi" / "stack.json").write_text(
+        json.dumps({"map": {"architecture": {"path": "ARCHITECTURE.md", "about": "how the parts fit"}}}), encoding="utf-8")
+
+
+def test_init_writes_only_the_budget(tmp_path: Path) -> None:
+    proc = subprocess.run([sys.executable, str(ENG_SCRIPTS / "init_engineering_docs.py"), "--project-root", str(tmp_path)],
+                          cwd=str(ENG_SCRIPTS), capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr
+    assert sorted(p.name for p in (tmp_path / ".heyeddi/docs/engineering").iterdir()) == ["budget.json"]
+
+
+def test_plan_gate_warns_when_no_architecture_is_indexed(tmp_path: Path) -> None:
     result = check_engineering_plan(tmp_path, plan_text=None, plan_label="(none)")
-    assert result["ok"] is False
-    assert result["error_count"] >= 3
+    assert result["ok"] is True and result["error_count"] == 0
     assert result["always_on"] is True
-    assert any(f["severity"] == "error" for f in result["findings"])
+    assert any("map.architecture" in f["message"] for f in result["findings"])
 
 
-def test_plan_gate_passes_after_init(tmp_path: Path) -> None:
+def test_plan_gate_errors_when_the_indexed_file_is_missing_or_empty(tmp_path: Path) -> None:
+    _dangling_docs(tmp_path)
+    result = check_engineering_plan(tmp_path, plan_text=None, plan_label="(none)")
+    assert result["ok"] is False and result["error_count"] == 1
+    (tmp_path / "ARCHITECTURE.md").write_text("", encoding="utf-8")
+    assert check_engineering_plan(tmp_path, plan_text=None, plan_label="(none)")["ok"] is False
+
+
+def test_plan_gate_passes_with_a_real_architecture_note(tmp_path: Path) -> None:
     _init_docs(tmp_path)
     result = check_engineering_plan(tmp_path, plan_text=None, plan_label="(none)")
     assert result["ok"] is True
-    assert result["error_count"] == 0
-    assert "reuse-catalog.md" in " ".join(result["checklist"])
+    assert result["finding_count"] == 0
+    assert "architecture" in " ".join(result["checklist"])
 
 
-def test_plan_gate_errors_on_yagni_smell_without_reuse(tmp_path: Path) -> None:
-    _init_docs(tmp_path)
-    plan = "Add a UserManagerFactory and AbstractBaseService for future scale."
-    result = check_engineering_plan(tmp_path, plan_text=plan, plan_label="plan.md")
-    assert result["ok"] is False
-    assert any(f["principle"] == "YAGNI" and f["severity"] == "error" for f in result["findings"])
-
-
-def test_plan_gate_allows_abstraction_when_reuse_cited(tmp_path: Path) -> None:
-    _init_docs(tmp_path)
-    plan = (
-        "Extend existing useUsers composable (reuse-catalog). "
-        "No new Factory; YAGNI: second call site already exists."
-    )
-    result = check_engineering_plan(tmp_path, plan_text=plan, plan_label="plan.md")
-    assert result["ok"] is True
-
-
-def test_audit_errors_when_engineering_docs_missing(tmp_path: Path) -> None:
+def test_audit_errors_when_the_indexed_file_is_missing(tmp_path: Path) -> None:
     (tmp_path / "src").mkdir()
+    _dangling_docs(tmp_path)
     result = audit_engineering(tmp_path)
     assert result["ok"] is False
     errors = [f for f in result["findings"] if f["severity"] == "error"]
@@ -77,6 +77,7 @@ def test_audit_errors_when_engineering_docs_missing(tmp_path: Path) -> None:
 
 def test_audit_check_cli_exit_codes(tmp_path: Path) -> None:
     script = ENG_SCRIPTS / "audit_engineering.py"
+    _dangling_docs(tmp_path)
     missing = subprocess.run(
         [sys.executable, str(script), "--project-root", str(tmp_path), "--check"],
         cwd=str(ENG_SCRIPTS),
@@ -241,26 +242,22 @@ def test_implementers_mention_engineering_gate(skill_name: str) -> None:
     )
 
 
-def test_plan_gate_warns_on_polling_without_event_path(tmp_path: Path) -> None:
-    _init_docs(tmp_path)
-    plan = "Add a Cloud Scheduler cron that runs every minute to find due retries. Cost: $1/month."
-    result = check_engineering_plan(tmp_path, plan, "plan.md")
-    rel = [f for f in result["findings"] if f["principle"] == "Reliability"]
-    assert rel and rel[0]["severity"] == "warn"
-    assert result["ok"]
-
-
-def test_plan_gate_accepts_polling_with_event_path_and_backstop(tmp_path: Path) -> None:
-    _init_docs(tmp_path)
-    plan = (
-        "Each retry schedules a Cloud Tasks wake-up at its due time. "
-        "A cron backstop every 15 minutes catches lost tasks. Cost: $1/month."
-    )
-    result = check_engineering_plan(tmp_path, plan, "plan.md")
-    assert not [f for f in result["findings"] if f["principle"] == "Reliability"]
-
-
 def test_plan_gate_checklist_names_event_driven_rules(tmp_path: Path) -> None:
     _init_docs(tmp_path)
     result = check_engineering_plan(tmp_path, None, "plan.md")
     assert any("event-driven-work.md" in item for item in result["checklist"])
+
+
+@pytest.mark.parametrize("plan", [
+    "Add a UserManagerFactory and AbstractBaseService for future scale.",
+    "Add a Cloud Scheduler cron that runs every minute. Uses claude-opus-5-5 and a Firestore listener.",
+    "Fix the click listener on the realtime badge.",
+])
+def test_plan_gate_never_judges_plan_words(tmp_path: Path, plan: str) -> None:
+    # Words are the agent's to judge from the checklist; a script matching them only adds noise.
+    _init_docs(tmp_path)
+    result = check_engineering_plan(tmp_path, plan_text=plan, plan_label="plan.md")
+    assert result["ok"] is True
+    assert result["findings"] == []
+    assert any("move the bill" in item for item in result["checklist"])
+

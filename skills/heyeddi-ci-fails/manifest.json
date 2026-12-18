@@ -1,6 +1,15 @@
 {
   "skill": "heyeddi-ci-fails",
-  "version": "1.1.1",
+  "version": "1.3.6",
+  "settings": [
+    "git.pr_base",
+    "git.default_branch",
+    "git.environments.production",
+    "git.environments.staging",
+    "git.environments.dev",
+    "agent.preset",
+    "agent.permissions"
+  ],
   "tools": [
     {
       "name": "fetch_failing_checks",
@@ -8,13 +17,74 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "pr": { "type": "integer" },
-          "project_root": { "type": "string" },
-          "fixture": { "type": "string" }
+          "pr": {
+            "type": "integer"
+          },
+          "project_root": {
+            "type": "string"
+          },
+          "fixture": {
+            "type": "string"
+          }
         },
-        "required": ["pr", "project_root"]
+        "required": [
+          "pr",
+          "project_root"
+        ]
       },
       "script": "scripts/fetch_failing_checks.py",
+      "readonly": true
+    },
+    {
+      "name": "watch_run",
+      "description": "Wait for one workflow run on a commit (after a merge, release.yml) and return green, failed with log tail, pending, or none.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "workflow": {
+            "type": "string"
+          },
+          "sha": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "project_root": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow",
+          "sha",
+          "project_root"
+        ]
+      },
+      "script": "scripts/watch_run.py",
+      "readonly": true
+    },
+    {
+      "name": "watch_checks",
+      "description": "Wait for a PR's checks (15 minutes at most) and return green, failed with log tail, pending, none, or moved.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "pr": {
+            "type": "integer"
+          },
+          "project_root": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pr",
+          "project_root"
+        ]
+      },
+      "script": "scripts/watch_checks.py",
       "readonly": true
     },
     {
@@ -23,12 +93,23 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "pr": { "type": "integer" },
-          "project_root": { "type": "string" },
-          "input": { "type": "string" },
-          "force": { "type": "boolean" }
+          "pr": {
+            "type": "integer"
+          },
+          "project_root": {
+            "type": "string"
+          },
+          "input": {
+            "type": "string"
+          },
+          "force": {
+            "type": "boolean"
+          }
         },
-        "required": ["pr", "project_root"]
+        "required": [
+          "pr",
+          "project_root"
+        ]
       },
       "script": "scripts/write_ci_fails_report.py",
       "readonly": false
@@ -39,11 +120,19 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "project_root": { "type": "string" },
-          "run": { "type": "boolean" },
-          "kinds": { "type": "string" }
+          "project_root": {
+            "type": "string"
+          },
+          "run": {
+            "type": "boolean"
+          },
+          "kinds": {
+            "type": "string"
+          }
         },
-        "required": ["project_root"]
+        "required": [
+          "project_root"
+        ]
       },
       "script": "scripts/discover_and_verify.py",
       "readonly": false
@@ -54,12 +143,25 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "base": { "type": "string", "description": "PR target branch; missing means production" },
-          "planned_command": { "type": "string" },
-          "user_text": { "type": "string" },
-          "check": { "type": "boolean" },
-          "project_root": { "type": "string" },
-          "check_yaml": { "type": "boolean" }
+          "base": {
+            "type": "string",
+            "description": "PR target branch; missing means production"
+          },
+          "planned_command": {
+            "type": "string"
+          },
+          "user_text": {
+            "type": "string"
+          },
+          "check": {
+            "type": "boolean"
+          },
+          "project_root": {
+            "type": "string"
+          },
+          "check_yaml": {
+            "type": "boolean"
+          }
         },
         "required": []
       },

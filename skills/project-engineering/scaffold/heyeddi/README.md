@@ -29,7 +29,7 @@ Agents handle repeatable workflow; some work still needs people. **[heyeddi.com/
 | `design.md` | DESIGN.md format: tokens, rationale, Decision log |
 | `designs/<feature>/` | Per-feature artifacts: handoff PNGs, briefs, wireframes, research |
 | `docs/` | Skill-generated reports (ship checklist, PR tracking, drift audits, gate output) |
-| `docs/engineering/` | Architecture, reuse catalog, engineering ADRs (`@engineering-excellence`) |
+| `docs/engineering/` | Architecture (written from the code), engineering ADRs (`@engineering-excellence`) |
 | `docs/ux-flows/` | Task flow traces: click depth, friction (`@ux-flow-auditor`) |
 | `audits/` | Visual audit summaries, pre-merge snapshots, UX flow screenshots (optional) |
 

@@ -31,7 +31,7 @@ DEFAULT_NEXT: dict[str, dict[str, str]] = {
     },
     "heyeddi": {
         "skill": "heyeddi-setup",
-        "prompt": "@heyeddi-setup run `write_setup.py --defaults` (no questions) to record stack + git/tools/agent prefs in .heyeddi/stack.json",
+        "prompt": "@heyeddi-setup run `write_setup.py --defaults` (no questions) to record stack + git and agent prefs in .heyeddi/stack.json",
         "why": "Working prefs should exist before intake or scaffold.",
     },
     "heyeddi-setup": {
@@ -486,7 +486,7 @@ def suggest_next_skill(
         "user_block": format_user_block(next_step),
         "instruction": (
             "If the next step is part of the request, run it now. In a build request, keep going until "
-            "backlog.py next returns no item. Otherwise add one line under Next in the final summary; "
-            "never list leftovers."
+            "backlog.py next returns no item. Otherwise add one line under Next in the final summary. "
+            "Anything from the request you could not finish goes under Needs you with the reason."
         ),
     }

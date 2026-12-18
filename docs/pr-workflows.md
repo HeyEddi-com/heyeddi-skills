@@ -56,8 +56,9 @@ Covers human reviewers, HeyEddi CI root summaries, inline threads, and discussio
 2. Tracking in chat (every inventory item)
 3. Fix vs decline each item; commit + push before Fixed replies. Valid but out of scope: its own branch and PR
 4. `post_thread_replies --replies-text` + `verify_response --use-inventory --live`. Fixed replies resolve their thread; every other reply starts with `**Declined:** <reason>`
-5. `gh pr checks <N> --watch`; read failures with `gh run view <run-id> --log-failed`, fix, push, watch again
+5. `watch_checks --pr <N>` (`@heyeddi-ci-fails`): read the failing checks and log tail in its result, fix, push, watch again (3 tries per failure; `pending` or `none` goes under Needs you)
 6. Below production, merge once `@pre-merge-gate --signoff` exits 0. A production merge takes **authorize merge** in the current turn
+7. After a merge that starts a release workflow, `watch_run --workflow release.yml --sha <merge commit> --tag <vX.Y.Z>` confirms it published
 
 ### Example prompt
 
@@ -84,14 +85,15 @@ Covers human reviewers, HeyEddi CI root summaries, inline threads, and discussio
 | CI / tests / ship | not part of review | `@pre-merge-gate --signoff` after threads |
 | GitHub | optional review | **required** threaded replies |
 
-## Artifacts (`.heyeddi/docs/`) - local / gitignored / not for commit
+## Artifacts (system temp folder) - never in the project
 
-These files are **ephemeral session scratch** for agent verify gates. **Do not commit them.** GitHub PR threads (and posted `gh pr review`) are the SSOT.
+Per-PR scratch lives in the system temp folder (the scripts print the paths). Nothing per PR is written under `.heyeddi/docs/`; GitHub holds the durable record. Old `.heyeddi/docs/pr-<N>-*` files from earlier versions are safe to delete.
 
-| File | Workflow | Commit? |
-|------|----------|---------|
-| `pr-<N>-context.json` | Cached fetch_pr_context | No - gitignore |
-| `pr-<N>-ci-*` | **Deprecated** - delete if present | No |
+| File | Workflow | Where |
+|------|----------|-------|
+| `pr-<N>-context.json`, `pr-<N>-review.md` | `@heyeddi-pr-review` | `$TMPDIR/heyeddi/pr-<N>/review-<repo>/` |
+| `pr-<N>-ci-fails*.{json,md}` | `@heyeddi-ci-fails` | `$TMPDIR/heyeddi/pr-<N>/ci-fails-<repo>/` |
+| comment caches | `@heyeddi-pr-respond` | `$TMPDIR/heyeddi/pr-<N>/respond/` |
 
 ## Eval cases
 

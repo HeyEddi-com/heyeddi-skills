@@ -57,6 +57,16 @@ def test_generated_reports_are_ignored_by_scaffolded_projects() -> None:
         assert line in snippet
 
 
+def test_hub_tracks_heyeddi_folder_and_ignores_only_scratch() -> None:
+    """The hub commits .heyeddi/ like consumer apps; only PR scratch and gate reports stay out."""
+    lines = [line.strip() for line in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()]
+    assert "/.heyeddi/" not in lines and ".heyeddi/" not in lines
+    snippet = (ROOT / "skills/project-engineering/scaffold/gitignore-heyeddi-pr-scratch.snippet").read_text(encoding="utf-8")
+    for rule in snippet.splitlines():
+        if rule and not rule.startswith("#"):
+            assert rule in lines, rule
+
+
 def test_prose_check_allows_the_rule_that_lists_the_banned_words() -> None:
     sys.path.insert(0, str(ROOT / "skills" / "heyeddi-design" / "scripts"))
     from verify_prose import scan_text

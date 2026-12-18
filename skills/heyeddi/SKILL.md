@@ -1,12 +1,14 @@
 ---
 name: heyeddi
-description: "ALWAYS-ON router named @heyeddi. On every invoke: first run ensure_always_on_agents (or sync) so project AGENTS.md + Cursor alwaysApply gates exist: never chat-only. Then discover skills, sync .heyeddi/, and route. Design talk goes to @taste-penpot first then @heyeddi-design. Vue UI follows @vue-design-system. @heyeddi-orchestrator is a deprecated alias. Use at every session start, on ambiguous tasks, and when connecting product, UX, and design."
-version: 3.6.0
-product-version: 3.11.0
+description: "ALWAYS-ON router named @heyeddi. On every invoke: first run ensure_always_on_agents (or sync) so project AGENTS.md + Cursor alwaysApply gates exist: never chat-only. Then discover skills, sync .heyeddi/, and route. Design talk goes to @taste-penpot first then @heyeddi-design. Vue UI follows @vue-design-system. @heyeddi-orchestrator is a deprecated alias. Use at every session start, on ambiguous tasks, when connecting product, UX, and design, and for 'heyeddi init', 'initialize', 'start', 'setup' or 'configure' of a project."
+version: 3.14.3
+product-version: 3.30.0
 author: HeyEddi-com
 ---
 
 # HeyEddi
+
+**Settings (on activation):** run `python3 .agents/skills/heyeddi/scripts/_skill_settings.py --project-root .` and use the values it prints (`git.default_branch`, `git.pr_base`, `git.worktrees`, `git.worktree_root`, `frontend`, `communication.mode`, `project`, `skills`, `environments`, `deploy`, `testing`, `connectors`, `data`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 **The router.** Invoke `@heyeddi`. `@heyeddi-orchestrator` is a deprecated alias for this skill.
 
@@ -47,6 +49,21 @@ When this skill is invoked (`@heyeddi`, session start, or “what should we run�
 
 After routing, the working agreement is the managed `AGENTS.md` block (`templates/always-on/AGENTS.section.md`): autonomy, setup, sessions and worktrees, permissions, tests, engineering, cost, browser platform, prose, ship. Enforce it as written. Do not restate it in a skill. The gates it names: `@heyeddi-setup` `verify_setup`, `@heyeddi-local-first` `check_permission`, `@engineering-excellence` `check_engineering_plan` before code and `audit_engineering` plus `estimate_change_cost` after, `verify_prose`, `@pre-merge-gate --signoff`. Detail lives in `reference/autonomy.md` (run to completion, the only pauses, final summary) and `reference/testing.md` (test first, relevant layers). Host surfaces: `reference/host-surfaces.md`.
 
+## Packages, other people's skills, and the project profile
+
+The hub ships as packages (`core` is always on; `product`, `design`, `vue-ui`, `web-engineering`, `flutter`, `review`, `ci`, `ops`, `gtm`, `video` are chosen per project). At session start, and when the user asks what to install or why two skills seem to fight:
+
+```bash
+python .agents/skills/heyeddi/scripts/skill_packages.py recommend --md   # packages to add, overlaps, stack.json proposal
+python .agents/skills/heyeddi/scripts/skill_packages.py overlaps --md    # who does the same job, who wins, why
+python .agents/skills/heyeddi/scripts/skill_packages.py suggest --md     # other publishers' plugins to install next to HeyEddi (not bundled)
+python .agents/skills/heyeddi/scripts/skill_packages.py connectors --md  # which business apps are configured; skills use them when connected (reference/connected-apps.md)
+python .agents/skills/heyeddi/scripts/skill_packages.py check            # deploy / testing / environments sanity
+python .agents/skills/heyeddi/scripts/skill_packages.py apply --write    # save proposals for keys not set yet
+```
+
+Follow `reference/skill-packages.md`. A skill from another author keeps working; where it does the same job as a HeyEddi skill, the winner is `skills.prefer`, then the always-on HeyEddi skill, then `skills.overlap_policy`. A skill listed in `skills.disabled` is never routed to. Where `stack.json` has `environments`, `deploy` and `testing`, use them: they say where code runs, how it gets there, who approves it, and which test layers run against which environment (`reference/testing.md`). Nothing here installs or deletes a skill: print the install command and let the user run it.
+
 ## Automatic `.heyeddi/` + always-on upkeep
 
 **On `@heyeddi` itself:** use the **Hard gate** above (must run `ensure_always_on_agents` or `sync` first).
@@ -84,6 +101,23 @@ read one SKILL.md               → follow that skill's pipeline
 
 If `.heyeddi/docs/intake/skill-routing.json` exists, **follow route order**.
 
+## Init: set a project up
+
+On `heyeddi init`, "initialize", "start", "setup" or "configure" (or when `.heyeddi/stack.json` has no `skills`, `connectors` or `data`), run one command. It does nine steps in a fixed order and reports each one: workspace, setup, skills, project, apps, data, save, docs, verify. The docs step creates the docs this project has an owner for (never overwriting) and writes `.heyeddi/docs/README.md`: which skill owns each doc, when it must change, and which data it holds.
+
+```bash
+python .agents/skills/heyeddi/scripts/heyeddi_init.py --project-root . --md --dry-run   # look first
+python .agents/skills/heyeddi/scripts/heyeddi_init.py --project-root . --md             # then write
+```
+
+Before it runs, look in your own tool list for names that start with `mcp__` and match an app kind in `reference/connectors.json` (Gmail, a CRM, analytics, billing). Apps connected through a chat product are in no config file. Pass each one you find as `--connected KIND=APP`, for example `--connected crm=hubspot --connected email=gmail`. A server that needs a sign-in is not connected.
+
+It saves only keys that are not set yet, so it is safe to run again. Apps start at `read` access and every write goes to the repo. To let a skill draft or write in an app, the user raises `connectors.<kind>.access` in `stack.json`, then you run it with `--redo-data`. Detail: `reference/init.md`.
+
+### Keeping docs current
+
+Every doc in `.heyeddi/docs/README.md` has an owner skill. After you run an owner skill, update its docs in the same change. Before you finish, run `docs_sync.py check`: fix what it lists as `drift`, `stubs` or `index.problems`, fill what `index.gaps` lists from the real code, and look at `maybe_stale`. After `skills.packages`, `connectors` or `data` change, run `docs_sync.py sync`. `pre-merge-gate` runs the same check. No doc is created empty: a doc that starts with `<!-- heyeddi:stub -->`, or is a generic file from an older version, is reported as a stub. Write it or delete it. How to run, test and find things lives in `stack.json` (`commands`, `testing`, `map`), which the session start prints.
+
 ## Tools
 
 | Script | Purpose |
@@ -99,6 +133,10 @@ If `.heyeddi/docs/intake/skill-routing.json` exists, **follow route order**.
 | `init_workflow_sync.py` | Scaffold `.heyeddi/docs/workflow/` |
 | `load_workflow_context.py` | Sibling opinions + checklist for route |
 | `append_pillar_opinion.py` | Log opinion; request UX/design/product response |
+| `bounded_run.py` | Run a long command (tests, audit, gate, render) with a deadline; returns passed, failed, or timeout with the output tail (`reference/bounded-waits.md`) |
+| `heyeddi_init.py` | `heyeddi init`: workspace, setup, skills, project, apps, data routes, save, docs, verify (`reference/init.md`) |
+| `docs_sync.py` | `sync` writes the docs map and its instructions (it creates no doc); `check` lists out-of-step, generic or empty, and maybe-stale docs, plus `stack.json` index problems and gaps; `map` prints the map (`reference/init.md`) |
+| `skill_packages.py` | Scan every installed skill (any author), find overlaps and duplicates, recommend packages and `stack.json` blocks, check deploy/testing settings, suggest other publishers' plugins, list configured business apps, session brief (`reference/skill-packages.md`) |
 | `session_worktree.py` | Mark which session owns a worktree; gate commit, merge, and delete by role (`reference/session-worktrees.md`) |
 
 ## When the task is complete: suggest next skills
@@ -107,7 +145,7 @@ If `.heyeddi/docs/intake/skill-routing.json` exists, **follow route order**.
 python .agents/skills/heyeddi/scripts/suggest_next_skill.py --current-skill heyeddi --project-root .
 ```
 
-Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. In a build request, once the request is done, run `python .agents/skills/heyeddi-product/scripts/backlog.py --project-root . next`, build the item it returns through merge below production, and repeat until it returns none. Only new work nobody asked for goes under **Next** in the final summary, in one line; never list leftovers there. See `@heyeddi` `reference/next-skill-handoff.md` and `reference/autonomy.md`.
+Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. What happens after the request is done (backlog, merges, the final summary) follows `@heyeddi` `reference/autonomy.md`. Anything from the request you could not finish goes under **Needs you** with the reason. See `@heyeddi` `reference/next-skill-handoff.md`.
 
 ## Related
 
@@ -116,7 +154,9 @@ Add `--route /path` or `--mode <sub-command>` when you know them. If the suggest
 - `@engineering-excellence`: always-on plan + change gates
 - `reference/autonomy.md`: run the request to completion; the only pauses; one final summary
 - `reference/context-recall.md`: read the project's decisions and gotchas back; record new ones
-- `reference/testing.md`: test first at the layers the change can break; hosted environments are look-only
+- `reference/testing.md`: test first at the layers the change can break; hosted environments: cheap reads run, costly reads ask, writes gated; `testing` and `environments` in `stack.json` name the commands and the environments
+- `reference/skill-packages.md`: packages, overlaps, `skills.*` and `deploy.*` in `stack.json`, what the recommender may and may not do
+- `reference/bounded-waits.md`: every wait has a deadline; PR check watchers run under `timeout`, retries stop after 3, and a timeout goes under Needs you
 - `reference/session-worktrees.md`: act only on worktrees your session owns; the session marker and its roles
 - `reference/browser-platform.md`: frontend and design skills load Modern Web Guidance (`legacy-scan` finds problems) and Chrome DevTools for agents. Quasar and PrimeVue stay the components. Playwright stays the screenshot tool. Localhost only.
 - `@heyeddi-intake`: upstream intake

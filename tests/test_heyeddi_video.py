@@ -144,11 +144,11 @@ def test_the_video_skill_installs_on_its_own():
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[1]
-    pack = json.loads((root / "packs" / "heyeddi-video-skills.json").read_text())
-    assert pack["skills"] == ["heyeddi-video"]
+    pack = json.loads((root / "packs" / "heyeddi-studio.json").read_text())
+    assert pack["skills"] == ["heyeddi-video", "heyeddi-images"]
     market = json.loads((root / ".cursor-plugin" / "marketplace.json").read_text())
-    assert "heyeddi-video-skills" in [plugin["name"] for plugin in market["plugins"]]
-    others = [s.name for s in (root / "skills").iterdir() if s.name != "heyeddi-video"]
+    assert "heyeddi-studio" in [plugin["name"] for plugin in market["plugins"]]
+    others = [s.name for s in (root / "skills").iterdir() if s.name not in {"heyeddi-video", "heyeddi-images"}]
     for doc in (root / "skills" / "heyeddi-video").rglob("*.md"):
         text = doc.read_text()
         assert "engineering-excellence" not in text, doc

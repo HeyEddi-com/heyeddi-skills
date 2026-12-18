@@ -205,7 +205,6 @@ def default_args_for_tool(tool_name: str, skill_name: str, fixture_root: Path) -
         "init_engineering_docs",
         "audit_engineering",
         "check_engineering_plan",
-        "init_ux_flows",
         "trace_flow",
     }:
         args["route"] = "/settings"
@@ -234,6 +233,8 @@ def default_args_for_tool(tool_name: str, skill_name: str, fixture_root: Path) -
     if tool_name == "diff_violations":
         args["golden"] = "/settings"
         args["target"] = "/settings"
+    if tool_name == "heyeddi_init":
+        args["dry_run"] = True
     if tool_name == "sync" and skill_name == "heyeddi":
         args["skip_update_check"] = True
     if tool_name == "check_skills_update":

@@ -1,0 +1,40 @@
+{
+  "id": "web-engineering",
+  "pack": "heyeddi-fullstack",
+  "displayName": "HeyEddi Fullstack",
+  "description": "Vue + FastAPI + Firebase scaffold, shared types, composable patterns, build verification.",
+  "plugin": "heyeddi-fullstack",
+  "version": "1.0.6",
+  "role": "stack",
+  "stacks": [
+    "vue",
+    "fastapi",
+    "firebase"
+  ],
+  "requires": [
+    "core"
+  ],
+  "recommends": [
+    "vue-ui",
+    "review"
+  ],
+  "own": [
+    "project-engineering",
+    "backend-type-bridger",
+    "composable-patterns",
+    "verify-build"
+  ],
+  "skills": [
+    "heyeddi",
+    "heyeddi-orchestrator",
+    "heyeddi-setup",
+    "heyeddi-communication",
+    "heyeddi-local-first",
+    "engineering-excellence",
+    "pre-merge-gate",
+    "project-engineering",
+    "backend-type-bridger",
+    "composable-patterns",
+    "verify-build"
+  ]
+}

@@ -76,12 +76,27 @@ Orchestrator service loads parent skill `SKILL.md`, registers only tools needed 
 
 ---
 
+## Model and context per subagent
+
+Each subagent gets the smallest brief that lets it finish, and the cheapest model tier that passes. Rules and tier table: `skills/heyeddi-ai-products/reference/tiers.md` and `reference/briefs.md`. In the Task or Agent tool, set `model` from the work:
+
+| Work | Tier | Agent tool `model` |
+|------|------|--------------------|
+| `explore`, `shell`, listing, running a script and reporting | `route` | `haiku` |
+| One focused phase from a written brief | `work` | `sonnet` |
+| Plan, diff review, cross-file debugging | `plan` | `opus` |
+
+The subagent returns a short result with a path to the full output, so the main chat stays small. When a result matters, one or two single-lens reviewers read it and the main agent answers each finding with a decision and a reason (`skills/heyeddi-ai-products/reference/review-loops.md`).
+
+---
+
 ## Anti-patterns
 
 - Running Playwright + full implement + verify in one monolithic turn when phases are defined
 - Subagent writes outside declared phase (e.g. interpret agent editing `.vue`)
 - Skipping subagent return summary before next phase
 - Duplicating `@visual-auditor` inline instead of delegating
+- Pasting the whole conversation into a subagent brief, or leaving every subagent on the strongest model
 
 ---
 

@@ -1,0 +1,31 @@
+{
+  "providers": {
+    "anthropic": {
+      "docs": "https://platform.claude.com/docs/en/about-claude/models/overview",
+      "tiers": {
+        "route": {"model": "claude-haiku-5-5", "thinking": ["medium", "high"], "input_usd": 0.10, "output_usd": 0.50, "checked": "2026-12-07", "note": "Prices are for prompts up to 100k tokens; 0.50 and 2.50 above. The effort list and whether thinking can be turned off were not read: confirm before adding levels."},
+        "work": {"model": "claude-sonnet-5-5", "thinking": ["medium", "high"], "input_usd": 2.00, "output_usd": 10.00, "checked": "2026-12-07", "note": "Thinking cannot be turned off. Only high and medium were named on the pages read."},
+        "plan": {"model": "claude-opus-5-5", "thinking": ["medium", "high"], "input_usd": 4.00, "output_usd": 20.00, "checked": "2026-12-07", "note": "Thinking is always on. Only high and medium were named on the pages read."},
+        "deep": {"model": "claude-fable-5-2", "thinking": ["medium", "high"], "input_usd": 8.00, "output_usd": 40.00, "checked": "2026-12-07", "note": "Thinking is always on. Only high and medium were named on the pages read."}
+      }
+    },
+    "openai": {
+      "docs": "https://developers.openai.com/api/docs/models",
+      "tiers": {
+        "route": {"model": "gpt-6-luna", "thinking": ["off", "low", "medium", "high", "xhigh", "max"], "input_usd": 0.10, "output_usd": 0.50, "checked": "2026-12-07", "note": "off is reasoning.effort none. Default effort is medium."},
+        "work": {"model": "gpt-6.1-terra", "thinking": ["off", "low", "medium", "high", "xhigh", "max"], "input_usd": 1.00, "output_usd": 5.00, "checked": "2026-12-07", "note": "off is reasoning.effort none. Default effort not stated: set it."},
+        "plan": {"model": "gpt-6.2-sol", "thinking": ["low", "medium", "high", "xhigh", "max"], "input_usd": 2.00, "output_usd": 10.00, "checked": "2026-12-07", "note": "none returns an error. Default effort not stated: set it."},
+        "deep": {"model": "gpt-6.2-astra", "thinking": ["low", "medium", "high", "xhigh", "max"], "input_usd": 8.00, "output_usd": 40.00, "checked": "2026-12-07", "note": "none returns an error. Default effort not stated: set it."}
+      }
+    },
+    "google": {
+      "docs": "https://aistudio.google.com/docs/models",
+      "tiers": {
+        "route": {"model": "gemini-3.5-flash-lite", "thinking": ["minimal", "low", "medium", "high"], "input_usd": 0.30, "output_usd": 2.50, "checked": "2026-12-07", "note": "Thinking cannot be turned off; minimal means it likely will not think. Default is minimal."},
+        "work": {"model": "gemini-4-hydrogen", "thinking": ["low", "medium", "high", "xhigh"], "input_usd": 1.50, "output_usd": 7.50, "checked": "2026-12-07", "note": "Thinking cannot be turned off. Default is high."},
+        "plan": {"model": "gemini-4-neon", "thinking": ["low", "medium", "high", "xhigh"], "input_usd": 3.00, "output_usd": 15.00, "checked": "2026-12-07", "note": "Thinking cannot be turned off. Default is high."},
+        "deep": {"model": "gemini-4-carbon", "thinking": ["low", "medium", "high"], "input_usd": 4.00, "output_usd": 20.00, "checked": "2026-12-07", "note": "Thinking cannot be turned off. Default is medium. gemini-4-argon is deprecated and routes here."}
+      }
+    }
+  }
+}

@@ -1,0 +1,354 @@
+# Engineering decisions
+
+**Last updated:** 2026-11-06
+
+Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.md`.
+
+## Template
+
+```markdown
+### YYYY-MM-DD: Title
+
+**Context:** …
+**Decision:** …
+**Consequences:** …
+```
+
+### 2026-11-06: PR replies stay on review threads
+
+**Context:** Quote-replying issue comments posted the untrusted wrapper and then replied to the new conversation note.
+
+**Decision:** Post only on unresolved pull-request review threads at the root comment id. Skip issue comments. Keep the untrusted wrapper on body and the plain text on body_raw. Refuse to post a body that still contains the wrapper.
+
+**Consequences:** Conversation-tab notes, tests-hold comments, and review summaries are not reply targets. verify_response --live checks in_reply_to_id on pull review comments only.
+
+### 2026-11-29: Chat style is a stack.json mode, one skill
+
+**Type:** decision
+
+**Context:** The user wanted the ideas from i-have-adhd, i-have-autism, caveman, and no-ai-slop, plus modes for neurotypical readers, without heavy questioning.
+
+**Decision:** One skill, heyeddi-communication, holds a shared core (answer first, facts vs assumptions, need test, decoding) and four modes in reference/modes: direct (default), explain, audhd, caveman. communication.mode in stack.json picks the mode; the user can switch it for a session in chat. Slop patterns went into PROSE_ANTI_SLOP so they cover every surface. The need test is a row in the autonomy pause table.
+
+**Consequences:** Modes change chat only; books, PRs, docs keep their own voice. Hub default is direct so public users do not get a style they did not pick.
+
+### 2026-11-29: Reads run in every environment; costly reads and writes are gated
+
+**Type:** decision
+
+**Context:** The cautious preset asked before any staging or prod read, and SQL with a write word inside a string literal (WHERE kind = 'delete') counted as a prod write. Object downloads from gs:// and s3:// counted as writes.
+
+**Decision:** read is auto for every env in every preset. New read_costly action (ask in every preset): bq query with no --maximum_bytes_billed, recursive bucket copy or sync, pg_dump / mysqldump / mongodump / mongoexport against a live server. SQL write detection ignores literals and comments. gcloud storage cp/mv/rm/rsync uploads and deletes are now writes.
+
+**Consequences:** Agents can read prod logs, rows and objects without a question. Writes, infra changes and prod changes keep the same levels.
+
+### 2026-11-29: Pre-merge prose audit skipped the rulebook only in tests
+
+**Type:** gotcha
+
+**Context:** pre_merge_gate re-scanned every changed .md in full, including PROSE_ANTI_SLOP.md copies, which quote banned words by design. Any PR that touches the rulebook failed the gate with 1500+ findings.
+
+**What bites:** changed_prose_globs skips PROSE_ANTI_SLOP.md and docs/prose-anti-slop.md, the same exclusion the repo tests already use.
+
+**Consequences:** Document follow-ups in next audit.
+
+### 2026-11-29: GTM pack skills each ship their own copy of the checker
+
+**Type:** decision
+
+**Context:** Seven skills install alone from skills.sh, so a shared script in one skill would break the others when installed alone.
+
+**Decision:** check_artifacts.py and reference/research-signals.md are identical copies; tests/test_heyeddi_gtm.py fails if they drift. Each skill differs only in scripts/artifacts.json.
+
+**Consequences:** Document follow-ups in next audit.
+
+### 2026-11-29: Signed-in last30days results vs the lead book's no-login rule
+
+**Type:** gotcha
+
+**Context:** Book 01 forbids the lead agent from reading anything behind a login; the user wants to use signed-in last30days runs.
+
+**What bites:** The autonomous lead loop never logs in. A last30days run the user starts may be imported: public URLs only, one row per item, through the review queue. Nothing is ever posted or sent through the user's sessions.
+
+**Consequences:** Document follow-ups in next audit.
+
+### 2026-11-30: The skills hub tracks .heyeddi/ like consumer apps
+
+**Type:** decision
+
+**Context:** The hub ignored all of .heyeddi/, so decisions, the GTM packet and post drafts were lost with each worktree. The user asked to stop ignoring it.
+
+**Decision:** Commit .heyeddi/. Ignore only the PR scratch and gate report rules from the scaffold snippet, plus sync-state.json and skills-index.json, which hold absolute paths and timestamps for one machine.
+
+**Consequences:** tests/test_audit_leftovers.py fails if the hub ignores .heyeddi/ again or drops a scratch rule.
+
+### 2026-11-30: Update check read third-party skill versions
+
+**Type:** gotcha
+
+**Context:** check_skills_update took the highest version of any skill in the install tree. The third-party last30days skill (4.8.1) sat next to HeyEddi 3.13.0, so the check said up_to_date.
+
+**What bites:** Only product-version counts as the installed hub version; sync-skill-frontmatter stamps it on HeyEddi skills only.
+
+**Consequences:** A skill without product-version is ignored by the update check.
+
+### 2026-11-30: PR review wrote per-PR files into .heyeddi/docs
+
+**Type:** gotcha
+
+**Context:** @heyeddi-pr-review cached pr-<N>-context.json and wrote pr-<N>-review.md under .heyeddi/docs/, and its SKILL.md allowed pr-<N>-* scratch there, so agents also left pr-<N>-audit/drift/gate files.
+
+**What bites:** All per-PR scratch lives in the system temp folder ($TMPDIR/heyeddi/pr-<N>/review-<repo>/), like ci-fails and pr-respond. Docs forbid pr-<N>-* files under .heyeddi/docs/.
+
+**Consequences:** Document follow-ups in next audit.
+
+### 2026-12-01: No setting named where worktrees go
+
+**Type:** gotcha
+
+**Context:** Rules said to use a worktree and claim it, but no rule, stack.json key, or hook named the folder. The only hint was ~/.heyeddi/active-workspace.json, which records an app's active task. An agent put a worktree next to the repo and claim accepted it.
+
+**What bites:** With no named place, an agent falls back to git's habit of `../<repo>-<topic>`, and nothing stops it.
+
+**Consequences:** Fixed with `git.worktree_root` (stack.json, then ~/.heyeddi/preferences.json, then ~/Documents/HeyEddi/worktrees), layout `<root>/<repo>/<topic>`. `session_worktree.py path` prints it, `claim` refuses a new worktree elsewhere, and the session-start hook prints it with the config file paths. Worktrees that already have a marker keep working where they are.
+
+### 2026-12-01: Gates never match words in plans
+
+**Type:** decision
+
+**Context:** The plan gate flagged plans containing words like listener, realtime, Firestore, cron, LLM, or claude-, so agents raised cost reviews on changes that moved no spend. The cost estimate also warned about budget.json and billing alerts on every run.
+
+**Decision:** check_engineering_plan.py no longer reads plan text; the agent answers its checklist. estimate_change_cost.py measures values in the diff, returns cost_change false with no warnings or report when no detector fires, counts a model name only where code sets the model or calls an API, and now prices CPU and memory size changes.
+
+**Consequences:** A plan that adds cost but whose diff shows nothing (e.g. a console change) relies on the agent stating it. Scripts keep only measurable checks.
+
+### 2026-12-02: Each skill checks its own settings from one key registry
+
+**Type:** decision
+
+**Context:** Skills read stack.json keys each in their own way. Setup rejected keys that scripts read (read_costly, targets). A worktree without stack.json gave different answers per script. Agents guessed values nobody printed.
+
+**Decision:** templates/skill/scripts/_skill_settings.py holds every key once (type, allowed values, default, person or project). Each skill lists its keys in manifest.json settings and runs its copy on activation: value plus source, exit 1 only on an invalid value, never writes. heyeddi-setup validates through the same registry on every write path.
+
+**Consequences:** Copies must match the template byte for byte (test). New keys go in KEYS first; a manifest naming an unregistered key fails the tests.
+
+### 2026-12-02: Stop hook checks unfinished state, not words
+
+**Type:** decision
+
+**Context:** finish_guard.py matched phrases like 'waiting for your go'. A reply ending 'Not run: audit, gate. Next: I'll run the audit' got through. The chat modes ended every turn with 'Next: <the action you take now>', which taught agents to announce work instead of doing it.
+
+**Decision:** finish_guard.py reads git state for worktrees this session owns: uncommitted changes, unpushed commits, and no pre-merge-gate --signoff stamp (heyeddi-signoff.json in the worktree git dir) at HEAD. In every chat mode, Next names only the user's step or new work.
+
+**Consequences:** A turn that ends with a question but clean, signed-off work is not blocked; the wording is no longer checked.
+
+### 2026-12-04: gh pr checks --watch had no deadline
+
+**Type:** gotcha
+
+**Context:** Three skills told the agent to run gh pr checks <N> --watch in the background until every check finishes. A check that stays queued, a runner that never starts, or a required check that never reports keeps it open forever, and the turn never ends.
+
+**What bites:** Every wait has a deadline and returns its result: watch_checks --pr <N> (heyeddi-ci-fails) polls for 15 minutes at most and prints JSON: green, failed (names, links, failed-log tail), pending, none, or moved. A bare --watch printed a table and never said why a check failed. The gh fallback is timeout 900 gh pr checks <N> --watch --fail-fast. Pending and none go under Needs you. Fix-and-rerun loops stop after 3 tries on the same failure. One rule file, @heyeddi reference/bounded-waits.md; tests/test_bounded_waits.py fails on any unbounded watch. run_tests --watch is removed because vitest watch never exits.
+
+**Consequences:** Hub 3.19.1. A wait that needs longer than 15 minutes is a decision for the user, not a longer timeout.
+
+### 2026-12-04: Long jobs and post-merge waits return results
+
+**Type:** how-it-works
+
+**Context:** A deadline alone ends a wait but leaves the agent without results. Tests, audits, the gate and renders ran in the background with no deadline, and nothing said how to confirm the release workflow after a merge. Five skills said repeat until it passes with no cap.
+
+**How it works:** bounded_run (heyeddi) runs one command with a deadline, kills its process group, and prints passed, failed, or timeout with the output tail. watch_run (heyeddi-ci-fails) waits for one workflow run on a commit, such as release.yml on the merge commit, and checks the release tag. Retry loops stop after 3 tries and link bounded-waits.md. The standalone video skill uses plain timeout, because it must not depend on other skills.
+
+**Consequences:** Hub 3.20.0. tests/test_bounded_waits.py fails on a repeat-until line with no cap.
+
+### 2026-12-04: Worktree guard blocked new branches from a locked folder
+
+**Type:** gotcha
+
+**Context:** The guard locks any claimed folder, including the repo's main checkout. git worktree add worked from a locked folder, but git branch <new> [<start>] and a relative worktree path after cd were denied, so a session could not start a branch from the main folder's dev branch.
+
+**What bites:** git branch <new> [<start>] (new ref, no checkout move, only --track/--no-track/-q) is allowed from a locked folder, and cd to a literal path keeps relative worktree paths resolvable. Everything that changes the folder's checkout or history stays denied: commit, push, reset, switch, checkout -b, branch -d/-D/-m/-f/-u/-c.
+
+**Consequences:** Hub 3.20.1. Reading the marker file by name through a shell loop is still denied; use session_worktree.py list or check.
+
+### 2026-12-04: watch_checks judged too early: stale head after push, external check before Actions jobs
+
+**Type:** gotcha
+
+**Context:** gh pr view can report the previous commit for a moment after git push, so its finished checks were judged. On heyeddi-api-gateway PR 146 the HeyEddi Actions runners check passed at 03:08:17Z, before the tests and e2e-emulator jobs started at 03:10:10Z, so a rollup with only external checks looked green.
+
+**What bites:** watch_checks waits, within the grace, until the PR head equals the local HEAD when run on the PR branch. In a repo with active workflows it is green only once a rollup CheckRun with a workflowName (a GitHub Actions job) exists; otherwise it ends as none with a detail.
+
+**Consequences:** The workflow count is read once per wait; an unreadable count counts as having workflows. The JSON keys and exit codes are unchanged; detail is added for none and pending.
+
+### 2026-12-07: AI work: tier per step by eval, context as a measured budget
+
+**Type:** decision
+
+**Context:** The agent and the AI products it builds both need small context and cheaper models where they pass. A rule written as words ('use a cheap model for simple tasks') cannot be checked.
+
+**Decision:** heyeddi-ai-products names four tiers (route, work, plan, deep), maps them to models in .heyeddi/docs/ai/models.md with a price and a check date, and its ai_design.py check measures numbers and file paths only: loop caps, context under a ceiling, cost cap under the run cap, eval file present, used tier priced. Which tier suits which job is a default to be moved by an eval, not a rule.
+
+**Consequences:** Prices are never written from memory. A design with no eval file for a step fails the check. The delegation doc maps subagent work to the Agent tool model parameter.
+
+### 2026-12-07: Model ids and prices are configuration in stack.json, not skill text
+
+**Type:** decision
+
+**Context:** The AI skill's first version wrote model ids, prices and thinking levels in markdown tables. They went stale within weeks, and a Gemini model already had a removal date.
+
+**Decision:** A new ai key in stack.json holds one row per provider and tier (model, thinking levels, prices, checked, optional sunset) over dated defaults in heyeddi-ai-products/scripts/models.json. The check fails on a thinking level the row does not list, a row older than max_age_days, or a passed sunset. Rows are refreshed from the provider's own docs page; third-party price lists disagreed with it.
+
+**Consequences:** The key is registered in the shared _skill_settings.py, so all 26 copies and manifests changed in one PR. Shipped defaults age out 30 days after their checked date until the skill is updated or the project writes its own rows.
+
+### 2026-12-10: A list the user gives is staged in leads/inbox before it reaches leads.csv
+
+**Type:** how-it-works
+
+**Context:** Users hand the leads skill their own CSV to enrich. The lead loop only knew rows it found itself, and nothing marked which values a person wrote.
+
+**How it works:** import_list.py maps headers (English and Spanish aliases, --map for the rest), keeps the user's values and names them in an optional provided_fields column, writes UNKNOWN for gaps, drops suppress.csv hits and rows the list marks customer or do-not-contact, and skips keys already in leads.csv. Rows wait in leads/inbox/ until check_leads.py passes without --staging. Enrichment fills UNKNOWN cells only and never overwrites provided_fields. Scripts print and never write.
+
+**Consequences:** provided_fields is an extra column, so existing leads.csv files stay valid. COLUMNS in _leads_schema.py must match templates.md and artifacts.json; a test enforces it.
+
+### 2026-12-12: Packages: one home per skill, bundle generated
+
+**Type:** how-it-works
+
+**Context:** The hub shipped one 50-skill pack plus four overlapping mirrors; every skill mentions taste-penpot and heyeddi-design, so a strict dependency closure would pull in everything.
+
+**How it works:** packs/*.json hold own, requires (hard) and recommends (soft). scripts/build-packages.py generates each bundle (skills), packages.json for the router, both marketplaces and plugin manifests. Soft mentions between skills are not requirements; the router reports a missing mention instead.
+
+**Consequences:** Edit own or requires, run build-packages.py then sync-plugins.sh. test_packages.py fails on drift.
+
+### 2026-12-12: Installed-skill scans see trash, version folders and hub copies
+
+**Type:** gotcha
+
+**Context:** Scanning ~/.claude/plugins listed removed copies (.trash, ~gN folders), several versions of one plugin, and the hub's own skills/ as a second install of every HeyEddi skill.
+
+**What bites:** _inventory skips .trash and ~g folders, names a plugin from .claude-plugin/plugin.json, marks the hub folder source=hub, and overlaps ignore source=hub. Matching unknown third-party skills by keywords needs three points, because 'dashboard' and 'implementation plan' matched stripe skills.
+
+**Consequences:** Tune reference/capabilities.json known lists before keywords; run skill_packages.py overlaps on a real machine after changing either.
+
+### 2026-12-13: Worktree guard blocked path and mkdir when starting a worktree from a locked folder
+
+**Type:** gotcha
+
+**Context:** A session started in a repo folder another session had claimed. git worktree add and git branch <new> were allowed, but session_worktree.py path --topic and mkdir -p <worktree root>/... were denied, so the agent gave up and cloned the repo instead.
+
+**What bites:** What bites: any command in the chain that is not on the read-only list denies the whole command while the working folder is locked. Allowed now: session_worktree.py path (prints a path only) and mkdir [-p] when every folder resolves outside a foreign worktree. The deny message names the worktree add command so no one clones. Starting a branch or worktree is never blocked.
+
+**Consequences:** tests/test_worktree_guard.py covers both. Run worktree_guard.py --install to refresh the copy in ~/.claude/hooks.
+
+### 2026-12-13: stack.json is the project index; no doc is created from a template
+
+**Type:** decision
+
+**Context:** Agents kept missing how to test and how the system fits. The scaffold wrote a Vue architecture template, an empty reuse catalog, backlog stubs and workflow logs; the plan gate only checked those files existed, so a template passed. The session brief showed layer names, never commands.
+
+**Decision:** stack.json holds commands, testing (command per layer, layers per environment), project.about and map (path and why for each file worth opening). _profile fills them from files that exist. The session start prints them with what is still missing. docs_sync sync creates no doc and check fails generic or empty ones and dead map paths. The plan gate reads map.architecture: no entry warns, an entry pointing at nothing or an empty file fails.
+
+**Consequences:** Document follow-ups in next audit.
+
+### 2026-12-13: A gate that checks a file exists is satisfied by its template
+
+**Type:** gotcha
+
+**Context:** check_engineering_plan required architecture.md and reuse-catalog.md to exist and be over 100 bytes, so init_engineering_docs wrote Vue-shaped templates that every project passed and no one filled.
+
+**What bites:** Gate on a value that needs real content: a stack.json map path that exists and is not empty, and a docs check that reports the old generic files (legacy_templates in docs-map.json). Never write a placeholder to satisfy a gate.
+
+**Consequences:** Document follow-ups in next audit.
+
+### 2026-12-13: Init scripts that wrote empty docs are removed; forms stay only where check fails on TODO
+
+**Type:** decision
+
+**Context:** Review of every doc-writing skill after the stack.json index change. heyeddi-product init wrote a backlog with a placeholder row plus an empty reviews table and a generic features README. ux-flow-auditor init wrote an invented update-profile flow with made-up selectors and an index row for it, and every trace report carried an Agent fills placeholder. GTM skills scaffold nothing and check headings, so they were already right.
+
+**Decision:** heyeddi-product and ux-flow-auditor lose their init scripts. backlog.py add creates backlog.md with the first item. trace_flow creates and updates the ux-flows.md row only for a task it traced. ops_docs and ai_design keep --init because their --check fails while any TODO remains, so a placeholder cannot pass a gate. pr-review drift reads map.architecture. heyeddi-gtm tells the agent to add map.gtm.
+
+**Consequences:** Document follow-ups in next audit.
+
+### 2026-12-13: Motion AI Kit is the docs layer for motion; presets and slop rules stay ours
+
+**Type:** decision
+
+**Context:** Motion AI Kit (motion.dev/ai-kit) gives agents a free /motion skill and docs MCP; Motion+ features are paid.
+
+**Decision:** motion-physics keeps its three @vueuse/motion presets and anti-slop rules. Motion code outside the presets goes through the kit's docs search (package motion, Vue port motion-v). Free tier only; Motion+ is never installed or required, it goes under Needs you.
+
+**Consequences:** Where the kit's advice disagrees with the slop rules, the rules win. Kit absent: write presets from the skill and say so.
+
+### 2026-12-14: Worktree guard denied the worktree command its own deny message recommends
+
+**Type:** gotcha
+
+**Context:** The deny text told agents to run git worktree add with a command substitution of session_worktree.py path. The guard rejected every command containing a substitution, so a session in a repo owned by another session could not start a worktree and stopped.
+
+**What bites:** A substitution is allowed only as a whole word and only when it is session_worktree.py path, which prints a path. It is replaced by a placeholder outside every worktree before the read-only check. Any other substitution, backticks, a suffix on it, or a different subcommand stays denied.
+
+**Consequences:** tests/test_worktree_guard.py covers the allowed forms and the denied lookalikes. Run worktree_guard.py --install to refresh the copy in ~/.claude/hooks.
+
+### 2026-12-14: Motion docs are read as Markdown on demand, no MCP server
+
+**Type:** decision
+
+**Context:** Motion AI Kit installs a hosted MCP that searches the docs. An MCP adds tool definitions to every session. motion.dev serves every docs page as Markdown and an llms.txt index.
+
+**Decision:** motion-physics tells the agent to fetch llms.txt and the one .md page it needs. The kit and its MCP are optional and never installed for the user. Supersedes the entry above on using the kit's docs search.
+
+**Consequences:** No standing token cost. The agent needs web access to motion.dev.
+
+### 2026-12-14: doc_nav.py reads any map source by section; remote caches rebuild on drift
+
+**Type:** decision
+
+**Context:** Agents loaded whole doc pages into context. A remote docs index (Motion) could go stale; local docs cannot, they are read live.
+
+**Decision:** stack.json map entries take path or url. @heyeddi doc_nav.py lists, outlines, finds, greps and prints one section of any source, including skill:<name>/<file>. The hosts named in map urls are the only remote hosts it fetches. Remote pages keep ETag and Last-Modified, are rechecked daily, refetch once on a miss, and check/refresh rebuild on demand.
+
+**Consequences:** No MCP server is needed for docs. Local sources need no stored index, so no drift to rebuild. The motion map entry is added by project detection when package.json depends on motion, motion-v or framer-motion.
+
+### 2026-12-17: Code-made images check their token cost first, from sizes
+
+**Type:** decision
+
+**Context:** A detailed portrait drawn in hand-written canvas code cost about 21,000 tokens across two writes and three looks. A model prompt is a few hundred. Code only wins when the same code makes many images.
+
+**Decision:** heyeddi-images runs images.py plan before custom code: it estimates tokens from planned code bytes and views, exit 3 means tell the user and offer a model first. Named kinds (poster, card, backdrop, chart, icon) skip the gate. The gate never matches words in the request.
+
+**Consequences:** A one-off request costs one line of estimate instead of a long build. The budget is 4000 tokens in kinds.py.
+
+### 2026-12-17: A chart script that failed still passed every automatic image check
+
+**Type:** gotcha
+
+**Context:** The chart template declared const top. In a page script that clashes with window.top and stops the script. The PNG still had the title, so size, not-flat and alpha checks passed with an empty chart.
+
+**What bites:** Open every finished image. The skill says so and names this case. Template scripts avoid names that exist on window (top, name, status, length).
+
+**Consequences:** Checks prove the file is a PNG of the right size, not that it looks right.
+
+### 2026-12-17: Image design rules are measured: golden-ratio type steps, OKLCH palettes, a layout and pixel-contrast lint
+
+**Type:** decision
+
+**Context:** Prose design advice costs tokens and proves nothing. Early images passed size and not-flat checks with a headline jammed against its subtitle and a footer at 3.0:1 contrast.
+
+**Decision:** heyeddi-images builds every type size as a step of phi on one base unit, centres the focal block on the 38.2% line, and generates palettes in OKLCH with fixed lightness per role. make runs an in-page lint (clipped, overlap, margin, size, spacing, hierarchy) and a measured contrast pass that renders the page with its text hidden and samples the pixels under each text box. Errors fail the render.
+
+**Consequences:** Chrome dump-dom needs a fresh user-data-dir and font loading plus a timer, not requestAnimationFrame, or it returns nothing about one run in four. A fitted headline breaks the golden scale on purpose and the lint says so.
+
+### 2026-12-17: The lint hid SVG shapes when it hid text, and Chrome dump-dom was flaky
+
+**Type:** gotcha
+
+**Context:** To measure contrast the page is rendered with its text hidden. A style that set fill transparent on every element also hid SVG rects, so diagram label pills vanished and a clean label measured 3.8:1. Separately, chrome --dump-dom returned nothing about one run in four.
+
+**What bites:** Hide text only (color and -webkit-text-fill-color, plus fill on text and tspan). Load fonts explicitly, wait with a timer instead of requestAnimationFrame, use a fresh --user-data-dir per run, and retry up to three times.
+
+**Consequences:** Lint findings name the measured text. WebGL kinds skip drawing when the page URL ends in #lint so the lint never waits on software GPU.
+

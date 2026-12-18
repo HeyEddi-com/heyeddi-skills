@@ -6,5 +6,5 @@
 - NEVER merge into production before the user says **authorize merge** in the current turn. Below production, merge once `@pre-merge-gate --signoff` exits 0
 - NEVER claim Spot/GHA jobs executed without Check or Spot evidence
 - NEVER route human review comments to `@heyeddi-ci-fails` alone - use `@heyeddi-pr-respond` for threads
-- NEVER commit `.heyeddi/docs/pr-*` scratch files
+- NEVER write `pr-<N>-*` scratch files under `.heyeddi/docs/`; they live in the system temp folder
 - NEVER ship AI prose slop; follow `context/PROSE_ANTI_SLOP.md`

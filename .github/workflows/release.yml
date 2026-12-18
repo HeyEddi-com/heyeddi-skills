@@ -2,6 +2,7 @@
 #
 # Version SSOT: skills-registry.json → .version  (e.g. 3.2.0 → tag v3.2.0)
 # Packs: packs/heyeddi-skills.json + packs/heyeddi-ci-skills.json (attached as assets)
+# Every other package gets its own release too: scripts/release-packages.py (tag <pack>-v<version>).
 #
 # Does NOT bump the version. Bump in the PR, merge to main; this tags if missing.
 # Idempotent when the tag already exists.
@@ -98,6 +99,19 @@ jobs:
             /tmp/heyeddi-skills.json \
             /tmp/heyeddi-ci-skills.json
           echo "Created release ${TAG} at ${{ github.sha }} with pack assets"
+
+      # One release per package, tagged <pack>-v<version> (for example heyeddi-core-v1.0.0).
+      # Runs on every push and skips tags that exist, so only packages whose version moved are released.
+      - name: Release each package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 scripts/release-packages.py --repo "${{ github.repository }}" --sha "${{ github.sha }}" | tee /tmp/package-releases.txt
+          {
+            echo "### Package releases"
+            sed 's/^/- /' /tmp/package-releases.txt
+          } >> "$GITHUB_STEP_SUMMARY"
 
       # Optional CI pack skills.sh mirror (cross-repo). Requires repo secret CI_PACK_PUSH_TOKEN
       # with contents:write on HeyEddi-com/heyeddi-ci-skills. Do NOT use secrets.X || github.token

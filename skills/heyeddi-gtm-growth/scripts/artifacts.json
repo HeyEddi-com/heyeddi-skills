@@ -1,0 +1,59 @@
+{
+  "skill": "heyeddi-gtm-growth",
+  "root": ".heyeddi/docs/gtm",
+  "files": [
+    {
+      "file": "growth/north-star.md",
+      "required_headings": [
+        "Outcome",
+        "North star",
+        "Inputs",
+        "Demoted vanity",
+        "Measurable today",
+        "Memo"
+      ]
+    },
+    {
+      "file": "growth/wedge.md",
+      "required_headings": [
+        "Beachhead",
+        "Wedge test",
+        "Say-no list",
+        "Expansion",
+        "Exceptions"
+      ]
+    },
+    {
+      "file": "growth/activation.md",
+      "required_headings": [
+        "Activation event",
+        "Path",
+        "Counts",
+        "Frictions",
+        "Friction kill",
+        "Events",
+        "TTV"
+      ]
+    },
+    {
+      "file": "growth/loops.md",
+      "required_headings": [
+        "Core loop",
+        "Compensating loops",
+        "Leak hypotheses",
+        "Retention curve"
+      ]
+    },
+    {
+      "file": "growth/bets.md",
+      "required_headings": [
+        "Bets",
+        "Rejects",
+        "Channels",
+        "Scale checklist",
+        "Stop the bleed",
+        "Missing effects"
+      ]
+    }
+  ]
+}

@@ -120,7 +120,8 @@ function runContrastProbe() {
   }
 
   function effectiveBackground(el) {
-    let node = el.parentElement;
+    // Start at the element itself: a button or chip often paints its own background.
+    let node = el;
     let composite = null;
     let imageBehind = false;
     while (node && node !== document.documentElement) {

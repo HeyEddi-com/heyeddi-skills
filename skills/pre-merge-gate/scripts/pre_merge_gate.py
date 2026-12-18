@@ -25,6 +25,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
+from _changed_files import changed_files, is_ui_file, playwright_python
 from _skill_cli import EXIT_DEGRADED, emit, gh_status, resolve_project_root, run_command
 
 EMERGENCY_SKIP_FLAGS = (
@@ -78,11 +79,13 @@ def find_skill_script(root: Path, skill_name: str, script_rel: str) -> Path | No
     return None
 
 
-def run_skill_script(root: Path, skill_name: str, script_rel: str, extra_args: list[str]) -> str:
+def run_skill_script(
+    root: Path, skill_name: str, script_rel: str, extra_args: list[str], python: str | None = None
+) -> str:
     script = find_skill_script(root, skill_name, script_rel)
     if not script:
         return "[skip] skill script not installed: " + skill_name
-    cmd = [sys.executable, str(script), "--project-root", str(root), *extra_args]
+    cmd = [python or sys.executable, str(script), "--project-root", str(root), *extra_args]
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=300, cwd=script.parent)
     except subprocess.TimeoutExpired:
@@ -107,6 +110,34 @@ def run_context_secret_check(root: Path, rows: list[tuple[str, str, str]]) -> No
         return
     out = run_skill_script(root, "heyeddi", "scripts/context_index.py", ["--check"])
     rows.append(("context-secrets", status_from_output(out), " ".join(out.split())[:200]))
+
+
+def run_docs_sync_check(root: Path, rows: list[tuple[str, str, str]]) -> None:
+    """A project that ran `heyeddi init` has a docs map: deleted docs and a stale map block the merge; stale hints are listed."""
+    if not (root / ".heyeddi" / "docs" / "docs-map.json").is_file():
+        rows.append(("docs-sync", "SKIP", "no docs map: run heyeddi_init.py to scaffold the docs"))
+        return
+    out = run_skill_script(root, "heyeddi", "scripts/docs_sync.py", ["check"])
+    if out.startswith("[skip]"):
+        rows.append(("docs-sync", "SKIP", out[:200]))
+        return
+    try:
+        data = json.loads(out[out.index("{"):])
+    except (ValueError, json.JSONDecodeError):
+        rows.append(("docs-sync", "FAIL", " ".join(out.split())[:200]))
+        return
+    if not data["ok"]:
+        parts = [f"generic or empty {', '.join(data['stubs'][:3])}"] if data["stubs"] else []
+        parts += [f"out of step {', '.join(data['drift'])}"] if data["drift"] else []
+        parts += data["index"]["problems"][:2]
+        rows.append(("docs-sync", "FAIL", f"{'; '.join(parts)}. Fix: {data['fix']}"[:200]))
+        return
+    note = f"{data['docs']} docs"
+    if data["index"]["gaps"]:
+        note += "; stack.json index lacks " + ", ".join(g.split(" ")[0] for g in data["index"]["gaps"])
+    if data["maybe_stale"]:
+        note += "; check these still match the change: " + ", ".join(m["path"] for m in data["maybe_stale"][:4])
+    rows.append(("docs-sync", "PASS", note[:200]))
 
 
 def routes_for_visual_audit(root: Path) -> list[str]:
@@ -315,7 +346,7 @@ def run_pr_checks(
     st = status_from_output(checks)
     if st == "PASS" and re.search(r"\b(fail|pending|cancel)\b", checks, re.I):
         st = "FAIL"
-    watch = f"`gh pr checks {pr} --watch`"
+    watch = f"`watch_checks --pr {pr}`"
     if checks.strip() in {"", "(success, no output)"}:
         # No checks configured — soft pass with note
         rows.append(("pr-checks", "PASS", "no PR checks reported"))
@@ -504,23 +535,19 @@ def run_flutter_checks(root: Path, rows: list[tuple[str, str, str]]) -> None:
         rows.append(("flutter-test", "FAIL", "dart/flutter not found for tests"))
 
 
-def changed_prose_globs(root: Path, pr: int | None) -> list[str]:
+def changed_prose_globs(root: Path, pr: int | None, names: list[str] | None = None) -> list[str]:
     """Extra verify_prose globs for changed markdown outside default surfaces."""
-    names: list[str] = []
-    if pr and shutil.which("gh"):
-        out = run_command(["gh", "pr", "diff", str(pr), "--name-only"], root, timeout=120)
-        if not (out.startswith("[exit") or out.startswith("[error]")):
-            names = [line.strip() for line in out.splitlines() if line.strip()]
-    if not names:
-        out = run_command(["git", "diff", "--name-only", "HEAD"], root, timeout=60)
-        if not (out.startswith("[exit") or out.startswith("[error]")):
-            names = [line.strip() for line in out.splitlines() if line.strip()]
+    if names is None:
+        names = changed_files(root, pr)[0] or []
     globs: list[str] = []
     for name in names:
         if not name.endswith((".md", ".mdx")):
             continue
         # Defaults already cover .heyeddi/product.md + design.md; still fine to re-scan
         if name.startswith("src/") or "/locales/" in name:
+            continue
+        # The rulebook quotes every banned word on purpose.
+        if Path(name).name in ("PROSE_ANTI_SLOP.md", "prose-anti-slop.md"):
             continue
         globs.append(name)
     # de-dupe, cap
@@ -533,6 +560,44 @@ def changed_prose_globs(root: Path, pr: int | None) -> list[str]:
         if len(out_globs) >= 40:
             break
     return out_globs
+
+
+def run_scoped_audit(
+    root: Path, skill: str, script: str, args: list[str], files: list[str] | None
+) -> tuple[str, list[str] | None, str]:
+    """Run an audit judged on `files` (None = whole repo).
+
+    An installed audit older than `--files` rejects the flag: rerun it on the whole repo.
+    Returns (output, files actually judged, reason when the scope fell back, else "").
+    """
+    if files is None:
+        return run_skill_script(root, skill, script, args), None, ""
+    out = run_skill_script(root, skill, script, [*args, "--files", *files])
+    if "unrecognized arguments: --files" not in out:
+        return out, files, ""
+    return run_skill_script(root, skill, script, args), None, f"installed {skill} has no --files: update it"
+
+
+def scoped_note(
+    out: str, count_key: str, repo_key: str, noun: str, judged: list[str] | None, how: str
+) -> str:
+    """One line: what blocks (changed files only) and the repo-wide total as information."""
+    start = out.find("{")
+    try:
+        data, end = json.JSONDecoder().raw_decode(out[start:]) if start >= 0 else (None, 0)
+    except json.JSONDecodeError:
+        data, end = None, 0
+    if not isinstance(data, dict):
+        return out[:200]
+    # After the JSON comes the --check failure message (stderr), which names the blocking files.
+    tail = out[start + end :].strip().splitlines()
+    detail = f" {tail[0]}" if tail else ""
+    if judged is None:
+        return f"{data.get(count_key, 0)} {noun}(s), whole repo judged ({how}).{detail}"
+    return (
+        f"{data.get(count_key, 0)} {noun}(s) in {len(judged)} changed file(s) ({how}); "
+        f"repo-wide {data.get(repo_key, 0)} (info).{detail}"
+    )
 
 
 def frontend_dir(root: Path) -> Path | None:
@@ -615,7 +680,10 @@ def dev_server(folder: Path):
             proc.kill()
 
 
-def run_visual_checks(root: Path, rows: list[tuple[str, str, str]], *, require: bool) -> None:
+def run_visual_checks(
+    root: Path, rows: list[tuple[str, str, str]], *, require: bool, changed: list[str] | None = None
+) -> None:
+    """Contrast audit per product route. `changed` None means the change set is unknown."""
     folder = frontend_dir(root)
     if folder is None:
         rows.append(("contrast-audit", "SKIP", "no frontend in this project"))
@@ -629,6 +697,20 @@ def run_visual_checks(root: Path, rows: list[tuple[str, str, str]], *, require: 
         st = "FAIL" if require else "SKIP"
         rows.append(("contrast-audit", st, "visual-auditor not installed"))
         return
+    python = playwright_python(root)
+    if python is None:
+        ui_changed = changed is None or any(is_ui_file(name) for name in changed)
+        if require and ui_changed:
+            hint = (
+                "Playwright is not importable by this Python, the project .venv or Poetry env, or python3/python on PATH, "
+                "and the PR changes UI files. Install it: pip install playwright && python -m playwright "
+                "install chromium, or set HEYEDDI_PLAYWRIGHT_PYTHON to a Python that has it"
+            )
+            rows.append(("contrast-audit", "FAIL", hint))
+        else:
+            why = "the PR changes no UI files" if not ui_changed else "not required outside sign-off"
+            rows.append(("contrast-audit", "SKIP", f"Playwright not installed; {why}"))
+        return
 
     with dev_server(folder) as problem:
         if problem:
@@ -641,6 +723,7 @@ def run_visual_checks(root: Path, rows: list[tuple[str, str, str]], *, require: 
                 "visual-auditor",
                 "scripts/audit_contrast.py",
                 ["--route", route, "--widths", "375,1440", "--check"],
+                python=python,
             )
             label = f"contrast-audit{route}"
             st = status_from_output(out)
@@ -723,6 +806,27 @@ def build_report(
     return "\n".join(lines), payload, code
 
 
+SIGNOFF_STAMP = "heyeddi-signoff.json"
+
+
+def write_signoff_stamp(root: Path) -> None:
+    """Record the HEAD a passing sign-off ran on, next to the session marker (git never tracks it).
+
+    The heyeddi Stop hook (finish_guard.py) reads it: no stamp at HEAD means the work is not finished.
+    """
+    try:
+        head = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=10)
+        git_dir = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--absolute-git-dir"], capture_output=True, text=True, timeout=10
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return
+    if head.returncode or git_dir.returncode:
+        return
+    stamp = {"head": head.stdout.strip(), "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    (Path(git_dir.stdout.strip()) / SIGNOFF_STAMP).write_text(json.dumps(stamp) + "\n", encoding="utf-8")
+
+
 def run_cost_estimate(root: Path, approved: str | None) -> str:
     """Run the cost check. An approval already recorded in decisions.md is not appended again."""
     cost_args = ["--check"]
@@ -760,6 +864,17 @@ def main() -> None:
     parser.add_argument("--skip-backend", action="store_true", help="Emergency only")
     parser.add_argument("--skip-flutter", action="store_true")
     parser.add_argument("--skip-git-clean", action="store_true", help="Skip dirty/unpushed checks")
+    parser.add_argument(
+        "--base",
+        default=None,
+        metavar="REF",
+        help="Without a PR, judge files changed since the merge base with REF (default: the default branch)",
+    )
+    parser.add_argument(
+        "--all-files",
+        action="store_true",
+        help="Prose and engineering audits fail on findings anywhere in the repo, not only in changed files",
+    )
     parser.add_argument(
         "--cost-approved",
         default=None,
@@ -813,6 +928,7 @@ def main() -> None:
         rows.append(("setup-audit", st, "skipped via --skip-setup-audit"))
 
     run_context_secret_check(root, rows)
+    run_docs_sync_check(root, rows)
 
     stack = detect_stack(root)
     run_frontend_checks(root, rows)
@@ -836,16 +952,24 @@ def main() -> None:
     else:
         rows.append(("duplicate-ui", "SKIP", "skipped via --skip-duplicate-ui"))
 
+    changed, changed_how = changed_files(root, pr, args.base)
+    if changed is not None:
+        # Gate reports and auto-sync output are not the PR's work.
+        changed = [name for name in changed if not GENERATED_PATHS.match(name)]
+    judged = None if args.all_files else changed
+    if args.all_files:
+        changed_how = "--all-files"
+
     if not args.skip_prose_audit:
-        extra = changed_prose_globs(root, pr)
+        extra = changed_prose_globs(root, pr, changed or [])
         prose_args = ["--check"]
         for g in extra:
             prose_args.extend(["--glob", g])
-        out = run_skill_script(root, "heyeddi-design", "scripts/verify_prose.py", prose_args)
+        out, scope, how = run_scoped_audit(root, "heyeddi-design", "scripts/verify_prose.py", prose_args, judged)
         st = status_from_output(out)
         if st == "PASS" and '"ok": false' in out:
             st = "FAIL"
-        note = out[:160]
+        note = scoped_note(out, "issue_count", "repo_issue_count", "issue", scope, how or changed_how)
         if extra:
             note = f"globs={len(extra)}; " + note
         rows.append(("prose-audit", st, note[:200]))
@@ -853,16 +977,14 @@ def main() -> None:
         rows.append(("prose-audit", "SKIP", "skipped via --skip-prose-audit"))
 
     if not args.skip_engineering_audit:
-        out = run_skill_script(
-            root,
-            "engineering-excellence",
-            "scripts/audit_engineering.py",
-            ["--check"],
+        out, scope, how = run_scoped_audit(
+            root, "engineering-excellence", "scripts/audit_engineering.py", ["--check"], judged
         )
         st = status_from_output(out)
         if st == "PASS" and '"ok": false' in out:
             st = "FAIL"
-        rows.append(("engineering-audit", st, out[:200]))
+        note = scoped_note(out, "error_count", "repo_error_count", "error", scope, how or changed_how)
+        rows.append(("engineering-audit", st, note[:200]))
     else:
         st = "FAIL" if signoff else "SKIP"
         rows.append(("engineering-audit", st, "skipped via --skip-engineering-audit"))
@@ -880,7 +1002,7 @@ def main() -> None:
     if not args.skip_visual_audit:
         # Require visual when product routes exist and we are in sign-off
         require_visual = signoff and (root / ".heyeddi" / "product.md").is_file()
-        run_visual_checks(root, rows, require=require_visual)
+        run_visual_checks(root, rows, require=require_visual, changed=changed)
     else:
         rows.append(("contrast-audit", "SKIP", "skipped via --skip-visual-audit"))
 
@@ -900,6 +1022,8 @@ def main() -> None:
         emit(md + "\n\n```json\n" + json.dumps(payload, indent=2) + "\n```")
     else:
         emit(md)
+    if signoff and code == 0:
+        write_signoff_stamp(root)
     if code:
         sys.exit(code)
 

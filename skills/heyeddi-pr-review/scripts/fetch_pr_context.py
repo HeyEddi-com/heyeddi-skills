@@ -7,7 +7,7 @@ import json
 import shutil
 from pathlib import Path
 
-from _heyeddi_paths import pr_context_cache, skill_docs_dir
+from _heyeddi_paths import pr_context_cache
 from _pr_context import categorize_file, load_fixture, routes_from_files
 from _skill_cli import degraded, emit, gh_status, resolve_project_root, run_command
 from _untrusted_doc import wrap_pr_free_text
@@ -132,11 +132,9 @@ def main() -> None:
         return
 
     payload = wrap_pr_free_text(payload)
-    out_dir = skill_docs_dir(root)
-    out_dir.mkdir(parents=True, exist_ok=True)
     cache = pr_context_cache(root, args.pr)
     cache.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    cache_rel = str(cache.relative_to(root))
+    cache_rel = str(cache)
     payload["cache"] = cache_rel
 
     emit(json.dumps(_stdout_safe(payload, cache_rel), indent=2))

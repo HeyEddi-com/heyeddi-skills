@@ -1,6 +1,9 @@
 {
   "skill": "heyeddi-pr-review",
-  "version": "2.0.1",
+  "version": "2.1.5",
+  "settings": [
+    "git.pr_base"
+  ],
   "tools": [
     {
       "name": "fetch_pr_context",
@@ -8,11 +11,23 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "pr": { "type": "integer", "description": "Pull request number" },
-          "project_root": { "type": "string", "description": "Workspace root path" },
-          "fixture": { "type": "string", "description": "Optional fixture JSON path (eval/CI without gh)" }
+          "pr": {
+            "type": "integer",
+            "description": "Pull request number"
+          },
+          "project_root": {
+            "type": "string",
+            "description": "Workspace root path"
+          },
+          "fixture": {
+            "type": "string",
+            "description": "Optional fixture JSON path (eval/CI without gh)"
+          }
         },
-        "required": ["pr", "project_root"]
+        "required": [
+          "pr",
+          "project_root"
+        ]
       },
       "script": "scripts/fetch_pr_context.py",
       "readonly": true
@@ -23,16 +38,35 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "pr": { "type": "integer" },
-          "project_root": { "type": "string" },
-          "findings_file": { "type": "string" },
-          "findings_json": { "type": "string" },
-          "event": { "type": "string" },
-          "body": { "type": "string" },
-          "dry_run": { "type": "boolean" },
-          "fixture_out": { "type": "string" }
+          "pr": {
+            "type": "integer"
+          },
+          "project_root": {
+            "type": "string"
+          },
+          "findings_file": {
+            "type": "string"
+          },
+          "findings_json": {
+            "type": "string"
+          },
+          "event": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "dry_run": {
+            "type": "boolean"
+          },
+          "fixture_out": {
+            "type": "string"
+          }
         },
-        "required": ["pr", "project_root"]
+        "required": [
+          "pr",
+          "project_root"
+        ]
       },
       "script": "scripts/post_inline_review.py",
       "readonly": false
@@ -43,13 +77,26 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "pr": { "type": "integer" },
-          "project_root": { "type": "string" },
-          "findings_file": { "type": "string" },
-          "posted_file": { "type": "string" },
-          "check": { "type": "boolean" }
+          "pr": {
+            "type": "integer"
+          },
+          "project_root": {
+            "type": "string"
+          },
+          "findings_file": {
+            "type": "string"
+          },
+          "posted_file": {
+            "type": "string"
+          },
+          "check": {
+            "type": "boolean"
+          }
         },
-        "required": ["pr", "project_root"]
+        "required": [
+          "pr",
+          "project_root"
+        ]
       },
       "script": "scripts/verify_inline_review.py",
       "readonly": true
@@ -60,12 +107,23 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "pr": { "type": "integer" },
-          "project_root": { "type": "string" },
-          "context": { "type": "string" },
-          "fixture": { "type": "string" }
+          "pr": {
+            "type": "integer"
+          },
+          "project_root": {
+            "type": "string"
+          },
+          "context": {
+            "type": "string"
+          },
+          "fixture": {
+            "type": "string"
+          }
         },
-        "required": ["pr", "project_root"]
+        "required": [
+          "pr",
+          "project_root"
+        ]
       },
       "script": "scripts/audit_pr_changes.py",
       "readonly": true

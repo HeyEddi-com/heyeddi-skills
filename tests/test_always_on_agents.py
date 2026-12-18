@@ -59,6 +59,7 @@ def test_ensure_updates_managed_block_only(tmp_path: Path) -> None:
 
 
 def test_auto_sync_installs_always_on(tmp_path: Path) -> None:
+    (tmp_path / ".git").mkdir()
     result = ensure_heyeddi(tmp_path, once_per_process=False)
     assert result is not None
     assert result.get("always_on_agents", {}).get("ok") is True

@@ -26,7 +26,7 @@ Output: JSON on stdout and `.heyeddi/docs/cost-estimate-<date>.md`.
 | polling | `setInterval`, `refetchInterval`, `pollInterval` under 30 s | open clients × requests × request fee |
 | firestore | `onSnapshot`, `getDocs`, `getDoc`, `.stream()`, `.snapshots()`, `useCollection`, `collectionGroup` | reads per day (see below), then $ per 100k reads |
 
-Docs, tests, and fixtures are skipped. Anything with no rate shows up as "unknown" and counts in `unknown_count`. Do not hide it: say what it depends on.
+Docs, tests, fixtures, and rate or model reference tables (`cost-rates.json`, `budget.json`, `models.json`) are skipped. Anything with no rate shows up as "unknown" and counts in `unknown_count`. Do not hide it: say what it depends on.
 
 ## Firestore reads
 
@@ -65,6 +65,8 @@ An estimate from code cannot see everything: a loop you did not touch, a bot hit
 | `assumptions` | LLM calls and tokens, CI runs and minutes, open clients. Set real numbers when you know them. |
 | `rates` | Overrides for any row in `reference/cost-rates.json` (for example a negotiated price or a new model) |
 
+Model prices come from three places, the last one winning: `reference/cost-rates.json`, the `ai` rows in `.heyeddi/stack.json` (`input_usd` and `output_usd` per model, the same rows `@heyeddi-ai-products` checks), then `budget.json` `rates`. A model you price once in `ai` needs no second entry here.
+
 The gate uses the **high** end of the range. A rough estimate that errs high is the safer mistake.
 
 ## Validate instead of guess
@@ -98,4 +100,6 @@ Pick these unless the plan says why not:
 
 ## Plan gate
 
-`check_engineering_plan.py` warns when a plan names a cost driver (min instances, GKE, Cloud SQL, Redis, NAT, cron, polling, Firestore listeners, LLM, GPU, larger runners) and gives no cost line. Add the $/month and the cheaper option you rejected.
+No script reads plan text: matching words like `listener` or `Firestore` flagged plans that changed no spend. The agent decides from the checklist whether the change moves the bill (more CPU, memory, or instances, scale to zero off, a new managed service, model calls, far more reads or writes, schedules, polling, bigger runners). When it does, the plan states the $/month and the cheaper option it rejected. When it does not, the plan says nothing about cost.
+
+`estimate_change_cost.py` returns `cost_change: false`, no budget warnings, and no report file when no detector fires. A model name counts only where code sets the model or calls a model API.
