@@ -1,6 +1,6 @@
 # Skills index
 
-**Generated:** 2026-12-18T04:29:49Z · **Maintained by:** `@heyeddi`
+**Generated:** 2026-12-18T06:47:51Z · **Maintained by:** `@heyeddi`
 
 Cached catalog: read this instead of every `SKILL.md` at session start. Refresh after installing skills: `write_skills_index --project-root .`
 
@@ -44,7 +44,7 @@ Cached catalog: read this instead of every `SKILL.md` at session start. Refresh 
 | heyeddi-product | @heyeddi-product | yes | "Product leadership: user stories, acceptance criteria, backlog, end-to-end reviews. Verifies the product works and i... |
 | heyeddi-setup | @heyeddi-setup | yes | "ALWAYS-ON prefs: ensures `.heyeddi/stack.json` holds git/env prefs and the agent permission preset. Missing prefs ar... |
 | heyeddi-site-visibility | @heyeddi-site-visibility | yes | "Checks and fixes how a website shows up in search results and AI answers (ChatGPT, Perplexity, Claude, Google AI): i... |
-| heyeddi-video | @heyeddi-video | yes | "Makes finished videos locally with HyperFrames: cartoons and character stories, product launches, explainers, data s... |
+| heyeddi-video | @heyeddi-video | yes | "Makes finished videos locally with HyperFrames: cartoons, scripted 2D and 3D character stories with reusable voices,... |
 | layout-morph | @layout-morph | yes | "Shared-element morphs in Vue 3 with Quasar v-morph. Use when a card, row, or chip expands into its detail view in th... |
 | motion-physics | @motion-physics | yes | "Spring micro-interactions for Vue 3 using @vueuse/motion. Use when introducing cards, dialogs, lists, hover, or pres... |
 | no-duplicate-ui | @no-duplicate-ui | yes | Scans Vue files for duplicate component names and similar template overlap. Use during PR review or when refactoring ... |
