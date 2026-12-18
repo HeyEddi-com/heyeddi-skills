@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "HeyEddi open agent toolkit as installable packages: core spine, product, design, Vue UI, web and Flutter engineering, review, CI, ops, GTM and video.",
-    "version": "3.28.2",
+    "version": "3.29.0",
     "pluginRoot": "plugins"
   },
   "plugins": [
@@ -63,7 +63,7 @@
     {
       "name": "heyeddi-studio",
       "source": "heyeddi-studio",
-      "description": "Videos made locally with HyperFrames and local voices: cartoons, launches, explainers, data stories, vertical clips, kinetic type."
+      "description": "Videos and still images made locally with HyperFrames and local voices: cartoons, launches, explainers, data stories, vertical clips, kinetic type, posters, cards, charts, icons."
     },
     {
       "name": "heyeddi-vue",
@@ -71,5 +71,5 @@
       "description": "Build Vue 3 UI: Quasar shells, PrimeVue Aura, Aura tokens, spring motion, layout morphs, terminal UI."
     }
   ],
-  "version": "3.28.2"
+  "version": "3.29.0"
 }

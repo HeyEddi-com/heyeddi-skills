@@ -4,7 +4,7 @@
   "displayName": "HeyEddi Fullstack",
   "description": "Vue + FastAPI + Firebase scaffold, shared types, composable patterns, build verification.",
   "plugin": "heyeddi-fullstack",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "role": "stack",
   "stacks": [
     "vue",

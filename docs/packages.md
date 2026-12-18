@@ -16,7 +16,7 @@ The hub ships 50 skills as 11 packages and one umbrella. Install the jobs you ne
 | `ci` | `heyeddi-ci-skills` | domain | core, product, review | `heyeddi-ci-config`, `heyeddi-ci-guide`, `heyeddi-ci-fails`, `heyeddi-ci-runners` |
 | `ops` | `heyeddi-operate` | domain | core | `heyeddi-ops`, `heyeddi-ai-products` |
 | `gtm` | `heyeddi-growth` | domain | none | `heyeddi-gtm`, `heyeddi-site-visibility`, `heyeddi-gtm-content`, `-leads`, `-outbound`, `-growth`, `-agents` |
-| `video` | `heyeddi-studio` | domain | none | `heyeddi-video` |
+| `video` | `heyeddi-studio` | domain | none | `heyeddi-video`, `heyeddi-images` |
 | `all` | `heyeddi-skills` | umbrella | every package | nothing of its own |
 
 Every skill has exactly one home. `requires` is hard: the package does not work without it. `recommends` is soft. Skills still mention each other (`@taste-penpot` appears in most of them); the router tells you when a mentioned skill is not installed instead of failing.

@@ -1,8 +1,8 @@
 # HeyEddi Studio
 
-Videos made locally with HyperFrames and local voices: cartoons, launches, explainers, data stories, vertical clips, kinetic type.
+Videos and still images made locally with HyperFrames and local voices: cartoons, launches, explainers, data stories, vertical clips, kinetic type, posters, cards, charts, icons.
 
-Package id `video` (domain). Requires: nothing. 1 skills.
+Package id `video` (domain). Requires: nothing. 2 skills.
 
 Install in Claude Code:
 
