@@ -1,7 +1,7 @@
 ---
 name: heyeddi-images
 description: "Makes finished still images from code, locally, with HyperFrames: posters, social cards, backdrops, charts from real data, app icons, and hand-written HTML/SVG/canvas/WebGL stills. Checks the token cost first and says so when a model call would be cheaper. Use when asked to generate, draw, render, or mock up an image, poster, cover, card, chart, icon, or texture with code. Not for photographs or painterly art of real scenes (use an image model) and not for posting."
-version: 0.2.0
+version: 0.3.0
 product-version: 3.29.0
 author: HeyEddi-com
 ---
@@ -33,7 +33,7 @@ python3 scripts/images.py make chart  -o out.png --set 'data=[{"label":"W1","val
 python3 scripts/images.py make icon   -o out.png --set glyph=spark --transparent --scale 2
 ```
 
-- Kinds: poster, card, backdrop, chart, icon. Palettes: ember, ocean, paper, forest, rose. Fonts: inter, fraunces, space-grotesk, instrument-serif, jetbrains-mono. `images.py kinds` lists every parameter.
+- Kinds: poster, card, stat (one big number), quote, backdrop, chart, icon. Palettes: ember, ocean, paper, forest, rose, or generated: `--set palette=hue:250:triadic:dark`. Fonts: inter, fraunces, space-grotesk, instrument-serif, jetbrains-mono. `images.py kinds` lists every parameter.
 - `--scale 2|3` exports at more pixels (checked at 3200x1800 from a 1600x900 page). `--transparent` gives a PNG with alpha (checked).
 - Same parameters give the same pixels.
 
@@ -43,9 +43,13 @@ python3 scripts/images.py make icon   -o out.png --set glyph=spark --transparent
 2. Fonts and libraries are copied into the project. No CDN, no Google Fonts.
 3. `python3 scripts/images.py shot <project> -o out.png --size 1600x900`.
 
+## Design checks (measured, not opinion)
+
+`make` runs a layout and colour lint before it renders: clipped or overlapping text, margins, minimum size, spacing, hierarchy, and contrast measured on the real pixels under each text block. Errors fail the render. Type sizes follow the golden ratio and palettes can be generated in OKLCH. Rules and numbers: `reference/design.md`. Identity and mood stay with `taste-penpot` and `heyeddi-design`.
+
 ## Look
 
-A passing command does not show how it looks. Open the PNG every time. Two defects passed every automatic check while building this skill: a chart whose script failed (the title still drew), and a hard line across an icon. Several images: build one contact sheet and open that once.
+A passing command does not show how it looks. Open the PNG every time. Defects that passed an early size-only check: a chart whose script failed (the title still drew), a hard line across an icon, a headline jammed against its subtitle. The lint now catches the third kind; it cannot say whether the image is good. Several images: build one contact sheet and open that once.
 
 ## Truth rules
 

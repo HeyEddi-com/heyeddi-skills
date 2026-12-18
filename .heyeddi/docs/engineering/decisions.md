@@ -332,3 +332,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** Checks prove the file is a PNG of the right size, not that it looks right.
 
+### 2026-12-17: Image design rules are measured: golden-ratio type steps, OKLCH palettes, a layout and pixel-contrast lint
+
+**Type:** decision
+
+**Context:** Prose design advice costs tokens and proves nothing. Early images passed size and not-flat checks with a headline jammed against its subtitle and a footer at 3.0:1 contrast.
+
+**Decision:** heyeddi-images builds every type size as a step of phi on one base unit, centres the focal block on the 38.2% line, and generates palettes in OKLCH with fixed lightness per role. make runs an in-page lint (clipped, overlap, margin, size, spacing, hierarchy) and a measured contrast pass that renders the page with its text hidden and samples the pixels under each text box. Errors fail the render.
+
+**Consequences:** Chrome dump-dom needs a fresh user-data-dir and font loading plus a timer, not requestAnimationFrame, or it returns nothing about one run in four. A fitted headline breaks the golden scale on purpose and the lint says so.
+

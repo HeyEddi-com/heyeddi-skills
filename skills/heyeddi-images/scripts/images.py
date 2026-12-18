@@ -6,6 +6,7 @@ import argparse
 import importlib.util
 import json
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -136,6 +137,67 @@ def list_kinds() -> int:
     return 0
 
 
+def lint_page(video, project: Path) -> dict:
+    """Open the built page in headless Chrome and read the layout findings the page wrote about itself.
+    Cold Chrome sometimes finishes before the page does, so a missing answer is retried."""
+    import html as htmllib
+    env = video.hyperframes_env(video.tools_home())
+    chrome = env.get("HYPERFRAMES_BROWSER_PATH")
+    if not chrome:
+        return {"findings": [{"level": "warn", "rule": "lint", "el": "chrome", "detail": "headless Chrome not set up: run `images.py setup`"}], "texts": []}
+    for attempt in range(3):
+        with video.one_heavy_job(), tempfile.TemporaryDirectory(prefix="heyeddi-chrome-profile-") as profile:
+            result = subprocess.run(
+                [chrome, "--no-sandbox", "--disable-gpu", f"--user-data-dir={profile}", f"--virtual-time-budget={6000 + attempt * 6000}", "--dump-dom", f"file://{project / 'index.html'}"],
+                capture_output=True, text=True, timeout=120,
+            )
+        found = re.search(r'data-lint="([^"]*)"', result.stdout)
+        if found:
+            return json.loads(htmllib.unescape(found.group(1)))
+        broke = re.search(r'data-lint-error="([^"]*)"', result.stdout)
+        if broke:
+            return {"findings": [{"level": "error", "rule": "lint", "el": "page", "detail": "a script in the page failed: " + htmllib.unescape(broke.group(1))}], "texts": []}
+    return {"findings": [{"level": "error", "rule": "lint", "el": "page", "detail": "the page did not finish its own layout check after 3 tries: a script in it failed"}], "texts": []}
+
+
+def background_contrast(video, project: Path, size: tuple[int, int], texts: list[dict]) -> list[dict]:
+    """Measured contrast: render the page with its text hidden, then compare each text colour with the real pixels under it."""
+    if not (shutil.which("magick") or shutil.which("convert")):
+        return [{"level": "warn", "rule": "contrast", "el": "all", "detail": "ImageMagick is not installed: contrast was not measured"}]
+    magick = ["magick"] if shutil.which("magick") else ["convert"]
+    findings = []
+    with tempfile.TemporaryDirectory(prefix="heyeddi-image-bg-") as scratch:
+        bg = Path(scratch) / "project"
+        shutil.copytree(project, bg, ignore=shutil.ignore_patterns(".hyperframes"))
+        page = (bg / "index.html").read_text().replace("</head>", "<style>*{color:transparent!important;fill:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important}</style></head>", 1)
+        (bg / "index.html").write_text(page)
+        shot = Path(scratch) / "bg.png"
+        if snapshot(video, bg, shot, size, 1):
+            return [{"level": "warn", "rule": "contrast", "el": "all", "detail": "background render failed: contrast was not measured"}]
+        smallest = min(size)
+        for item in texts:
+            x, y, w, h = (max(0, int(item[k])) for k in ("x", "y", "w", "h"))
+            if w < 4 or h < 4:
+                continue
+            out = subprocess.run([*magick, str(shot), "-crop", f"{w}x{h}+{x}+{y}", "+repage", "-scale", "3x3!", "-depth", "8", "txt:-"], capture_output=True, text=True).stdout
+            samples = re.findall(r"#([0-9A-Fa-f]{6})", out)
+            if not samples:
+                continue
+            fg = "#%02x%02x%02x" % tuple(int(c) for c in item["color"])
+            worst = min(kinds.contrast(fg, "#" + s) for s in samples)
+            need = 3 if item["fs"] >= smallest * 0.05 else 4.5
+            if worst < need:
+                findings.append({"level": "error" if worst < 3 else "warn", "rule": "contrast", "el": item["name"], "detail": f"measured {worst:.1f}:1 on the pixels under it, needs {need}:1"})
+    return findings
+
+
+def show_lint(findings: list[dict]) -> bool:
+    """Print findings. True when none is an error."""
+    for item in findings:
+        print(f"{item['level'].upper()}: {item['rule']} ({item['el']}): {item['detail']}", file=sys.stderr if item["level"] == "error" else sys.stdout)
+    return not any(item["level"] == "error" for item in findings)
+
+
 def snapshot(video, project: Path, out: Path, size: tuple[int, int], scale: int) -> int:
     """Render frame 0 of a project to `out`. One heavy browser job at a time."""
     with tempfile.TemporaryDirectory(prefix="heyeddi-image-") as scratch:
@@ -183,6 +245,12 @@ def make(video, args) -> int:
         used = kinds.vendor(project, args.kind, params, modules_home(video))
         (project / "index.html").write_text(kinds.build_page(args.kind, params, size, args.transparent))
         out = args.output.resolve()
+        if not args.no_lint:
+            lint = lint_page(video, project)
+            lint["findings"] += background_contrast(video, project, size, lint["texts"]) if lint["texts"] and args.kind not in kinds.LINT_SKIP_CONTRAST else []
+            if not show_lint(lint["findings"]):
+                print("FAIL: design lint found errors: fix the text, size or palette and render again (or --no-lint)", file=sys.stderr)
+                return 1
         rc = snapshot(video, project, out, size, args.scale)
         if rc:
             return rc
@@ -203,7 +271,7 @@ def report(out: Path, wanted, kind: str, params: dict, used: list[str], problems
         for problem in problems:
             print(f"FAIL: {problem}", file=sys.stderr)
         return 1
-    print("checked: PNG, size, not flat" + (", has alpha" if facts.get("alpha_channel") else ""))
+    print("checked: layout lint (margins, overlap, size, contrast), PNG, size, not flat" + (", has alpha" if facts.get("alpha_channel") else ""))
     print("not checked: how it looks. Open the file and look at it.")
     return 0
 
@@ -254,6 +322,7 @@ def main(argv: list[str] | None = None) -> int:
     mk.add_argument("--transparent", action="store_true", help="no background: PNG with alpha")
     mk.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
     mk.add_argument("--spec", help="JSON file with kind and parameters")
+    mk.add_argument("--no-lint", action="store_true", help="skip the layout and contrast check")
     mk.add_argument("--keep-project", help="keep the generated project in this folder")
     nw = sub.add_parser("new", help="blank project for hand-written HTML, SVG, canvas or WebGL")
     nw.add_argument("parent", type=Path)

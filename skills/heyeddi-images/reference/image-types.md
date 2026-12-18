@@ -4,6 +4,8 @@
 |------|----------|------|------|
 | poster | headline over a soft light field | 1600x900 | named kind |
 | card | link preview, social card | 1200x630 | named kind |
+| stat | one number, a label, a source line | 1600x900 | named kind |
+| quote | pull quote with attribution | 1600x900 | named kind |
 | backdrop | wallpaper, hero, slide background | 1920x1080 | named kind |
 | chart | bar or line from real numbers | 1600x900 | named kind |
 | icon | app icon, transparent PNG | 1024x1024 | named kind |

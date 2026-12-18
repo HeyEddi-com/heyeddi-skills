@@ -102,3 +102,31 @@ def test_verify_flags_a_flat_image_when_imagemagick_is_present(tmp_path):
     facts = images.png_facts(flat)
     if "std_dev" in facts:
         assert any("flat" in p or "empty" in p for p in images.verify_png(flat, None, False))
+
+
+def test_generated_palettes_keep_contrast_for_every_hue_scheme_and_mode():
+    for mode in ("dark", "light"):
+        for hue in range(0, 360, 15):
+            for scheme in kinds.SCHEMES:
+                palette = kinds.generated_palette(f"hue:{hue}:{scheme}:{mode}")
+                assert kinds.contrast(palette["ink"], palette["bg"]) >= 7, (hue, scheme, mode)
+                assert kinds.contrast(palette["muted"], palette["bg"]) >= 4.5, (hue, scheme, mode)
+
+
+@pytest.mark.parametrize("spec", ["hue:abc", "hue:", "hue:200:spiral", "hue:200:triadic:dim"])
+def test_bad_generated_palettes_are_refused(spec):
+    with pytest.raises(ValueError):
+        kinds.resolve_params("poster", {"palette": spec})
+
+
+def test_page_carries_the_golden_scale_and_the_lint():
+    page = kinds.build_page("poster", kinds.resolve_params("poster", {"palette": "hue:200:split:light"}), (1600, 900), False)
+    assert "--s3:calc(var(--s0)*4.236068)" in page and "--gold:38.2%" in page
+    assert "data-lint" in page and "window.__LINT" in page
+    assert "${w}" not in page and "$w" not in page
+
+
+def test_templates_do_not_declare_names_that_clash_with_window():
+    import re
+    for path in kinds.TEMPLATES.glob("*.html"):
+        assert not re.search(r"\b(?:const|let|var)\s+(top|name|status|length|parent|self|event|origin)\b", path.read_text()), path.name

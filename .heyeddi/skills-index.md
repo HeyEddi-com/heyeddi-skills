@@ -1,6 +1,6 @@
 # Skills index
 
-**Generated:** 2026-12-18T03:55:14Z · **Maintained by:** `@heyeddi`
+**Generated:** 2026-12-18T04:18:08Z · **Maintained by:** `@heyeddi`
 
 Cached catalog: read this instead of every `SKILL.md` at session start. Refresh after installing skills: `write_skills_index --project-root .`
 
