@@ -9,6 +9,8 @@
 - `render <project> -o <file>.mp4`: check, render, normalise loudness, verify.
 - `brief init | check | confirm`: the video brief; render and explainer build refuse without a confirmed one; see `../reference/brief-and-capture.md`.
 - `capture <url> --steps <file> --out <dir>`: records a running web app with a pointer and click ripples, and stops on emails or tokens on screen.
+- `capture android --steps <file> --out <dir> [--boot]`: the same for an Android emulator or device (adb, uiautomator).
+- `appdemo <project> --clip <dir> -o <file>.mp4`: zoom to each click, in a phone or browser frame drawn in code.
 - `explainer setup | styles | new | build`: the pinned explainer-video engine with a local voice; see `../reference/explainer.md`.
 - `verify <file>.mp4`: streams, loudness, and a frame sheet.
 

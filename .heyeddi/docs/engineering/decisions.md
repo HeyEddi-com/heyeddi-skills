@@ -372,3 +372,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** A one-word edit to BRIEF.md needs a new confirmation. The clip is filmed at CSS size, so phone stills (3x) carry the sharpness. No Android emulator exists on this machine, so only web and Flutter web are captured.
 
+### 2026-12-19: App demos: Android capture through adb and uiautomator, camera and frame composed in code
+
+**Type:** decision
+
+**Context:** A capture clip needed zooms on each click, a device frame, and an Android source. The machine has the Android SDK under ~/Android/Sdk and a KVM, but no adb on PATH, and another project's emulator already exists.
+
+**Decision:** capture android finds the SDK itself, creates its own heyeddi-video emulator only when asked with --boot, and stops only the emulator it started. Taps are found by text, id or description from a uiautomator dump. appdemo reads events.json, eases a camera to each click, draws the phone or browser frame with Pillow, and pipes frames through ffmpeg; the length must be within 30 percent of the confirmed brief.
+
+**Consequences:** Click times on Android are estimated to about 0.3 s. Frames are generic shapes. A frame-by-frame Python loop is slower than an ffmpeg filter graph but keeps the camera testable as a pure function.
+

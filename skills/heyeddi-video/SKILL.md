@@ -25,7 +25,7 @@ For the look of a known explainer channel (maps, 3D cutaways, kinetic data poste
 
 ## Brief first, then capture
 
-No video without a confirmed brief. Before story, assets or build, fill `BRIEF.md` from the user's words, `.heyeddi/` docs or a backlog ticket, suggest the kind of video, get the user's yes, then `python3 scripts/video.py brief confirm <project>`. `render` and `explainer build` refuse without it. A real app appears in a video through `python3 scripts/video.py capture <url> --steps steps.json --out <dir>`: it records the page with a pointer, click ripples and a privacy scan. Read `reference/brief-and-capture.md`.
+No video without a confirmed brief. Before story, assets or build, fill `BRIEF.md` from the user's words, `.heyeddi/` docs or a backlog ticket, suggest the kind of video, get the user's yes, then `python3 scripts/video.py brief confirm <project>`. `render` and `explainer build` refuse without it. A real app appears in a video through `python3 scripts/video.py capture <url> --steps steps.json --out <dir>`: it records the page with a pointer, click ripples and a privacy scan. `capture android` does the same on an emulator or device, and `appdemo` turns either capture into a demo that zooms to each click inside a phone or browser frame. Read `reference/brief-and-capture.md`.
 
 ## Where this skill overrides theirs
 

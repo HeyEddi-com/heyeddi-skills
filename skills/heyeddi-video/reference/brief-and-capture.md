@@ -48,8 +48,33 @@ Fill every line the docs and the ticket can fill. The rest goes to the user in o
 
 After every step the capture reads the visible text and input values. It stops with exit 1 and lists any email address, token, AWS key, secret key or long hex string. Use a test account and test data. `--allow` passes a string that is safe to show, such as the test email. Password fields are not read.
 
+## Android emulator or device
+
+`video.py capture android --steps steps.json --out <dir> [--serial S] [--boot] [--allow TEXT]`
+
+- Finds `adb` through `ANDROID_HOME`, `ANDROID_SDK_ROOT`, `~/Android/Sdk` or `PATH`.
+- `--boot` starts a `heyeddi-video` emulator (Pixel 6, Android 35, created on first use, never touching other emulators) when no device is attached. It stops it when the capture ends. Without `--boot` and without a device it stops and says so.
+- Steps:
+  - `{"do":"launch","package":"com.example.app"}`
+  - `{"do":"tap","text":"Sign in"}`, or `"id"`, or `"desc"`, or `{"x":540,"y":1200}`. Text, id and description are read from the screen (uiautomator), and the smallest matching element is tapped.
+  - `{"do":"type","text":"hello world"}`, `{"do":"swipe","from":[x,y],"to":[x,y]}`, `{"do":"key","name":"BACK"}`, `{"do":"wait","ms":800}`, `{"do":"shot","name":"home"}`
+- Android draws its own touch marks (the "show touches" setting, restored afterwards). The recording is at the device's own size.
+- The clip start is estimated: `events.json` times can be off by about 0.3 s.
+- The same privacy scan runs on the text on screen after every step.
+- A real app is installed with `adb install <apk>` first. `flutter run -d <serial>` works on the same emulator.
+
+## Turn a capture into a demo
+
+`video.py appdemo <project> --clip <capture dir> -o demo.mp4 [--frame phone|browser|none] [--aspect 9:16] [--bg "#0f172a"] [--zoom 1.7] [--voice speech.wav]`
+
+- Needs the confirmed brief. The aspect defaults to the first one in the brief. The clip must be within 30% of the brief's `seconds`: trim or recapture, or change the brief and confirm again.
+- The camera eases in on every click, typed field and swipe from `events.json`, holds for a moment, and eases out. Close clicks blend into one move.
+- The frame is drawn in code (no artwork, no licence): a phone body for portrait clips, a browser window for landscape ones. The default follows the clip shape.
+- Add narration with `--voice`: write it, speak it with `video.py say`, and pass the wav. The mix is normalised. Without `--voice` the demo is silent and says so.
+- The result goes through `verify` (video and audio streams, loudness).
+- Not built: titles and captions on the demo, and background music.
+
 ### Not built yet
 
-- **Android emulator.** Not installed on this machine (`adb` and `emulator` were not found). When one exists, the same steps would run through `adb`.
 - **iOS simulator.** Needs macOS.
-- **Device frames** around the clip.
+- **Real-device frames with a camera cut-out or a brand's exact shape.** The frames are generic.
