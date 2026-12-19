@@ -1,7 +1,7 @@
 ---
 name: heyeddi-ops
 description: "Operating documents for a system: threat model with accepted risks, runbook (setup, verify, failure, rotation, rollback, teardown) and blameless incident lessons under .heyeddi/docs/ops/. Use for infrastructure changes, a new hosted service, a leaked secret, a production failure, or a teardown. Not for code audits (engineering-excellence) or merge checks (pre-merge-gate)."
-version: 1.1.6
+version: 1.1.7
 product-version: 3.31.0
 author: HeyEddi-com
 ---

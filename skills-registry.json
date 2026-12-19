@@ -176,6 +176,10 @@
       "description": "Free GTM research: market voice, competitor ads from public ad libraries, video outliers, intent signals, copy brief; notes and drafts only"
     },
     {
+      "name": "heyeddi-gtm-pricing",
+      "description": "Pricing guidance from competitor price pages, history and buyer words: options, a pick, what would make it wrong, a cheap test; a person decides"
+    },
+    {
       "name": "heyeddi-gtm-agents",
       "description": "Design and ship GTM agents: job test, roles, contracts, evals, gates, runbook"
     },

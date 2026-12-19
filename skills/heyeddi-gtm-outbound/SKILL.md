@@ -1,7 +1,7 @@
 ---
 name: heyeddi-gtm-outbound
 description: "Plans and drafts one-to-one outbound without getting banned, from the Modern GTM Operator Track book 5: outbound math and offer, triggers and list quality, research without a vendor, message architectures, sequences with stop rules, sender reputation and deliverability (SPF, DKIM, DMARC, ramp, bounce rules), phone and WhatsApp, social DMs, events, and reply ops. Turns last30days signals (a person's post, a company's job posting) into triggered messages with the source link. Writes to .heyeddi/docs/gtm/outbound/ and checks every draft. Never sends: a person sends. Use for cold email, LinkedIn or X messages, outreach sequences, deliverability, or 'message people about X'."
-version: 1.0.2
+version: 1.0.3
 product-version: 3.31.0
 author: HeyEddi-com
 ---
@@ -20,6 +20,7 @@ Paths starting with `scripts/` or `reference/` are relative to this skill's fold
 - Read `.heyeddi/docs/gtm/icp.md` and `offer.md` first. If either is missing, run `heyeddi-gtm` first, or stop and say so. Start the list from `leads/leads.csv` when it exists.
 - Legal notes in the playbook are a dated summary, not legal advice. Record each recipient's region; the law follows the recipient.
 - No vendor names in the files: tool categories only, as the book does.
+- **Open-ended asks** (what should we charge, who is this for, which channel): run `@heyeddi-gtm` `reference/guided-decision.md` first: restate, at most 3 questions with a recommended answer, 2 or 3 options, a challenge, then the person decides.
 
 ## Pipeline
 

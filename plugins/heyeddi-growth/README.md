@@ -1,8 +1,8 @@
 # HeyEddi Growth
 
-Go-to-market from the Modern GTM books plus site visibility: GTM packet, search and AI-answer visibility, content from shipped work, leads, outbound drafts, growth, free market research, and GTM agents.
+Go-to-market from the Modern GTM books plus site visibility: GTM packet, search and AI-answer visibility, content from shipped work, leads, outbound drafts, growth, free market research, pricing guidance, and GTM agents.
 
-Package id `gtm` (domain). Requires: nothing. 8 skills.
+Package id `gtm` (domain). Requires: nothing. 9 skills.
 
 Install in Claude Code:
 

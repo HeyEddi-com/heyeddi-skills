@@ -163,13 +163,13 @@ def test_validate_covers_keys_setup_used_to_reject() -> None:
     assert S.validate("api_port", True) is not None
     assert S.validate("backends", ["fastapi", "firebase"]) is None
     assert S.validate("frontend", "react") is not None
-    assert S.validate("tools", {}) == "unknown key: tools"
+    assert S.validate("toolz", {}) == "unknown key: toolz"
 
 
 def test_check_all_lists_unknown_keys_and_invalid_legacy(tmp_path: Path, home: Path) -> None:
-    repo = _repo(tmp_path, {"tools": {"x": 1}, "agent": {"commit": "maybe"}, "frontend": "vue"})
+    repo = _repo(tmp_path, {"toolz": {"x": 1}, "agent": {"commit": "maybe"}, "frontend": "vue"})
     out = S.check_all(repo)
-    assert out["unknown"] == ["tools.x"]
+    assert out["unknown"] == ["toolz.x"]
     assert any("agent.commit" in line for line in out["invalid"])
     assert out["settings"]["frontend"] == {"value": "vue", "source": "project"}
 

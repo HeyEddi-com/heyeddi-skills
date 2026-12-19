@@ -22,10 +22,11 @@ Paths starting with `scripts/` or `reference/` are relative to this skill's fold
 - Every finding names its source (URL, library, date). No source means `Assumption:` with a test.
 - Never invent a view count, spend, reach, or ad run time. An ad library shows dates and creative, not spend: say so.
 - Read `.heyeddi/docs/gtm/icp.md` and `positioning.md` first when present. Without them, mark every audience claim `Assumption:`.
+- **Open-ended asks** (what should we charge, who is this for, which channel): run `@heyeddi-gtm` `reference/guided-decision.md` first: restate, at most 3 questions with a recommended answer, 2 or 3 options, a challenge, then the person decides.
 
 ## Pipeline
 
-Run only the jobs the request needs. Each job writes one file under `research/`.
+Run only the jobs the request needs. To pick a tool for a job, run `heyeddi` `skill_packages.py tools --job <job> --md`: it lists what is ready here, what needs a free signup, and where to get each. Each job writes one file under `research/`.
 
 1. **Market voice** (`research/market-voice.md`): `/last30days <problem phrase>` and `--competitors`, then `python3 scripts/import_signals.py --match <topic> --since <date>`. `reference/market-voice.md`.
 2. **Competitor ads** (`research/competitor-ads.md`): read the free ad libraries in the browser, one competitor at a time, and write the angles and gaps. `reference/competitor-ads.md`.

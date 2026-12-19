@@ -362,3 +362,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** Tools in stack.json (state, account, key_env) and a pricing skill are the next change, after the user approves the report in docs/research-tools-report.md.
 
+### 2026-12-19: The orchestrator picks research tools from a hub catalog plus stack.json state
+
+**Type:** how-it-works
+
+**Context:** Research tools and outside skills (ad libraries, OCR, video data, third-party skills) differ in cost, account need and where to get them. The router has to choose the best one for a job without a person listing them each time.
+
+**How it works:** skills/heyeddi/reference/tools.json holds what each tool is, its cost, link and when to use it. stack.json tools holds only the state here (ready, installed, not-signed-up, off) and key_env, the NAME of an env var. skill_packages.py tools --job <job> merges the two and picks the first ready free tool; a paid tool or an unset key is never started without a yes. The session brief lists ready tools.
+
+**Consequences:** A new tool is one catalog entry. The 28 copies of _skill_settings.py share the new tools check, so every skill validates it. Third-party skills marked 'license not read' are suggest-only.
+

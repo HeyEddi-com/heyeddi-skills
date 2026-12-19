@@ -1,7 +1,7 @@
 ---
 name: heyeddi-gtm
 description: "Go-to-market operating system for any product repo and its website, from the Modern GTM book series: motion, ICP and Dunford positioning, evidence log, scoreboard (WIG, lag, lead, quality), offer, pricing, channels, founder-led sales, weekly cadence, AI policy, one-pager and 90-day plan, written to .heyeddi/docs/gtm/. Drafts from the repo and site, marks every unproven claim as an assumption, and never invents customers or numbers. Also routes to the pack's other skills: site visibility, content, leads, outbound, growth, GTM agents. Use for GTM, positioning, ICP, launch plan, pricing, 'how do we get customers', or 'who is this for'."
-version: 1.0.3
+version: 1.0.4
 product-version: 3.31.0
 author: HeyEddi-com
 ---
@@ -19,6 +19,7 @@ Paths starting with `scripts/` or `reference/` are relative to this skill's fold
 - The packet lives in `.heyeddi/docs/gtm/` only. Changing product code or site copy is a separate request (site copy: `heyeddi-site-visibility`).
 - Founder decisions stay with the founder: targets, dream and trap accounts, price when none is published, discount depth, the weekly review slot. Write a default marked "founder sets" and an Open question.
 - Drafts only. This pack never sends, posts, buys data, or scrapes against a site's terms.
+- **Open-ended asks** (what should we charge, who is this for, which channel): run `@heyeddi-gtm` `reference/guided-decision.md` first: restate, at most 3 questions with a recommended answer, 2 or 3 options, a challenge, then the person decides.
 
 ## Pipeline
 

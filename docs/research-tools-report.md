@@ -1,6 +1,6 @@
 # Research tools report: what to wrap, and what else is worth having
 
-**Date:** 2026-12-19 · **Status:** for your decision, nothing below is wired yet
+**Date:** 2026-12-19 · **Status:** approved; built in this PR as `heyeddi-gtm-research`, `heyeddi-gtm-pricing`, the `tools` key and `skill_packages.py tools`
 
 Facts come from public pages and review sites read today. Where sources disagree or I found nothing, the line says so. Prices and free tiers change: check the vendor page before you sign up.
 

@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from datetime import date
@@ -58,6 +59,7 @@ KEYS: dict[str, dict[str, Any]] = {
     "commands": {"kind": "commands", "default": {}},
     "map": {"kind": "map", "default": {}},
     "connectors": {"kind": "connectors", "default": {}},
+    "tools": {"kind": "tools", "default": {}},
     "data": {"kind": "data", "default": {}},
     "design.penpot": {"kind": "enum", "choices": ("auto", "on", "off"), "default": "auto"},
     "communication.mode": {
@@ -103,11 +105,15 @@ CONNECTOR_KINDS = (
     "code-host", "monitoring", "warehouse", "chat", "meetings", "ads", "enrichment",
 )
 CONNECTOR_ACCESS = ("none", "read", "draft", "write")
+TOOL_JOBS = ("competitor-ads", "market-voice", "video-data", "intent-signals", "ocr", "seo", "pricing", "copy", "trends", "archive")
+TOOL_KINDS = ("source", "cli", "skill", "mcp", "service")
+TOOL_ACCOUNTS = ("none", "free-tier", "free-trial", "paid")
+TOOL_STATES = ("ready", "installed", "not-signed-up", "off")
 DATA_TYPES = ("leads", "touches", "drafts", "evidence", "metrics", "revenue", "backlog", "incidents", "content", "documents")
 DATA_PLACES = ("repo",) + CONNECTOR_KINDS
 TEST_LAYERS = ("unit", "integration", "component", "e2e", "smoke", "visual", "contract", "security", "load")
 # Object keys whose nested paths (deploy.targets.prod.method) validate through the parent.
-OBJECT_KEYS = ("project", "skills", "environments", "deploy", "testing", "commands", "map", "connectors", "data")
+OBJECT_KEYS = ("project", "skills", "environments", "deploy", "testing", "commands", "map", "connectors", "tools", "data")
 PERSON_KEYS = tuple(k for k, spec in KEYS.items() if spec.get("scope") == "person")
 
 
@@ -390,6 +396,31 @@ def _check_connectors(value: Any) -> str | None:
             return problem
         if row.get("access", "read") not in CONNECTOR_ACCESS:
             return f"{what}.access is one of {', '.join(CONNECTOR_ACCESS)}"
+    return None
+
+
+def _check_tools(value: Any) -> str | None:
+    """tools.<name>: state in this project. The hub catalog (reference/tools.json) holds what each tool is and where to get it.
+
+    key_env is the NAME of an environment variable. A value never goes in stack.json.
+    """
+    if not isinstance(value, dict):
+        return "an object that maps a tool name to {job, state, key_env, ...}"
+    for name, row in value.items():
+        what = f"tools.{name}"
+        if not isinstance(row, dict):
+            return f"{what} is an object"
+        problem = _first(
+            _only(row, ("job", "kind", "account", "state", "key_env", "get", "use_when"), what),
+            _opt_enum(row, "job", TOOL_JOBS, what), _opt_enum(row, "kind", TOOL_KINDS, what),
+            _opt_enum(row, "account", TOOL_ACCOUNTS, what), _opt_enum(row, "state", TOOL_STATES, what),
+            _opt_str(row, "get", what), _opt_str(row, "use_when", what),
+        )
+        if problem:
+            return problem
+        key_env = row.get("key_env")
+        if key_env is not None and not (isinstance(key_env, str) and re.fullmatch(r"[A-Z][A-Z0-9_]{1,63}", key_env)):
+            return f"{what}.key_env is the NAME of an env var, like VIRLO_API_KEY (never the key itself)"
     return None
 
 

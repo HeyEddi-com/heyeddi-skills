@@ -1,7 +1,7 @@
 ---
 name: heyeddi-gtm-growth
 description: "Growth judgment and product-led growth on a real product repo, from the Modern GTM Operator Track book 6: outcome and north star, positioning and category, wedge and beachhead, activation and time to value, retention loops, channel strategy, scaling constraints, and AI bets with appetite and kill rules. Reads the product's signup and onboarding code to count the steps to first value and finds which analytics events exist. Writes to .heyeddi/docs/gtm/growth/. Use for activation, onboarding drop-off, churn, PLG, north star metric, retention, 'people sign up and never come back', 'users drop off', or picking growth bets."
-version: 1.0.3
+version: 1.0.4
 product-version: 3.31.0
 author: HeyEddi-com
 ---
@@ -19,6 +19,7 @@ Paths starting with `scripts/` or `reference/` are relative to this skill's fold
 - Every path step cites `path:line`. A step you could not trace is marked so.
 - Read-only on product code: **never** change it in this skill. Fixes are proposals in `growth/activation.md` (Friction kill) and become separate build requests.
 - Every bet has an appetite (a time box), no-gos, and a kill rule.
+- **Open-ended asks** (what should we charge, who is this for, which channel): run `@heyeddi-gtm` `reference/guided-decision.md` first: restate, at most 3 questions with a recommended answer, 2 or 3 options, a challenge, then the person decides.
 
 ## Pipeline
 

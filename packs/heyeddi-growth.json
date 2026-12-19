@@ -2,7 +2,7 @@
   "id": "gtm",
   "pack": "heyeddi-growth",
   "displayName": "HeyEddi Growth",
-  "description": "Go-to-market from the Modern GTM books plus site visibility: GTM packet, search and AI-answer visibility, content from shipped work, leads, outbound drafts, growth, free market research, and GTM agents.",
+  "description": "Go-to-market from the Modern GTM books plus site visibility: GTM packet, search and AI-answer visibility, content from shipped work, leads, outbound drafts, growth, free market research, pricing guidance, and GTM agents.",
   "plugin": "heyeddi-growth",
   "version": "1.2.0",
   "role": "domain",
@@ -19,6 +19,7 @@
     "heyeddi-gtm-outbound",
     "heyeddi-gtm-growth",
     "heyeddi-gtm-research",
+    "heyeddi-gtm-pricing",
     "heyeddi-gtm-agents"
   ],
   "skills": [
@@ -29,6 +30,7 @@
     "heyeddi-gtm-outbound",
     "heyeddi-gtm-growth",
     "heyeddi-gtm-research",
+    "heyeddi-gtm-pricing",
     "heyeddi-gtm-agents"
   ]
 }

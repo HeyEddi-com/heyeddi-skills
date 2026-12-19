@@ -134,5 +134,23 @@
       "path": "templates/skill",
       "about": "starting point for a new skill and the master copy of shared helpers"
     }
+  },
+  "tools": {
+    "last30days": {
+      "state": "ready"
+    },
+    "tesseract-ocr": {
+      "state": "installed"
+    },
+    "virlo": {
+      "state": "not-signed-up",
+      "key_env": "VIRLO_API_KEY"
+    },
+    "playad": {
+      "state": "not-signed-up"
+    },
+    "ahrefs-webmaster-tools": {
+      "state": "not-signed-up"
+    }
   }
 }
