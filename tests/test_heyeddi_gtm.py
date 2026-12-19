@@ -9,7 +9,7 @@ import pytest
 from _skill_loader import load_skill_script
 
 ROOT = Path(__file__).resolve().parents[1]
-GTM_SKILLS = ["heyeddi-gtm", "heyeddi-gtm-leads", "heyeddi-gtm-outbound", "heyeddi-gtm-content", "heyeddi-gtm-growth", "heyeddi-gtm-agents"]
+GTM_SKILLS = ["heyeddi-gtm", "heyeddi-gtm-leads", "heyeddi-gtm-outbound", "heyeddi-gtm-content", "heyeddi-gtm-growth", "heyeddi-gtm-research", "heyeddi-gtm-pricing", "heyeddi-gtm-agents"]
 PACK_SKILLS = [*GTM_SKILLS, "heyeddi-site-visibility"]
 
 site = load_skill_script("heyeddi-site-visibility", "site_audit")

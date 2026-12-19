@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "HeyEddi open agent toolkit as installable packages: core spine, product, design, Vue UI, web and Flutter engineering, review, CI, ops, GTM and video.",
-    "version": "3.31.0",
+    "version": "3.32.0",
     "pluginRoot": "plugins"
   },
   "plugins": [
@@ -43,7 +43,7 @@
     {
       "name": "heyeddi-growth",
       "source": "heyeddi-growth",
-      "description": "Go-to-market from the Modern GTM books plus site visibility: GTM packet, search and AI-answer visibility, content from shipped work, leads, outbound drafts, growth, and GTM agents."
+      "description": "Go-to-market from the Modern GTM books plus site visibility: GTM packet, search and AI-answer visibility, content from shipped work, leads, outbound drafts, growth, free market research, pricing guidance, and GTM agents."
     },
     {
       "name": "heyeddi-operate",
@@ -71,5 +71,5 @@
       "description": "Build Vue 3 UI: Quasar shells, PrimeVue Aura, Aura tokens, spring motion, layout morphs, terminal UI."
     }
   ],
-  "version": "3.31.0"
+  "version": "3.32.0"
 }

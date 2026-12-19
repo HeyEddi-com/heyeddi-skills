@@ -702,3 +702,49 @@ def test_release_dry_run_lists_every_package() -> None:
     lines = [line for line in proc.stdout.splitlines() if line]
     assert len(lines) == len(list((ROOT / "packs").glob("*.json"))) - 1
     assert all(line.split()[0] in ("release", "exists") for line in lines)
+
+
+# research tools: catalog, project state, picking by job
+
+import _tools  # noqa: E402
+
+
+def test_tools_setting_takes_a_state_and_the_name_of_a_key_never_a_value() -> None:
+    assert settings.validate("tools", {"virlo": {"state": "not-signed-up", "key_env": "VIRLO_API_KEY"}, "last30days": {"state": "ready"}}) is None
+    assert settings.validate("tools.virlo", {"state": "ready"}) is None
+    assert "NAME of an env var" in (settings.validate("tools", {"virlo": {"key_env": "sk-live-abc123"}}) or "")
+    assert "state is one of" in (settings.validate("tools", {"virlo": {"state": "maybe"}}) or "")
+    assert "has only" in (settings.validate("tools", {"virlo": {"password": "x"}}) or "")
+
+
+def test_every_catalog_tool_has_a_known_job_and_a_source() -> None:
+    cat = _tools.catalog()
+    for name, row in cat["tools"].items():
+        assert row["job"] in cat["jobs"], name
+        assert row["get"].startswith("http") or row["get"].startswith("Already"), name
+        assert settings.validate("tools", {name: {k: row[k] for k in ("job", "kind", "account") if k in row}}) is None, name
+
+
+def test_free_sources_are_ready_and_a_free_account_waits_until_the_user_signs_up() -> None:
+    rows = {r["name"]: r for r in _tools.merged({})}
+    assert rows["meta-ad-library"]["state"] == "ready"
+    assert rows["playad"]["state"] == "not-signed-up"
+    assert rows["claude-ads"]["state"] == "off" and "suggest" in rows["claude-ads"]["next"]
+
+
+def test_pick_prefers_no_account_and_never_a_paid_tool() -> None:
+    out = _tools.status({"tools": {"virlo": {"state": "ready"}, "scrapecreators-skills": {"state": "ready"}}}, "video-data", {})
+    assert out["pick"] == "virlo"  # free trial beats paid
+    assert out["tools"][-1]["name"] in ("scrapecreators-skills", "head-of-content-instagram")
+    only_paid = _tools.status({"tools": {"scrapecreators-skills": {"state": "ready"}}}, "video-data", {})
+    assert only_paid["pick"] is None
+    assert _tools.status({}, "competitor-ads", {})["pick"] == "google-ads-transparency"
+
+
+def test_a_key_is_reported_set_or_unset_and_the_value_never_appears() -> None:
+    stack = {"tools": {"virlo": {"state": "ready", "key_env": "VIRLO_API_KEY"}}}
+    unset = [r for r in _tools.merged(stack, {}) if r["name"] == "virlo"][0]
+    assert unset["key"] == "unset" and "VIRLO_API_KEY" in unset["next"]
+    secret = "sk-very-secret-value"
+    shown = json.dumps(_tools.status(stack, "video-data", {"VIRLO_API_KEY": secret}))
+    assert '"key": "set"' in shown and secret not in shown

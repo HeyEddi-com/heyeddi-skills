@@ -1,0 +1,154 @@
+{
+  "schema": 1,
+  "about": "What each research tool is, what it costs, where to get it and when to pick it. The project's stack.json `tools` block holds only the state here. `skill_packages.py tools --job <job>` merges the two and ranks the options. A tool a person has not read the license for is marked in note.",
+  "jobs": {
+    "competitor-ads": "What competitors run as ads",
+    "market-voice": "What buyers say, in their words",
+    "video-data": "Views of short videos per account",
+    "intent-signals": "Public reasons a company is ready to talk",
+    "ocr": "Text inside images and frames",
+    "seo": "Search visibility of a site",
+    "pricing": "Competitor and own price evidence",
+    "copy": "Copy method",
+    "trends": "Rising and falling topics",
+    "archive": "Old versions of public pages"
+  },
+  "tools": {
+    "last30days": {
+      "job": "market-voice",
+      "kind": "skill",
+      "account": "none",
+      "cost": "Free",
+      "get": "Already a skill in your list; ask @heyeddi to find its source",
+      "use_when": "What buyers said in the last 30 days: pains, tool comparisons, complaints. First choice for market voice.",
+      "skill": "last30days"
+    },
+    "meta-ad-library": {
+      "job": "competitor-ads",
+      "kind": "source",
+      "account": "none",
+      "cost": "Free, no account",
+      "get": "https://www.facebook.com/ads/library/",
+      "use_when": "Active ads of a named competitor on Facebook and Instagram: copy, creative, start date. No spend data."
+    },
+    "google-ads-transparency": {
+      "job": "competitor-ads",
+      "kind": "source",
+      "account": "none",
+      "cost": "Free, no account",
+      "get": "https://adstransparency.google.com/",
+      "use_when": "A competitor's Google ads by advertiser, format and region. No spend data."
+    },
+    "tiktok-creative-center": {
+      "job": "competitor-ads",
+      "kind": "source",
+      "account": "none",
+      "cost": "Free, no account",
+      "get": "https://ads.tiktok.com/business/creativecenter/",
+      "use_when": "Top ads and trends by region and industry on TikTok."
+    },
+    "linkedin-ad-library": {
+      "job": "competitor-ads",
+      "kind": "source",
+      "account": "none",
+      "cost": "Free, no account",
+      "get": "https://www.linkedin.com/ad-library",
+      "use_when": "B2B competitors' LinkedIn ads by company."
+    },
+    "tesseract-ocr": {
+      "job": "ocr",
+      "kind": "cli",
+      "account": "none",
+      "cost": "Free, open source",
+      "get": "https://github.com/tesseract-ocr/tesseract",
+      "use_when": "Many ad or video frames hold text the page does not. One screenshot: read it directly instead.",
+      "note": "Likely what 'Tesseract' meant in the source video; not confirmed."
+    },
+    "google-trends": {
+      "job": "trends",
+      "kind": "source",
+      "account": "none",
+      "cost": "Free, no account",
+      "get": "https://trends.google.com/",
+      "use_when": "Is a topic or phrase rising or falling, and where."
+    },
+    "wayback-machine": {
+      "job": "archive",
+      "kind": "source",
+      "account": "none",
+      "cost": "Free, no account",
+      "get": "https://web.archive.org/",
+      "use_when": "A competitor's past pricing and positioning pages, with dates. First choice for price history."
+    },
+    "ahrefs-webmaster-tools": {
+      "job": "seo",
+      "kind": "service",
+      "account": "free-tier",
+      "cost": "Free for sites you own",
+      "get": "https://ahrefs.com/webmaster-tools",
+      "use_when": "Backlinks and site health for your own site. Not for competitor sites.",
+      "note": "Free scope per a third-party comparison; confirm on the vendor page."
+    },
+    "google-search-console": {
+      "job": "seo",
+      "kind": "service",
+      "account": "free-tier",
+      "cost": "Free for sites you own",
+      "get": "https://search.google.com/search-console",
+      "use_when": "Real search queries and indexing for your own site."
+    },
+    "virlo": {
+      "job": "video-data",
+      "kind": "service",
+      "account": "free-trial",
+      "cost": "7-day trial, then from about $49 a month; free skills in sample mode; grant for students and researchers",
+      "get": "https://virlo.ai/free-claude-skill",
+      "use_when": "Real view data for short videos across accounts, when a hand-made CSV is too small. Use the free sample skills first.",
+      "note": "No free API tier confirmed.",
+      "key_env": "VIRLO_API_KEY"
+    },
+    "playad": {
+      "job": "competitor-ads",
+      "kind": "service",
+      "account": "free-tier",
+      "cost": "Freemium; free limits unconfirmed",
+      "get": "https://playad.ai/",
+      "use_when": "A second view of competitor ads. Optional. This hub does not run ads from it."
+    },
+    "marketingskills": {
+      "job": "copy",
+      "kind": "skill",
+      "account": "none",
+      "cost": "Free, open source (read the license first)",
+      "get": "https://github.com/coreyhaines31/marketingskills",
+      "use_when": "Copywriting and pricing strategy method beyond our brief. Suggest only; run the guided decision first.",
+      "note": "License and contents not yet read by HeyEddi."
+    },
+    "claude-ads": {
+      "job": "competitor-ads",
+      "kind": "skill",
+      "account": "none",
+      "cost": "Free, open source (read the license first)",
+      "get": "https://github.com/AgriciDaniel/claude-ads",
+      "use_when": "Ad angle and gap analysis across Google, Meta, LinkedIn, TikTok. Suggest only.",
+      "note": "License and contents not yet read by HeyEddi."
+    },
+    "scrapecreators-skills": {
+      "job": "video-data",
+      "kind": "skill",
+      "account": "paid",
+      "cost": "Needs a ScrapeCreators API key; free credit not confirmed",
+      "get": "https://scrapecreators.com/skills",
+      "use_when": "Outlier posts and ad libraries across platforms. Paid unless a free credit is confirmed: do not start without a yes.",
+      "key_env": "SCRAPECREATORS_API_KEY"
+    },
+    "head-of-content-instagram": {
+      "job": "video-data",
+      "kind": "skill",
+      "account": "paid",
+      "cost": "Needs an Apify token and a Gemini API key",
+      "get": "https://skills.sh/bradautomates/head-of-content/instagram-research",
+      "use_when": "Scrapes Instagram accounts for outliers. Both keys are accounts of your own. Suggest only."
+    }
+  }
+}
