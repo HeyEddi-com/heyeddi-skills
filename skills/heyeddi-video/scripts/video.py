@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One entry point for local HyperFrames work: setup, hf, say, words, render, verify.
+"""One entry point for local HyperFrames work: setup, hf, say, words, render, verify, explainer.
 
 Everything stays on this machine. Heavy steps (Chrome, FFmpeg) take a lock, so
 several agents on one machine run them one at a time.
@@ -242,6 +242,8 @@ def main(argv: list[str] | None = None) -> int:
     person.add_argument("--mood", action="append", default=[], metavar="NAME=DIRECTION")
     fetch = sub.add_parser("asset", help="get licensed assets into a project: list, get, add")
     fetch.add_argument("args", nargs=argparse.REMAINDER)
+    engine = sub.add_parser("explainer", help="the explainer-video engine: setup, styles, new, build")
+    engine.add_argument("args", nargs=argparse.REMAINDER)
     run_cli = sub.add_parser("hf", help="run a local hyperframes command: video.py hf <project> -- check")
     run_cli.add_argument("project", type=Path)
     run_cli.add_argument("args", nargs=argparse.REMAINDER)
@@ -279,6 +281,10 @@ def main(argv: list[str] | None = None) -> int:
         import assets
 
         return assets.main(args.args)
+    if args.command == "explainer":
+        import explainer
+
+        return explainer.main(args.args)
     if args.command == "words":
         try:
             command = words_command(tools_home(), args.file.resolve())

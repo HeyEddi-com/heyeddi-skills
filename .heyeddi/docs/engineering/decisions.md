@@ -352,3 +352,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** Lint findings name the measured text. WebGL kinds skip drawing when the page URL ends in #lint so the lint never waits on software GPU.
 
+### 2026-12-19: Explainer-video engine is wrapped at a pinned commit with a local voice
+
+**Type:** decision
+
+**Context:** doorlessai/explainer-video (MIT) offers 132 channel styles on its own Three.js engine. Its speech step sends text to a hosted service and its SKILL.md carries referral and promotion text.
+
+**Decision:** heyeddi-video runs the engine cloned to the tool cache at one commit (npm ci --ignore-scripts), calls its readcheck, mixer and renderer, and replaces its voice with Kokoro. build refuses a demo as shipped, a stub SOURCES.md, any network load, a voice longer than the film, and a failed verify. Promotion text is not carried over.
+
+**Consequences:** A pin bump needs a read of upstream's diff and a test run. Credits of shipped CC BY assets are copied to the project. Audio is measured, not heard.
+

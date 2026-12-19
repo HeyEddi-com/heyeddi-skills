@@ -1,8 +1,8 @@
 ---
 name: heyeddi-video
-description: "Makes finished videos locally with HyperFrames: cartoons, scripted 2D and 3D character stories with reusable voices, product launches, explainers, data stories, vertical social clips with captions, and kinetic type. Use when asked to make, animate, or render a video, promo, reel, story, or cartoon. Rides on the official HyperFrames skills for craft and adds local-only rendering, truth rules, and a verified finished file. Not for UI motion inside an app (motion-physics) or for posting to social networks."
-version: 1.1.0
-product-version: 3.30.0
+description: "Makes finished videos locally with HyperFrames: cartoons, scripted 2D and 3D character stories with reusable voices, product launches, explainers, data stories, vertical social clips with captions, kinetic type, and 132 explainer-channel styles (Vox, Kurzgesagt, 3Blue1Brown looks) drawn in code. Use when asked to make, animate, or render a video, promo, reel, story, or cartoon. Rides on the official HyperFrames skills for craft, wraps the doorlessai explainer-video engine for channel styles, and adds local-only rendering, truth rules, and a verified finished file. Not for UI motion inside an app (motion-physics) or for posting to social networks."
+version: 1.2.0
+product-version: 3.31.0
 author: HeyEddi-com
 ---
 
@@ -18,6 +18,10 @@ The finished MP4 on this machine is the output. Posting is not part of this skil
 3. Load `/hyperframes` and the reference it names for this kind of video. Then read `reference/video-types.md` and `reference/voices.md`; for a character, also `reference/cartoon.md`; for a scripted story, reusable characters, 3D or downloaded assets, `reference/story.md`.
 
 Paths below that start with `scripts/` are relative to this skill's folder: use the absolute path when your shell is elsewhere. The `CLAUDE.md` that `init` writes says to call `npx hyperframes` directly: use `video.py` instead.
+
+## Explainer styles
+
+For the look of a known explainer channel (maps, 3D cutaways, kinetic data posters), use the pinned doorlessai engine instead of HyperFrames: `python3 scripts/video.py explainer setup | styles <words> | new <style> <project> | build <project> -o <file>.mp4`. Read `reference/explainer.md` first. `build` refuses a demo's facts as shipped, any network load, a voice longer than the film, and a file that fails `verify`. The voice is Kokoro on this machine; upstream's hosted voice and promotion text are not used.
 
 ## Where this skill overrides theirs
 

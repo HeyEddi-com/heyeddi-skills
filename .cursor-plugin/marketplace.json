@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "HeyEddi open agent toolkit as installable packages: core spine, product, design, Vue UI, web and Flutter engineering, review, CI, ops, GTM and video.",
-    "version": "3.30.0",
+    "version": "3.31.0",
     "pluginRoot": "plugins"
   },
   "plugins": [
@@ -71,5 +71,5 @@
       "description": "Build Vue 3 UI: Quasar shells, PrimeVue Aura, Aura tokens, spring motion, layout morphs, terminal UI."
     }
   ],
-  "version": "3.30.0"
+  "version": "3.31.0"
 }

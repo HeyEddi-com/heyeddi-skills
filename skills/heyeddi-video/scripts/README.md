@@ -7,6 +7,7 @@
 - `setup --captions` once, then `words <file>.wav`: word timings as JSON, computed locally.
 - `setup --voice qwen` or `--voice pocket` once, then `say <engine> <jobs.json>`: see `../reference/voices.md`.
 - `render <project> -o <file>.mp4`: check, render, normalise loudness, verify.
+- `explainer setup | styles | new | build`: the pinned explainer-video engine with a local voice; see `../reference/explainer.md`.
 - `verify <file>.mp4`: streams, loudness, and a frame sheet.
 
 `HEYEDDI_VIDEO_HOME` moves the tool cache (default `~/.cache/heyeddi-video`).
