@@ -1,7 +1,7 @@
 """Turn a capture into a finished app demo: a camera that zooms to each click, in a device frame.
 
     video.py appdemo <project> --clip <capture dir or file> -o out.mp4 [--frame phone|browser|none]
-                     [--aspect 16:9|9:16|1:1] [--bg #0f172a] [--zoom 1.7] [--voice speech.wav]
+                     [--aspect 16:9|9:16|1:1] [--bg #0f172a] [--zoom 1.7] [--voice speech.wav] [--start 8 --end 32]
 
 The brief must be confirmed first. The clip's length must be within 30% of the brief's seconds.
 Needs numpy and Pillow (video.py setup installs them). The frame is drawn here, so no artwork is shipped.
@@ -149,7 +149,12 @@ def find_clip(source: Path) -> tuple[Path, list[dict]]:
     return clip, events
 
 
-def compose(clip: Path, events: list[dict], output: Path, aspect: str, frame: str, bg: str, zoom: float, fps: int, voice: Path | None) -> int:
+def trim_events(events: list[dict], start: float, end: float | None) -> list[dict]:
+    """Keep the events inside the cut and move them to the cut's own clock."""
+    return [{**e, "t": round(e["t"] - start, 2)} for e in events if e["t"] >= start and (end is None or e["t"] <= end)]
+
+
+def compose(clip: Path, events: list[dict], output: Path, aspect: str, frame: str, bg: str, zoom: float, fps: int, voice: Path | None, start: float = 0.0, end: float | None = None) -> int:
     import numpy as np
     from PIL import Image
 
@@ -159,7 +164,7 @@ def compose(clip: Path, events: list[dict], output: Path, aspect: str, frame: st
     base, mask = drawn(canvas, place, frame, hex_rgb(bg))
     output.parent.mkdir(parents=True, exist_ok=True)
     reader = subprocess.Popen(
-        ["ffmpeg", "-v", "error", "-i", str(clip), "-vf", f"fps={fps}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+        ["ffmpeg", "-v", "error", *(["-ss", str(start)] if start else []), *(["-to", str(end)] if end else []), "-i", str(clip), "-vf", f"fps={fps}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
         stdout=subprocess.PIPE,
     )
     command = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{canvas[0]}x{canvas[1]}", "-r", str(fps), "-i", "-"]
@@ -199,6 +204,8 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--zoom", type=float, default=1.7)
     parser.add_argument("--fps", type=int, default=30)
     parser.add_argument("--voice", type=Path)
+    parser.add_argument("--start", type=float, default=0.0, help="cut: seconds to skip at the start")
+    parser.add_argument("--end", type=float, help="cut: second where the clip ends")
     args = parser.parse_args(argv)
     import brief
     import video
@@ -213,13 +220,17 @@ def main(argv: list[str]) -> int:
             raise AppDemoError("--zoom must be between 1 and 3")
         clip, events = find_clip(args.clip.resolve())
         info = probe(clip)
-        late = check_length(info["seconds"], int(values["seconds"]))
+        end = min(args.end or info["seconds"], info["seconds"])
+        if args.start < 0 or args.start >= end:
+            raise AppDemoError("--start must be before --end and inside the clip")
+        late = check_length(end - args.start, int(values["seconds"]))
         if late:
             raise AppDemoError(late)
         frame = args.frame or ("phone" if info["h"] > info["w"] else "browser")
         if args.voice and not args.voice.exists():
             raise AppDemoError(f"{args.voice} does not exist")
-        frames = compose(clip, events, args.output.resolve(), aspect, frame, args.bg, args.zoom, args.fps, args.voice)
+        events = trim_events(events, args.start, args.end)
+        frames = compose(clip, events, args.output.resolve(), aspect, frame, args.bg, args.zoom, args.fps, args.voice, args.start, args.end)
     except (brief.BriefError, AppDemoError) as error:
         print(error, file=sys.stderr)
         return 1

@@ -122,7 +122,8 @@ def find_node(nodes: list[dict], step: dict) -> dict:
             if hits:
                 return min(hits, key=lambda n: n["area"])
             near = sorted({n[key] for n in nodes if n[key] and step[key].lower() in n[key].lower()})[:5]
-            hint = f"; close matches: {', '.join(near)}" if near else ""
+            shown = [n[key] for n in nodes if n[key]][:8]
+            hint = f"; close matches: {', '.join(near)}" if near else f"; on screen: {', '.join(shown) or 'no text'}"
             raise AndroidError(f"nothing on screen has {key} `{step[key]}`{hint}")
     raise AndroidError("tap needs text, id, desc, or x and y")
 
@@ -222,6 +223,10 @@ def boot(adb: str, emulator: str, roots: list[Path], wait: int = 300) -> tuple[s
     raise AndroidError(f"the emulator did not finish starting in {wait} s")
 
 
+def scan(nodes: list[dict], number: int, action: str, allow: list[str]) -> list[str]:
+    return [f"step {number} ({action}): {line}" for line in web.scan_sensitive(screen_text(nodes), allow)]
+
+
 def run_steps(device: Device, steps: list[dict], out: Path, allow: list[str]) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     events, findings = [], []
@@ -245,7 +250,9 @@ def run_steps(device: Device, steps: list[dict], out: Path, allow: list[str]) ->
                 if "x" in step and "y" in step:
                     x, y, label = int(step["x"]), int(step["y"]), "point"
                 else:
-                    node = find_node(device.nodes(), step)
+                    nodes = device.nodes()
+                    findings += scan(nodes, number, action, allow)
+                    node = find_node(nodes, step)
                     x, y, label = node["x"], node["y"], step.get("text") or step.get("id") or step.get("desc")
                 events.append({"t": clock(), "do": "click", "selector": label, "x": x, "y": y})
                 device.tap(x, y)
@@ -267,8 +274,9 @@ def run_steps(device: Device, steps: list[dict], out: Path, allow: list[str]) ->
             elif action == "shot":
                 (out / f"{step['name']}.png").write_bytes(device.run("exec-out", "screencap", "-p", binary=True))
                 events.append({"t": clock(), "do": "shot", "name": step["name"]})
-            for line in web.scan_sensitive(screen_text(device.nodes()), allow):
-                findings.append(f"step {number} ({action}): {line}")
+            if action in ("launch", "type", "shot"):
+                findings += scan(device.nodes(), number, action, allow)
+        findings += scan(device.nodes(), len(steps), "end", allow)
         seconds = clock()
     finally:
         subprocess.run([*device.base(), "shell", "pkill", "-2", "screenrecord"], capture_output=True)

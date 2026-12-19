@@ -128,3 +128,16 @@ def test_an_empty_screen_dump_is_a_parse_error_the_device_retries_on():
 
     with pytest.raises(ET.ParseError):
         android.screen_nodes("")
+
+
+def test_a_cut_moves_events_to_the_cuts_own_clock():
+    events = [{"t": 2.0, "do": "click", "x": 1, "y": 1}, {"t": 10.0, "do": "click", "x": 1, "y": 1}, {"t": 30.0, "do": "shot"}]
+    kept = appdemo.trim_events(events, 8.0, 20.0)
+    assert [e["t"] for e in kept] == [2.0]
+    assert [e["t"] for e in appdemo.trim_events(events, 0.0, None)] == [2.0, 10.0, 30.0]
+
+
+def test_privacy_findings_name_the_step():
+    nodes = android.screen_nodes('<hierarchy><node text="jane@example.com" content-desc="" bounds="[0,0][5,5]"/></hierarchy>')
+    assert android.scan(nodes, 3, "tap", [])[0].startswith("step 3 (tap): email address")
+    assert android.scan(nodes, 3, "tap", ["jane@example.com"]) == []

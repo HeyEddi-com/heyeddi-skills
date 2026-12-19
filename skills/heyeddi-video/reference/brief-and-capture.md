@@ -60,14 +60,16 @@ After every step the capture reads the visible text and input values. It stops w
   - `{"do":"type","text":"hello world"}`, `{"do":"swipe","from":[x,y],"to":[x,y]}`, `{"do":"key","name":"BACK"}`, `{"do":"wait","ms":800}`, `{"do":"shot","name":"home"}`
 - Android draws its own touch marks (the "show touches" setting, restored afterwards). The recording is at the device's own size.
 - The clip start is estimated: `events.json` times can be off by about 0.3 s.
-- The same privacy scan runs on the text on screen after every step.
+- The same privacy scan runs on every screen read (before each tap by name, after `launch`, `type` and `shot`, and once at the end). A tap by `x` and `y` does not read the screen.
+- Checked on an Android 35 emulator with the Settings app: launch, tap by text, back, stills, recording, and a 9:16 demo.
 - A real app is installed with `adb install <apk>` first. `flutter run -d <serial>` works on the same emulator.
 
 ## Turn a capture into a demo
 
-`video.py appdemo <project> --clip <capture dir> -o demo.mp4 [--frame phone|browser|none] [--aspect 9:16] [--bg "#0f172a"] [--zoom 1.7] [--voice speech.wav]`
+`video.py appdemo <project> --clip <capture dir> -o demo.mp4 [--frame phone|browser|none] [--aspect 9:16] [--bg "#0f172a"] [--zoom 1.7] [--voice speech.wav] [--start 4.5 --end 20.5]`
 
 - Needs the confirmed brief. The aspect defaults to the first one in the brief. The clip must be within 30% of the brief's `seconds`: trim or recapture, or change the brief and confirm again.
+- `--start` and `--end` cut the clip. The length check uses the cut. Reading the screen takes seconds on an emulator, so an Android clip has dead time to cut.
 - The camera eases in on every click, typed field and swipe from `events.json`, holds for a moment, and eases out. Close clicks blend into one move.
 - The frame is drawn in code (no artwork, no licence): a phone body for portrait clips, a browser window for landscape ones. The default follows the clip shape.
 - Add narration with `--voice`: write it, speak it with `video.py say`, and pass the wav. The mix is normalised. Without `--voice` the demo is silent and says so.
