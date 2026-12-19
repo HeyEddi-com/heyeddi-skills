@@ -96,7 +96,11 @@ def validate_steps(steps) -> list[str]:
 def screen_nodes(xml_text: str) -> list[dict]:
     """Every element of a uiautomator dump with its text, id, description and centre."""
     nodes = []
-    for element in ET.fromstring(xml_text.strip() or "<empty").iter("node"):
+    if not xml_text.strip():
+        # uiautomator writes nothing while the app animates. Raise, so the caller retries, rather than
+        # report an empty screen that would pass the privacy scan.
+        raise ET.ParseError("empty screen dump")
+    for element in ET.fromstring(xml_text).iter("node"):
         found = BOUNDS.fullmatch(element.get("bounds", ""))
         if not found:
             continue

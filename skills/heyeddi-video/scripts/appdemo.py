@@ -174,22 +174,29 @@ def compose(clip: Path, events: list[dict], output: Path, aspect: str, frame: st
     writer = subprocess.Popen(command, stdin=subprocess.PIPE)
     size = info["w"] * info["h"] * 3
     count = 0
-    while True:
-        raw = reader.stdout.read(size)
-        if len(raw) < size:
-            break
-        source = Image.frombuffer("RGB", (info["w"], info["h"]), raw, "raw", "RGB", 0, 1)
-        z, cx, cy = camera(count / fps, events, info["w"], info["h"], zoom)
-        view = source.resize((place["w"], place["h"]), Image.BICUBIC, box=box(z, cx, cy, info["w"], info["h"]))
-        picture = base.copy()
-        picture.paste(view, (place["x"], place["y"]), mask)
-        writer.stdin.write(np.asarray(picture).tobytes())
-        count += 1
-    reader.stdout.close()
-    reader.wait()
-    writer.stdin.close()
-    if writer.wait() or not count:
-        raise AppDemoError("ffmpeg failed while writing the demo")
+    try:
+        while True:
+            raw = reader.stdout.read(size)
+            if len(raw) < size:
+                break
+            source = Image.frombuffer("RGB", (info["w"], info["h"]), raw, "raw", "RGB", 0, 1)
+            z, cx, cy = camera(count / fps, events, info["w"], info["h"], zoom)
+            view = source.resize((place["w"], place["h"]), Image.BICUBIC, box=box(z, cx, cy, info["w"], info["h"]))
+            picture = base.copy()
+            picture.paste(view, (place["x"], place["y"]), mask)
+            writer.stdin.write(np.asarray(picture).tobytes())
+            count += 1
+        reader.stdout.close()
+        writer.stdin.close()
+        if reader.wait() or writer.wait() or not count:
+            raise AppDemoError("ffmpeg failed while reading the clip or writing the demo")
+    except BrokenPipeError as error:
+        raise AppDemoError("ffmpeg stopped while the demo was being written (bad arguments or a full disk)") from error
+    finally:
+        for process in (reader, writer):
+            if process.poll() is None:
+                process.kill()
+                process.wait()
     return count
 
 

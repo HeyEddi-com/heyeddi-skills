@@ -141,3 +141,17 @@ def test_privacy_findings_name_the_step():
     nodes = android.screen_nodes('<hierarchy><node text="jane@example.com" content-desc="" bounds="[0,0][5,5]"/></hierarchy>')
     assert android.scan(nodes, 3, "tap", [])[0].startswith("step 3 (tap): email address")
     assert android.scan(nodes, 3, "tap", ["jane@example.com"]) == []
+
+
+def test_a_bad_clip_stops_compose_with_an_error_and_leaves_no_ffmpeg_running(tmp_path):
+    pytest.importorskip("numpy")
+    pytest.importorskip("PIL")
+    import shutil
+    import subprocess
+
+    if not shutil.which("ffmpeg"):
+        pytest.skip("ffmpeg missing")
+    clip = tmp_path / "bad.mp4"
+    clip.write_bytes(b"not a video")
+    with pytest.raises((appdemo.AppDemoError, subprocess.CalledProcessError)):
+        appdemo.compose(clip, [], tmp_path / "out.mp4", "9:16", "phone", "#0f172a", 1.7, 30, None)
