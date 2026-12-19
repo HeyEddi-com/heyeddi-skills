@@ -91,6 +91,8 @@ def test_taps_find_the_smallest_element_by_text_id_or_description():
     assert android.find_node(nodes, {"desc": "Network row"})["y"] == 550
     with pytest.raises(android.AndroidError, match="nothing on screen"):
         android.find_node(nodes, {"text": "Bluetooth"})
+    with pytest.raises(android.AndroidError, match="close matches: Network & internet"):
+        android.find_node(nodes, {"text": "network"})
 
 
 def test_screen_text_feeds_the_privacy_scan():

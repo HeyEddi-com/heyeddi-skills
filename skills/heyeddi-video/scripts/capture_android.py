@@ -121,7 +121,9 @@ def find_node(nodes: list[dict], step: dict) -> dict:
             hits = [n for n in nodes if n[key] == step[key] and n["area"] > 0]
             if hits:
                 return min(hits, key=lambda n: n["area"])
-            raise AndroidError(f"nothing on screen has {key} `{step[key]}`")
+            near = sorted({n[key] for n in nodes if n[key] and step[key].lower() in n[key].lower()})[:5]
+            hint = f"; close matches: {', '.join(near)}" if near else ""
+            raise AndroidError(f"nothing on screen has {key} `{step[key]}`{hint}")
     raise AndroidError("tap needs text, id, desc, or x and y")
 
 
