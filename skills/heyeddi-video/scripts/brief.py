@@ -106,6 +106,8 @@ def init(project: Path, source: Path | None) -> Path:
     path = project / BRIEF
     if path.exists():
         raise BriefError(f"{path} already exists; edit it instead")
+    if source and not source.is_file():
+        raise BriefError(f"source file not found: {source}")
     prefill = parse(source.read_text(encoding="utf-8")) if source else {}
     if source and "brief_source" not in prefill:
         prefill["brief_source"] = str(source)

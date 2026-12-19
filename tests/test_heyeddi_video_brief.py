@@ -129,3 +129,11 @@ def test_render_and_explainer_build_refuse_without_a_brief(tmp_path, capsys):
     assert "no video without a brief" in capsys.readouterr().err
     with pytest.raises(explainer.ExplainerError, match="no video without a brief"):
         explainer.build(tmp_path, tmp_path / "x.mp4", None, "am_michael", 1.0, 30)
+
+
+def test_init_from_a_missing_file_is_a_brief_error(tmp_path, capsys):
+    with pytest.raises(brief.BriefError, match="not found"):
+        brief.init(tmp_path / "p", tmp_path / "nope.md")
+    assert not (tmp_path / "p" / "BRIEF.md").exists()
+    assert brief.main(["init", str(tmp_path / "q"), "--from", str(tmp_path / "nope.md")]) == 1
+    assert "not found" in capsys.readouterr().err
