@@ -26,7 +26,7 @@ Where the facts come from, in order: the user's words in this chat, `.heyeddi/` 
 4. Show `BRIEF.md` to the user. Only after a yes: `video.py brief confirm <project>`. It saves the hash of the confirmed text in `brief.json`.
 5. Editing `BRIEF.md` afterwards breaks the hash. Show it again and confirm again.
 
-Fill every line the docs and the ticket can fill. The rest follows the need test in `@heyeddi-communication`: one message, 3 questions at most, each with a recommended answer. Work on the parts that do not depend on the answers meanwhile.
+Fill every line the docs and the ticket can fill. The rest goes to the user in one message, 3 questions at most, each with a recommended answer. Work on the parts that do not depend on the answers meanwhile.
 
 ## Capture
 
