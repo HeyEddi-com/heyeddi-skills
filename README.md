@@ -179,6 +179,8 @@ Install counts on the leaderboard come from the Vercel CLI's own [install teleme
 | `heyeddi-gtm-leads` | Lead lists with sources, a gold set, scoring and a review queue |
 | `heyeddi-gtm-outbound` | One-to-one outbound from real triggers, with checked drafts. A person sends |
 | `heyeddi-gtm-growth` | North star, wedge, activation audit from code, retention loops, growth bets |
+| `heyeddi-gtm-research` | Free GTM research: market voice, competitor ads, video outliers, intent signals, copy brief. Notes and drafts only |
+| `heyeddi-gtm-pricing` | Pricing guidance from price pages, history and buyer words: options, a pick, what would make it wrong, a cheap test. A person decides |
 | `heyeddi-gtm-agents` | Design and ship GTM agents: job test, roles, contracts, evals, gates, runbook |
 | `heyeddi-ci-config` | Author `eddi-ci.yaml` from the live policy contract (Reviewer + optional Spot; GHA-first) |
 | `heyeddi-ci-guide` | HeyEddi CI commands, auth matrix, Spot runners, feedback paths |

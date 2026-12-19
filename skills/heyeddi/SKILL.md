@@ -1,14 +1,14 @@
 ---
 name: heyeddi
 description: "ALWAYS-ON router named @heyeddi. On every invoke: first run ensure_always_on_agents (or sync) so project AGENTS.md + Cursor alwaysApply gates exist: never chat-only. Then discover skills, sync .heyeddi/, and route. Design talk goes to @taste-penpot first then @heyeddi-design. Vue UI follows @vue-design-system. @heyeddi-orchestrator is a deprecated alias. Use at every session start, on ambiguous tasks, when connecting product, UX, and design, and for 'heyeddi init', 'initialize', 'start', 'setup' or 'configure' of a project."
-version: 3.14.4
-product-version: 3.30.0
+version: 3.14.5
+product-version: 3.31.0
 author: HeyEddi-com
 ---
 
 # HeyEddi
 
-**Settings (on activation):** run `python3 .agents/skills/heyeddi/scripts/_skill_settings.py --project-root .` and use the values it prints (`git.default_branch`, `git.pr_base`, `git.worktrees`, `git.worktree_root`, `frontend`, `communication.mode`, `project`, `skills`, `environments`, `deploy`, `testing`, `connectors`, `data`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
+**Settings (on activation):** run `python3 .agents/skills/heyeddi/scripts/_skill_settings.py --project-root .` and use the values it prints (`git.default_branch`, `git.pr_base`, `git.worktrees`, `git.worktree_root`, `frontend`, `communication.mode`, `project`, `skills`, `environments`, `deploy`, `testing`, `connectors`, `tools`, `data`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 **The router.** Invoke `@heyeddi`. `@heyeddi-orchestrator` is a deprecated alias for this skill.
 
@@ -49,6 +49,10 @@ When this skill is invoked (`@heyeddi`, session start, or â€œwhat should we runâ
 
 After routing, the working agreement is the managed `AGENTS.md` block (`templates/always-on/AGENTS.section.md`): autonomy, setup, sessions and worktrees, permissions, tests, engineering, cost, browser platform, prose, ship. Enforce it as written. Do not restate it in a skill. The gates it names: `@heyeddi-setup` `verify_setup`, `@heyeddi-local-first` `check_permission`, `@engineering-excellence` `check_engineering_plan` before code and `audit_engineering` plus `estimate_change_cost` after, `verify_prose`, `@pre-merge-gate --signoff`. Detail lives in `reference/autonomy.md` (run to completion, the only pauses, final summary) and `reference/testing.md` (test first, relevant layers). Host surfaces: `reference/host-surfaces.md`.
 
+## Choosing a research tool or outside skill
+
+When a request needs a tool or skill that is not a HeyEddi skill (competitor ads, market voice, video data, SEO data, OCR, price history), run `skill_packages.py tools --job <job> --md` before you pick. The catalog holds what each one is, what it costs, where to get it and when to use it. `stack.json` `tools` holds its state in this project. Use the first `ready` or `installed` tool. A tool in `not-signed-up` goes under Needs you with its link, and you use the next free one meanwhile. A paid tool or a key you do not have is never started without a yes. Env vars are reported `set` or `unset`, never read.
+
 ## Packages, other people's skills, and the project profile
 
 The hub ships as packages (`core` is always on; `product`, `design`, `vue-ui`, `web-engineering`, `flutter`, `review`, `ci`, `ops`, `gtm`, `video` are chosen per project). At session start, and when the user asks what to install or why two skills seem to fight:
@@ -57,6 +61,7 @@ The hub ships as packages (`core` is always on; `product`, `design`, `vue-ui`, `
 python .agents/skills/heyeddi/scripts/skill_packages.py recommend --md   # packages to add, overlaps, stack.json proposal
 python .agents/skills/heyeddi/scripts/skill_packages.py overlaps --md    # who does the same job, who wins, why
 python .agents/skills/heyeddi/scripts/skill_packages.py suggest --md     # other publishers' plugins to install next to HeyEddi (not bundled)
+python .agents/skills/heyeddi/scripts/skill_packages.py tools --job <job> --md  # research tools and third-party skills for one job: what, cost, where to get, state here, the best pick (reference/tools.json + stack.json `tools`)
 python .agents/skills/heyeddi/scripts/skill_packages.py connectors --md  # which business apps are configured; skills use them when connected (reference/connected-apps.md)
 python .agents/skills/heyeddi/scripts/skill_packages.py check            # deploy / testing / environments sanity
 python .agents/skills/heyeddi/scripts/skill_packages.py apply --write    # save proposals for keys not set yet
@@ -136,7 +141,7 @@ Every doc in `.heyeddi/docs/README.md` has an owner skill. After you run an owne
 | `bounded_run.py` | Run a long command (tests, audit, gate, render) with a deadline; returns passed, failed, or timeout with the output tail (`reference/bounded-waits.md`) |
 | `heyeddi_init.py` | `heyeddi init`: workspace, setup, skills, project, apps, data routes, save, docs, verify (`reference/init.md`) |
 | `docs_sync.py` | `sync` writes the docs map and its instructions (it creates no doc); `check` lists out-of-step, generic or empty, and maybe-stale docs, plus `stack.json` index problems and gaps; `map` prints the map (`reference/init.md`) |
-| `skill_packages.py` | Scan every installed skill (any author), find overlaps and duplicates, recommend packages and `stack.json` blocks, check deploy/testing settings, suggest other publishers' plugins, list configured business apps, session brief (`reference/skill-packages.md`) |
+| `skill_packages.py` | Choose research tools by job (`tools --job`), scan every installed skill (any author), find overlaps and duplicates, recommend packages and `stack.json` blocks, check deploy/testing settings, suggest other publishers' plugins, list configured business apps, session brief (`reference/skill-packages.md`) |
 | `session_worktree.py` | Mark which session owns a worktree; gate commit, merge, and delete by role (`reference/session-worktrees.md`) |
 
 ## When the task is complete: suggest next skills

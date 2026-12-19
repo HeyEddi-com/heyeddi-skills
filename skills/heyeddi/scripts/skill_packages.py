@@ -5,6 +5,7 @@
   overlaps    skills that do the same job, with a winner and a stack.json patch
   recommend   packages to install, overlaps to settle, and stack.json blocks for this project
   check       cross-field problems in .heyeddi/stack.json (deploy, testing, environments, skills)
+  tools       research tools and skills: what, cost, where to get, state here; --job picks the best
   connectors  which business apps are connected (CRM, mail, analytics ...) and what each skill does with them
   suggest     other people's plugins worth installing next to HeyEddi packages (sales, marketing, ...)
   brief       a short summary of the project for the start of a session
@@ -25,6 +26,7 @@ import _index
 import _overlap
 import _profile
 import _connectors
+import _tools
 import _data_routes
 import _suggest
 import _skill_settings as settings
@@ -212,6 +214,7 @@ def brief(args: argparse.Namespace, root: Path) -> dict[str, Any]:
         "skills": inv["counts"],
         "environments": envs or None, "deploy": deploy or None, "tests": tests or None,
         "layers": sorted(((stack.get("testing") or {}).get("layers") or {})) or None,
+        "tools": {r["name"]: r["state"] for r in _tools.merged(stack) if r["state"] != "off" and (r["in_stack"] or r["state"] == "ready")} or None,
         "overlaps": [o["capability"] for o in ov["overlaps"]], "unresolved": ov["unresolved"],
         "stack_json": str(path) if path else None,
     }
@@ -285,6 +288,11 @@ def to_md(cmd: str, data: dict[str, Any]) -> str:
         lines += [""] + [f"- overlap {o['capability']}: use {o['winner'] or '(decide)'}" for o in data["overlaps"]]
         lines += [f"- {n}" for n in data["notes"]]
         lines += suggested_md(data["suggested"], only_available=True)
+    elif cmd == "tools":
+        lines += [f"Pick: {data['pick'] or 'none ready'}" + (f" (job {data['job']})" if data["job"] else ""), ""]
+        for r in data["tools"]:
+            lines.append(f"- {r['name']} [{r.get('job', '?')}, {r['state']}, {r.get('account', '?')}]: {r.get('use_when', '')} Get: {r.get('get', 'n/a')}. Next: {r['next']}" + (f" Key {r['key_env']}: {r['key']}." if r.get("key_env") else ""))
+        lines += [""] + [f"- {r}" for r in data["rules"]]
     elif cmd == "suggest":
         lines += suggested_md(data)
     elif cmd == "connectors":
@@ -300,13 +308,14 @@ def to_md(cmd: str, data: dict[str, Any]) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["scan", "overlaps", "recommend", "suggest", "connectors", "check", "brief", "apply"])
+    ap.add_argument("command", choices=["scan", "overlaps", "recommend", "suggest", "connectors", "tools", "check", "brief", "apply"])
     ap.add_argument("--project-root", default=".")
     ap.add_argument("--scope", choices=["project", "user", "all"], default="all", help="where to look for installed skills (default all)")
     ap.add_argument("--home", default=None, help="home folder to read user and plugin skills from (default ~)")
     ap.add_argument("--md", action="store_true", help="short report instead of JSON")
     ap.add_argument("--write", action="store_true", help="apply: save the merged stack.json (default is a dry run)")
     ap.add_argument("--connected", action="append", default=[], metavar="KIND=APP", help="an app you found in your own tool list, for example crm=hubspot (repeatable)")
+    ap.add_argument("--job", default=None, help="tools: only tools for this job (competitor-ads, market-voice, video-data, ...)")
     ap.add_argument("--redo-data", action="store_true", help="recompute stack.json data routes from the current connectors (replaces the data block)")
     ap.add_argument("--accept-overlaps", action="store_true", help="apply: also write skills.prefer for behavior conflicts")
     args = ap.parse_args()
@@ -326,6 +335,9 @@ def main() -> int:
         stack, _ = load_stack(root)
         home = None if args.scope == "project" else Path(args.home).expanduser() if args.home else Path.home()
         out = _connectors.status(stack, _connectors.detect(root, home))
+    elif args.command == "tools":
+        stack, _ = load_stack(root)
+        out = _tools.status(stack, args.job)
     elif args.command == "suggest":
         inv = inventory(args, root)
         stack, _ = load_stack(root)

@@ -15,6 +15,7 @@ Existing keys (`git`, `agent`, `design`, `communication`, `backlog`, `docs`, `ta
 | `environments` | Per name: `kind` (local, dev, staging, prod), `url`, `branch`, `access`, `login` | `git.environments`, the dev server port |
 | `deploy` | `strategy`, and per environment `method`, `trigger`, `command`, `approval`, `verify`, `rollback` | `.github/workflows`, `firebase.json`, `vercel.json`, `eddi-ci.yaml` |
 | `testing` | `layers` (layer to command) and per environment which `layers` run and which `login` | `package.json` scripts, `pytest`, `pubspec.yaml` |
+| `tools` | Per tool name: `state` (`ready`, `installed`, `not-signed-up`, `off`) and `key_env`, the NAME of an env var that holds a key (never the key). A name not in the hub catalog can add `job`, `kind`, `account`, `get`, `use_when`. | `skills/heyeddi/reference/tools.json` and `skill_packages.py tools --job <job>` |
 | `data` | Per data type (`leads`, `touches`, `drafts`, `evidence`, `metrics`, `revenue`, `backlog`, `incidents`, `content`, `documents`): `read_from` and `write_to`, each `repo` or a connector kind | `heyeddi init` ([rules](../skills/heyeddi/reference/init.md)) |
 | `connectors` | Per kind (`crm`, `email`, `calendar`, `analytics`, `billing`, `support`, `ticketing`, `monitoring`, and more): `app` and `access` (`none`, `read`, `draft`, `write`; default `read`) | `.mcp.json`, plugin `.mcp.json` files, and the app tools in the agent's tool list |
 
