@@ -162,6 +162,20 @@ class Device:
                 time.sleep(1.5)
         raise AndroidError(f"could not read the screen after {tries} tries: {last[:200] or 'empty dump'}")
 
+    def wait_for_storage(self, seconds: int = 90) -> None:
+        """A fresh emulator reports boot finished before /sdcard is mounted."""
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            try:
+                if "ok" in self.shell("test", "-d", "/sdcard/Download", "&&", "echo", "ok"):
+                    self.shell("touch", "/sdcard/hv-probe")
+                    self.shell("rm", "-f", "/sdcard/hv-probe")
+                    return
+            except AndroidError:
+                pass
+            time.sleep(2)
+        raise AndroidError("the device storage (/sdcard) did not become ready")
+
     def tap(self, x: int, y: int) -> None:
         self.shell("input", "tap", str(x), str(y))
 
@@ -209,6 +223,7 @@ def boot(adb: str, emulator: str, roots: list[Path], wait: int = 300) -> tuple[s
 def run_steps(device: Device, steps: list[dict], out: Path, allow: list[str]) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     events, findings = [], []
+    device.wait_for_storage()
     previous = device.shell("settings", "get", "system", "show_touches").strip()
     device.shell("settings", "put", "system", "show_touches", "1")
     device.shell("rm", "-f", "/sdcard/hv.mp4")
