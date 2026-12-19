@@ -352,3 +352,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** Lint findings name the measured text. WebGL kinds skip drawing when the page URL ends in #lint so the lint never waits on software GPU.
 
+### 2026-12-19: Paid research tools become a free method plus an optional free account, not an install
+
+**Type:** decision
+
+**Context:** A social video named Gojiberry, Spyglass, Playad, Virlo and a copywriting brain. Each is paid or unverified. The user wants the jobs done with free tools or the existing AI subscription.
+
+**Decision:** heyeddi-gtm-research holds the method for each job and reads free public sources (ad libraries, last30days). A free account the user creates is allowed; the agent only uses a browser session or an env var name from stack.json and never reads a key. Nothing sends, posts or follows. The copy method is written in our own words; the unverified third-party package is not installed.
+
+**Consequences:** Tools in stack.json (state, account, key_env) and a pricing skill are the next change, after the user approves the report in docs/research-tools-report.md.
+

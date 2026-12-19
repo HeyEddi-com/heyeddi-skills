@@ -4,7 +4,7 @@
   "displayName": "HeyEddi Studio",
   "description": "Videos and still images made locally with HyperFrames and local voices: cartoons, launches, explainers, data stories, vertical clips, kinetic type, posters, cards, charts, icons.",
   "plugin": "heyeddi-studio",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "role": "domain",
   "stacks": [],
   "requires": [],

@@ -4,7 +4,7 @@
   "displayName": "HeyEddi Skills",
   "description": "HeyEddi open agent toolkit: opinionated product, design, engineering, QA, and PR skills (Vue/FastAPI/Firebase + Flutter).",
   "plugin": "heyeddi-skills",
-  "version": "3.30.0",
+  "version": "3.31.0",
   "role": "umbrella",
   "stacks": [],
   "requires": [
@@ -60,6 +60,7 @@
     "heyeddi-gtm-leads",
     "heyeddi-gtm-outbound",
     "heyeddi-gtm-growth",
+    "heyeddi-gtm-research",
     "heyeddi-gtm-agents",
     "heyeddi-ops",
     "heyeddi-ai-products",

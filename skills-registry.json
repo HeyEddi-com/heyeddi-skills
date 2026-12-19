@@ -1,5 +1,5 @@
 {
-  "version": "3.30.0",
+  "version": "3.31.0",
   "repository": "https://github.com/HeyEddi-com/heyeddi-skills",
   "install": "npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill '*'",
   "skills": [
@@ -170,6 +170,10 @@
     {
       "name": "heyeddi-gtm-growth",
       "description": "North star, wedge, activation audit from code, retention loops, growth bets with kill rules"
+    },
+    {
+      "name": "heyeddi-gtm-research",
+      "description": "Free GTM research: market voice, competitor ads from public ad libraries, video outliers, intent signals, copy brief; notes and drafts only"
     },
     {
       "name": "heyeddi-gtm-agents",
