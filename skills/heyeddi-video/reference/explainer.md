@@ -1,5 +1,7 @@
 # Explainer styles
 
+Fill and confirm the brief first (`brief-and-capture.md`): `explainer build` refuses without it.
+
 Upstream: [doorlessai/explainer-video](https://github.com/doorlessai/explainer-video), MIT, pinned at the commit in `scripts/explainer.py` (`PIN_COMMIT`). It holds 132 styles (Vox, Kurzgesagt, Fern, 3Blue1Brown and others) written as deterministic Three.js and Canvas scenes. We run its engine and keep our own rules on top.
 
 ## When to use it, and when not

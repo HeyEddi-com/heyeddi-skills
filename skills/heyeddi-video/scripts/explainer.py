@@ -242,6 +242,12 @@ def build(project: Path, output: Path, aspect: str | None, voice: str, speed: fl
     import video
 
     home = video.tools_home()
+    import brief
+
+    try:
+        brief.require_confirmed(project)
+    except brief.BriefError as error:
+        raise ExplainerError(str(error)) from error
     root = need_engine(home)
     record = require_own_content(project)
     aspect = aspect or record["supports"][0]

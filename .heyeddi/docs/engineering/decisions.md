@@ -362,3 +362,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** A pin bump needs a read of upstream's diff and a test run. Credits of shipped CC BY assets are copied to the project. Audio is measured, not heard.
 
+### 2026-12-19: No video is built without a confirmed brief; app screens come from a privacy-scanned capture
+
+**Type:** decision
+
+**Context:** The video skill could start building from a one-line request, and app screens were drawn by hand or pasted in by the user.
+
+**Decision:** BRIEF.md (nine measured fields, filled from the user, .heyeddi docs or a ticket) must exist and match the hash saved by brief confirm before render or explainer build run. Editing it after confirmation invalidates it. capture.py drives a page with Playwright, draws a pointer and click ripples in the page, logs click positions, and stops when visible text holds an email, token or key.
+
+**Consequences:** A one-word edit to BRIEF.md needs a new confirmation. The clip is filmed at CSS size, so phone stills (3x) carry the sharpness. No Android emulator exists on this machine, so only web and Flutter web are captured.
+

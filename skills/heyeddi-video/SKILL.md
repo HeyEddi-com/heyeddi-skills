@@ -23,6 +23,10 @@ Paths below that start with `scripts/` are relative to this skill's folder: use 
 
 For the look of a known explainer channel (maps, 3D cutaways, kinetic data posters), use the pinned doorlessai engine instead of HyperFrames: `python3 scripts/video.py explainer setup | styles <words> | new <style> <project> | build <project> -o <file>.mp4`. Read `reference/explainer.md` first. `build` refuses a demo's facts as shipped, any network load, a voice longer than the film, and a file that fails `verify`. The voice is Kokoro on this machine; upstream's hosted voice and promotion text are not used.
 
+## Brief first, then capture
+
+No video without a confirmed brief. Before story, assets or build, fill `BRIEF.md` from the user's words, `.heyeddi/` docs or a backlog ticket, suggest the kind of video, get the user's yes, then `python3 scripts/video.py brief confirm <project>`. `render` and `explainer build` refuse without it. A real app appears in a video through `python3 scripts/video.py capture <url> --steps steps.json --out <dir>`: it records the page with a pointer, click ripples and a privacy scan. Read `reference/brief-and-capture.md`.
+
 ## Where this skill overrides theirs
 
 - **Local wins.** Skip their usage note, `usage`, `auth status`, sign-in prompts, and Google Fonts. Vendor every font and library.
@@ -41,8 +45,9 @@ Their skills mention hosted features. Here:
 
 ## Pipeline
 
+0. **Brief.** `video.py brief init`, fill, check, show the user, confirm.
 1. **Story.** One viewer, one thing to remember. A build request takes your recommended storyline: write it and the two others to `STORYLINES.md` and keep going. For a film over 15 s, also write the `SPEC.md` and `REVIEW.md` their skill asks for.
-2. **Sources.** Every claim on screen traces to the person's words, the repo, or their site. Real screens come from captures or files they gave you. Anything you invent is marked as an illustration on screen.
+2. **Sources.** Real app screens come from `video.py capture`. Every claim on screen traces to the person's words, the repo, or their site. Real screens come from captures or files they gave you. Anything you invent is marked as an illustration on screen.
 3. **Assets.** Copy fonts, libraries, and media into the project. Search the registry before hand-building a named effect. Added items often load GSAP from a CDN or fonts from Google: rewrite those to vendored files. Record the licence of anything you did not make.
 4. **Build.** `python3 scripts/video.py hf <parent-dir> -- init <name> --non-interactive --skip-skills` creates `<parent-dir>/<name>`. In the new `index.html`, replace the CDN script tag with a vendored file, and ignore the `publish` script in its `package.json`. Times follow the voice: generate speech first, measure each file (they carry silent padding), then lay out scenes.
 5. **Look.** `hf <project> -- snapshot --at ...` while you build, and open every frame (they land in `<project>/.hyperframes/artifacts/snapshots/<id>/`). A passing check does not show how it looks.

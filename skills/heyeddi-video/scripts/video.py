@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One entry point for local HyperFrames work: setup, hf, say, words, render, verify, explainer.
+"""One entry point for local HyperFrames work: setup, hf, say, words, brief, capture, render, verify, explainer.
 
 Everything stays on this machine. Heavy steps (Chrome, FFmpeg) take a lock, so
 several agents on one machine run them one at a time.
@@ -168,7 +168,7 @@ def setup(captions: bool = False) -> int:
     python = home / "venv" / "bin" / "python"
     if not python.exists():
         subprocess.run(["uv", "venv", "-q", "-p", "3.12", str(home / "venv")], check=True)
-    packages = ["kokoro-onnx", "soundfile", "numpy", *(["faster-whisper"] if captions else [])]
+    packages = ["kokoro-onnx", "soundfile", "numpy", "playwright", *(["faster-whisper"] if captions else [])]
     subprocess.run(["uv", "pip", "install", "-q", "-p", str(python), *packages], check=True)
     if "HYPERFRAMES_BROWSER_PATH" not in hyperframes_env(home, base={}):
         subprocess.run(
@@ -220,6 +220,18 @@ def render(project: Path, output: Path, quality: str, silent_ok: bool) -> int:
     return verify(output, silent_ok)
 
 
+def capture(rest: list[str]) -> int:
+    home = tools_home()
+    python = home / "venv" / "bin" / "python"
+    if not python.exists():
+        print("run `video.py setup` first: it installs the browser driver", file=sys.stderr)
+        return 2
+    shells = sorted(home.glob("chrome/chrome-headless-shell/*/*/chrome-headless-shell"))
+    extra = ["--chrome", str(shells[-1])] if shells else []
+    with one_heavy_job():
+        return run([str(python), str(Path(__file__).with_name("capture.py")), *rest, *extra]).returncode
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -242,6 +254,10 @@ def main(argv: list[str] | None = None) -> int:
     person.add_argument("--mood", action="append", default=[], metavar="NAME=DIRECTION")
     fetch = sub.add_parser("asset", help="get licensed assets into a project: list, get, add")
     fetch.add_argument("args", nargs=argparse.REMAINDER)
+    plan = sub.add_parser("brief", help="the video brief: init, check, confirm (nothing renders without it)")
+    plan.add_argument("args", nargs=argparse.REMAINDER)
+    shoot = sub.add_parser("capture", help="record a running web app with a pointer and click ripples")
+    shoot.add_argument("args", nargs=argparse.REMAINDER)
     engine = sub.add_parser("explainer", help="the explainer-video engine: setup, styles, new, build")
     engine.add_argument("args", nargs=argparse.REMAINDER)
     run_cli = sub.add_parser("hf", help="run a local hyperframes command: video.py hf <project> -- check")
@@ -281,6 +297,12 @@ def main(argv: list[str] | None = None) -> int:
         import assets
 
         return assets.main(args.args)
+    if args.command == "brief":
+        import brief
+
+        return brief.main(args.args)
+    if args.command == "capture":
+        return capture(args.args)
     if args.command == "explainer":
         import explainer
 
@@ -296,6 +318,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "verify":
         return verify(args.file.resolve(), args.silent_ok)
     if args.command == "render":
+        import brief
+
+        try:
+            brief.require_confirmed(args.project.resolve())
+        except brief.BriefError as error:
+            print(error, file=sys.stderr)
+            return 1
         return render(args.project.resolve(), args.output, args.quality, args.silent_ok)
     rest = args.args[1:] if args.args[:1] == ["--"] else args.args
     try:

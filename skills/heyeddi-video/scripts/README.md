@@ -7,6 +7,8 @@
 - `setup --captions` once, then `words <file>.wav`: word timings as JSON, computed locally.
 - `setup --voice qwen` or `--voice pocket` once, then `say <engine> <jobs.json>`: see `../reference/voices.md`.
 - `render <project> -o <file>.mp4`: check, render, normalise loudness, verify.
+- `brief init | check | confirm`: the video brief; render and explainer build refuse without a confirmed one; see `../reference/brief-and-capture.md`.
+- `capture <url> --steps <file> --out <dir>`: records a running web app with a pointer and click ripples, and stops on emails or tokens on screen.
 - `explainer setup | styles | new | build`: the pinned explainer-video engine with a local voice; see `../reference/explainer.md`.
 - `verify <file>.mp4`: streams, loudness, and a frame sheet.
 
