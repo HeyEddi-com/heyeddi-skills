@@ -1,5 +1,5 @@
 {
-  "version": "3.33.0",
+  "version": "3.34.0",
   "repository": "https://github.com/HeyEddi-com/heyeddi-skills",
   "install": "npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill '*'",
   "skills": [
@@ -150,6 +150,10 @@
     {
       "name": "heyeddi-brand",
       "description": "In-house designer: brand folder (.heyeddi/brand/), logos, posters, social images, craft rules (grid, type, colour), freedom levels, on-brand checks. Never posts"
+    },
+    {
+      "name": "heyeddi-copy",
+      "description": "In-house copywriter: plain-language pages, UX strings, release notes, scripts. Plain-words table, proof bank, real examples. check script finds jargon and unsourced numbers. Never publishes"
     },
     {
       "name": "heyeddi-gtm",

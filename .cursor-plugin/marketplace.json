@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "HeyEddi open agent toolkit as installable packages: core spine, product, design, Vue UI, web and Flutter engineering, review, CI, ops, GTM and video.",
-    "version": "3.33.0",
+    "version": "3.34.0",
     "pluginRoot": "plugins"
   },
   "plugins": [
@@ -23,7 +23,7 @@
     {
       "name": "heyeddi-designer",
       "source": "heyeddi-designer",
-      "description": "Brand and design: in-house designer (brand folder, logos, posters, social), design identity and look (taste-penpot), product design context and handoff, visual QA, and design-system generalization. Stack-neutral."
+      "description": "Brand, copy and design: in-house designer and copywriter (brand folder, logos, posters, social, plain-language page and UI copy), design identity and look (taste-penpot), product design context and handoff, visual QA, and design-system generalization. Stack-neutral."
     },
     {
       "name": "heyeddi-discover",
@@ -71,5 +71,5 @@
       "description": "Build Vue 3 UI: Quasar shells, PrimeVue Aura, Aura tokens, spring motion, layout morphs, terminal UI."
     }
   ],
-  "version": "3.33.0"
+  "version": "3.34.0"
 }

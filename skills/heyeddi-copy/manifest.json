@@ -1,0 +1,13 @@
+{
+  "skill": "heyeddi-copy",
+  "version": "1.0.0",
+  "tools": [
+    {
+      "name": "copy",
+      "description": "In-house copywriter helper. Commands: init (create .heyeddi/brand/messaging.md), gaps (missing messaging facts as at most 3 questions), check (a text, markdown or html file, or a public page: unexplained acronyms, plain-words hits, wrong product names, numbers with no source, sentence length, reading level, first-screen text), terms (print the plain-words table and names). Never writes a fact.",
+      "parameters": {"type": "object", "properties": {"command": {"type": "string", "enum": ["init", "gaps", "check", "terms"], "description": "Sub-command"}, "root": {"type": "string", "description": "Project root"}, "source": {"type": "string", "description": "File path or public http(s) address for check"}, "render": {"type": "boolean", "description": "Render the page in headless Chrome first (pages built with JavaScript)"}, "lang": {"type": "string", "enum": ["en", "es"], "description": "Reading-level language"}}, "required": ["command"]},
+      "script": "scripts/copy.py",
+      "readonly": false
+    }
+  ]
+}

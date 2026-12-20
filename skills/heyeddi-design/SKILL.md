@@ -1,8 +1,8 @@
 ---
 name: heyeddi-design
 description: "Product design partner for @taste-penpot. Use on design, UI, look, polish, or handoff AFTER taste locks identity (identity gate: designer thinking in .heyeddi/, then 3-5 What/Why/How options when unset) and the look. Records personas, route job, and tokens into .heyeddi/design.md, then hands off to @heyeddi-handoff or @design-handoff-flutter. Does not invent a second palette, type system, or multi-step aesthetic. Blocks handoff unless taste layout hard gates pass (no text-wall, hifi.html when MCP cannot Flex, visual QA). Screenshot gate still applies before done."
-version: 2.14.7
-product-version: 3.33.0
+version: 2.14.8
+product-version: 3.34.0
 author: HeyEddi-com
 ---
 
@@ -64,6 +64,7 @@ Read **`reference/cross-pillar-handoff.md`**. Bookend **craft**, **critique**, *
 ## Setup (every session)
 
 1. Run `python scripts/load_context.py --project-root <root>` once per session (skip if output is already in the conversation).
+1b. Interface strings (buttons, errors, empty states, onboarding) come from `@heyeddi-copy` `reference/microcopy.md`: ask for a strings table instead of writing placeholder text. Read `.heyeddi/brand/messaging.md` for product names and plain words when it exists.
 1a. Read `.heyeddi/brand/` when it exists (`brand.md`, `visual.md`): brand colours, fonts and logo rules come from there, owned by `@heyeddi-brand`. `design.md` keeps the app-only parts (semantic colours, density, radius, motion, route jobs). If `design.md` and `visual.md` disagree on a brand colour or font, fix `design.md` or ask for a brand change; never keep both.
 2. If `product_exists` is false and the task needs strategic context, run **`init`** before shape/craft. In a build request `init` answers itself from the repo, records assumptions, and continues.
 3. Read the sub-command reference file for the invoked mode (required: do not skip).

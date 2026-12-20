@@ -1,8 +1,8 @@
 ---
 name: heyeddi-brand
 description: "In-house designer for brand and artwork: logos, posters, social images, carousels, covers, print and email headers. Keeps the brand in .heyeddi/brand/ (who we are, palette, type, logo, imagery, channels, asset register, decision log), asks for missing facts (at most 3 questions, each with a recommended answer), and decides for the person when they give freedom (ask, propose or decide). Teaches the craft: grids, golden ratio, hierarchy, placement, type, lettering, colour, print. Checks pieces against the palette and fonts, contrast and safe zones. Never posts or publishes. Use for 'make a logo', 'design a poster', 'social post', 'brand guidelines', 'is this on brand', 'what should our colours be', or before any design that must look like the brand. App screens follow taste-penpot and heyeddi-design."
-version: 1.0.0
-product-version: 3.33.0
+version: 1.0.1
+product-version: 3.34.0
 author: HeyEddi-com
 ---
 
@@ -48,7 +48,7 @@ Paths starting with `scripts/`, `reference/` or `templates/` are relative to thi
 | Video titles, captions, story look | Brand rules for the title cards | `heyeddi-video` renders |
 | App or web UI look | Provides the brand facts | `taste-penpot` then `heyeddi-design` own the UI |
 | UI screenshots, flows | Nothing | `visual-auditor`, `ux-flow-auditor` |
-| Post copy, captions, scripts | Nothing | `heyeddi-gtm-content`, voice in `.heyeddi/product.md` |
+| Words on a page, post, video or image: headlines, captions, scripts, strings | Gives the layout and the length limits | `heyeddi-copy` writes the words, in the voice of `.heyeddi/product.md`; `heyeddi-gtm-content` drafts posts from shipped work |
 | Site visibility, Open Graph tags | The OG image | `heyeddi-site-visibility` |
 | Inspiration and competitor looks | Reads them as data | `heyeddi-gtm-research` (ad libraries, video outliers) |
 

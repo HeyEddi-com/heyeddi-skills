@@ -412,3 +412,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** images and video stay installable alone: they mention the brand folder without an @skill reference. brand.py measures colours, fonts, contrast, grid and safe zones; it never writes a brand fact.
 
+### 2026-12-19: Copy has one owner: heyeddi-copy, with plain words, names and proof in messaging.md
+
+**Type:** decision
+
+**Context:** The three public sites read as internal talk: status chips, config names and coined labels in heroes, JD and ATS never explained, Hey Eddi and HeyEddi mixed. Sentence length was fine (reading ease 49 to 74), so reading level is not the cause; unexplained inside words are. PROSE_ANTI_SLOP bans bad patterns but never asks who is reading.
+
+**Decision:** heyeddi-copy owns .heyeddi/brand/messaging.md (promise, reader, names, plain-words table, proof bank). copy.py measures first-screen acronyms and jargon, wrong names, numbers with no source, sentence length and reading level, and prints the three first-screen questions for a person to answer. It never judges quality and never writes a fact. Stories and numbers come from the person or the proof table, never invented. Same ask, propose, decide levels as heyeddi-brand. Voice stays in product.md.
+
+**Consequences:** images and video mention copy without an @skill reference so they install alone. Site critique and rewrite drafts stay out of this public repo and go to a private page.
+

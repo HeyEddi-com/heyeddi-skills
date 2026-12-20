@@ -29,10 +29,28 @@
       "data": null
     },
     {
+      "path": ".heyeddi/brand/copy/",
+      "owner": "heyeddi-copy",
+      "purpose": "Draft copy for pages, posts, scripts and strings, one file per piece, dated.",
+      "update_when": "A piece of copy is drafted or approved.",
+      "watch": [],
+      "package": "design",
+      "data": null
+    },
+    {
       "path": ".heyeddi/brand/decisions.md",
       "owner": "heyeddi-brand",
       "purpose": "Why each design decision was made and what was left out.",
       "update_when": "A real design decision is made, or a person overrides a rule.",
+      "watch": [],
+      "package": "design",
+      "data": null
+    },
+    {
+      "path": ".heyeddi/brand/messaging.md",
+      "owner": "heyeddi-copy",
+      "purpose": "What we say: promise, reader, plain-words table, product names, proof bank, objections. Checked by copy.py.",
+      "update_when": "A product, name, claim or reader changes, or a number's source changes.",
       "watch": [],
       "package": "design",
       "data": null

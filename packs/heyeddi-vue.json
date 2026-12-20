@@ -4,7 +4,7 @@
   "displayName": "HeyEddi Vue",
   "description": "Build Vue 3 UI: Quasar shells, PrimeVue Aura, Aura tokens, spring motion, layout morphs, terminal UI.",
   "plugin": "heyeddi-vue",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "role": "stack",
   "stacks": [
     "vue"
@@ -37,6 +37,7 @@
     "pre-merge-gate",
     "taste-penpot",
     "heyeddi-brand",
+    "heyeddi-copy",
     "heyeddi-design",
     "heyeddi-handoff",
     "design-system-generalizer",
