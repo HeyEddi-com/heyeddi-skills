@@ -21,6 +21,6 @@
   "skills": "./skills/",
   "name": "heyeddi-vue",
   "displayName": "HeyEddi Vue",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Build Vue 3 UI: Quasar shells, PrimeVue Aura, Aura tokens, spring motion, layout morphs, terminal UI."
 }
