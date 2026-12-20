@@ -23,6 +23,10 @@ So the work is split into two passes with different jobs. The first pass decides
 
 Two passes at least: a rough you can open, and an ink you can open. A single pass that goes from nothing to a final is the failure this skill exists to stop.
 
+## Study a reference before you draw
+
+For a kind of piece you have not made well before, do not start from a blank canvas. If the heyeddi-brand skill is installed, follow its `reference/study-replicate.md`: measure two or three good examples with `study.py`, write down why they work, build on their structure, then `study.py compare`. The studied references are in its `reference/library/`. Without that skill, do the same by eye: for each reference write the idea, the empty space, where the weight sits, the colours and how little accent there is, then check your piece against those notes. A drawn piece with no reference behind it is the usual cause of a result that is clean and still weak.
+
 ## Two finishes: hand-inked or polished
 
 "Ink" does not mean "looks hand-drawn". Pick the finish before the first mark and write it on the `Finish:` line of `art/BRIEF.md`. A brand that reads as precise, modern or corporate wants polished. Hand-inked suits zines, children's books, craft and warmth. When the person gave no steer, a product or company asset is polished; a story, mascot sketch or poster for a creative audience may be hand-inked. Say which you chose and offer the other.

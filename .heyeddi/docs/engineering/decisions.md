@@ -431,3 +431,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 **Decision:** heyeddi-video owns the artist pass: reference/artist.md (stages, rules, by subject, review flaws), scripts/ink.js (tapered strokes, organic outlines, hatching, colour ramps, clip, filters) and scripts/artist.py (init, lint, compare, render-check, sheet). lint and compare count marks in the SVG against fixed numbers; render-check measures tones and silhouette on the rendered PNG when Pillow and numpy exist. heyeddi-images points to it and its plan gets --ink, which counts two drawings and five looks.
 
 **Consequences:** a pass on the checks is a count, not a verdict: the picture is still opened. Code inking stays vector and flat-shaded; painterly or photographic work goes to an image model. images keeps depending on the video skill it already needs; neither mentions another skill with an @ reference. numpy joins the dev dependencies for the pixel test.
+
+### 2026-12-20: New kinds of design start from a studied reference: study.py measures, a document keeps the reasons
+
+**Type:** decision
+
+**Context:** Drawn pieces made from imagination looked clean and weak: a rocket poster with a centred focal point, empty floor and no idea behind its layout. A poster built on the measured structure of a respected one (Der Film, 1960) matched it on all nine measures and looked clearly better.
+
+**Decision:** heyeddi-brand owns analyse, document, replicate. scripts/study.py measures empty space, palette and shares, where the weight sits against thirds and golden points, shared left edge, symmetry and detail; writes .heyeddi/brand/references/<name>.md (numbers and the designer's notes, never the picture); and compares a new piece against a reference with tolerances. reference/study-replicate.md is the method; reference/library/ holds three studied references. The golden ratio is used to place weight, not as proof: claims that famous logos were built from it are disputed.
+
+**Consequences:** structure is replicated, never the artwork or a living artist's hand. The measures are counts and cannot say whether a design is good: the written notes carry the reasons. Pillow and numpy are needed, and without them the tool says so. Three references are a small sample: more should be studied before any rule is written from them.

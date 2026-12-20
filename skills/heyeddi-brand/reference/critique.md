@@ -9,6 +9,7 @@ Run this on every piece, in this order. Scripts measure. A person looks. Do both
 | Colours and fonts are in the brand | `brand.py check <file> --check` | no off-palette colour, no off-type font, near misses fixed |
 | Palette pairs reach contrast | `brand.py contrast` | text pairs 4.5 to 1 (3 to 1 for large text) |
 | Positions fit the grid and safe zone | `brand.py grid --channel <name>` | text inside the safe box, margins at least the margin value |
+| Structure against a studied reference | `study.py compare <reference.md> <render>` | each measure inside its limit, or a written reason for the difference |
 | Still image layout | `heyeddi-images` lint (runs on `make`) | no errors |
 | Web page screenshot | `visual-auditor` | no errors |
 

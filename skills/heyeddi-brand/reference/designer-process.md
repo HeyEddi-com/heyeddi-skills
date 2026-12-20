@@ -17,10 +17,10 @@ Every piece goes through these. A small piece goes fast, but no step is skipped 
 
 1. **Brief.** Goal, audience, message (one sentence), must-include text, format and size, deadline and cost limit, how success is measured. Template: `.heyeddi/brand/briefs/README.md`. Fill what the request already says. Ask only for what changes the piece.
 2. **Audit.** Run `brand.py gaps`. Read the files it lists. Look at the last pieces in `assets.md`. Note what already exists to reuse.
-3. **Routes.** Two or three different ways to solve the brief, not three colour variants. For each: the idea in one line, why it fits the audience, the risk. Use `reference/craft-layout.md` to vary composition, not decoration.
+3. **Routes.** For a kind of piece the brand has not made, study two or three references first (`reference/study-replicate.md`): measure, document, then build on their structure. Then two or three different ways to solve the brief, not three colour variants. For each: the idea in one line, why it fits the audience, the risk. Use `reference/craft-layout.md` to vary composition, not decoration.
 4. **Pick.** By the freedom level (`reference/freedom.md`): ask, propose with a recommendation, or decide.
 5. **Craft.** Grid first (`brand.py grid`), then hierarchy, type, colour, image, last the details. Use the craft files. Make the piece with `heyeddi-images`, `heyeddi-video`, or the UI skills.
-6. **Critique.** Run the checklist in `reference/critique.md` and `brand.py check`. Look at it small and large. Fix what fails before anyone sees it.
+6. **Critique.** If you built on a reference, run `study.py compare` against its document. Run the checklist in `reference/critique.md` and `brand.py check`. Look at it small and large. Fix what fails before anyone sees it.
 7. **Revise.** Change what the feedback names. Two rounds is normal. If round three starts, the brief was wrong: go back to step 1 and say so.
 8. **Deliver.** The right formats, named by rule, with alt text and the source file. Never post or send: delivery is files in a folder.
 9. **Register and log.** One row in `assets.md`. One entry per real decision in `decisions.md` (`brand.py log`).

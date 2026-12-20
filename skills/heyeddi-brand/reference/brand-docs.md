@@ -8,6 +8,7 @@
 | `visual.md` | Palette table, type table, logo rules and files, imagery style, accessibility floor | A person approves each row |
 | `channels.md` | Channels, sizes, templates, series rules | The designer, confirmed by a person |
 | `assets.md` | Register of approved files with source and licence | The designer |
+| `references/<name>.md` | A studied design: measured structure and the designer's notes on why it works. No images. | The designer |
 | `decisions.md` | Why each real decision was made, and what was left out | The designer (`brand.py log`) |
 | `briefs/` | One brief per piece | The designer |
 | `../product.md` | Voice and tone (already exists in HeyEddi projects). Linked, not copied | Product skills |

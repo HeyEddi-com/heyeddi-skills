@@ -4,7 +4,7 @@
   "displayName": "HeyEddi Designer",
   "description": "Brand, copy and design: in-house designer and copywriter (brand folder, logos, posters, social, plain-language page and UI copy), design identity and look (taste-penpot), product design context and handoff, visual QA, and design-system generalization. Stack-neutral.",
   "plugin": "heyeddi-designer",
-  "version": "2.3.1",
+  "version": "2.3.2",
   "role": "workflow",
   "stacks": [],
   "requires": [
