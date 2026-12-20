@@ -1,6 +1,6 @@
 {
   "skill": "taste-penpot",
-  "version": "1.8.6",
+  "version": "1.8.7",
   "settings": [
     "design.penpot",
     "frontend"

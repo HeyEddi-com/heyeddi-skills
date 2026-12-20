@@ -402,3 +402,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** A new tool is one catalog entry. The 28 copies of _skill_settings.py share the new tools check, so every skill validates it. Third-party skills marked 'license not read' are suggest-only.
 
+### 2026-12-19: Brand facts have one home: .heyeddi/brand/, owned by heyeddi-brand
+
+**Type:** decision
+
+**Context:** taste-penpot runs an identity gate and heyeddi-design records tokens in design.md. Posters, logos and social images had no home, so palette and type could differ between the app and the artwork.
+
+**Decision:** heyeddi-brand owns brand facts in .heyeddi/brand/ (brand, visual, channels, assets, decisions). design.md keeps app-only parts. An approved brand counts as pinned in the identity gate, and a gate pick is written back to visual.md as draft. Freedom is ask, propose or decide: taste is decided by the designer at decide, facts and brand changes never are. Craft rules for static artwork link to taste-rules (UI) and heyeddi-images design.md (lint) and do not restate them.
+
+**Consequences:** images and video stay installable alone: they mention the brand folder without an @skill reference. brand.py measures colours, fonts, contrast, grid and safe zones; it never writes a brand fact.
+

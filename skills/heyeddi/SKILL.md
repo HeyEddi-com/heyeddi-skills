@@ -1,8 +1,8 @@
 ---
 name: heyeddi
 description: "ALWAYS-ON router named @heyeddi. On every invoke: first run ensure_always_on_agents (or sync) so project AGENTS.md + Cursor alwaysApply gates exist: never chat-only. Then discover skills, sync .heyeddi/, and route. Design talk goes to @taste-penpot first then @heyeddi-design. Vue UI follows @vue-design-system. @heyeddi-orchestrator is a deprecated alias. Use at every session start, on ambiguous tasks, when connecting product, UX, and design, and for 'heyeddi init', 'initialize', 'start', 'setup' or 'configure' of a project."
-version: 3.15.0
-product-version: 3.32.0
+version: 3.15.1
+product-version: 3.33.0
 author: HeyEddi-com
 ---
 
@@ -41,6 +41,7 @@ When this skill is invoked (`@heyeddi`, session start, or “what should we run�
 - User asks "what skills do we have?" or "which skill should handle this?"
 - Before a multi-step pipeline (intake → scaffold → design → handoff → QA)
 - **Design / look / polish:** `@taste-penpot` first. If no style/identity is pinned and this is not a refine of an existing `design.md` system, taste runs the **identity gate** (`references/identity-gate.md`): designer thinking (project, peers, follow vs unique) written under `.heyeddi/designs/`, clarifying questions when needed, then **3-5** What/Why/How options. In a design request it waits for the user's pick. In a build request it picks the recommended option, records why, and keeps going (`reference/autonomy.md`). Then one pass for tokens. Prefer `@heyeddi/penpot-mcp-server`: **design system first** (colours/type/fonts), then boards; Flex only if reflow is real (else absolute 8px); PNG Gate D required (`taste-penpot/references/layout-hard-gates.md` A-G). Absolute-only MCP still needs `hifi.html`. Then `@heyeddi-design` records product context and **blocks handoff** on text-walls / empty phones / missing PNG. Vue implementation follows `@vue-design-system`. Do not let `@heyeddi-design` invent a second look. Never use unscoped `penpot-mcp-server` or `@penpot/mcp`.
+- **Brand, logo, poster, social image, carousel, cover, print, "is this on brand":** `@heyeddi-brand` (the in-house designer). It owns `.heyeddi/brand/` and asks for missing brand facts. It makes pieces through `@heyeddi-images` and `@heyeddi-video`. App screens still go to `@taste-penpot` first; an approved brand counts as a pinned identity there, so the gate does not reopen it.
 - **Redesign / from scratch:** `@taste-penpot` loads `references/code-to-design.md`, then the **identity gate** (unless the user pinned the new identity). Scope is the whole app, the named pages, or one page. The pass writes the audit and the proposal. It does not edit Vue until the user asks to build (the request was for a design, not code).
 - **Any time one pillar runs**: bookend with `load_workflow_context` / `append_pillar_opinion`
 - After `@heyeddi-intake`: follow `skill-routing.json` downstream
