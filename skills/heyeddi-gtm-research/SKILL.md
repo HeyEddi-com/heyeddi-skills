@@ -2,7 +2,7 @@
 name: heyeddi-gtm-research
 description: "Free market research for go-to-market work, built on last30days and public sources: what buyers say in their own words, which ads competitors run (Meta Ad Library, Google Ads Transparency Center, TikTok Creative Center), which videos beat an account's own median and why, buying moments that make a company ready to talk, and a copy brief in the Research, Mechanism, Brief, Copy order. Needs no paid API and no paid tool: it uses the user's AI subscription, the browser, free accounts, and local scripts. Writes to .heyeddi/docs/gtm/research/. Drafts and notes only: never posts, never contacts anyone. Use for competitor ads, 'what are they running', viral video research, a social strategy, intent signals, a copy brief, or 'replace Gojiberry, Spyglass, Playad, Virlo'."
 version: 1.0.0
-product-version: 3.31.0
+product-version: 3.32.0
 author: HeyEddi-com
 ---
 

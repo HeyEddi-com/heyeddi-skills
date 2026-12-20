@@ -20,6 +20,6 @@
   "skills": "./skills/",
   "name": "heyeddi-operate",
   "displayName": "HeyEddi Operate",
-  "version": "1.0.8",
+  "version": "1.1.0",
   "description": "Threat model, runbooks and incident lessons; how to build AI products with models (tiers, thinking, evals)."
 }

@@ -2,7 +2,7 @@
 name: heyeddi-gtm-pricing
 description: "Pricing guidance from evidence, with the person deciding. Reads competitor price pages and their history (free: the pages themselves, Wayback Machine), what buyers say about cost (last30days), and your own costs, then gives 2 or 3 pricing options with a pick, what would make it wrong, and the cheapest test. price_scan.py turns a CSV of what you read into price per month and spread. Writes to .heyeddi/docs/gtm/pricing/. Never changes a live price and never invents a number. Use for 'what should we charge', pricing page, tiers, free plan, discounts, raising prices, or 'are we too cheap'."
 version: 1.0.0
-product-version: 3.31.0
+product-version: 3.32.0
 author: HeyEddi-com
 ---
 

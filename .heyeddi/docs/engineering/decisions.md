@@ -352,6 +352,36 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** Lint findings name the measured text. WebGL kinds skip drawing when the page URL ends in #lint so the lint never waits on software GPU.
 
+### 2026-12-19: Explainer-video engine is wrapped at a pinned commit with a local voice
+
+**Type:** decision
+
+**Context:** doorlessai/explainer-video (MIT) offers 132 channel styles on its own Three.js engine. Its speech step sends text to a hosted service and its SKILL.md carries referral and promotion text.
+
+**Decision:** heyeddi-video runs the engine cloned to the tool cache at one commit (npm ci --ignore-scripts), calls its readcheck, mixer and renderer, and replaces its voice with Kokoro. build refuses a demo as shipped, a stub SOURCES.md, any network load, a voice longer than the film, and a failed verify. Promotion text is not carried over.
+
+**Consequences:** A pin bump needs a read of upstream's diff and a test run. Credits of shipped CC BY assets are copied to the project. Audio is measured, not heard.
+
+### 2026-12-19: No video is built without a confirmed brief; app screens come from a privacy-scanned capture
+
+**Type:** decision
+
+**Context:** The video skill could start building from a one-line request, and app screens were drawn by hand or pasted in by the user.
+
+**Decision:** BRIEF.md (nine measured fields, filled from the user, .heyeddi docs or a ticket) must exist and match the hash saved by brief confirm before render or explainer build run. Editing it after confirmation invalidates it. capture.py drives a page with Playwright, draws a pointer and click ripples in the page, logs click positions, and stops when visible text holds an email, token or key.
+
+**Consequences:** A one-word edit to BRIEF.md needs a new confirmation. The clip is filmed at CSS size, so phone stills (3x) carry the sharpness. No Android emulator exists on this machine, so only web and Flutter web are captured.
+
+### 2026-12-19: App demos: Android capture through adb and uiautomator, camera and frame composed in code
+
+**Type:** decision
+
+**Context:** A capture clip needed zooms on each click, a device frame, and an Android source. The machine has the Android SDK under ~/Android/Sdk and a KVM, but no adb on PATH, and another project's emulator already exists.
+
+**Decision:** capture android finds the SDK itself, creates its own heyeddi-video emulator only when asked with --boot, and stops only the emulator it started. Taps are found by text, id or description from a uiautomator dump. appdemo reads events.json, eases a camera to each click, draws the phone or browser frame with Pillow, and pipes frames through ffmpeg; the length must be within 30 percent of the confirmed brief.
+
+**Consequences:** Click times on Android are estimated to about 0.3 s. Frames are generic shapes. A frame-by-frame Python loop is slower than an ffmpeg filter graph but keeps the camera testable as a pure function.
+
 ### 2026-12-19: Paid research tools become a free method plus an optional free account, not an install
 
 **Type:** decision

@@ -1,8 +1,8 @@
 ---
 name: heyeddi-video
-description: "Makes finished videos locally with HyperFrames: cartoons, scripted 2D and 3D character stories with reusable voices, product launches, explainers, data stories, vertical social clips with captions, and kinetic type. Use when asked to make, animate, or render a video, promo, reel, story, or cartoon. Rides on the official HyperFrames skills for craft and adds local-only rendering, truth rules, and a verified finished file. Not for UI motion inside an app (motion-physics) or for posting to social networks."
-version: 1.1.0
-product-version: 3.31.0
+description: "Makes finished videos locally with HyperFrames: cartoons, scripted 2D and 3D character stories with reusable voices, product launches, explainers, data stories, vertical social clips with captions, kinetic type, and 132 explainer-channel styles (Vox, Kurzgesagt, 3Blue1Brown looks) drawn in code. Use when asked to make, animate, or render a video, promo, reel, story, or cartoon. Rides on the official HyperFrames skills for craft, wraps the doorlessai explainer-video engine for channel styles, and adds local-only rendering, truth rules, and a verified finished file. Not for UI motion inside an app (motion-physics) or for posting to social networks."
+version: 1.2.0
+product-version: 3.32.0
 author: HeyEddi-com
 ---
 
@@ -18,6 +18,14 @@ The finished MP4 on this machine is the output. Posting is not part of this skil
 3. Load `/hyperframes` and the reference it names for this kind of video. Then read `reference/video-types.md` and `reference/voices.md`; for a character, also `reference/cartoon.md`; for a scripted story, reusable characters, 3D or downloaded assets, `reference/story.md`.
 
 Paths below that start with `scripts/` are relative to this skill's folder: use the absolute path when your shell is elsewhere. The `CLAUDE.md` that `init` writes says to call `npx hyperframes` directly: use `video.py` instead.
+
+## Explainer styles
+
+For the look of a known explainer channel (maps, 3D cutaways, kinetic data posters), use the pinned doorlessai engine instead of HyperFrames: `python3 scripts/video.py explainer setup | styles <words> | new <style> <project> | build <project> -o <file>.mp4`. Read `reference/explainer.md` first. `build` refuses a demo's facts as shipped, any network load, a voice longer than the film, and a file that fails `verify`. The voice is Kokoro on this machine; upstream's hosted voice and promotion text are not used.
+
+## Brief first, then capture
+
+No video without a confirmed brief. Before story, assets or build, fill `BRIEF.md` from the user's words, `.heyeddi/` docs or a backlog ticket, suggest the kind of video, get the user's yes, then `python3 scripts/video.py brief confirm <project>`. `render` and `explainer build` refuse without it. A real app appears in a video through `python3 scripts/video.py capture <url> --steps steps.json --out <dir>`: it records the page with a pointer, click ripples and a privacy scan. `capture android` does the same on an emulator or device, and `appdemo` turns either capture into a demo that zooms to each click inside a phone or browser frame. Read `reference/brief-and-capture.md`.
 
 ## Where this skill overrides theirs
 
@@ -37,8 +45,9 @@ Their skills mention hosted features. Here:
 
 ## Pipeline
 
+0. **Brief.** `video.py brief init`, fill, check, show the user, confirm.
 1. **Story.** One viewer, one thing to remember. A build request takes your recommended storyline: write it and the two others to `STORYLINES.md` and keep going. For a film over 15 s, also write the `SPEC.md` and `REVIEW.md` their skill asks for.
-2. **Sources.** Every claim on screen traces to the person's words, the repo, or their site. Real screens come from captures or files they gave you. Anything you invent is marked as an illustration on screen.
+2. **Sources.** Real app screens come from `video.py capture`. Every claim on screen traces to the person's words, the repo, or their site. Real screens come from captures or files they gave you. Anything you invent is marked as an illustration on screen.
 3. **Assets.** Copy fonts, libraries, and media into the project. Search the registry before hand-building a named effect. Added items often load GSAP from a CDN or fonts from Google: rewrite those to vendored files. Record the licence of anything you did not make.
 4. **Build.** `python3 scripts/video.py hf <parent-dir> -- init <name> --non-interactive --skip-skills` creates `<parent-dir>/<name>`. In the new `index.html`, replace the CDN script tag with a vendored file, and ignore the `publish` script in its `package.json`. Times follow the voice: generate speech first, measure each file (they carry silent padding), then lay out scenes.
 5. **Look.** `hf <project> -- snapshot --at ...` while you build, and open every frame (they land in `<project>/.hyperframes/artifacts/snapshots/<id>/`). A passing check does not show how it looks.

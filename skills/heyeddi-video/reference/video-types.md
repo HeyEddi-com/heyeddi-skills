@@ -9,6 +9,7 @@ Read the matching type file in the official `/hyperframes` skill too. This table
 | Explainer | 30 to 60 s, 16:9 | One diagram that grows; one worked example travels through it | The facts |
 | Data story | 20 to 40 s, 16:9 or 1:1 | SVG charts drawn from a data file; count-ups; one number lands | The data and its source and dates |
 | Vertical clip | 15 to 30 s, 1080x1920 | Large type, word-timed captions, inside the platform safe zone | Footage if there is a speaker |
+| Channel-style explainer (map, 3D cutaway, data poster) | 15 to 30 s, 16:9 or 9:16 | `video.py explainer` with a style from 132 (`explainer.md`) | The facts, and the credits of any map or photo the style ships with |
 | Kinetic type, music | 15 to 30 s | Cuts on a beat grid, type as the picture | A licensed track, or a synthesised one |
 
 ## Tools and files
