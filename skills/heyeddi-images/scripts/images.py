@@ -110,7 +110,11 @@ def plan(args) -> int:
         chars = sum(f.stat().st_size for f in args.files) + args.code_bytes
         if not chars:
             raise ValueError("custom needs --code-bytes N (planned size) or --files of the code you already wrote")
-        tokens = kinds.estimate_tokens(chars, views=args.views, rewrites=args.rewrites)
+        views, rewrites = args.views, args.rewrites
+        if getattr(args, "ink", False):
+            # A rough and an ink pass are two drawings, and each is opened at least twice.
+            views, rewrites = max(views, kinds.INK_VIEWS), max(rewrites, kinds.INK_REWRITES)
+        tokens = kinds.estimate_tokens(chars, views=views, rewrites=rewrites)
         custom = True
     budget = args.budget or kinds.CUSTOM_BUDGET_TOKENS
     over = custom and tokens > budget
@@ -273,6 +277,8 @@ def report(out: Path, wanted, kind: str, params: dict, used: list[str], problems
         return 1
     print("checked: layout lint (margins, overlap, size, contrast), PNG, size, not flat" + (", has alpha" if facts.get("alpha_channel") else ""))
     print("not checked: how it looks. Open the file and look at it.")
+    review_kind = {"poster": "poster", "chart": "chart", "icon": "logo", "logo": "logo"}.get(kind, "card" if "card" in str(kind) or "quote" in str(kind) or "stat" in str(kind) else "general")
+    print(f"next: review and improve, three rounds at most: python3 {HERE.parent.parent / 'heyeddi-video' / 'scripts' / 'review.py'} round {out} --kind {review_kind} --finding 'major: ...' --check  (rubric: review.py rubric --kind {review_kind})")
     return 0
 
 
@@ -341,6 +347,7 @@ def main(argv: list[str] | None = None) -> int:
     pl.add_argument("--files", type=Path, nargs="*", default=[], help="code already written")
     pl.add_argument("--views", type=int, default=3, help="times you will open the render")
     pl.add_argument("--rewrites", type=float, default=1.3, help="1.0 = written once; 2.0 = written twice")
+    pl.add_argument("--ink", action="store_true", help="a drawn subject: draft then ink, counted as two drawings and five looks")
     pl.add_argument("--budget", type=int, default=0)
     vf = sub.add_parser("verify", help="check a finished PNG")
     vf.add_argument("file", type=Path)

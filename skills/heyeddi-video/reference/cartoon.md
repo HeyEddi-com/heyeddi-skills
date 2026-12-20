@@ -2,6 +2,10 @@
 
 Flat 2D characters can be drawn and acted entirely in code.
 
+## Draw before you rig
+
+A rig of circles and rectangles animates a draft. Run the artist pass first (`artist.md`): rough, redraw, ink, shade. Then split the inked drawing into the moving groups below. Inking after the pivots are set moves the joints.
+
 ## Rig
 
 - One inline SVG per character. Each moving part is its own `<g>` with an id: body, head, eyes, pupils, eyelids, brows, mouth shapes, each arm, each leg, held props.

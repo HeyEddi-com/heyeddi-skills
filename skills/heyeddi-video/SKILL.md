@@ -1,8 +1,8 @@
 ---
 name: heyeddi-video
 description: "Makes finished videos locally with HyperFrames: cartoons, scripted 2D and 3D character stories with reusable voices, product launches, explainers, data stories, vertical social clips with captions, kinetic type, and 132 explainer-channel styles (Vox, Kurzgesagt, 3Blue1Brown looks) drawn in code. Use when asked to make, animate, or render a video, promo, reel, story, or cartoon. Rides on the official HyperFrames skills for craft, wraps the doorlessai explainer-video engine for channel styles, and adds local-only rendering, truth rules, and a verified finished file. Not for UI motion inside an app (motion-physics) or for posting to social networks."
-version: 1.2.2
-product-version: 3.34.0
+version: 1.4.0
+product-version: 3.35.0
 author: HeyEddi-com
 ---
 
@@ -17,7 +17,7 @@ The finished MP4 on this machine is the output. Posting is not part of this skil
 1. Official craft skills (once per machine). If `hyperframes` is not in the skill list:
    `DISABLE_TELEMETRY=1 npx skills add heygen-com/hyperframes -g -a claude-code cursor -y --skill hyperframes hyperframes-cli hyperframes-registry media-use remotion-to-hyperframes figma slideshow`
 2. Local tools (once per machine): `python3 scripts/video.py setup`. It installs the Kokoro voice and headless Chrome under `~/.cache/heyeddi-video` and turns telemetry off. Needs Node 22+, FFmpeg, and `uv`.
-3. Load `/hyperframes` and the reference it names for this kind of video. Then read `reference/video-types.md` and `reference/voices.md`; for a character, also `reference/cartoon.md`; for a scripted story, reusable characters, 3D or downloaded assets, `reference/story.md`.
+3. Load `/hyperframes` and the reference it names for this kind of video. Then read `reference/video-types.md` and `reference/voices.md`; for a character, also `reference/artist.md` and `reference/cartoon.md`; for a scripted story, reusable characters, 3D or downloaded assets, `reference/story.md`.
 
 Paths below that start with `scripts/` are relative to this skill's folder: use the absolute path when your shell is elsewhere. The `CLAUDE.md` that `init` writes says to call `npx hyperframes` directly: use `video.py` instead.
 
@@ -28,6 +28,10 @@ For the look of a known explainer channel (maps, 3D cutaways, kinetic data poste
 ## Brief first, then capture
 
 No video without a confirmed brief. Before story, assets or build, fill `BRIEF.md` from the user's words, `.heyeddi/` docs or a backlog ticket, suggest the kind of video, get the user's yes, then `python3 scripts/video.py brief confirm <project>`. `render` and `explainer build` refuse without it. A real app appears in a video through `python3 scripts/video.py capture <url> --steps steps.json --out <dir>`: it records the page with a pointer, click ripples and a privacy scan. `capture android` does the same on an emulator or device, and `appdemo` turns either capture into a demo that zooms to each click inside a phone or browser frame. Read `reference/brief-and-capture.md`.
+
+## Drawn art: draft, then ink
+
+A character, prop or scene drawn in code starts as circles, rectangles and flat colour. That is a rough. Before it goes into a film, run the artist pass in `reference/artist.md`: thumbnails, a rough you open, a redraw with real forms, inked line work with a changing weight, colour with shade and light, then `scripts/artist.py lint` and `compare`, then the review and improve loop (`scripts/review.py`, three rounds at most). The same loop covers every still, title card and key frame: `review.py rubric --kind frame`. `scripts/ink.js` is the toolkit (tapered strokes, organic outlines, hatching, colour ramps). Ink the key poses and held frames; tween between them.
 
 ## Where this skill overrides theirs
 

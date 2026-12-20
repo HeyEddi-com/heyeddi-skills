@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi-video",
-  "version": "1.2.2",
+  "version": "1.4.0",
   "tools": [
     {
       "name": "video",
@@ -15,6 +15,35 @@
         "required": ["command"]
       },
       "script": "scripts/video.py",
+      "readonly": false
+    },
+    {
+      "name": "artist",
+      "description": "The artist pass for code-drawn art: make an art brief, count marks to tell a draft from an inked drawing, check that the ink was redrawn from the rough.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "command": { "type": "string", "enum": ["init", "lint", "compare", "review"], "description": "Subcommand" },
+          "file": { "type": "string", "description": "SVG or HTML file to lint" }
+        },
+        "required": ["command"]
+      },
+      "script": "scripts/artist.py",
+      "readonly": false
+    },
+    {
+      "name": "review",
+      "description": "Review and improve loop for any generated image, design or key frame, three rounds at most. rubric: questions for a kind of piece. round: record one written review against the render (hash-tied, builds a full-size, 25% and flipped sheet) and answer ship, improve or stop; at the limit with a blocking finding open the piece is delivered labelled 'not at the bar'.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "command": { "type": "string", "enum": ["rubric", "round"], "description": "Subcommand" },
+          "image": { "type": "string", "description": "The render being reviewed" },
+          "kind": { "type": "string", "enum": ["general", "poster", "logo", "chart", "card", "character", "scene", "frame"], "description": "Kind of piece" }
+        },
+        "required": ["command"]
+      },
+      "script": "scripts/review.py",
       "readonly": false
     }
   ]

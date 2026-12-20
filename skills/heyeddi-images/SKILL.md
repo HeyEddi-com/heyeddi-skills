@@ -1,8 +1,8 @@
 ---
 name: heyeddi-images
 description: "Makes finished still images from code, locally, with HyperFrames: posters, social cards, stat and quote cards, diagrams, charts from real data, app icons, shader art, lit 3D objects, backdrops, and hand-written HTML/SVG/canvas/WebGL stills. Checks the token cost first and says so when a model call would be cheaper. Use when asked to generate, draw, render, or mock up an image, poster, cover, card, chart, icon, or texture with code. Not for photographs or painterly art of real scenes (use an image model) and not for posting."
-version: 0.4.2
-product-version: 3.34.0
+version: 0.5.1
+product-version: 3.35.0
 author: HeyEddi-com
 ---
 
@@ -19,6 +19,16 @@ Code is cheaper than a model only when the same code makes many images. One-off 
 1. A request that fits a kind (`python3 scripts/images.py kinds`) goes straight to `make`. About 2,000 tokens with one look at the result.
 2. Anything else: run `python3 scripts/images.py plan custom --code-bytes <planned size> --views 3`. Exit 3 means tell the user the estimate in one line and offer a model first. Build custom code only when the user still wants it, or when code is the point: exact text, real data, a template used again, no network, a repeatable file.
 3. Never match words in the request to decide. The plan measures sizes.
+
+## Anything drawn: draft, then ink
+
+A subject drawn in code (character, animal, object, mascot, scene, illustration) comes out as circles, rectangles and one flat colour each: a rough, not a finished picture. Do not ship the first pass. Work as an artist and an inker would: a rough you open, then a redraw with real forms, tapered line work and light. The stages, the rules, the `ink.js` toolkit and the checks are in `heyeddi-video/reference/artist.md`; read it before the first mark. Posters, quotes, stats, charts and diagrams are layout work and skip this.
+
+1. `python3 ../heyeddi-video/scripts/artist.py init <project>` writes `art/BRIEF.md` and copies `ink.js` into the project. Fill the brief: a missing fact is a question, not a guess.
+2. Draw the rough, render it, open it. Then redraw and ink it, render, open it again.
+3. `artist.py lint <svg> --stage ink --check` and `artist.py compare <rough> <ink> --check` must pass. They count marks against fixed numbers; they cannot say whether it looks good, so open the PNG.
+4. Review and improve, at most three rounds: `artist.py review --rubric` lists the questions; `artist.py review art --finding "major: ..." --check` records a round and says ship, improve or stop. Never deliver a piece you would not sign as finished: at the limit, label it "not at the bar" and list what is left.
+5. Cost: the draft and the ink are two drawings. Plan with `images.py plan custom --ink` so the estimate counts both.
 
 ## Before the first image
 
@@ -48,6 +58,16 @@ python3 scripts/images.py make icon   -o out.png --set glyph=spark --transparent
 ## Design checks (measured, not opinion)
 
 `make` runs a layout and colour lint before it renders: clipped or overlapping text, margins, minimum size, spacing, hierarchy, and contrast measured on the real pixels under each text block. Errors fail the render. Type sizes follow the golden ratio and palettes can be generated in OKLCH. Rules and numbers: `reference/design.md`. Identity and mood stay with `taste-penpot` and `heyeddi-design`.
+
+## Review and improve (every image, three rounds at most)
+
+Every image goes through `python3 ../heyeddi-video/scripts/review.py`, not only drawn ones: posters, cards, charts, icons, textures, key frames. A passing lint says the layout is clean, not that the piece is good.
+
+1. `review.py rubric --kind poster|logo|chart|card|character|scene|frame|general` prints the questions for that kind.
+2. Open the render and the sheet it builds (full size, 25% and flipped). Answer every question from what you see.
+3. `review.py round out.png --kind poster --finding "major: ..." --check` records the round: exit 0 ship, 1 improve, 2 stop.
+4. On `improve`, fix the blocking findings, render again (an unchanged file is refused), review again.
+5. At round three with a blocking finding open, deliver it labelled "not at the bar" with the open findings. Never present a piece you would not sign as finished.
 
 ## Look
 

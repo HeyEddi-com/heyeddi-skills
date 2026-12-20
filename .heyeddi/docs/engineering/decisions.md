@@ -422,3 +422,32 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** images and video mention copy without an @skill reference so they install alone. Site critique and rewrite drafts stay out of this public repo and go to a private page.
 
+### 2026-12-20: Drawn art goes through a draft pass and an ink pass, with measured checks
+
+**Type:** decision
+
+**Context:** Pictures drawn in code came out as circles, rectangles, one line width and flat colour: the thumbnail stage of a human drawing, shipped as the final.
+
+**Decision:** heyeddi-video owns the artist pass: reference/artist.md (stages, rules, by subject, review flaws), scripts/ink.js (tapered strokes, organic outlines, hatching, colour ramps, clip, filters) and scripts/artist.py (init, lint, compare, render-check, sheet). lint and compare count marks in the SVG against fixed numbers; render-check measures tones and silhouette on the rendered PNG when Pillow and numpy exist. heyeddi-images points to it and its plan gets --ink, which counts two drawings and five looks.
+
+**Consequences:** a pass on the checks is a count, not a verdict: the picture is still opened. Code inking stays vector and flat-shaded; painterly or photographic work goes to an image model. images keeps depending on the video skill it already needs; neither mentions another skill with an @ reference. numpy joins the dev dependencies for the pixel test.
+
+### 2026-12-20: New kinds of design start from a studied reference: study.py measures, a document keeps the reasons
+
+**Type:** decision
+
+**Context:** Drawn pieces made from imagination looked clean and weak: a rocket poster with a centred focal point, empty floor and no idea behind its layout. A poster built on the measured structure of a respected one (Der Film, 1960) matched it on all nine measures and looked clearly better.
+
+**Decision:** heyeddi-brand owns analyse, document, replicate. scripts/study.py measures empty space, palette and shares, where the weight sits against thirds and golden points, shared left edge, symmetry and detail; writes .heyeddi/brand/references/<name>.md (numbers and the designer's notes, never the picture); and compares a new piece against a reference with tolerances. reference/study-replicate.md is the method; reference/library/ holds four studied references. The golden ratio is used to place weight, not as proof: claims that famous logos were built from it are disputed.
+
+**Consequences:** structure is replicated, never the artwork or a living artist's hand. The measures are counts and cannot say whether a design is good: the written notes carry the reasons. Pillow and numpy are needed, and without them the tool says so. Three references are a small sample: more should be studied before any rule is written from them.
+
+### 2026-12-20: A drawn piece you would not sign is not delivered as done: artist.py review, three rounds at most
+
+**Type:** decision
+
+**Context:** A HeyEddi CI poster passed every measured check (nine structure measures, mark counts) and was still weak: a black slab with round eyes and no pose. The agent saw this and delivered it anyway. Measures match layout and counts, not life.
+
+**Decision:** review.py (in heyeddi-video, shared by images, brand and video) records one written review round in a REVIEW.md beside the render, tied to a hash of the render so an unchanged file cannot count as fixed, with a rubric per kind of piece (poster, logo, chart, card, character, scene, frame). artist.py review is the drawn-art entry to it. A round is graded with findings blocker, major or minor. Exit 0 ship, 1 improve, 2 stop. The limit is three rounds: at the limit with a blocking finding open the piece is delivered labelled "not at the bar" with the open findings, never as finished. A round with no findings and no --pass is refused.
+
+**Consequences:** passing the measured checks never ships a piece alone. A fourth round needs the person's yes. The rubric is judged by the agent from the render, so it is only as honest as the agent: the log makes a dishonest pass visible after the fact.

@@ -12,6 +12,9 @@
 - `capture android --steps <file> --out <dir> [--boot]`: the same for an Android emulator or device (adb, uiautomator).
 - `appdemo <project> --clip <dir> -o <file>.mp4`: zoom to each click, in a phone or browser frame drawn in code.
 - `explainer setup | styles | new | build`: the pinned explainer-video engine with a local voice; see `../reference/explainer.md`.
+- `artist.py init <project>`: `art/BRIEF.md`, `art/rough`, `art/ink` and a copy of `ink.js`. `artist.py lint <svg|html> --stage rough|ink [--check]` counts marks and says whether it still reads as a draft. `artist.py compare <rough> <ink> [--check]` checks the ink was redrawn. See `../reference/artist.md`.
+- `review.py rubric --kind <k>` and `review.py round <png> --kind <k> --finding "major: ..." --check`: the review and improve loop for every image, design and key frame, three rounds at most, tied to a hash of the render. `artist.py review <folder>` is the drawn-art entry to the same loop.
+- `ink.js`: tapered strokes, organic outlines, hatching, colour ramps and filters for the inking pass; runs in the page or in Node.
 - `verify <file>.mp4`: streams, loudness, and a frame sheet.
 
 `HEYEDDI_VIDEO_HOME` moves the tool cache (default `~/.cache/heyeddi-video`).

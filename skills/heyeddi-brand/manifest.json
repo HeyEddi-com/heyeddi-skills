@@ -1,12 +1,19 @@
 {
   "skill": "heyeddi-brand",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "tools": [
     {
       "name": "brand",
       "description": "In-house designer helper. Commands: init (create .heyeddi/brand/), gaps (missing brand facts as at most 3 questions), check (off-palette colours and fonts in svg, html, css), contrast (palette pair ratios), css (palette as CSS variables), grid (margins, columns, golden and thirds lines, type scale, safe zone), channels (size presets), log (append a design decision). Never writes a brand fact.",
       "parameters": {"type": "object", "properties": {"command": {"type": "string", "enum": ["init", "gaps", "check", "contrast", "css", "grid", "channels", "log"], "description": "Sub-command"}, "root": {"type": "string", "description": "Project root"}, "files": {"type": "array", "items": {"type": "string"}, "description": "Files for check"}, "channel": {"type": "string", "description": "Channel preset for grid, see channels"}, "size": {"type": "string", "description": "WIDTHxHEIGHT for grid"}}, "required": ["command"]},
       "script": "scripts/brand.py",
+      "readonly": false
+    },
+    {
+      "name": "study",
+      "description": "Analyse, document, replicate. measure: composition and colour facts from an image (empty space, palette and shares, where the weight sits against thirds and golden points, shared left edge, symmetry, detail). document: write a reference analysis to .heyeddi/brand/references/ (numbers and notes, never the picture). compare: how far a new piece is from a reference's structure.",
+      "parameters": {"type": "object", "properties": {"command": {"type": "string", "enum": ["measure", "document", "compare"], "description": "Sub-command"}, "image": {"type": "string", "description": "Image to measure or document"}, "name": {"type": "string", "description": "Reference name for document"}, "reference": {"type": "string", "description": "Reference document or image for compare"}, "mine": {"type": "string", "description": "The new piece, for compare"}}, "required": ["command"]},
+      "script": "scripts/study.py",
       "readonly": false
     }
   ]

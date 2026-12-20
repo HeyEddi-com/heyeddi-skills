@@ -1,8 +1,8 @@
 ---
 name: heyeddi-brand
 description: "In-house designer for brand and artwork: logos, posters, social images, carousels, covers, print and email headers. Keeps the brand in .heyeddi/brand/ (who we are, palette, type, logo, imagery, channels, asset register, decision log), asks for missing facts (at most 3 questions, each with a recommended answer), and decides for the person when they give freedom (ask, propose or decide). Teaches the craft: grids, golden ratio, hierarchy, placement, type, lettering, colour, print. Checks pieces against the palette and fonts, contrast and safe zones. Never posts or publishes. Use for 'make a logo', 'design a poster', 'social post', 'brand guidelines', 'is this on brand', 'what should our colours be', or before any design that must look like the brand. App screens follow taste-penpot and heyeddi-design."
-version: 1.0.1
-product-version: 3.34.0
+version: 1.1.0
+product-version: 3.35.0
 author: HeyEddi-com
 ---
 
@@ -69,9 +69,13 @@ Paths starting with `scripts/`, `reference/` or `templates/` are relative to thi
 | `reference/craft-logo.md` | Any logo or icon |
 | `reference/craft-imagery.md` | Photos, AI images, illustration, icons |
 | `reference/pieces.md` | Poster, social, carousel, cover, email, print sizes and needs |
+| `reference/study-replicate.md` | A new kind of piece, a look to meet, or a result that is correct and weak: analyse, document, replicate |
+| `reference/library/` | Studied references: numbers and notes, no images |
 | `reference/critique.md` | Before showing anything |
 | `reference/brand-docs.md` | Which file owns which fact, and the split with the UI design skills |
 
 ## Scripts
 
 `python3 scripts/brand.py --help` lists them: `init`, `gaps`, `check`, `contrast`, `css`, `grid`, `channels`, `log`. The script reads and checks. It never writes a brand fact. `--root` sets the project root.
+
+`python3 scripts/study.py --help`: `measure`, `document`, `compare`. Analyse a reference image, write its structure to `.heyeddi/brand/references/`, check a new piece against it. Needs Pillow and numpy. Method: `reference/study-replicate.md`.
