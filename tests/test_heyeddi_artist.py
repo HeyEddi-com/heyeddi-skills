@@ -253,3 +253,22 @@ def test_render_check_names_a_missing_file_instead_of_crashing(tmp_path):
     pytest.importorskip("numpy")
     with pytest.raises(SystemExit, match="does not exist"):
         artist.main(["render-check", str(tmp_path / "nope.png")])
+
+
+def test_review_loop_has_a_limit_and_refuses_an_empty_review(tmp_path):
+    base = ["review", str(tmp_path), "--check"]
+    with pytest.raises(SystemExit, match="at least one --finding"):
+        artist.main(base)
+    major = base + ["--finding", "major: figure has no character"]
+    assert artist.main(major) == 1 and artist.main(major) == 1
+    assert artist.main(major) == 2, "round 3 stops with the blocking finding open"
+    assert artist.main(major) == 2, "a fourth round is refused"
+    log = (tmp_path / "REVIEW.md").read_text()
+    assert log.count("## Round") == 3 and "stop" in log and "figure has no character" in log
+
+
+def test_review_ships_when_nothing_blocking_is_open_and_rejects_bad_severity(tmp_path):
+    assert artist.main(["review", str(tmp_path), "--check", "--finding", "minor: tail is a little heavy", "--fixed", "fur edge"]) == 0
+    with pytest.raises(SystemExit, match="blocker"):
+        artist.main(["review", str(tmp_path / "b"), "--finding", "bad things"])
+    assert artist.main(["review", "--rubric"]) == 0

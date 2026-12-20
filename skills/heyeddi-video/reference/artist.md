@@ -19,9 +19,21 @@ So the work is split into two passes with different jobs. The first pass decides
 | 5. Ink | Inks the outline with a brush pen | `Ink.stroke` for every contour and inner line: heavy on the outer contour, half that inside, a quarter for detail. Lines taper. Corners do not meet in perfect points. | The ink at 100% |
 | 6. Colour and shade | Flat colours, then shade and light on top | `Ink.ramp(colour)` gives highlight, light, base, shade, deep. Shade goes on the side away from the light, a highlight on the side toward it, a soft cast shadow on the ground. | The coloured piece |
 | 7. Finish | Texture, edge, spot highlights, a flaw or two | `Ink.defs()` for a rough edge or paper grain, `Ink.hatch` for shade lines, one off-centre detail. | 100% and 25% |
-| 8. Review | Steps back, flips the canvas | Run `artist.py lint` and `artist.py compare`, then flip the image and look for what is off. Fix and look again. | The final, next to the rough |
+| 8. Review and improve | Steps back, flips the canvas, tells the truth, fixes the worst thing, looks again | The loop below: measured checks, then a written review, then fix, at most three rounds. | The final, next to the rough |
 
 Two passes at least: a rough you can open, and an ink you can open. A single pass that goes from nothing to a final is the failure this skill exists to stop.
+
+## The review and improve loop (stage 8, with a limit)
+
+A piece you would not sign is not delivered as done. After the first full render:
+
+1. **Measure.** `artist.py lint`, `compare` and `render-check`, and `study.py compare` when a reference was studied.
+2. **Review in writing.** `artist.py review --rubric` prints eight questions: idea, character, first look, silhouette, edges, words, reference, "would you sign it". Answer each from the render and a flipped sheet, not from the code. Every problem becomes a finding: `blocker`, `major` or `minor`.
+3. **Record the round.** `artist.py review art --finding "major: the figure has no pose" --finding "minor: tail ends in a blob" --check`. It writes `art/REVIEW.md` and answers: exit 0 `ship`, exit 1 `improve`, exit 2 `stop`.
+4. **Improve.** Fix the blocking findings only, worst first. Re-render. Go to step 1 and add `--fixed "what changed"`.
+5. **Limit: three rounds.** At the limit with a blocking finding still open, the answer is `stop`: deliver the piece labelled "not at the bar", list the open findings, and say what the next pass would change. A fourth round needs the person's yes (`--max-rounds`).
+
+A round with no findings and no `--pass` is refused: a review that finds nothing has not looked. Measured checks passing is never enough to ship: they match layout and counts, not life.
 
 ## Study a reference before you draw
 

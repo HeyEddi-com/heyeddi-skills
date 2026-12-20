@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi-video",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "tools": [
     {
       "name": "video",
@@ -23,7 +23,7 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "command": { "type": "string", "enum": ["init", "lint", "compare"], "description": "Subcommand" },
+          "command": { "type": "string", "enum": ["init", "lint", "compare", "review"], "description": "Subcommand" },
           "file": { "type": "string", "description": "SVG or HTML file to lint" }
         },
         "required": ["command"]

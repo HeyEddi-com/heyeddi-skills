@@ -1,7 +1,7 @@
 ---
 name: heyeddi-images
 description: "Makes finished still images from code, locally, with HyperFrames: posters, social cards, stat and quote cards, diagrams, charts from real data, app icons, shader art, lit 3D objects, backdrops, and hand-written HTML/SVG/canvas/WebGL stills. Checks the token cost first and says so when a model call would be cheaper. Use when asked to generate, draw, render, or mock up an image, poster, cover, card, chart, icon, or texture with code. Not for photographs or painterly art of real scenes (use an image model) and not for posting."
-version: 0.5.0
+version: 0.5.1
 product-version: 3.35.0
 author: HeyEddi-com
 ---
@@ -27,7 +27,8 @@ A subject drawn in code (character, animal, object, mascot, scene, illustration)
 1. `python3 ../heyeddi-video/scripts/artist.py init <project>` writes `art/BRIEF.md` and copies `ink.js` into the project. Fill the brief: a missing fact is a question, not a guess.
 2. Draw the rough, render it, open it. Then redraw and ink it, render, open it again.
 3. `artist.py lint <svg> --stage ink --check` and `artist.py compare <rough> <ink> --check` must pass. They count marks against fixed numbers; they cannot say whether it looks good, so open the PNG.
-4. Cost: the draft and the ink are two drawings. Plan with `images.py plan custom --ink` so the estimate counts both.
+4. Review and improve, at most three rounds: `artist.py review --rubric` lists the questions; `artist.py review art --finding "major: ..." --check` records a round and says ship, improve or stop. Never deliver a piece you would not sign as finished: at the limit, label it "not at the bar" and list what is left.
+5. Cost: the draft and the ink are two drawings. Plan with `images.py plan custom --ink` so the estimate counts both.
 
 ## Before the first image
 

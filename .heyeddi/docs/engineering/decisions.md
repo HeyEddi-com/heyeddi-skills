@@ -441,3 +441,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 **Decision:** heyeddi-brand owns analyse, document, replicate. scripts/study.py measures empty space, palette and shares, where the weight sits against thirds and golden points, shared left edge, symmetry and detail; writes .heyeddi/brand/references/<name>.md (numbers and the designer's notes, never the picture); and compares a new piece against a reference with tolerances. reference/study-replicate.md is the method; reference/library/ holds four studied references. The golden ratio is used to place weight, not as proof: claims that famous logos were built from it are disputed.
 
 **Consequences:** structure is replicated, never the artwork or a living artist's hand. The measures are counts and cannot say whether a design is good: the written notes carry the reasons. Pillow and numpy are needed, and without them the tool says so. Three references are a small sample: more should be studied before any rule is written from them.
+
+### 2026-12-20: A drawn piece you would not sign is not delivered as done: artist.py review, three rounds at most
+
+**Type:** decision
+
+**Context:** A HeyEddi CI poster passed every measured check (nine structure measures, mark counts) and was still weak: a black slab with round eyes and no pose. The agent saw this and delivered it anyway. Measures match layout and counts, not life.
+
+**Decision:** artist.py review records one written review round in art/REVIEW.md against an eight-question rubric, with findings graded blocker, major or minor. Exit 0 ship, 1 improve, 2 stop. The limit is three rounds: at the limit with a blocking finding open the piece is delivered labelled "not at the bar" with the open findings, never as finished. A round with no findings and no --pass is refused.
+
+**Consequences:** passing the measured checks never ships a piece alone. A fourth round needs the person's yes. The rubric is judged by the agent from the render, so it is only as honest as the agent: the log makes a dishonest pass visible after the fact.

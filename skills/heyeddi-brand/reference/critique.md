@@ -34,6 +34,10 @@ Score each: pass, fix, or not sure. Fix before showing.
 13. **Accessibility.** Alt text written. Text contrast measured. Motion (video) has no flashing.
 14. **Consistency.** Put it next to the last three pieces. It looks like the same brand.
 
+## If it fails your own review
+
+Do not deliver it as finished. Fix the worst finding, review again, at most three rounds (`reference/study-replicate.md`, and `artist.py review` for drawn art). At the limit, deliver it labelled "not at the bar" with the open findings.
+
 ## What to report
 
 A pass says what was checked: "`brand.py check` clean, contrast 8.2 to 1, 14 of 14 judged." A fail says what was fixed. Anything not checkable (print colour, trademark, a font licence the agent could not read) is listed as not verified.

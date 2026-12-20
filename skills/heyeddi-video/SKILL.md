@@ -1,7 +1,7 @@
 ---
 name: heyeddi-video
 description: "Makes finished videos locally with HyperFrames: cartoons, scripted 2D and 3D character stories with reusable voices, product launches, explainers, data stories, vertical social clips with captions, kinetic type, and 132 explainer-channel styles (Vox, Kurzgesagt, 3Blue1Brown looks) drawn in code. Use when asked to make, animate, or render a video, promo, reel, story, or cartoon. Rides on the official HyperFrames skills for craft, wraps the doorlessai explainer-video engine for channel styles, and adds local-only rendering, truth rules, and a verified finished file. Not for UI motion inside an app (motion-physics) or for posting to social networks."
-version: 1.3.0
+version: 1.4.0
 product-version: 3.35.0
 author: HeyEddi-com
 ---
@@ -31,7 +31,7 @@ No video without a confirmed brief. Before story, assets or build, fill `BRIEF.m
 
 ## Drawn art: draft, then ink
 
-A character, prop or scene drawn in code starts as circles, rectangles and flat colour. That is a rough. Before it goes into a film, run the artist pass in `reference/artist.md`: thumbnails, a rough you open, a redraw with real forms, inked line work with a changing weight, colour with shade and light, then `scripts/artist.py lint` and `compare`. `scripts/ink.js` is the toolkit (tapered strokes, organic outlines, hatching, colour ramps). Ink the key poses and held frames; tween between them.
+A character, prop or scene drawn in code starts as circles, rectangles and flat colour. That is a rough. Before it goes into a film, run the artist pass in `reference/artist.md`: thumbnails, a rough you open, a redraw with real forms, inked line work with a changing weight, colour with shade and light, then `scripts/artist.py lint` and `compare`, then the review and improve loop (`artist.py review`, three rounds at most). `scripts/ink.js` is the toolkit (tapered strokes, organic outlines, hatching, colour ramps). Ink the key poses and held frames; tween between them.
 
 ## Where this skill overrides theirs
 
