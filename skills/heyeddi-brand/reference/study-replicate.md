@@ -54,6 +54,8 @@ From `reference/library/`, measured with the tool and read by eye. These are thr
 - **One shared edge.** Every small line in Der Film starts at one left edge, a column line the large word ignores on purpose.
 - **Form from contrast, not outline.** In Seconds the shapes are separated by thin gaps of paper. In IBM the form is the cut. Outlines and gradients are not required for form.
 - **One deliberate break.** A cropped word, a lid at an odd angle, a figure that breaks the box. One, not five.
+- **A break must still read.** Der Film crops a word the viewer already knows. A copied crop on a new word ("Ship" cut to "hip") fails. Before keeping a break, read the piece cold: every word and shape must be understood without the reference.
+- **A strong figure carries the idea.** Chat Noir is one black figure on two thirds of the height, a halo, a lettering column beside it, a band it sits on, and one red repeated three times. The figure touches the words once, which ties picture and text.
 - **Typefaces: one.** Hierarchy came from size and tone.
 
 ## About the golden ratio
