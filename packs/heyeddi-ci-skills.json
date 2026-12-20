@@ -4,7 +4,7 @@
   "displayName": "HeyEddi Code Review Skills",
   "description": "HeyEddi Code Review skills: eddi-ci.yaml config, fails, Spot runners, guide, PR respond, plus the router, setup, permission, engineering, backlog, and merge-gate skills they call.",
   "plugin": "heyeddi-ci-skills",
-  "version": "1.12.3",
+  "version": "1.12.4",
   "role": "domain",
   "stacks": [],
   "requires": [

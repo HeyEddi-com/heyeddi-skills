@@ -2,7 +2,7 @@
 name: heyeddi-ci-guide
 description: Reference for HeyEddi Code Review commands, authorize-merge auth, feedback via debate + support@, and Spot runners (GHA overflow + sealed pipeline). Use when asking how to work with HeyEddi Code Review.
 version: 1.2.8
-product-version: 3.35.0
+product-version: 3.35.1
 author: HeyEddi-com
 ---
 
