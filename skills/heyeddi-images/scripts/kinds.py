@@ -186,6 +186,10 @@ MAKE_OVERHEAD_TOKENS = 300      # the command, its output and one look at the re
 CUSTOM_BUDGET_TOKENS = 4000     # above this, tell the user before building custom code
 
 
+INK_REWRITES = 2.2  # rough, redraw and ink: the drawing code is written about twice, plus fixes
+INK_VIEWS = 5  # thumbnails, rough, ink, shaded, final
+
+
 def estimate_tokens(chars: int, views: int = 2, rewrites: float = 1.0) -> int:
     return int(chars / CHARS_PER_TOKEN * rewrites) + views * VIEW_TOKENS
 

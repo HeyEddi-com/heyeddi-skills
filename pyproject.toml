@@ -15,6 +15,7 @@ evals = [
 evals-quality = [
     "playwright>=1.49.0",
     "pillow>=11.0.0",
+    "numpy>=2.0",
 ]
 # Optional agent backends
 evals-pydantic = [
@@ -26,12 +27,14 @@ evals-cursor = [
 # Hub scripts that generate fixtures
 hub-tools = [
     "pillow>=11.0.0",
+    "numpy>=2.0",
 ]
 # Task runner (poe test, poe eval, …)
 dev = [
     "poethepoet>=0.31.0",
     "pytest>=8.0",
     "pillow>=11.0.0",
+    "numpy>=2.0",
 ]
 
 [tool.uv]

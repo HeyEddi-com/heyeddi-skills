@@ -1,8 +1,8 @@
 ---
 name: heyeddi-images
 description: "Makes finished still images from code, locally, with HyperFrames: posters, social cards, stat and quote cards, diagrams, charts from real data, app icons, shader art, lit 3D objects, backdrops, and hand-written HTML/SVG/canvas/WebGL stills. Checks the token cost first and says so when a model call would be cheaper. Use when asked to generate, draw, render, or mock up an image, poster, cover, card, chart, icon, or texture with code. Not for photographs or painterly art of real scenes (use an image model) and not for posting."
-version: 0.4.2
-product-version: 3.34.0
+version: 0.5.0
+product-version: 3.35.0
 author: HeyEddi-com
 ---
 
@@ -19,6 +19,15 @@ Code is cheaper than a model only when the same code makes many images. One-off 
 1. A request that fits a kind (`python3 scripts/images.py kinds`) goes straight to `make`. About 2,000 tokens with one look at the result.
 2. Anything else: run `python3 scripts/images.py plan custom --code-bytes <planned size> --views 3`. Exit 3 means tell the user the estimate in one line and offer a model first. Build custom code only when the user still wants it, or when code is the point: exact text, real data, a template used again, no network, a repeatable file.
 3. Never match words in the request to decide. The plan measures sizes.
+
+## Anything drawn: draft, then ink
+
+A subject drawn in code (character, animal, object, mascot, scene, illustration) comes out as circles, rectangles and one flat colour each: a rough, not a finished picture. Do not ship the first pass. Work as an artist and an inker would: a rough you open, then a redraw with real forms, tapered line work and light. The stages, the rules, the `ink.js` toolkit and the checks are in `heyeddi-video/reference/artist.md`; read it before the first mark. Posters, quotes, stats, charts and diagrams are layout work and skip this.
+
+1. `python3 ../heyeddi-video/scripts/artist.py init <project>` writes `art/BRIEF.md` and copies `ink.js` into the project. Fill the brief: a missing fact is a question, not a guess.
+2. Draw the rough, render it, open it. Then redraw and ink it, render, open it again.
+3. `artist.py lint <svg> --stage ink --check` and `artist.py compare <rough> <ink> --check` must pass. They count marks against fixed numbers; they cannot say whether it looks good, so open the PNG.
+4. Cost: the draft and the ink are two drawings. Plan with `images.py plan custom --ink` so the estimate counts both.
 
 ## Before the first image
 

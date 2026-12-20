@@ -1,6 +1,6 @@
 {
   "name": "heyeddi-vue",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "Build Vue 3 UI: Quasar shells, PrimeVue Aura, Aura tokens, spring motion, layout morphs, terminal UI.",
   "author": {
     "name": "HeyEddi",
