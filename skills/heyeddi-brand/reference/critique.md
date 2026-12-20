@@ -36,7 +36,7 @@ Score each: pass, fix, or not sure. Fix before showing.
 
 ## If it fails your own review
 
-Do not deliver it as finished. Fix the worst finding, review again, at most three rounds (`reference/study-replicate.md`, and `artist.py review` for drawn art). At the limit, deliver it labelled "not at the bar" with the open findings.
+Do not deliver it as finished. Fix the worst finding, render again, review again, at most three rounds. With the heyeddi-video skill installed, `review.py round <png> --kind poster|logo|chart|card` records each round, builds the sheet and refuses an unchanged render; without it, write the rounds in a `REVIEW.md` beside the piece. At the limit, deliver it labelled "not at the bar" with the open findings.
 
 ## What to report
 

@@ -31,7 +31,7 @@ No video without a confirmed brief. Before story, assets or build, fill `BRIEF.m
 
 ## Drawn art: draft, then ink
 
-A character, prop or scene drawn in code starts as circles, rectangles and flat colour. That is a rough. Before it goes into a film, run the artist pass in `reference/artist.md`: thumbnails, a rough you open, a redraw with real forms, inked line work with a changing weight, colour with shade and light, then `scripts/artist.py lint` and `compare`, then the review and improve loop (`artist.py review`, three rounds at most). `scripts/ink.js` is the toolkit (tapered strokes, organic outlines, hatching, colour ramps). Ink the key poses and held frames; tween between them.
+A character, prop or scene drawn in code starts as circles, rectangles and flat colour. That is a rough. Before it goes into a film, run the artist pass in `reference/artist.md`: thumbnails, a rough you open, a redraw with real forms, inked line work with a changing weight, colour with shade and light, then `scripts/artist.py lint` and `compare`, then the review and improve loop (`scripts/review.py`, three rounds at most). The same loop covers every still, title card and key frame: `review.py rubric --kind frame`. `scripts/ink.js` is the toolkit (tapered strokes, organic outlines, hatching, colour ramps). Ink the key poses and held frames; tween between them.
 
 ## Where this skill overrides theirs
 

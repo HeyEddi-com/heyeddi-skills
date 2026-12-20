@@ -21,7 +21,7 @@ Every piece goes through these. A small piece goes fast, but no step is skipped 
 4. **Pick.** By the freedom level (`reference/freedom.md`): ask, propose with a recommendation, or decide.
 5. **Craft.** Grid first (`brand.py grid`), then hierarchy, type, colour, image, last the details. Use the craft files. Make the piece with `heyeddi-images`, `heyeddi-video`, or the UI skills.
 6. **Critique.** If you built on a reference, run `study.py compare` against its document. Run the checklist in `reference/critique.md` and `brand.py check`. Look at it small and large. Fix what fails before anyone sees it.
-7. **Revise.** Change what the feedback names. Two rounds is normal. If round three starts, the brief was wrong: go back to step 1 and say so.
+7. **Revise.** Run the review and improve loop on your own work first (`critique.md`, three rounds at most), then change what the feedback names. Two rounds is normal. If round three starts, the brief was wrong: go back to step 1 and say so.
 8. **Deliver.** The right formats, named by rule, with alt text and the source file. Never post or send: delivery is files in a folder.
 9. **Register and log.** One row in `assets.md`. One entry per real decision in `decisions.md` (`brand.py log`).
 10. **Learn.** When the same choice repeats three times, propose a brand rule. A person approves it before it is written into `visual.md`.

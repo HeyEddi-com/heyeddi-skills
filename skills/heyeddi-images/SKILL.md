@@ -59,6 +59,16 @@ python3 scripts/images.py make icon   -o out.png --set glyph=spark --transparent
 
 `make` runs a layout and colour lint before it renders: clipped or overlapping text, margins, minimum size, spacing, hierarchy, and contrast measured on the real pixels under each text block. Errors fail the render. Type sizes follow the golden ratio and palettes can be generated in OKLCH. Rules and numbers: `reference/design.md`. Identity and mood stay with `taste-penpot` and `heyeddi-design`.
 
+## Review and improve (every image, three rounds at most)
+
+Every image goes through `python3 ../heyeddi-video/scripts/review.py`, not only drawn ones: posters, cards, charts, icons, textures, key frames. A passing lint says the layout is clean, not that the piece is good.
+
+1. `review.py rubric --kind poster|logo|chart|card|character|scene|frame|general` prints the questions for that kind.
+2. Open the render and the sheet it builds (full size, 25% and flipped). Answer every question from what you see.
+3. `review.py round out.png --kind poster --finding "major: ..." --check` records the round: exit 0 ship, 1 improve, 2 stop.
+4. On `improve`, fix the blocking findings, render again (an unchanged file is refused), review again.
+5. At round three with a blocking finding open, deliver it labelled "not at the bar" with the open findings. Never present a piece you would not sign as finished.
+
 ## Look
 
 A passing command does not show how it looks. Open the PNG every time. Defects that passed an early size-only check: a chart whose script failed (the title still drew), a hard line across an icon, a headline jammed against its subtitle. The lint now catches the third kind; it cannot say whether the image is good. Several images: build one contact sheet and open that once.

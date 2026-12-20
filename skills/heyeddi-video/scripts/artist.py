@@ -368,54 +368,14 @@ def sheet(args) -> int:
     return 0
 
 
-RUBRIC = """Answer each in one line, looking at the render and the flipped sheet, not the code:
-1. Idea: say what it is in one sentence. Is that sentence what you see?
-2. Character: does the main figure have a pose, an expression, a reason to look at it?
-3. First look: what is seen first, second, third? Is that the intended order?
-4. Shape: does the silhouette read alone, filled black?
-5. Edges and line: any ribbing, scallops, blobs, hard shadows, floating parts?
-6. Words: at most three levels, every word needed, every word readable?
-7. Against the reference: study.py compare, and is each difference deliberate?
-8. Would you put your name on it? If not, that is a finding."""
-SEVERITIES = ("blocker", "major", "minor")
-
-
 def review(args) -> int:
+    """The loop lives in review.py so every image and design shares it; this keeps the drawn-art entry point."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import review as shared
     if args.rubric:
-        print(RUBRIC)
+        print(shared.rubric("character"))
         return 0
-    folder = args.folder
-    folder.mkdir(parents=True, exist_ok=True)
-    log = folder / "REVIEW.md"
-    text = log.read_text() if log.exists() else "# Review log\n\nOne block per round. The loop has a limit: after the last round the piece is delivered as it is, labelled with what is left.\n"
-    done = len(re.findall(r"^## Round \d+", text, flags=re.M))
-    if done >= args.max_rounds:
-        print(f"limit reached: {done} of {args.max_rounds} rounds are used. Deliver the piece labelled 'not at the bar' with the open findings in {log}, or ask the person for a new limit.")
-        return 2
-    findings = []
-    for raw in args.finding or []:
-        severity, _, note = raw.partition(":")
-        severity = severity.strip().lower()
-        if severity not in SEVERITIES or not note.strip():
-            raise SystemExit(f"finding must read 'blocker: ...', 'major: ...' or 'minor: ...', got {raw!r}")
-        findings.append((severity, note.strip()))
-    if not findings and not args.passed:
-        raise SystemExit("a review needs at least one --finding, or --pass after you have answered every rubric question (artist.py review --rubric)")
-    n = done + 1
-    open_blocking = [f for f in findings if f[0] in ("blocker", "major")]
-    verdict = "ship" if not open_blocking else ("improve" if n < args.max_rounds else "stop")
-    block = [f"\n## Round {n} of {args.max_rounds}: {verdict}\n"]
-    block += [f"- {sev}: {note}" for sev, note in findings] or ["- no findings after the rubric"]
-    block += [f"- fixed since last round: {note}" for note in args.fixed or []]
-    log.write_text(text.rstrip("\n") + "\n" + "\n".join(block) + "\n")
-    print(f"round {n} of {args.max_rounds}: {verdict} ({len(open_blocking)} blocking, {len(findings) - len(open_blocking)} minor)")
-    if verdict == "improve":
-        print("Fix the blocking findings, re-render, run the measured checks again, then review again.")
-    elif verdict == "stop":
-        print(f"Limit reached with blocking findings open. Deliver it labelled 'not at the bar', list them from {log}, and say what the next pass would change. Do not present it as finished.")
-    else:
-        print("Nothing blocking is open. Deliver it. Minor findings go in the note to the person.")
-    return {"ship": 0, "improve": 1, "stop": 2}[verdict] if args.check else 0
+    return shared.run_round(args.folder, args.finding, args.fixed, args.passed, args.max_rounds, args.check, None, "character")
 
 
 def main(argv: list[str] | None = None) -> int:

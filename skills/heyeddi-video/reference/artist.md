@@ -28,8 +28,8 @@ Two passes at least: a rough you can open, and an ink you can open. A single pas
 A piece you would not sign is not delivered as done. After the first full render:
 
 1. **Measure.** `artist.py lint`, `compare` and `render-check`, and `study.py compare` when a reference was studied.
-2. **Review in writing.** `artist.py review --rubric` prints eight questions: idea, character, first look, silhouette, edges, words, reference, "would you sign it". Answer each from the render and a flipped sheet, not from the code. Every problem becomes a finding: `blocker`, `major` or `minor`.
-3. **Record the round.** `artist.py review art --finding "major: the figure has no pose" --finding "minor: tail ends in a blob" --check`. It writes `art/REVIEW.md` and answers: exit 0 `ship`, exit 1 `improve`, exit 2 `stop`.
+2. **Review in writing.** `review.py rubric --kind character` (or poster, logo, chart, card, scene, frame, general) prints the questions: idea, first look, pose and expression, silhouette, edges, words, reference, "would you sign it". Answer each from the render and a flipped sheet, not from the code. Every problem becomes a finding: `blocker`, `major` or `minor`.
+3. **Record the round.** `review.py round out.png --kind character --finding "major: the figure has no pose" --finding "minor: tail ends in a blob" --check`. It writes `out-review/REVIEW.md` and a sheet to open, ties the round to a hash of the render, and answers: exit 0 `ship`, exit 1 `improve`, exit 2 `stop`. `artist.py review <art folder>` does the same for a folder of art.
 4. **Improve.** Fix the blocking findings only, worst first. Re-render. Go to step 1 and add `--fixed "what changed"`.
 5. **Limit: three rounds.** At the limit with a blocking finding still open, the answer is `stop`: deliver the piece labelled "not at the bar", list the open findings, and say what the next pass would change. A fourth round needs the person's yes (`--max-rounds`).
 

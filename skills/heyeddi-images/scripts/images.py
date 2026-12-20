@@ -277,6 +277,8 @@ def report(out: Path, wanted, kind: str, params: dict, used: list[str], problems
         return 1
     print("checked: layout lint (margins, overlap, size, contrast), PNG, size, not flat" + (", has alpha" if facts.get("alpha_channel") else ""))
     print("not checked: how it looks. Open the file and look at it.")
+    review_kind = {"poster": "poster", "chart": "chart", "icon": "logo", "logo": "logo"}.get(kind, "card" if "card" in str(kind) or "quote" in str(kind) or "stat" in str(kind) else "general")
+    print(f"next: review and improve, three rounds at most: python3 {HERE.parent.parent / 'heyeddi-video' / 'scripts' / 'review.py'} round {out} --kind {review_kind} --finding 'major: ...' --check  (rubric: review.py rubric --kind {review_kind})")
     return 0
 
 
