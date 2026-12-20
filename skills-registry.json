@@ -1,5 +1,5 @@
 {
-  "version": "3.32.0",
+  "version": "3.33.0",
   "repository": "https://github.com/HeyEddi-com/heyeddi-skills",
   "install": "npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill '*'",
   "skills": [
@@ -146,6 +146,10 @@
     {
       "name": "heyeddi-images",
       "description": "Local still images from code: posters, cards, backdrops, charts, icons. Estimates token cost first and says when a model call is cheaper"
+    },
+    {
+      "name": "heyeddi-brand",
+      "description": "In-house designer: brand folder (.heyeddi/brand/), logos, posters, social images, craft rules (grid, type, colour), freedom levels, on-brand checks. Never posts"
     },
     {
       "name": "heyeddi-gtm",

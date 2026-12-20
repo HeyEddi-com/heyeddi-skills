@@ -1,14 +1,16 @@
 ---
 name: heyeddi-video
 description: "Makes finished videos locally with HyperFrames: cartoons, scripted 2D and 3D character stories with reusable voices, product launches, explainers, data stories, vertical social clips with captions, kinetic type, and 132 explainer-channel styles (Vox, Kurzgesagt, 3Blue1Brown looks) drawn in code. Use when asked to make, animate, or render a video, promo, reel, story, or cartoon. Rides on the official HyperFrames skills for craft, wraps the doorlessai explainer-video engine for channel styles, and adds local-only rendering, truth rules, and a verified finished file. Not for UI motion inside an app (motion-physics) or for posting to social networks."
-version: 1.2.0
-product-version: 3.32.0
+version: 1.2.1
+product-version: 3.33.0
 author: HeyEddi-com
 ---
 
 # HeyEddi video
 
 The finished MP4 on this machine is the output. Posting is not part of this skill.
+
+**On brand:** when the project has `.heyeddi/brand/`, title cards, captions and end frames follow it (palette, type, logo rules). If the heyeddi-brand skill is installed, run its `brand.py gaps` first and `brand.py check` on the HTML composition before the render.
 
 ## Before the first video
 

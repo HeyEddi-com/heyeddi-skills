@@ -86,6 +86,41 @@
       ]
     },
     {
+      "path": ".heyeddi/brand/brand.md",
+      "owner": "heyeddi-brand",
+      "purpose": "Who the brand is: name, job, audience, personality, looks to avoid, approver, design freedom, status.",
+      "update_when": "The business, audience or personality changes, or a person approves the brand.",
+      "watch": []
+    },
+    {
+      "path": ".heyeddi/brand/visual.md",
+      "owner": "heyeddi-brand",
+      "purpose": "Palette, type, logo rules and files, imagery style, accessibility floor. Checked by brand.py.",
+      "update_when": "A person approves a colour, font or logo change.",
+      "watch": []
+    },
+    {
+      "path": ".heyeddi/brand/channels.md",
+      "owner": "heyeddi-brand",
+      "purpose": "Channels, sizes, templates and series rules for brand pieces.",
+      "update_when": "A channel is added or a platform changes a size.",
+      "watch": []
+    },
+    {
+      "path": ".heyeddi/brand/assets.md",
+      "owner": "heyeddi-brand",
+      "purpose": "Register of approved design files with source, licence and approver.",
+      "update_when": "A design file is approved or replaced.",
+      "watch": []
+    },
+    {
+      "path": ".heyeddi/brand/decisions.md",
+      "owner": "heyeddi-brand",
+      "purpose": "Why each design decision was made and what was left out.",
+      "update_when": "A real design decision is made, or a person overrides a rule.",
+      "watch": []
+    },
+    {
       "path": ".heyeddi/docs/ux-flows.md",
       "owner": "ux-flow-auditor",
       "purpose": "Index of tested user tasks, click budgets and last run.",

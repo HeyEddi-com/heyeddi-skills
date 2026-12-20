@@ -35,6 +35,14 @@ Skip (state one line why) when **all** that apply hold:
 - User **pinned** fonts, colours, era, materials, metaphor, or a named brand
   system in this turn (obey that; do not open a second identity contest)
 - User already **chose** an identity earlier in this chat (reuse it)
+- **An approved brand exists:** `.heyeddi/brand/brand.md` has `Status: approved` and `visual.md` has
+  palette and type rows filled. That is a pinned brand: map it to tokens and say so in one line. The
+  brand owner is `@heyeddi-brand`; this gate does not reopen it
+
+When this gate runs and the user picks an identity, also write its palette and type rows to
+`.heyeddi/brand/visual.md` with `Status: draft` (run `@heyeddi-brand` `brand.py init` if the folder is
+missing), so the app, posters and social pieces do not drift apart. App-only choices (semantic
+colours, density, radius, motion) stay in `.heyeddi/design.md`.
 
 Refine preserves. Redesign replaces — and a replace always re-opens the gate
 unless the user pinned the replacement identity themselves.

@@ -2,9 +2,9 @@
   "id": "design",
   "pack": "heyeddi-designer",
   "displayName": "HeyEddi Designer",
-  "description": "Design identity and look (taste-penpot), product design context and handoff, visual QA, and design-system generalization. Stack-neutral.",
+  "description": "Brand and design: in-house designer (brand folder, logos, posters, social), design identity and look (taste-penpot), product design context and handoff, visual QA, and design-system generalization. Stack-neutral.",
   "plugin": "heyeddi-designer",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "role": "workflow",
   "stacks": [],
   "requires": [
@@ -16,6 +16,7 @@
   ],
   "own": [
     "taste-penpot",
+    "heyeddi-brand",
     "heyeddi-design",
     "heyeddi-handoff",
     "design-system-generalizer",
@@ -32,6 +33,7 @@
     "engineering-excellence",
     "pre-merge-gate",
     "taste-penpot",
+    "heyeddi-brand",
     "heyeddi-design",
     "heyeddi-handoff",
     "design-system-generalizer",
