@@ -99,6 +99,15 @@ Flaws found in a first inked figure, so look for them on yours:
 - A box that reads as a jar: its top face is too tall. Keep the top under a third of the front height.
 - Lines that all end in the same point. Vary `taper` and `seed` per stroke.
 
+Composition flaws, found by measuring the first character piece against the grid (`brand.py grid --size WxH` if the heyeddi-brand skill is installed; otherwise margins of 9% and lines at 38.2% and 61.8%):
+
+- The focal point on the exact centre of both axes. Move it to a golden or third line.
+- A fifth or more of the canvas empty floor or sky doing nothing. Move the camera closer or the horizon up.
+- Two figures on one baseline, upright, with straight arms: bend the elbows, lean one figure, change one scale or height.
+- A speech tail that points into a face. It points at the head from the side, above the eyes.
+- A lockup where the mark almost touches the wordmark: keep a gap of at least the E's stroke width times 2.
+- A concept nobody asked for. A logo or mascot idea you made up is a proposal: name it as one, and ask what the mark should say.
+
 ## By subject
 
 - **Logo.** A logo is read at 32 px and printed in one colour, so it has few marks: lint it with `--min-shapes 12`, not the illustration default of 25. Make two versions: the inked badge (outline, shade, glint) for large use, and a flat one (one or two colours, no hatching, no filter) that still reads small. Letters are strokes from `Ink.stroke` with `pressure` under 0.1, or the type is set in a real font; a hand-wobbled letter looks like a mistake at small size. Never ship a logo as cleared: no search for similar marks was done.
