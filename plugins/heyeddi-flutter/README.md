@@ -2,7 +2,7 @@
 
 Flutter + FastAPI + Firebase scaffold, Riverpod patterns, Dart types from OpenAPI and Firestore, Material 3 handoff.
 
-Package id `flutter` (stack). Requires: `core`, `design`. 19 skills.
+Package id `flutter` (stack). Requires: `core`, `design`. 20 skills.
 
 Install in Claude Code:
 

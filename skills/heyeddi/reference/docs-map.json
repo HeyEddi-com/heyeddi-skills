@@ -121,6 +121,20 @@
       "watch": []
     },
     {
+      "path": ".heyeddi/brand/messaging.md",
+      "owner": "heyeddi-copy",
+      "purpose": "What we say: promise, reader, plain-words table, product names, proof bank, objections. Checked by copy.py.",
+      "update_when": "A product, name, claim or reader changes, or a number's source changes.",
+      "watch": []
+    },
+    {
+      "path": ".heyeddi/brand/copy/",
+      "owner": "heyeddi-copy",
+      "purpose": "Draft copy for pages, posts, scripts and strings, one file per piece, dated.",
+      "update_when": "A piece of copy is drafted or approved.",
+      "watch": []
+    },
+    {
       "path": ".heyeddi/docs/ux-flows.md",
       "owner": "ux-flow-auditor",
       "purpose": "Index of tested user tasks, click budgets and last run.",

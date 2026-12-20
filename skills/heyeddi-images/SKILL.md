@@ -1,8 +1,8 @@
 ---
 name: heyeddi-images
 description: "Makes finished still images from code, locally, with HyperFrames: posters, social cards, stat and quote cards, diagrams, charts from real data, app icons, shader art, lit 3D objects, backdrops, and hand-written HTML/SVG/canvas/WebGL stills. Checks the token cost first and says so when a model call would be cheaper. Use when asked to generate, draw, render, or mock up an image, poster, cover, card, chart, icon, or texture with code. Not for photographs or painterly art of real scenes (use an image model) and not for posting."
-version: 0.4.1
-product-version: 3.33.0
+version: 0.4.2
+product-version: 3.34.0
 author: HeyEddi-com
 ---
 
@@ -10,7 +10,7 @@ author: HeyEddi-com
 
 The finished PNG on this machine is the output. Same engine as `heyeddi-video`, one frame instead of a film. Posting is not part of this skill.
 
-**On brand:** when the project has `.heyeddi/brand/`, its palette, type and logo rules win over this skill's defaults. If the heyeddi-brand skill is installed, it runs first: `brand.py gaps` for missing facts, `brand.py grid --channel <name>` for the numbers, `brand.py css` for the palette, and `brand.py check <svg or html>` after the render. This skill's own lint still decides clipping, overlap and pixel contrast.
+**On brand:** when the project has `.heyeddi/brand/`, its palette, type and logo rules win over this skill's defaults. If the heyeddi-brand skill is installed, it runs first: `brand.py gaps` for missing facts, `brand.py grid --channel <name>` for the numbers, `brand.py css` for the palette, and `brand.py check <svg or html>` after the render. This skill's own lint still decides clipping, overlap and pixel contrast. The words on the image come from the copywriter when the heyeddi-copy skill is installed (a headline of at most 8 words, a support line of at most 12). If the text does not fit, shorten it, never shrink the type.
 
 ## Cost gate (first, every time)
 

@@ -21,6 +21,6 @@
   "skills": "./skills/",
   "name": "heyeddi-flutter",
   "displayName": "HeyEddi Flutter",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Flutter + FastAPI + Firebase scaffold, Riverpod patterns, Dart types from OpenAPI and Firestore, Material 3 handoff."
 }

@@ -2,7 +2,7 @@
 
 Build Vue 3 UI: Quasar shells, PrimeVue Aura, Aura tokens, spring motion, layout morphs, terminal UI.
 
-Package id `vue-ui` (stack). Requires: `core`, `design`. 24 skills.
+Package id `vue-ui` (stack). Requires: `core`, `design`. 25 skills.
 
 Install in Claude Code:
 

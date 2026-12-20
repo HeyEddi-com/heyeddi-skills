@@ -1,8 +1,8 @@
 # HeyEddi Designer
 
-Brand and design: in-house designer (brand folder, logos, posters, social), design identity and look (taste-penpot), product design context and handoff, visual QA, and design-system generalization. Stack-neutral.
+Brand, copy and design: in-house designer and copywriter (brand folder, logos, posters, social, plain-language page and UI copy), design identity and look (taste-penpot), product design context and handoff, visual QA, and design-system generalization. Stack-neutral.
 
-Package id `design` (workflow). Requires: `core`. 15 skills.
+Package id `design` (workflow). Requires: `core`. 16 skills.
 
 Install in Claude Code:
 

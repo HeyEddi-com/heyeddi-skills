@@ -2,7 +2,7 @@
 
 HeyEddi open agent toolkit: opinionated product, design, engineering, QA, and PR skills (Vue/FastAPI/Firebase + Flutter).
 
-Package id `all` (umbrella). Requires: `ci`, `core`, `design`, `product`, `flutter`, `web-engineering`, `gtm`, `ops`, `review`, `video`, `vue-ui`. 54 skills.
+Package id `all` (umbrella). Requires: `ci`, `core`, `design`, `product`, `flutter`, `web-engineering`, `gtm`, `ops`, `review`, `video`, `vue-ui`. 55 skills.
 
 Install in Claude Code:
 
