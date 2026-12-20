@@ -92,6 +92,13 @@ def test_blob_is_not_a_perfect_circle_and_stays_near_its_radius():
 
 
 @needs_node
+def test_contour_goes_round_the_points_and_blob_points_match_blob():
+    d = node("console.log(Ink.contour(Ink.blobPoints(100, 100, 40, 40, {seed: 2, n: 10}), {w: 6, seed: 1}))")
+    assert d.startswith("M") and d.endswith("Z") and "NaN" not in d
+    assert node("console.log(Ink.closed(Ink.blobPoints(5, 5, 9, 9, {seed: 3})) === Ink.blob(5, 5, 9, 9, {seed: 3}))") == "true"
+
+
+@needs_node
 def test_hatch_stays_inside_the_polygon():
     out = node("""
 const poly = [[0,0],[100,0],[100,100],[0,100]], d = Ink.hatch(poly, {angle: 0, gap: 10, jitter: 0, seed: 1});

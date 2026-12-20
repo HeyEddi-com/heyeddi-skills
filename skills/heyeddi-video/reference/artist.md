@@ -55,7 +55,8 @@ svg   = Ink.defs() + head + shade + brow + lines;    // adds filters ink-rough, 
 | Function | Use |
 |----------|-----|
 | `stroke(points, {w, taper, pressure, wobble, tip, seed})` | A brush line through a centreline, as a closed path to fill. |
-| `blob(cx, cy, rx, ry, {n, jitter, rot, seed})` | An organic ellipse. |
+| `blob(cx, cy, rx, ry, {n, jitter, rot, seed})` | An organic ellipse as a path. `blobPoints` gives its points, to outline or shade it. |
+| `contour(points, {w, seed, ...})` | An inked outline once round a closed shape, with a line weight that changes. |
 | `closed(points)` | A smooth closed path through points. |
 | `curve(points, step)` | Points of a smooth curve, to build your own shape. |
 | `clip(id, d)` | A `<clipPath>` from a shape, for shade and hatching to sit inside. |
@@ -77,10 +78,14 @@ Flaws found in a first inked figure, so look for them on yours:
 - Hatching at one angle, one gap and one strength all over. Hatch only the shaded side, and let the gap widen toward the light.
 - Eyes level and the same size, the head upright, the shoulders even: a pose that looks stamped. Tilt one thing.
 - A face with a lopsided egg shape: a jitter above 0.08 on `blob`, or too few points. Use `n` 12 and jitter 0.03 to 0.06 for a head.
+- A letter or a straight limb with a scalloped edge: `pressure` is too high for its width. Keep it under 0.1 for a letter and under 0.15 for a limb.
+- A form seen through another: a layer drawn with opacity below 1 over a form with an outline. Use opacity 1 for any layer that covers something.
+- A box that reads as a jar: its top face is too tall. Keep the top under a third of the front height.
 - Lines that all end in the same point. Vary `taper` and `seed` per stroke.
 
 ## By subject
 
+- **Logo.** A logo is read at 32 px and printed in one colour, so it has few marks: lint it with `--min-shapes 12`, not the illustration default of 25. Make two versions: the inked badge (outline, shade, glint) for large use, and a flat one (one or two colours, no hatching, no filter) that still reads small. Letters are strokes from `Ink.stroke` with `pressure` under 0.1, or the type is set in a real font; a hand-wobbled letter looks like a mistake at small size. Never ship a logo as cleared: no search for similar marks was done.
 - **Character.** Head is a blob with a jaw, not a circle. Eyes: white shape with a lid line, iris, pupil, one highlight. Brows and mouth are tapered strokes. Hair is 6 to 20 tapered strokes with a shade mass under them. Hands are simple, with a clear thumb. Clothing: two or three fold lines at joints, shade on the side away from the light.
 - **Animal.** Draw the skeleton line first (spine, limbs), then mass around it. Fur is edge strokes and a few inner strokes, not texture over the whole body.
 - **Plant.** One main curve, leaves along it at changing angle and size, a vein line per large leaf, shade on the underside.

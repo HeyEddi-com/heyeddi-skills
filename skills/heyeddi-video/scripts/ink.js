@@ -64,8 +64,8 @@
       var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
       var t = acc[j] / total, edge = Math.min(t, 1 - t) / Math.max(taper, 0.001);
       var shape = edge >= 1 ? 1 : tip + (1 - tip) * Math.sin((edge * Math.PI) / 2);
-      var half = Math.max(0.15, (w * shape * (1 + pressure * press(t * 4))) / 2);
-      var side = wobble * drift(t * 5);
+      var half = Math.max(0.15, (w * shape * (1 + pressure * press(t * 1.4))) / 2);
+      var side = wobble * drift(t * 1.8);
       var cx = pts[j][0] + nx * side, cy = pts[j][1] + ny * side;
       left.push([cx + nx * half, cy + ny * half]);
       right.push([cx - nx * half, cy - ny * half]);
@@ -89,9 +89,9 @@
     return d + "Z";
   }
 
-  /* An organic ellipse: radii vary a little round the edge, so a head is not a perfect circle.
-   * opts: n (points, 10), jitter (share of the radius, 0.07), rot (degrees, 0), seed (1). Returns `d`. */
-  function blob(cx, cy, rx, ry, opts) {
+  /* The points of an organic ellipse: radii vary a little round the edge, so a head is not a perfect circle.
+   * opts: n (points, 10), jitter (share of the radius, 0.07), rot (degrees, 0), seed (1). Returns [[x, y], ...]. */
+  function blobPoints(cx, cy, rx, ry, opts) {
     opts = opts || {};
     var n = opts.n || 10, jit = opts.jitter == null ? 0.07 : opts.jitter, rot = ((opts.rot || 0) * Math.PI) / 180;
     var rand = rng(opts.seed == null ? 1 : opts.seed), pts = [];
@@ -100,8 +100,15 @@
       var x = Math.cos(ang) * rx * k, y = Math.sin(ang) * ry * k;
       pts.push([cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot)]);
     }
-    return closed(pts);
+    return pts;
   }
+
+  /* An organic ellipse as a closed path `d`. Same options as blobPoints. */
+  function blob(cx, cy, rx, ry, opts) { return closed(blobPoints(cx, cy, rx, ry, opts)); }
+
+  /* An inked outline round a closed shape: a brush stroke that goes once round the points and overlaps a
+   * little at the start, so the line is thick in places and thin in others. Same options as stroke. Fill it. */
+  function contour(points, opts) { return stroke(points.concat(points.slice(0, 3)), opts); }
 
   /* Move every point a little, smoothly. Straight edges of a polygon stop being ruler-straight. */
   function wobblePoints(points, amp, seed) {
@@ -172,7 +179,7 @@
    * they cannot spill past the form they belong to. Returns the <clipPath> element text; put it in <defs>. */
   function clip(id, d) { return '<clipPath id="' + id + '"><path d="' + d + '"/></clipPath>'; }
 
-  var Ink = { clip: clip, rng: rng, noise: noise, curve: curve, stroke: stroke, closed: closed, blob: blob, wobblePoints: wobblePoints, hatch: hatch, ramp: ramp, mix: mix, defs: defs };
+  var Ink = { blobPoints: blobPoints, contour: contour, clip: clip, rng: rng, noise: noise, curve: curve, stroke: stroke, closed: closed, blob: blob, wobblePoints: wobblePoints, hatch: hatch, ramp: ramp, mix: mix, defs: defs };
   if (typeof module !== "undefined" && module.exports) module.exports = Ink;
   else root.Ink = Ink;
 })(typeof window !== "undefined" ? window : this);
