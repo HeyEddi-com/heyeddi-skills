@@ -48,12 +48,14 @@
   /* A brush stroke along a centreline: wide in the middle, tapering to a point at both ends, with a
    * little pressure variation and drift. Returns the outline as a closed path `d`; fill it, do not stroke it.
    * opts: w (max width, 6), taper (share of length that tapers at each end, 0.3), pressure (0 to 1, 0.25),
-   *       wobble (px of sideways drift, 0.6), tip (end width as a share of w, 0.08), seed (1). */
+   *       wobble (px of sideways drift, 0.6), tip (end width as a share of w, 0.08), seed (1),
+   *       clean (true gives the polished finish: no pressure variation, no drift, nearly constant width unless you set taper). */
   function stroke(points, opts) {
     opts = opts || {};
-    var w = opts.w == null ? 6 : opts.w, taper = opts.taper == null ? 0.3 : opts.taper;
-    var pressure = opts.pressure == null ? 0.25 : opts.pressure, wobble = opts.wobble == null ? 0.6 : opts.wobble;
-    var tip = opts.tip == null ? 0.08 : opts.tip, seed = opts.seed == null ? 1 : opts.seed;
+    var clean = !!opts.clean;
+    var w = opts.w == null ? 6 : opts.w, taper = opts.taper == null ? (clean ? 0.05 : 0.3) : opts.taper;
+    var pressure = opts.pressure == null ? (clean ? 0 : 0.25) : opts.pressure, wobble = opts.wobble == null ? (clean ? 0 : 0.6) : opts.wobble;
+    var tip = opts.tip == null ? (clean && opts.taper == null ? 0.9 : 0.08) : opts.tip, seed = opts.seed == null ? 1 : opts.seed;
     var pts = curve(points, 3), n = pts.length;
     if (n < 2) return "";
     var drift = noise(seed * 7 + 1), press = noise(seed * 13 + 5), acc = [0];
@@ -179,7 +181,30 @@
    * they cannot spill past the form they belong to. Returns the <clipPath> element text; put it in <defs>. */
   function clip(id, d) { return '<clipPath id="' + id + '"><path d="' + d + '"/></clipPath>'; }
 
-  var Ink = { blobPoints: blobPoints, contour: contour, clip: clip, rng: rng, noise: noise, curve: curve, stroke: stroke, closed: closed, blob: blob, wobblePoints: wobblePoints, hatch: hatch, ramp: ramp, mix: mix, defs: defs };
+  /* A smooth gradient for a form, as <linearGradient> text for <defs>: light at the top left, base in the
+   * middle, shade at the bottom right, the polished way to model a form without hatching or a crescent.
+   * opts: angle (degrees, 55: the direction the light travels), strength (0 to 1, 1). */
+  function gradient(id, hex, opts) {
+    opts = opts || {};
+    var a = (((opts.angle == null ? 55 : opts.angle) * Math.PI) / 180), k = opts.strength == null ? 1 : opts.strength, r = ramp(hex);
+    var x2 = 0.5 + Math.cos(a) / 2, y2 = 0.5 + Math.sin(a) / 2;
+    return '<linearGradient id="' + id + '" x1="' + r2(1 - x2) + '" y1="' + r2(1 - y2) + '" x2="' + r2(x2) + '" y2="' + r2(y2) + '">' +
+      '<stop offset="0" stop-color="' + mix(hex, r.light, k) + '"/><stop offset="0.5" stop-color="' + r.base + '"/><stop offset="1" stop-color="' + mix(hex, r.shade, k) + '"/></linearGradient>';
+  }
+
+  /* Exact shapes for the polished finish, as path `d`: a rectangle with round corners and an ellipse.
+   * No jitter: use them for made things (a robot's body, a screen, a logo bubble) and for symmetric forms. */
+  function roundRect(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    return "M" + r2(x + r) + " " + r2(y) + "H" + r2(x + w - r) + "A" + r2(r) + " " + r2(r) + " 0 0 1 " + r2(x + w) + " " + r2(y + r) + "V" + r2(y + h - r) +
+      "A" + r2(r) + " " + r2(r) + " 0 0 1 " + r2(x + w - r) + " " + r2(y + h) + "H" + r2(x + r) + "A" + r2(r) + " " + r2(r) + " 0 0 1 " + r2(x) + " " + r2(y + h - r) +
+      "V" + r2(y + r) + "A" + r2(r) + " " + r2(r) + " 0 0 1 " + r2(x + r) + " " + r2(y) + "Z";
+  }
+  function ellipse(cx, cy, rx, ry) {
+    return "M" + r2(cx - rx) + " " + r2(cy) + "A" + r2(rx) + " " + r2(ry) + " 0 1 0 " + r2(cx + rx) + " " + r2(cy) + "A" + r2(rx) + " " + r2(ry) + " 0 1 0 " + r2(cx - rx) + " " + r2(cy) + "Z";
+  }
+
+  var Ink = { roundRect: roundRect, ellipse: ellipse, gradient: gradient, blobPoints: blobPoints, contour: contour, clip: clip, rng: rng, noise: noise, curve: curve, stroke: stroke, closed: closed, blob: blob, wobblePoints: wobblePoints, hatch: hatch, ramp: ramp, mix: mix, defs: defs };
   if (typeof module !== "undefined" && module.exports) module.exports = Ink;
   else root.Ink = Ink;
 })(typeof window !== "undefined" ? window : this);

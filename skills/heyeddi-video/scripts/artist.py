@@ -254,7 +254,7 @@ Fill this before the first mark. One line each. A missing line is a question for
 - Light: <one direction, e.g. upper left, and its colour: warm | cool>
 - Palette: <from .heyeddi/brand/visual.md when it exists, else the colours the person gave>
 - Line weights: <outer contour px | inner px | detail px>, at the final size
-- Finish: <clean vector | rough edge | paper grain | flat with shade>
+- Finish: <polished (exact shapes, even line, gradient) | hand-inked (wobble, taper, hatching, grain)>: pick before drawing, see reference/artist.md>
 - References: <what you looked at and where it came from: a file the person gave, a licence, or "none: drawn from description">
 - Not drawn by code: <what this method will not do here: fur, skin, photographic light>
 

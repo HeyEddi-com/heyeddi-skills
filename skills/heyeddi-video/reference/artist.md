@@ -23,6 +23,20 @@ So the work is split into two passes with different jobs. The first pass decides
 
 Two passes at least: a rough you can open, and an ink you can open. A single pass that goes from nothing to a final is the failure this skill exists to stop.
 
+## Two finishes: hand-inked or polished
+
+"Ink" does not mean "looks hand-drawn". Pick the finish before the first mark and write it on the `Finish:` line of `art/BRIEF.md`. A brand that reads as precise, modern or corporate wants polished. Hand-inked suits zines, children's books, craft and warmth. When the person gave no steer, a product or company asset is polished; a story, mascot sketch or poster for a creative audience may be hand-inked. Say which you chose and offer the other.
+
+| | Hand-inked | Polished |
+|---|-----------|----------|
+| Shapes | `blob`, `closed` through points, `wobblePoints` | `roundRect`, `ellipse`, exact paths, symmetry where the body is symmetric |
+| Lines | `stroke` with pressure, taper and drift | one even width (`stroke-width`), round joins, or `stroke` with `clean: true` |
+| Light | crescent shade, `hatch`, highlight patch | `gradient` fill from `Ink.gradient`, one soft highlight shape |
+| Finish | `ink-rough`, `ink-grain`, offset print shadow | no filter except a soft contact shadow |
+| Tell | varied line weight, small irregularities | consistent radii, aligned edges, nothing lumpy |
+
+Polished comes from construction, not from turning wobble off. The same hand-placed points drawn with `clean: true` still look lumpy: a robot torso placed by eye is a wobbly rectangle. Build made things from `Ink.roundRect`, round things from `Ink.ellipse`, mirror what is symmetric, and keep one corner radius per object family. Gradient and a single contour then do the rest. The lint treats both finishes the same: it counts marks, not style.
+
 ## Rules an inker follows
 
 1. **No perfect circle where a form is.** A head, a rock, a leaf, a cloud has a slightly uneven outline. Use `Ink.blob` with a jitter of 0.05 to 0.1.
@@ -59,6 +73,8 @@ svg   = Ink.defs() + head + shade + brow + lines;    // adds filters ink-rough, 
 | `contour(points, {w, seed, ...})` | An inked outline once round a closed shape, with a line weight that changes. |
 | `closed(points)` | A smooth closed path through points. |
 | `curve(points, step)` | Points of a smooth curve, to build your own shape. |
+| `roundRect(x, y, w, h, r)`, `ellipse(cx, cy, rx, ry)` | Exact shapes for the polished finish. |
+| `gradient(id, hex, {angle, strength})` | A `<linearGradient>` for a form, light to shade. |
 | `clip(id, d)` | A `<clipPath>` from a shape, for shade and hatching to sit inside. |
 | `wobblePoints(points, amp, seed)` | Moves points a little so straight edges stop being ruled. |
 | `hatch(polygon, {angle, gap, jitter, seed})` | Shade lines clipped to a polygon, one path. |

@@ -99,6 +99,15 @@ def test_contour_goes_round_the_points_and_blob_points_match_blob():
 
 
 @needs_node
+def test_round_rect_and_ellipse_are_exact_and_closed():
+    d = node("console.log(Ink.roundRect(10, 20, 100, 60, 12))")
+    assert d == "M22 20H98A12 12 0 0 1 110 32V68A12 12 0 0 1 98 80H22A12 12 0 0 1 10 68V32A12 12 0 0 1 22 20Z"
+    assert node("console.log(Ink.roundRect(0, 0, 10, 10, 99))").count("A5 5") == 4, "the radius is capped at half the short side"
+    assert node("console.log(Ink.ellipse(5, 5, 4, 2))") == "M1 5A4 2 0 1 0 9 5A4 2 0 1 0 1 5Z"
+    assert node("console.log(Ink.gradient('g', '#808080').split('<stop').length)") == "4"
+
+
+@needs_node
 def test_hatch_stays_inside_the_polygon():
     out = node("""
 const poly = [[0,0],[100,0],[100,100],[0,100]], d = Ink.hatch(poly, {angle: 0, gap: 10, jitter: 0, seed: 1});
