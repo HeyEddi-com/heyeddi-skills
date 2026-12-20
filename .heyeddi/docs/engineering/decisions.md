@@ -446,7 +446,7 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Type:** decision
 
-**Context:** A HeyEddi CI poster passed every measured check (nine structure measures, mark counts) and was still weak: a black slab with round eyes and no pose. The agent saw this and delivered it anyway. Measures match layout and counts, not life.
+**Context:** A HeyEddi Code Review poster passed every measured check (nine structure measures, mark counts) and was still weak: a black slab with round eyes and no pose. The agent saw this and delivered it anyway. Measures match layout and counts, not life.
 
 **Decision:** review.py (in heyeddi-video, shared by images, brand and video) records one written review round in a REVIEW.md beside the render, tied to a hash of the render so an unchanged file cannot count as fixed, with a rubric per kind of piece (poster, logo, chart, card, character, scene, frame). artist.py review is the drawn-art entry to it. A round is graded with findings blocker, major or minor. Exit 0 ship, 1 improve, 2 stop. The limit is three rounds: at the limit with a blocking finding open the piece is delivered labelled "not at the bar" with the open findings, never as finished. A round with no findings and no --pass is refused.
 

@@ -1,4 +1,4 @@
-# Examples: HeyEddi CI runners
+# Examples: HeyEddi Code Review runners
 
 ## Repo has GitHub Actions (common)
 

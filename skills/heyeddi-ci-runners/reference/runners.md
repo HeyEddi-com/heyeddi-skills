@@ -2,7 +2,7 @@
 
 **Date:** 2026-09-04
 
-Ground truth from HeyEddi CI product (`heyeddi-ci`): sealed Spot + GHA overflow are live under entitlement. Skills must not say PLACEHOLDER.
+Ground truth from HeyEddi Code Review product (`heyeddi-ci`): sealed Spot + GHA overflow are live under entitlement. Skills must not say PLACEHOLDER.
 
 ## GHA on Spot (preferred when workflows exist)
 

@@ -71,7 +71,7 @@ data = {
     "notGrouped": "bottom",
     "groupings": [
         {
-            "title": "HeyEddi CI",
+            "title": "HeyEddi Code Review",
             "description": "Configure eddi-ci.yaml, respond to HeyEddi findings, diagnose failing checks, and author pipeline YAML. Includes the permission and merge-gate skills they call.",
             "skills": skills,
         }
@@ -97,13 +97,13 @@ reg = {
 PY
 
 cat > "${OUT_DIR}/README.md" <<EOF
-# HeyEddi CI Skills
+# HeyEddi Code Review Skills
 
 [![skills.sh](https://skills.sh/b/HeyEddi-com/heyeddi-ci-skills)](https://skills.sh/HeyEddi-com/heyeddi-ci-skills)
 
 Badge populates after skills.sh indexes the first installs.
 
-**Product-specific agent skills for [HeyEddi CI](https://ci.heyeddi.com)**, not a general CI toolkit. Use these when your GitHub App is HeyEddi CI: \`eddi-ci.yaml\`, PR findings, failing Checks, and Spot runners.
+**Product-specific agent skills for [HeyEddi Code Review](https://ci.heyeddi.com)**, not a general CI toolkit. Use these when your GitHub App is HeyEddi Code Review: \`eddi-ci.yaml\`, PR findings, failing Checks, and Spot runners.
 
 **Product:** [ci.heyeddi.com](https://ci.heyeddi.com) · **Policy docs:** [ci.heyeddi.com/docs#policy](https://ci.heyeddi.com/docs#policy)
 
@@ -136,7 +136,7 @@ npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill '*'
 | Skill | Role |
 |-------|------|
 | \`@heyeddi-ci-config\` | Author \`eddi-ci.yaml\` from the live policy contract |
-| \`@heyeddi-pr-respond\` | Reply to all PR review feedback (human + HeyEddi CI) |
+| \`@heyeddi-pr-respond\` | Reply to all PR review feedback (human + HeyEddi Code Review) |
 | \`@heyeddi-ci-fails\` | Diagnose failing GitHub Checks |
 | \`@heyeddi-ci-runners\` | Spot: GHA overflow/always and sealed \`pipeline:\` jobs |
 | \`@heyeddi-ci-guide\` | Commands, auth, feedback paths |
@@ -194,14 +194,14 @@ if [[ "$PUSH" -eq 1 ]]; then
   # Tag if missing
   TAG="v${VERSION}"
   if ! git -C "$OUT_DIR" rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
-    git -C "$OUT_DIR" tag -a "$TAG" -m "HeyEddi CI Skills ${TAG}"
+    git -C "$OUT_DIR" tag -a "$TAG" -m "HeyEddi Code Review Skills ${TAG}"
   fi
   git -C "$OUT_DIR" push -u origin "HEAD:${BRANCH}"
   git -C "$OUT_DIR" push origin "$TAG" || true
   # GitHub Release (idempotent)
   if ! gh release view "$TAG" --repo "$REMOTE_REPO" >/dev/null 2>&1; then
     gh release create "$TAG" --repo "$REMOTE_REPO" \
-      --title "HeyEddi CI Skills ${TAG}" \
+      --title "HeyEddi Code Review Skills ${TAG}" \
       --notes "Published mirror of pack \`heyeddi-ci-skills\` v${VERSION} from HeyEddi-com/heyeddi-skills.
 
 \`\`\`bash

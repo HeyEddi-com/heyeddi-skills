@@ -1,4 +1,4 @@
-# Vocabulary: HeyEddi CI guide
+# Vocabulary: HeyEddi Code Review guide
 
 - **authorize merge**: current-turn phrase that approves a production merge. Below production no phrase is needed once the pre-merge gate passes (default preset `balanced`)
 - **Living contract**: `GET /api/public/eddi-ci-policy` via `load_policy_contract`

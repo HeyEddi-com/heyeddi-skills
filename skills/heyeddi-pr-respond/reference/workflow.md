@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-07
 
-**Role:** PR **author** addressing **all** reviewer feedback (human, `@heyeddi-pr-review` line findings, bot, HeyEddi CI). Same user may have left the review.
+**Role:** PR **author** addressing **all** reviewer feedback (human, `@heyeddi-pr-review` line findings, bot, HeyEddi Code Review). Same user may have left the review.
 
 **Ship loop:** `@heyeddi-pr-review` → `@heyeddi-pr-respond` → `@pre-merge-gate`.
 

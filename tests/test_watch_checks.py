@@ -108,7 +108,7 @@ def test_every_outcome_has_an_exit_code_and_a_next_step(tmp_path, monkeypatch) -
 # --- Guard: external checks finish before GitHub Actions creates its jobs -------------------
 
 def _app_check(name: str, status: str = "COMPLETED", conclusion: str = "SUCCESS") -> dict:
-    """A check run from another GitHub App (HeyEddi CI): no workflowName."""
+    """A check run from another GitHub App (HeyEddi Code Review): no workflowName."""
     return {"__typename": "CheckRun", "workflowName": "", "name": name, "status": status, "conclusion": conclusion}
 
 

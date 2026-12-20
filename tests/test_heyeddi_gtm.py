@@ -16,12 +16,12 @@ site = load_skill_script("heyeddi-site-visibility", "site_audit")
 
 GOOD_PAGE = """<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>HeyEddi CI: Spot runners for GitHub Actions</title>
+<title>HeyEddi Code Review: Spot runners for GitHub Actions</title>
 <meta name="description" content="Run GitHub Actions on Spot machines for less. Same workflows, a smaller bill, and logs you can read.">
 <link rel="canonical" href="https://ci.example.com/">
-<meta property="og:title" content="HeyEddi CI"><meta property="og:description" content="Spot runners">
+<meta property="og:title" content="HeyEddi Code Review"><meta property="og:description" content="Spot runners">
 <meta property="og:image" content="https://ci.example.com/og.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"HeyEddi CI"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"HeyEddi Code Review"}</script>
 <script type="module" src="/app.js"></script>
 </head><body><h1>Spot runners for GitHub Actions</h1>
 <img src="a.png" alt="Dashboard" width="10" height="10"/>
@@ -55,7 +55,7 @@ def test_self_closing_tags_do_not_swallow_the_page_text():
 
 
 def test_noindex_and_broken_json_ld_are_errors():
-    page = GOOD_PAGE.replace("<head>", '<head><meta name="robots" content="noindex">').replace('"HeyEddi CI"}', '"HeyEddi CI"')
+    page = GOOD_PAGE.replace("<head>", '<head><meta name="robots" content="noindex">').replace('"HeyEddi Code Review"}', '"HeyEddi Code Review"')
     report = site.Report()
     site.audit_html(page, "x", report)
     assert {"noindex", "schema-invalid"} <= ids(report)

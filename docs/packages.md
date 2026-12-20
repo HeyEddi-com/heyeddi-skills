@@ -27,7 +27,7 @@ Every skill has exactly one home. `requires` is hard: the package does not work 
 |--------|----------|-----|
 | `web-app` | core, product, design, vue-ui, web-engineering, review | Vue + FastAPI + Firebase product |
 | `flutter-app` | core, product, design, flutter, review | Flutter + FastAPI + Firebase product |
-| `ci-only` | core, product, review, ci | HeyEddi CI on any repo |
+| `ci-only` | core, product, review, ci | HeyEddi Code Review on any repo |
 | `design-studio` | core, design, vue-ui | Identity, Vue UI, visual QA |
 | `marketing` | gtm, video | Go-to-market, site visibility, video |
 | `everything` | all | The whole hub |

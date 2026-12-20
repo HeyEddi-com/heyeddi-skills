@@ -15,7 +15,7 @@
 ### Who this is not
 
 - A stack-agnostic “any framework” skills marketplace
-- A substitute for [HeyEddi CI](https://ci.heyeddi.com) product docs - for CI-only agents use the sibling pack [`heyeddi-ci-skills`](https://github.com/HeyEddi-com/heyeddi-ci-skills)
+- A substitute for [HeyEddi Code Review](https://ci.heyeddi.com) product docs - for CI-only agents use the sibling pack [`heyeddi-ci-skills`](https://github.com/HeyEddi-com/heyeddi-ci-skills)
 
 This hub is the **SSOT** for the full pack. Marketplace plugins for both packs ship from here (`./scripts/sync-plugins.sh`). The CI skills.sh package is published to [`HeyEddi-com/heyeddi-ci-skills`](https://github.com/HeyEddi-com/heyeddi-ci-skills) via `./scripts/publish-ci-pack-repo.sh`.
 
@@ -32,7 +32,7 @@ The skills ship as packages. `core` is the always-on spine; add the rest by job.
 | The spine only: router, setup, permission gate, test-first, merge gate | `core` |
 | A Vue + FastAPI + Firebase product, end to end | `core product design vue-ui web-engineering review` |
 | A Flutter product | `core product design flutter review` |
-| HeyEddi CI on any repo | `core product review ci` |
+| HeyEddi Code Review on any repo | `core product review ci` |
 | Go-to-market, site visibility, video | `gtm video` |
 
 ```bash
@@ -84,7 +84,7 @@ cd heyeddi-skills
 
 ### Install CI-only pack (sibling skills.sh repo)
 
-For [HeyEddi CI](https://ci.heyeddi.com) workflows (config, respond, fails, Spot runners, guide, plus the router, setup, permission, engineering, backlog, and merge-gate skills they call):
+For [HeyEddi Code Review](https://ci.heyeddi.com) workflows (config, respond, fails, Spot runners, guide, plus the router, setup, permission, engineering, backlog, and merge-gate skills they call):
 
 ```bash
 npx skills add HeyEddi-com/heyeddi-ci-skills -a cursor -y --skill '*'
@@ -185,8 +185,8 @@ Install counts on the leaderboard come from the Vercel CLI's own [install teleme
 | `heyeddi-gtm-pricing` | Pricing guidance from price pages, history and buyer words: options, a pick, what would make it wrong, a cheap test. A person decides |
 | `heyeddi-gtm-agents` | Design and ship GTM agents: job test, roles, contracts, evals, gates, runbook |
 | `heyeddi-ci-config` | Author `eddi-ci.yaml` from the live policy contract (Reviewer + optional Spot; GHA-first) |
-| `heyeddi-ci-guide` | HeyEddi CI commands, auth matrix, Spot runners, feedback paths |
-| `@heyeddi-pr-respond` | Respond to all PR review feedback (human + HeyEddi CI) |
+| `heyeddi-ci-guide` | HeyEddi Code Review commands, auth matrix, Spot runners, feedback paths |
+| `@heyeddi-pr-respond` | Respond to all PR review feedback (human + HeyEddi Code Review) |
 | `@heyeddi-ci-fails` | Diagnose failing GitHub Checks; optional `/heyeddi fails` |
 | `heyeddi-ci-runners` | Spot: GHA overflow/always + sealed `pipeline:`; evidence before claims |
 | `ux-flow-auditor` | Task-flow traces - friction, click depth - `.heyeddi/docs/ux-flows/` |

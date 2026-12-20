@@ -1,4 +1,4 @@
-# Anti-patterns: HeyEddi CI config
+# Anti-patterns: HeyEddi Code Review config
 
 ## Shared CI safety
 

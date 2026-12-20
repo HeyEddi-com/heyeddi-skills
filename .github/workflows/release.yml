@@ -148,7 +148,7 @@ jobs:
             fi
             TAG="v${CI_PACK_VER}"
             if ! git -C "$WORK" rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
-              git -C "$WORK" tag -a "$TAG" -m "HeyEddi CI Skills ${TAG}"
+              git -C "$WORK" tag -a "$TAG" -m "HeyEddi Code Review Skills ${TAG}"
               git -C "$WORK" push origin "$TAG" || true
             fi
             if ! gh release view "$TAG" --repo HeyEddi-com/heyeddi-ci-skills >/dev/null 2>&1; then
@@ -160,7 +160,7 @@ jobs:
                 echo '```'
               } > /tmp/ci-pack-release-notes.md
               gh release create "$TAG" --repo HeyEddi-com/heyeddi-ci-skills \
-                --title "HeyEddi CI Skills ${TAG}" \
+                --title "HeyEddi Code Review Skills ${TAG}" \
                 --notes-file /tmp/ci-pack-release-notes.md
             fi
           else

@@ -1,8 +1,8 @@
-# HeyEddi CI skills
+# HeyEddi Code Review skills
 
 **Date:** 2026-09-04
 
-Stack-agnostic skills for HeyEddi CI. **SSOT** lives in this hub under pack [`heyeddi-ci-skills`](../packs/heyeddi-ci-skills.json). **Published** for skills.sh as [`HeyEddi-com/heyeddi-ci-skills`](https://github.com/HeyEddi-com/heyeddi-ci-skills).
+Stack-agnostic skills for HeyEddi Code Review. **SSOT** lives in this hub under pack [`heyeddi-ci-skills`](../packs/heyeddi-ci-skills.json). **Published** for skills.sh as [`HeyEddi-com/heyeddi-ci-skills`](https://github.com/HeyEddi-com/heyeddi-ci-skills).
 
 ## Install
 
@@ -21,7 +21,7 @@ Browse: [skills.sh/heyeddi-com/heyeddi-ci-skills](https://www.skills.sh/heyeddi-
 | Skill | Role |
 |-------|------|
 | `@heyeddi-ci-config` | Living-contract `eddi-ci.yaml` authoring (GHA-first; sealed pipeline opt-in) |
-| `@heyeddi-pr-respond` | All PR review feedback (human + HeyEddi CI root summaries + inline) |
+| `@heyeddi-pr-respond` | All PR review feedback (human + HeyEddi Code Review root summaries + inline) |
 | `@heyeddi-ci-fails` | Failing Checks diagnosis |
 | `@heyeddi-ci-runners` | Spot: GHA overflow/always + sealed `pipeline:` (evidence before claims) |
 | `@heyeddi-ci-guide` | Commands, auth, feedback |
@@ -32,7 +32,7 @@ Browse: [skills.sh/heyeddi-com/heyeddi-ci-skills](https://www.skills.sh/heyeddi-
 | `@engineering-excellence` | Engineering and cost audits |
 | `@heyeddi-product` | Backlog and product review |
 
-Human + HeyEddi CI reviews: `@heyeddi-pr-respond` only (one skill).
+Human + HeyEddi Code Review reviews: `@heyeddi-pr-respond` only (one skill).
 
 ## Rules
 

@@ -29,7 +29,7 @@ First Friday, 60 min: ICP drift, spine vs what users said, capacity, refresh Now
 |---------|---------|-------|---------------|---------------|
 | Outside GitHub issue | issue opened | founder | 2 business days | label + reason |
 | First-run report | user shares a PR | founder | same day | log in evidence-log.md |
-| CI interest | user asks about HeyEddi CI | founder | 1 business day | note in evidence-log.md |
+| CI interest | user asks about HeyEddi Code Review | founder | 1 business day | note in evidence-log.md |
 
 ## Open questions
 - Which day and time can the weekly block hold for four weeks? (owner: founder)

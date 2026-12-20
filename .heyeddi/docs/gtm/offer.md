@@ -40,7 +40,7 @@ Coding agents write most of the code now, but each session starts with no memory
 ## Big 5 backlog
 | Big 5 topic | Content task | Source |
 |-------------|--------------|--------|
-| Pricing and costs | What the pack costs (free) and what HeyEddi CI charges for | pricing.md |
+| Pricing and costs | What the pack costs (free) and what HeyEddi Code Review charges for | pricing.md |
 | Problems | Where the pipeline breaks: stacks we do not support | icp.md |
 | Comparisons | One pipeline vs a list of single skills vs no skills | positioning.md |
 | Reviews and proof | How each skill is evaluated (agent evals) | ./docs/agent-eval-results.md |

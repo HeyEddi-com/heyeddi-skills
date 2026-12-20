@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Optionally filter PR comment cache (e.g. HeyEddi CI only).
+"""Optionally filter PR comment cache (e.g. HeyEddi Code Review only).
 
 Default ``--scope all`` keeps every reviewer comment. Use ``--scope heyeddi``
 when you intentionally want CI-bot findings only (rare — prefer unified respond).
@@ -106,7 +106,7 @@ def filter_payload(data: dict[str, Any]) -> dict[str, Any]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Filter PR comments to HeyEddi CI findings")
+    parser = argparse.ArgumentParser(description="Filter PR comments to HeyEddi Code Review findings")
     parser.add_argument("--pr", type=int, required=True)
     parser.add_argument("--project-root", default=None)
     parser.add_argument(

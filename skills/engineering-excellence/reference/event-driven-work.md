@@ -22,6 +22,6 @@ Check your own plan against these rules. No script reads plan text; `estimate_ch
 - If an event is lost, what catches it, and how long can the item wait?
 - If the same work is enqueued twice, what stops it from running twice?
 
-## Example: HeyEddi CI, November 2026
+## Example: HeyEddi Code Review, November 2026
 
 Firestore reads reached 54M to 155M a day, roughly $30 to $90 a day, with little CI traffic. Two lookups listed every destroyed runner host and every finished job, and a drain job ran every minute, re-polling GitHub across 47 repos. The fix: query live rows only, schedule a Cloud Tasks wake-up for each due row, route VM preemptions through a log sink, and keep one backstop drain. Reads fell to about 1M a day, close to $1.

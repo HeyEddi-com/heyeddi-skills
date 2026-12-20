@@ -14,7 +14,7 @@ Against "no skills, just prompt" and lists of single skills: one agent workflow 
 ## Offer
 Agents follow one pipeline with the plan and design in the repo. Ask: install one skill on one repo and share the PR.
 ## Pricing
-Free and MIT. Paid path assumed through HeyEddi CI and Hub (founder confirms). Cost to deliver: runs on the user's agent.
+Free and MIT. Paid path assumed through HeyEddi Code Review and Hub (founder confirms). Cost to deliver: runs on the user's agent.
 ## Metric tree
 Lag: active external repos. Lead: stranger conversations, first-run reports. Guard: week-three use. Demoted: installs, stars, impressions.
 ## Channels

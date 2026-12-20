@@ -13,7 +13,7 @@
     {
       "name": "heyeddi-ci-skills",
       "source": "heyeddi-ci-skills",
-      "description": "HeyEddi CI skills: eddi-ci.yaml config, fails, Spot runners, guide, PR respond, plus the router, setup, permission, engineering, backlog, and merge-gate skills they call."
+      "description": "HeyEddi Code Review skills: eddi-ci.yaml config, fails, Spot runners, guide, PR respond, plus the router, setup, permission, engineering, backlog, and merge-gate skills they call."
     },
     {
       "name": "heyeddi-core",

@@ -1,4 +1,4 @@
-"""Smoke tests for HeyEddi CI skill scripts."""
+"""Smoke tests for HeyEddi Code Review skill scripts."""
 from __future__ import annotations
 
 import json

@@ -1,4 +1,4 @@
-# Vocabulary: HeyEddi CI config
+# Vocabulary: HeyEddi Code Review config
 
 - **eddi-ci.yaml** — Repo-root policy file. Schema version `"1.0"` only.
 - **Living contract** — JSON from `GET /api/public/eddi-ci-policy` (production: `https://cihook.heyeddi.com/api/public/eddi-ci-policy`). Always load via `load_policy_contract` before writing YAML.
