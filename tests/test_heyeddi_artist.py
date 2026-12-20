@@ -230,3 +230,10 @@ def test_render_check_tells_a_flat_render_from_a_shaded_one_and_the_sheet_adds_a
     out = tmp_path / "sheet.png"
     assert artist.main(["sheet", str(paths["flat"]), str(paths["shaded"]), "-o", str(out), "--height", "100"]) == 0
     assert Image.open(out).width > 3 * 100
+
+
+def test_render_check_names_a_missing_file_instead_of_crashing(tmp_path):
+    pytest.importorskip("PIL")
+    pytest.importorskip("numpy")
+    with pytest.raises(SystemExit, match="does not exist"):
+        artist.main(["render-check", str(tmp_path / "nope.png")])

@@ -327,6 +327,9 @@ def render_check(args) -> int:
         print("skipped: install pillow and numpy for the pixel checks (`uv pip install pillow numpy`). The SVG lint still runs.")
         return 0
     image, numpy = libs
+    for path in (args.png, args.rough):
+        if path and not path.exists():
+            raise SystemExit(f"{path} does not exist")
     facts = render_facts(args.png.resolve(), image, numpy)
     problems = []
     if facts["subject_share"] < 0.02:

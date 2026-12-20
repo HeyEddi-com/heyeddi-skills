@@ -114,7 +114,11 @@ python3 scripts/artist.py render-check ink.png --rough rough.png --check
 python3 scripts/artist.py sheet rough.png ink.png final.png -o art/sheet.png
 ```
 
-`render-check` finds the subject by its difference from the corner colour, counts the tones in it (at least 6, so a render with no shade or highlight fails even when its SVG has the right tags) and compares the 100 px silhouette with the rough's (at least 50% overlap, so the pose did not drift). `sheet` puts the images and a flipped copy of the last on one picture: open that one file. Optional helpers that are already on many machines: `potrace` traces a rough PNG into smooth curves to redraw from (it adds no shade or line weight, so `ink.js` is still needed), `rsvg-convert` renders an SVG to PNG without Chrome for the draft stage, and ImageMagick can threshold a silhouette.
+`render-check` finds the subject by its difference from the corner colour, counts the tones in it (at least 6, so a render with no shade or highlight fails even when its SVG has the right tags) and compares the 100 px silhouette with the rough's (at least 50% overlap, so the pose did not drift). `sheet` puts the images and a flipped copy of the last on one picture: open that one file. Command-line helpers, each tried on a draft and an inked figure on one machine:
+
+- `rsvg-convert -w 1000 in.svg -o out.png` renders an SVG without Chrome. Its output scored the same tones as Chrome's under `render-check` (32 against 29), including the blurred shadow, and it failed the draft correctly. Use it for the draft stage. Speed was not measured.
+- `magick montage a.png b.png -tile 2x1 -geometry 400x400+8+8 out.png` makes a side-by-side sheet; `magick in.png -resize 100x100 -colorspace Gray -threshold 90% sil.png` makes the silhouette. `artist.py sheet` does the first without ImageMagick.
+- `potrace` only extracts a silhouette: from `magick in.png -colorspace Gray -threshold 80% in.pbm`, `potrace -s -o out.svg in.pbm` gives one black shape with no colour, shade or line weight. It is a clean outline to clip shade to or to ink around, not a redraw, and `ink.js` is still needed. Do not trace the finished art.
 
 A pass on all of these is a count, not a verdict. Open the picture, at full size and as a small thumbnail.
 
