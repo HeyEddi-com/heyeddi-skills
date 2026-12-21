@@ -1,4 +1,4 @@
-# Examples: HeyEddi CI runners
+# Examples: HeyEddi Code Review runners
 
 ## Repo has GitHub Actions (common)
 
@@ -17,4 +17,4 @@
 
 ## User asks "did my job pass?"
 
-Look up Checks (`gh pr checks` / `@heyeddi-ci-fails`). Cite the Check name and conclusion. If none, say status is unknown — do not infer from YAML alone.
+Look up Checks (`gh pr checks` / `@heyeddi-ci-fails`). Cite the Check name and conclusion. If none, say status is unknown - do not infer from YAML alone.

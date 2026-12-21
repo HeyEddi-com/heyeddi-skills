@@ -96,7 +96,7 @@ DEFAULT_NEXT: dict[str, dict[str, str]] = {
     },
     "heyeddi-ci-guide": {
         "skill": "heyeddi-pr-respond",
-        "prompt": "@heyeddi-pr-respond address review feedback on PR #<number> (human + HeyEddi CI)",
+        "prompt": "@heyeddi-pr-respond address review feedback on PR #<number> (human + HeyEddi Code Review)",
         "why": "Guide done: respond to all PR review findings.",
     },
     "heyeddi-ci-fails": {

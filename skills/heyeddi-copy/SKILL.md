@@ -1,8 +1,8 @@
 ---
 name: heyeddi-copy
 description: "In-house copywriter for websites, product pages, UX microcopy, release notes, email, social captions, video scripts and text inside images. Writes for a stranger who was not in the room: keeps a plain-words table, product names and a proof bank in .heyeddi/brand/messaging.md, explains with real examples and stories (never invented), asks for missing facts (at most 3 questions, each with a recommended answer), and decides for the person when they give freedom (ask, propose or decide). copy.py checks a file or a public page for unexplained acronyms, jargon, wrong names, numbers with no source, sentence length and reading level, and gives the first-screen test. Hands message order, scene text and strings to the design, video, image and UI skills. Never publishes or edits a live page. Use for 'rewrite this page', 'the website is confusing', 'write the copy', 'explain this better', 'write a headline', 'release notes', 'is this clear to a newcomer', or before any page, video or image that carries words."
-version: 1.0.0
-product-version: 3.35.0
+version: 1.0.1
+product-version: 3.35.1
 author: HeyEddi-com
 ---
 

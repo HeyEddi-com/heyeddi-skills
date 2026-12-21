@@ -1,4 +1,4 @@
-# HeyEddi CI Skills (Cursor plugin)
+# HeyEddi Code Review Skills (Cursor plugin)
 
 CI pack from the **heyeddi-skills** hub: the CI and PR skills plus the router, setup, permission, engineering, backlog, and merge-gate skills they call. Generated from [`packs/heyeddi-ci-skills.json`](../../packs/heyeddi-ci-skills.json):
 

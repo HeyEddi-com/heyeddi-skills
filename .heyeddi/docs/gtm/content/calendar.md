@@ -32,7 +32,7 @@ Pillar mix (count per pillar, last 30 days): Bills nobody priced 2, Many agents 
 - Who replies: the person named on the post, never an agent
 - How fast: within one business day for a buyer-shaped reply
 - Logged where: [NEED_DATA: sheet or CRM for replies]
-- When sales takes over: questions about HeyEddi CI pricing, setup calls, or the humans offer (heyeddi.com/humans)
+- When sales takes over: questions about HeyEddi Code Review pricing, setup calls, or the humans offer (heyeddi.com/humans)
 
 ## Measurement
 

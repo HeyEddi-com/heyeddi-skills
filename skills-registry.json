@@ -1,5 +1,5 @@
 {
-  "version": "3.35.0",
+  "version": "3.35.1",
   "repository": "https://github.com/HeyEddi-com/heyeddi-skills",
   "install": "npx skills add HeyEddi-com/heyeddi-skills -a cursor -y --skill '*'",
   "skills": [
@@ -213,7 +213,7 @@
     },
     {
       "name": "heyeddi-ci-guide",
-      "description": "HeyEddi CI commands, auth matrix, Spot runners status, feedback via debate/support"
+      "description": "HeyEddi Code Review commands, auth matrix, Spot runners status, feedback via debate/support"
     },
     {
       "name": "heyeddi-ci-fails",

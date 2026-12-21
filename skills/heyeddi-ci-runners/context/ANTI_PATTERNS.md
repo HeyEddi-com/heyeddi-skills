@@ -1,4 +1,4 @@
-# Anti-patterns: HeyEddi CI runners
+# Anti-patterns: HeyEddi Code Review runners
 
 ## Shared CI safety
 

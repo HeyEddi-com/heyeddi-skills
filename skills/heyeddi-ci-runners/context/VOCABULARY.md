@@ -1,4 +1,4 @@
-# Vocabulary: HeyEddi CI runners
+# Vocabulary: HeyEddi Code Review runners
 
 - **Spot (shipped)**: isolated VMs for sealed `pipeline:` and optional GHA overflow/always
 - **GHA overflow / always**: workspace `gha_spot_mode`; hook `vars.HEYEDDI_RUNS_ON` → `heyeddi-linux`

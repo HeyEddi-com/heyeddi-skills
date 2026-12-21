@@ -1,4 +1,4 @@
-# Examples: HeyEddi CI guide
+# Examples: HeyEddi Code Review guide
 
 ## Default PR workflow
 

@@ -2,7 +2,7 @@
 name: heyeddi-brand
 description: "In-house designer for brand and artwork: logos, posters, social images, carousels, covers, print and email headers. Keeps the brand in .heyeddi/brand/ (who we are, palette, type, logo, imagery, channels, asset register, decision log), asks for missing facts (at most 3 questions, each with a recommended answer), and decides for the person when they give freedom (ask, propose or decide). Teaches the craft: grids, golden ratio, hierarchy, placement, type, lettering, colour, print. Checks pieces against the palette and fonts, contrast and safe zones. Never posts or publishes. Use for 'make a logo', 'design a poster', 'social post', 'brand guidelines', 'is this on brand', 'what should our colours be', or before any design that must look like the brand. App screens follow taste-penpot and heyeddi-design."
 version: 1.1.0
-product-version: 3.35.0
+product-version: 3.35.1
 author: HeyEddi-com
 ---
 

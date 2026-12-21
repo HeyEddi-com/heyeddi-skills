@@ -2,7 +2,7 @@
 name: heyeddi-images
 description: "Makes finished still images from code, locally, with HyperFrames: posters, social cards, stat and quote cards, diagrams, charts from real data, app icons, shader art, lit 3D objects, backdrops, and hand-written HTML/SVG/canvas/WebGL stills. Checks the token cost first and says so when a model call would be cheaper. Use when asked to generate, draw, render, or mock up an image, poster, cover, card, chart, icon, or texture with code. Not for photographs or painterly art of real scenes (use an image model) and not for posting."
 version: 0.5.1
-product-version: 3.35.0
+product-version: 3.35.1
 author: HeyEddi-com
 ---
 

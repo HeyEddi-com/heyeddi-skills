@@ -1,8 +1,8 @@
 ---
 name: heyeddi-pr-respond
-description: "Respond to all PR review feedback: human reviewers, @heyeddi-pr-review inline findings, HeyEddi CI. Same GitHub user who left the review is fine. Auto-fix, commit+push, in-thread replies, CI check first. Not the reviewer skill (use heyeddi-pr-review) and not the merge gate (use pre-merge-gate)."
-version: 2.5.8
-product-version: 3.35.0
+description: "Respond to all PR review feedback: human reviewers, @heyeddi-pr-review inline findings, HeyEddi Code Review. Same GitHub user who left the review is fine. Auto-fix, commit+push, in-thread replies, CI check first. Not the reviewer skill (use heyeddi-pr-review) and not the merge gate (use pre-merge-gate)."
+version: 2.5.9
+product-version: 3.35.1
 author: HeyEddi-com
 ---
 
@@ -10,7 +10,7 @@ author: HeyEddi-com
 
 **Settings (on activation):** run `python3 .agents/skills/heyeddi-pr-respond/scripts/_skill_settings.py --project-root .` and use the values it prints (`git.pr_base`, `git.default_branch`, `git.environments.production`, `git.environments.staging`, `git.environments.dev`, `agent.preset`, `agent.permissions`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
-**PR author response to every review source**: human teammates, **`@heyeddi-pr-review` line findings**, bots, and **HeyEddi CI**.
+**PR author response to every review source**: human teammates, **`@heyeddi-pr-review` line findings**, bots, and **HeyEddi Code Review**.
 
 Same GitHub account may both review and respond. Unresolved **review-thread roots** stay postable even when authored by the responder. Skip only when the thread already ends with the responder's reply, or when the item is a non-thread issue comment.
 
@@ -49,7 +49,7 @@ On any PR work, **do not ask** whether to fix findings, check CI, or post thread
 
 Delete legacy `pr-*` / `pr-*-ci-*` files under `.heyeddi/docs/` if present.
 
-## Root review summaries (HeyEddi CI and others)
+## Root review summaries (HeyEddi Code Review and others)
 
 Review **submission bodies** often list findings like:
 
@@ -145,7 +145,7 @@ watch_run --workflow release.yml --sha <merge commit> --tag <vX.Y.Z>  → only w
 
 Merge into dev / test / staging yourself once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's **authorize merge** in the current turn; never run it earlier.
 
-## HeyEddi CI false positives
+## HeyEddi Code Review false positives
 
 Reply in-thread with decline rationale; suggest debate or `support@heyeddi.com`. No fake FP API.
 

@@ -1,4 +1,4 @@
-# Anti-patterns: HeyEddi CI fails
+# Anti-patterns: HeyEddi Code Review fails
 
 ## Shared CI safety
 

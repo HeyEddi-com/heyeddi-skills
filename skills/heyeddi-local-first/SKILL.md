@@ -1,8 +1,8 @@
 ---
 name: heyeddi-local-first
 description: "ALWAYS-ON permission and local-first gate for every agent. check_permission.py decides allow / ask / deny for commit, push, PR, merge, release, and dev / staging / prod reads and writes from the agent preset in .heyeddi/stack.json (default balanced). terraform plan is allowed and must be summarized. Use before any git write, gh write, publish, database client, infra, Terraform, gcloud, Firebase, Kubernetes, or Google account change."
-version: 1.2.6
-product-version: 3.35.0
+version: 1.2.7
+product-version: 3.35.1
 author: HeyEddi-com
 ---
 
@@ -55,7 +55,7 @@ A plan command is `terraform plan`, `tofu plan`, `pulumi preview`, or `ansible-p
 1. Change the Terraform, config, or app code in the working tree.
 2. Run the gate on the plan command. Exit 0 means run the plan.
 3. Warn the user. Quote the resource addresses the plan would add, change, or destroy.
-4. Commit and review that diff. Run an apply when `check_permission.py` allows that exact command (a named dev target; staging after one yes). A prod apply stays in the project's deploy pipeline (Cloud Build `terraform-release` for HeyEddi CI). Then keep going with the rest of the task.
+4. Commit and review that diff. Run an apply when `check_permission.py` allows that exact command (a named dev target; staging after one yes). A prod apply stays in the project's deploy pipeline (Cloud Build `terraform-release` for HeyEddi Code Review). Then keep going with the rest of the task.
 
 ## What counts as a read
 
@@ -85,4 +85,4 @@ Under `balanced` these run on dev, ask on staging, and are denied on prod or an 
 
 - `@heyeddi` always-on list
 - `@engineering-excellence` for the code change gate
-- HeyEddi CI `cloudbuild.yaml` step `terraform-release` is the reviewed apply path
+- HeyEddi Code Review `cloudbuild.yaml` step `terraform-release` is the reviewed apply path

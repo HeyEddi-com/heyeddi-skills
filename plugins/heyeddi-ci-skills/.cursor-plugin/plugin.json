@@ -1,8 +1,8 @@
 {
   "name": "heyeddi-ci-skills",
-  "displayName": "HeyEddi CI Skills",
-  "version": "1.12.3",
-  "description": "HeyEddi CI skills: eddi-ci.yaml config, fails, Spot runners, guide, PR respond, plus the router, setup, permission, engineering, backlog, and merge-gate skills they call.",
+  "displayName": "HeyEddi Code Review Skills",
+  "version": "1.12.4",
+  "description": "HeyEddi Code Review skills: eddi-ci.yaml config, fails, Spot runners, guide, PR respond, plus the router, setup, permission, engineering, backlog, and merge-gate skills they call.",
   "author": {
     "name": "HeyEddi",
     "email": "eddi@heyeddi.com"

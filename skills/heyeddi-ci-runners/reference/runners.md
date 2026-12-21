@@ -2,7 +2,7 @@
 
 **Date:** 2026-09-04
 
-Ground truth from HeyEddi CI product (`heyeddi-ci`): sealed Spot + GHA overflow are live under entitlement. Skills must not say PLACEHOLDER.
+Ground truth from HeyEddi Code Review product (`heyeddi-ci`): sealed Spot + GHA overflow are live under entitlement. Skills must not say PLACEHOLDER.
 
 ## GHA on Spot (preferred when workflows exist)
 
@@ -18,7 +18,7 @@ Required workflow hook (every Linux job):
 runs-on: ${{ vars.HEYEDDI_RUNS_ON || 'ubuntu-latest' }}
 ```
 
-- Same workflow Check name — not a second CI system
+- Same workflow Check name - not a second CI system
 - Linux only; macOS/Windows stay on GitHub-hosted
 - Private repos; fork PRs skip unless `policy.allow_external_prs`
 - Keep `pipeline: {}` in `eddi-ci.yaml` when using GHA
@@ -35,20 +35,20 @@ Jobs in `eddi-ci.yaml` `pipeline:` run on isolated Spot VMs (gVisor catalog argv
 
 Each job posts a separate Check: **`HeyEddi Runner: {job_id}`**.
 
-Do **not** mirror existing GHA test/build commands here — double CI burns twice.
+Do **not** mirror existing GHA test/build commands here - double CI burns twice.
 
 ## Agent messaging
 
 **Allowed:** Spot can execute sealed jobs / GHA overflow for entitled workspaces.
 
-**Allowed only with evidence:** “Job X passed/failed on this PR” — cite Check name, conclusion, or Spot logs.
+**Allowed only with evidence:** “Job X passed/failed on this PR” - cite Check name, conclusion, or Spot logs.
 
 **Forbidden:** Claiming execution from YAML lint alone; inventing invoke APIs; promising overflow always succeeds without evidence.
 
 ## Still Coming soon / partial
 
 - Correlated AI findings + runner logs on one timeline
-- Full verify/apply/coding loops — knobs exist; treat apply paths as guarded; fail-closed when Spot unavailable
+- Full verify/apply/coding loops - knobs exist; treat apply paths as guarded; fail-closed when Spot unavailable
 
 ## Authoring rules
 

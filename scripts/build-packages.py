@@ -30,7 +30,7 @@ AGENTS = ("claude-code", "cursor", "codex", "gemini-cli", "github-copilot")
 PRESETS = {
     "web-app": {"about": "Vue + FastAPI + Firebase product, built end to end", "packages": ["core", "product", "design", "vue-ui", "web-engineering", "review"]},
     "flutter-app": {"about": "Flutter + FastAPI + Firebase product", "packages": ["core", "product", "design", "flutter", "review"]},
-    "ci-only": {"about": "HeyEddi CI on any repo", "packages": ["core", "product", "review", "ci"]},
+    "ci-only": {"about": "HeyEddi Code Review on any repo", "packages": ["core", "product", "review", "ci"]},
     "design-studio": {"about": "Design identity, Vue UI and visual QA", "packages": ["core", "design", "vue-ui"]},
     "marketing": {"about": "Go-to-market, site visibility and video", "packages": ["gtm", "video"]},
     "everything": {"about": "All packages", "packages": ["all"]},

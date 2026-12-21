@@ -1,23 +1,23 @@
 ---
 name: heyeddi-ci-guide
-description: Reference for HeyEddi CI commands, authorize-merge auth, feedback via debate + support@, and Spot runners (GHA overflow + sealed pipeline). Use when asking how to work with HeyEddi CI.
-version: 1.2.7
-product-version: 3.35.0
+description: Reference for HeyEddi Code Review commands, authorize-merge auth, feedback via debate + support@, and Spot runners (GHA overflow + sealed pipeline). Use when asking how to work with HeyEddi Code Review.
+version: 1.2.8
+product-version: 3.35.1
 author: HeyEddi-com
 ---
 
-# HeyEddi CI Guide
+# HeyEddi Code Review Guide
 
 **Settings (on activation):** run `python3 .agents/skills/heyeddi-ci-guide/scripts/_skill_settings.py --project-root .` and use the values it prints (`git.environments.production`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
-Short reference for agents and humans working with **HeyEddi CI**. Depth lives in `reference/commands.md`.
+Short reference for agents and humans working with **HeyEddi Code Review**. Depth lives in `reference/commands.md`.
 
 ## Skills in this pack
 
 | Skill | Job |
 |-------|-----|
 | `@heyeddi-ci-config` | Author `eddi-ci.yaml` from the live policy contract |
-| `@heyeddi-pr-respond` | Address all PR review feedback (human + HeyEddi CI) |
+| `@heyeddi-pr-respond` | Address all PR review feedback (human + HeyEddi Code Review) |
 | `@heyeddi-ci-fails` | Diagnose and fix failing Checks (default on PR work; `/heyeddi fails` for App path) |
 | `@heyeddi-ci-runners` | Spot: GHA overflow/always + sealed `pipeline:` (evidence before claims) |
 | `@heyeddi-ci-guide` | This skill |

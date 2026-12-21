@@ -1,4 +1,4 @@
-# HeyEddi CI commands and safety
+# HeyEddi Code Review commands and safety
 
 **Date:** 2026-08-09
 
@@ -49,6 +49,6 @@ Spot is shipped. Prefer GHA + workspace `gha_spot_mode` with the `HEYEDDI_RUNS_O
 ## Related agent skills
 
 - `@heyeddi-ci-config` - living contract → YAML
-- `@heyeddi-pr-respond` - all PR review feedback (human + HeyEddi CI)
+- `@heyeddi-pr-respond` - all PR review feedback (human + HeyEddi Code Review)
 - `@heyeddi-ci-fails` - local Check diagnosis
 - `@heyeddi-ci-runners` - GHA overflow/always + sealed pipeline

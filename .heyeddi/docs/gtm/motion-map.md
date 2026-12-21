@@ -25,7 +25,7 @@ Evidence: no blog post on heyeddi.com covers the skills pack; posts cover AweLis
 
 ## Not this quarter
 1. Paid ads. Reason: message not proven with strangers. Revisit: day 90.
-2. Paid tier or license for the pack. Reason: the pack is MIT and free; revenue question belongs to HeyEddi CI and Hub. Revisit: day 90 (founder sets).
+2. Paid tier or license for the pack. Reason: the pack is MIT and free; revenue question belongs to HeyEddi Code Review and Hub. Revisit: day 90 (founder sets).
 3. Outbound to companies. Reason: no named ICP accounts or evidence yet. Revisit: after 8 stranger conversations.
 4. Stack-agnostic rewrite. Reason: README says the pack is not a stack-agnostic marketplace. Revisit: next quarter.
 
@@ -39,5 +39,5 @@ Open agent skills for Cursor and Claude Code that run product, design, engineeri
 ## Open questions
 - Is the doctor allowed to be the front door, with the pack as the second step? It reaches every Claude Code and Cursor user with many skills, not only Vue and Firebase teams. (owner: founder)
 - Where did each known user first hear of the pack? (owner: founder)
-- Is the pack a product on its own or the top of the funnel for HeyEddi CI and Hub? (owner: founder)
+- Is the pack a product on its own or the top of the funnel for HeyEddi Code Review and Hub? (owner: founder)
 - Should heyeddi.com get a Skills page? It has none today. (owner: founder)

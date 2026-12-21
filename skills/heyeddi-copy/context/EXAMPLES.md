@@ -11,7 +11,7 @@ Review standard: advisory. Auto-merge: never. Findings without a citation: 0 shi
 After:
 
 ```text
-HeyEddi CI reviews every pull request and points to the exact line it is talking about.
+HeyEddi Code Review reviews every pull request and points to the exact line it is talking about.
 It never merges anything for you.
 ```
 
@@ -30,7 +30,7 @@ After: "Paste a job description. In seconds you see how hard it is to fill as wr
 ## Asking the way a copywriter asks
 
 ```markdown
-I read the README, the site and the config names. Reading this as: HeyEddi CI is for small engineering teams on GitHub.
+I read the README, the site and the config names. Reading this as: HeyEddi Code Review is for small engineering teams on GitHub.
 
 Three things I need. A one-word reply works for each.
 1. The one sentence a stranger should remember. Recommended: "Review every pull request and run its CI, on one bill." Keep it?

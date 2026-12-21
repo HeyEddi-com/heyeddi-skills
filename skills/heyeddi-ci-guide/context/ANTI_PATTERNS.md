@@ -1,4 +1,4 @@
-# Anti-patterns: HeyEddi CI guide
+# Anti-patterns: HeyEddi Code Review guide
 
 - NEVER ask whether to fix PR findings or post threaded replies - always do both
 - NEVER skip `@heyeddi-ci-fails` on PR work because the user did not mention CI

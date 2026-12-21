@@ -1,4 +1,4 @@
-# Examples: HeyEddi CI fails
+# Examples: HeyEddi Code Review fails
 
 ## Default: diagnose + fix (PR work)
 

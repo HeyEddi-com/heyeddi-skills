@@ -48,7 +48,7 @@ Leave real findings as inline comments (security, logic, related call sites).
 
 **Invoke:** `@heyeddi-pr-respond` + PR number
 
-Covers human reviewers, HeyEddi CI root summaries, inline threads, and discussion comments.
+Covers human reviewers, HeyEddi Code Review root summaries, inline threads, and discussion comments.
 
 ### Pipeline
 

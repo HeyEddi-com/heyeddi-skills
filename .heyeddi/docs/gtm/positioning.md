@@ -33,4 +33,4 @@ Assumption: "agent workflow pack for product teams" rather than "skills collecti
 
 ## Open questions
 - Which alternative do people who uninstall go back to? (owner: founder)
-- Is HeyEddi CI the reviewer in this story, or a separate product? (owner: founder)
+- Is HeyEddi Code Review the reviewer in this story, or a separate product? (owner: founder)

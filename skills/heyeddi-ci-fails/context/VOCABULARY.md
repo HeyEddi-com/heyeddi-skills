@@ -1,4 +1,4 @@
-# Vocabulary: HeyEddi CI fails
+# Vocabulary: HeyEddi Code Review fails
 
 - **ci-fails report**: ephemeral `pr-<N>-ci-fails.md` in the system temp folder, never in the project
 - **/heyeddi fails**: App command for hosted failed-Check analysis (may be billable)
