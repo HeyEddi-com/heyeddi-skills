@@ -1,8 +1,8 @@
 ---
 name: heyeddi
 description: "ALWAYS-ON router named @heyeddi. On every invoke: first run ensure_always_on_agents (or sync) so project AGENTS.md + Cursor alwaysApply gates exist: never chat-only. Then discover skills, sync .heyeddi/, and route. Design talk goes to @taste-penpot first then @heyeddi-design. Vue UI follows @vue-design-system. @heyeddi-orchestrator is a deprecated alias. Use at every session start, on ambiguous tasks, when connecting product, UX, and design, and for 'heyeddi init', 'initialize', 'start', 'setup' or 'configure' of a project."
-version: 3.15.4
-product-version: 3.35.1
+version: 3.16.0
+product-version: 3.36.0
 author: HeyEddi-com
 ---
 
@@ -145,6 +145,7 @@ Every doc in `.heyeddi/docs/README.md` has an owner skill. After you run an owne
 | `docs_sync.py` | `sync` writes the docs map and its instructions (it creates no doc); `check` lists out-of-step, generic or empty, and maybe-stale docs, plus `stack.json` index problems and gaps; `map` prints the map (`reference/init.md`) |
 | `skill_packages.py` | Choose research tools by job (`tools --job`), scan every installed skill (any author), find overlaps and duplicates, recommend packages and `stack.json` blocks, check deploy/testing settings, suggest other publishers' plugins, list configured business apps, session brief (`reference/skill-packages.md`) |
 | `session_worktree.py` | Mark which session owns a worktree; gate commit, merge, and delete by role (`reference/session-worktrees.md`) |
+| `install_antigravity_plugin.py` | Install or check the global Antigravity plugin (`~/.gemini/config/plugins/heyeddi-global/`) with always-on rules and all 6 lifecycle hook adapters |
 
 ## When the task is complete: suggest next skills
 

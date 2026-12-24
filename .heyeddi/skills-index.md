@@ -1,6 +1,6 @@
 # HeyEddi skills index
 
-Generated: `2026-12-20T07:42:12Z` (minimal auto-sync)
+Generated: `2026-12-24T05:12:33Z` (minimal auto-sync)
 
 | Skill | Version |
 |-------|---------|
@@ -11,21 +11,21 @@ Generated: `2026-12-20T07:42:12Z` (minimal auto-sync)
 | `dart-type-bridger` | 1.1.6 |
 | `design-handoff-flutter` | 1.2.6 |
 | `design-system-generalizer` | 1.1.7 |
-| `engineering-excellence` | 1.11.2 |
+| `engineering-excellence` | 1.11.3 |
 | `fancy-ui-craft` | 1.0.3 |
 | `flutter-engineering` | 1.1.7 |
 | `flutter-patterns` | 1.0.3 |
-| `heyeddi` | 3.15.2 |
+| `heyeddi` | 3.16.0 |
 | `heyeddi-ai-products` | 1.1.5 |
-| `heyeddi-brand` | 1.0.1 |
-| `heyeddi-ci-config` | 1.2.3 |
-| `heyeddi-ci-fails` | 1.3.7 |
-| `heyeddi-ci-guide` | 1.2.7 |
-| `heyeddi-ci-runners` | 2.0.3 |
+| `heyeddi-brand` | 1.1.0 |
+| `heyeddi-ci-config` | 1.2.4 |
+| `heyeddi-ci-fails` | 1.3.8 |
+| `heyeddi-ci-guide` | 1.2.8 |
+| `heyeddi-ci-runners` | 2.0.4 |
 | `heyeddi-communication` | 1.2.6 |
-| `heyeddi-copy` | 1.0.0 |
+| `heyeddi-copy` | 1.0.1 |
 | `heyeddi-design` | 2.14.8 |
-| `heyeddi-gtm` | 1.0.4 |
+| `heyeddi-gtm` | 1.0.5 |
 | `heyeddi-gtm-agents` | 1.0.0 |
 | `heyeddi-gtm-content` | 1.0.5 |
 | `heyeddi-gtm-growth` | 1.0.4 |
@@ -34,17 +34,17 @@ Generated: `2026-12-20T07:42:12Z` (minimal auto-sync)
 | `heyeddi-gtm-pricing` | 1.0.0 |
 | `heyeddi-gtm-research` | 1.0.0 |
 | `heyeddi-handoff` | 1.5.6 |
-| `heyeddi-images` | 0.4.2 |
+| `heyeddi-images` | 0.5.1 |
 | `heyeddi-intake` | 1.4.6 |
-| `heyeddi-local-first` | 1.2.6 |
+| `heyeddi-local-first` | 1.2.7 |
 | `heyeddi-ops` | 1.1.7 |
 | `heyeddi-orchestrator` | 1.0.2 |
-| `heyeddi-pr-respond` | 2.5.8 |
+| `heyeddi-pr-respond` | 2.5.9 |
 | `heyeddi-pr-review` | 2.1.6 |
 | `heyeddi-product` | 1.1.6 |
 | `heyeddi-setup` | 1.5.5 |
 | `heyeddi-site-visibility` | 1.0.2 |
-| `heyeddi-video` | 1.2.2 |
+| `heyeddi-video` | 1.4.0 |
 | `layout-morph` | 1.0.3 |
 | `motion-physics` | 1.2.1 |
 | `no-duplicate-ui` | 1.0.2 |

@@ -1,6 +1,6 @@
 {
   "name": "heyeddi-operate",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "description": "Threat model, runbooks and incident lessons; how to build AI products with models (tiers, thinking, evals).",
   "author": {
     "name": "HeyEddi",
