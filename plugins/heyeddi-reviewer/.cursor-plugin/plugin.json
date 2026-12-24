@@ -20,6 +20,6 @@
   "skills": "./skills/",
   "name": "heyeddi-reviewer",
   "displayName": "HeyEddi Reviewer",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "description": "Review a PR like a human reviewer, then respond to every review comment with fixes and in-thread replies."
 }

@@ -82,6 +82,15 @@ cd heyeddi-skills
 ./scripts/install-skills.sh --all --global --agent claude-code   # ~/.claude/skills/
 ```
 
+### Antigravity global rules and hooks
+
+`npx skills add` installs skill folders (`~/.agents/skills/`). To also install the global Antigravity always-on rules, machine limits, and all 6 lifecycle hook gates as a reversible native plugin under `~/.gemini/config/plugins/heyeddi-global/`:
+
+```bash
+python3 ~/.agents/skills/heyeddi/scripts/install_antigravity_plugin.py
+python3 ~/.agents/skills/heyeddi/scripts/install_antigravity_plugin.py --check
+```
+
 ### Install CI-only pack (sibling skills.sh repo)
 
 For [HeyEddi Code Review](https://ci.heyeddi.com) workflows (config, respond, fails, Spot runners, guide, plus the router, setup, permission, engineering, backlog, and merge-gate skills they call):

@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi",
-  "version": "3.15.4",
+  "version": "3.16.0",
   "settings": [
     "git.default_branch",
     "git.pr_base",
@@ -572,6 +572,30 @@
       },
       "script": "scripts/doc_nav.py",
       "readonly": true
+    },
+    {
+      "name": "install_antigravity_plugin",
+      "description": "Install or check the HeyEddi global plugin for Antigravity (~/.gemini/config/plugins/heyeddi-global/) with always-on rules, machine limits, and all 6 lifecycle hook adapters.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "antigravity_dir": {
+            "type": "string",
+            "description": "Override ~/.gemini/config"
+          },
+          "plugin_name": {
+            "type": "string",
+            "description": "Plugin folder and manifest name (default: heyeddi-global)"
+          },
+          "check": {
+            "type": "boolean",
+            "description": "Exit 1 if any managed plugin file is missing or stale"
+          }
+        },
+        "required": []
+      },
+      "script": "scripts/install_antigravity_plugin.py",
+      "readonly": false
     }
   ]
 }

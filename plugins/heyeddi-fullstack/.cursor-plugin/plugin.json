@@ -23,6 +23,6 @@
   "skills": "./skills/",
   "name": "heyeddi-fullstack",
   "displayName": "HeyEddi Fullstack",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "description": "Vue + FastAPI + Firebase scaffold, shared types, composable patterns, build verification."
 }
