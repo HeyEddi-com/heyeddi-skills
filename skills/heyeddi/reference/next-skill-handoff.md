@@ -2,7 +2,7 @@
 
 **Inside the request, chain; don't hand back.** When the next pipeline skill is part of what the user asked for ("implement /settings" covers handoff, engineering audit, visual QA, and the PR), run it yourself in the same run (`reference/autonomy.md`). `suggest_next_skill.py` tells you which skill that is.
 
-**Backlog loop.** In a build request, once the request is done, run `python .agents/skills/heyeddi-product/scripts/backlog.py --project-root . next`. Build the returned item on its own branch, pass `@pre-merge-gate --signoff`, merge into dev / test / staging, mark it with `backlog.py done`, and ask again. The run ends when `next` returns no item. Only a production merge needs the user. See `@heyeddi-product` **Backlog loop**.
+**Backlog loop.** In a build request, once the request is done, run `python <skills>/heyeddi-product/scripts/backlog.py --project-root . next`. Build the returned item on its own branch, pass `@pre-merge-gate --signoff`, merge into dev / test / staging, mark it with `backlog.py done`, and ask again. The run ends when `next` returns no item. Only a production merge needs the user. See `@heyeddi-product` **Backlog loop**.
 
 Only when the request is done and the next step is **new work** the user did not ask for, suggest it with the **exact prompt** to paste in chat (`shape`, `craft`, `audit`, `sync`, `review`, etc.). Do **not** add this after every tool call or subagent phase.
 
@@ -20,7 +20,7 @@ Only when the request is done and the next step is **new work** the user did not
 2. Run:
 
    ```bash
-   python .agents/skills/heyeddi/scripts/suggest_next_skill.py \
+   python <skills>/heyeddi/scripts/suggest_next_skill.py \
      --current-skill <skill-you-finished> \
      --project-root .
    ```

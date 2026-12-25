@@ -1,14 +1,16 @@
 ---
 name: taste-penpot
 description: "General design skill. ALWAYS use with @heyeddi-design on any design, UI, look, or polish request. Owns the look in one PLAN → ACT → CRITIQUE pass: subject, tokens, anti-slop. When no style/identity is pinned, MUST run the identity gate: designer thinking (project, peers, follow vs unique) documented under .heyeddi/designs/, ask clarifying questions when needed, then present 3-5 What/Why/How options. In a design request it waits for the pick before tokens or pixels; in a build request it picks the recommended option, records why, and continues. Penpot path is design-system-first (add_color/add_typography, list_font_variants) then boards via @heyeddi/penpot-mcp-server. Hard gates A-G: text-walls; Flex claim needs reflow (children not at 0,0); layoutItem via set_layout_item; PNG Gate D (audit alone never ships); no invented fonts; page hygiene. Flex API may not reflow: absolute 8px escape after one fail. Never use unscoped penpot-mcp-server or @penpot/mcp. Vue maps onto @vue-design-system. No React, no Tailwind."
-version: 1.8.7
-product-version: 3.36.0
+version: 1.8.8
+product-version: 3.36.1
 author: HeyEddi-com
 ---
 
 # Taste
 
-**Settings (on activation):** run `python3 .agents/skills/taste-penpot/scripts/_skill_settings.py --project-root .` and use the values it prints (`design.penpot`, `frontend`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
+**Script paths:** `<skills>` in a command is the folder that holds this skill's folder (the parent of the folder with this `SKILL.md`). It differs between a project install and a home-folder install, so use the real path of the copy you loaded.
+
+**Settings (on activation):** run `python3 <skills>/taste-penpot/scripts/_skill_settings.py --project-root .` and use the values it prints (`design.penpot`, `frontend`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 General design skill. You are the design director on this task. Your job is to
 make interfaces that feel authored for this product and this audience, not

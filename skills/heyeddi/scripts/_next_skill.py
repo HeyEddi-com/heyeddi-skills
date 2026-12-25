@@ -2,14 +2,16 @@
 from __future__ import annotations
 
 import json
+import shlex
 from pathlib import Path
 from typing import Any
 
 from _catalog import load_routing
 
-ORCHESTRATOR_SCRIPT = (
-    ".agents/skills/heyeddi/scripts/suggest_next_skill.py"
-)
+# The folder that holds the installed skills: right for a project install and a home-folder install.
+SKILLS_ROOT = Path(__file__).resolve().parents[2]
+ORCHESTRATOR_SCRIPT = shlex.quote(str(Path(__file__).resolve().with_name("suggest_next_skill.py")))
+BACKLOG_SCRIPT = shlex.quote(str(SKILLS_ROOT / "heyeddi-product" / "scripts" / "backlog.py"))
 
 # Default pipeline when skill-routing.json is absent or exhausted.
 # `prompt` = what the user should paste in chat (@skill + sub-command + target).
@@ -21,7 +23,7 @@ DEFAULT_NEXT: dict[str, dict[str, str]] = {
     },
     "heyeddi-product": {
         "skill": "heyeddi-product",
-        "prompt": "build request: @heyeddi-product run the backlog loop: `python .agents/skills/heyeddi-product/scripts/backlog.py --project-root . next`, then build that item through merge below production",
+        "prompt": f"build request: @heyeddi-product run the backlog loop: `python {BACKLOG_SCRIPT} --project-root . next`, then build that item through merge below production",
         "why": "Specs and backlog are ready: build every doable item.",
     },
     "taste-penpot": {
@@ -76,7 +78,7 @@ DEFAULT_NEXT: dict[str, dict[str, str]] = {
     },
     "pre-merge-gate": {
         "skill": "heyeddi-product",
-        "prompt": "Merge PR #<number> into dev / test / staging once --signoff exits 0, then run `python .agents/skills/heyeddi-product/scripts/backlog.py --project-root . next` and build that item",
+        "prompt": f"Merge PR #<number> into dev / test / staging once --signoff exits 0, then run `python {BACKLOG_SCRIPT} --project-root . next` and build that item",
         "why": "Below production merges need no question; only a production merge waits for authorize merge.",
     },
     "heyeddi-pr-review": {
@@ -178,7 +180,7 @@ MODE_NEXT: dict[str, dict[str, dict[str, str]]] = {
     "heyeddi-product": {
         "audit": {
             "skill": "heyeddi-product",
-            "prompt": "build request: @heyeddi-product add the audit findings to the backlog, then run `python .agents/skills/heyeddi-product/scripts/backlog.py --project-root . next` and build that item",
+            "prompt": f"build request: @heyeddi-product add the audit findings to the backlog, then run `python {BACKLOG_SCRIPT} --project-root . next` and build that item",
             "why": "Product audit is done: fix and build in priority order.",
         },
         "review": {
@@ -210,7 +212,7 @@ MODE_NEXT: dict[str, dict[str, dict[str, str]]] = {
 
 DONE_NEXT: dict[str, str] = {
     "skill": "heyeddi",
-    "prompt": "Run `python .agents/skills/heyeddi-product/scripts/backlog.py --project-root . next` and build that item; with none left, @heyeddi: what skill should handle: <describe next task>",
+    "prompt": f"Run `python {BACKLOG_SCRIPT} --project-root . next` and build that item; with none left, @heyeddi: what skill should handle: <describe next task>",
     "why": "Pipeline step complete: the backlog decides whether work remains.",
 }
 

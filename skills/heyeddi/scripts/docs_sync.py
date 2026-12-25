@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import json
+import shlex
 import re
 import subprocess
 import sys
@@ -124,7 +125,7 @@ def render_block(entries: list[dict[str, Any]]) -> str:
         "## How to keep these current",
         "",
         "1. After you run a skill in the Owner column, update that skill's docs in the same change. A doc your change makes wrong is part of the work.",
-        "2. Before you finish, run `python .agents/skills/heyeddi/scripts/docs_sync.py check`. Fix what it lists under `missing` and `drift`. Look at `maybe_stale`: those docs sit next to files you changed.",
+        "2. Before you finish, run `python <skills>/heyeddi/scripts/docs_sync.py check` (`<skills>` is the folder your agent installed the skills in). Fix what it lists under `missing` and `drift`. Look at `maybe_stale`: those docs sit next to files you changed.",
         "3. No doc is created empty or from a template. The owner skill writes a doc when it has real content, from the code, the data route or the user. A doc that starts with `" + MARKER + "` or is one of the generic files older versions wrote is reported by `check` as a stub: write it from the real code, or delete it. Never read one as evidence.",
         "4. The Data column says where that data lives. `repo` means the file itself. An app name means the owner skill reads (and, if `write`, writes) there; keep a note of the source in the doc as `Evidence:` with the app and date.",
         "5. `.heyeddi/stack.json` is the index: commands, test layers per environment, deploy and the `map` of files worth opening. A command or key file that changes goes there in the same change. After you change `skills.packages`, `connectors` or `data`, run `heyeddi_init.py` (it fills only what is missing, add `--redo-data` to recompute routes) and then `docs_sync.py sync`.",
@@ -217,7 +218,7 @@ def check(root: Path, stack: dict[str, Any], since: str | None) -> dict[str, Any
     index = {"problems": _index.problems(root, stack), "gaps": _index.gaps(stack)}
     fixes = []
     if drift:
-        fixes.append("python .agents/skills/heyeddi/scripts/docs_sync.py sync")
+        fixes.append(f"python {shlex.quote(str(Path(__file__).resolve()))} sync")
     if stubs:
         fixes.append("write each stub from the real code, or delete it: it holds no facts")
     if index["problems"]:

@@ -1,14 +1,16 @@
 ---
 name: heyeddi
 description: "ALWAYS-ON router named @heyeddi. On every invoke: first run ensure_always_on_agents (or sync) so project AGENTS.md + Cursor alwaysApply gates exist: never chat-only. Then discover skills, sync .heyeddi/, and route. Design talk goes to @taste-penpot first then @heyeddi-design. Vue UI follows @vue-design-system. @heyeddi-orchestrator is a deprecated alias. Use at every session start, on ambiguous tasks, when connecting product, UX, and design, and for 'heyeddi init', 'initialize', 'start', 'setup' or 'configure' of a project."
-version: 3.16.0
-product-version: 3.36.0
+version: 3.16.1
+product-version: 3.36.1
 author: HeyEddi-com
 ---
 
 # HeyEddi
 
-**Settings (on activation):** run `python3 .agents/skills/heyeddi/scripts/_skill_settings.py --project-root .` and use the values it prints (`git.default_branch`, `git.pr_base`, `git.worktrees`, `git.worktree_root`, `frontend`, `communication.mode`, `project`, `skills`, `environments`, `deploy`, `testing`, `connectors`, `tools`, `data`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
+**Script paths:** `<skills>` in a command is the folder that holds this skill's folder (the parent of the folder with this `SKILL.md`). It differs between a project install and a home-folder install, so use the real path of the copy you loaded.
+
+**Settings (on activation):** run `python3 <skills>/heyeddi/scripts/_skill_settings.py --project-root .` and use the values it prints (`git.default_branch`, `git.pr_base`, `git.worktrees`, `git.worktree_root`, `frontend`, `communication.mode`, `project`, `skills`, `environments`, `deploy`, `testing`, `connectors`, `tools`, `data`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 **The router.** Invoke `@heyeddi`. `@heyeddi-orchestrator` is a deprecated alias for this skill.
 
@@ -23,9 +25,9 @@ When this skill is invoked (`@heyeddi`, session start, or “what should we run�
 1. Run **one** of these (project root = the workspace you are in):
 
    ```bash
-   python .agents/skills/heyeddi/scripts/ensure_always_on_agents.py --project-root .
+   python <skills>/heyeddi/scripts/ensure_always_on_agents.py --project-root .
    # preferred when index/workflow may also be stale:
-   python .agents/skills/heyeddi/scripts/sync.py --project-root .
+   python <skills>/heyeddi/scripts/sync.py --project-root .
    ```
 
    Fallbacks if skills live under Cursor: `~/.agents/skills/heyeddi/scripts/…` or `.cursor/skills/heyeddi/scripts/…`.
@@ -60,13 +62,13 @@ When a request needs a tool or skill that is not a HeyEddi skill (competitor ads
 The hub ships as packages (`core` is always on; `product`, `design`, `vue-ui`, `web-engineering`, `flutter`, `review`, `ci`, `ops`, `gtm`, `video` are chosen per project). At session start, and when the user asks what to install or why two skills seem to fight:
 
 ```bash
-python .agents/skills/heyeddi/scripts/skill_packages.py recommend --md   # packages to add, overlaps, stack.json proposal
-python .agents/skills/heyeddi/scripts/skill_packages.py overlaps --md    # who does the same job, who wins, why
-python .agents/skills/heyeddi/scripts/skill_packages.py suggest --md     # other publishers' plugins to install next to HeyEddi (not bundled)
-python .agents/skills/heyeddi/scripts/skill_packages.py tools --job <job> --md  # research tools and third-party skills for one job: what, cost, where to get, state here, the best pick (reference/tools.json + stack.json `tools`)
-python .agents/skills/heyeddi/scripts/skill_packages.py connectors --md  # which business apps are configured; skills use them when connected (reference/connected-apps.md)
-python .agents/skills/heyeddi/scripts/skill_packages.py check            # deploy / testing / environments sanity
-python .agents/skills/heyeddi/scripts/skill_packages.py apply --write    # save proposals for keys not set yet
+python <skills>/heyeddi/scripts/skill_packages.py recommend --md   # packages to add, overlaps, stack.json proposal
+python <skills>/heyeddi/scripts/skill_packages.py overlaps --md    # who does the same job, who wins, why
+python <skills>/heyeddi/scripts/skill_packages.py suggest --md     # other publishers' plugins to install next to HeyEddi (not bundled)
+python <skills>/heyeddi/scripts/skill_packages.py tools --job <job> --md  # research tools and third-party skills for one job: what, cost, where to get, state here, the best pick (reference/tools.json + stack.json `tools`)
+python <skills>/heyeddi/scripts/skill_packages.py connectors --md  # which business apps are configured; skills use them when connected (reference/connected-apps.md)
+python <skills>/heyeddi/scripts/skill_packages.py check            # deploy / testing / environments sanity
+python <skills>/heyeddi/scripts/skill_packages.py apply --write    # save proposals for keys not set yet
 ```
 
 Follow `reference/skill-packages.md`. A skill from another author keeps working; where it does the same job as a HeyEddi skill, the winner is `skills.prefer`, then the always-on HeyEddi skill, then `skills.overlap_policy`. A skill listed in `skills.disabled` is never routed to. Where `stack.json` has `environments`, `deploy` and `testing`, use them: they say where code runs, how it gets there, who approves it, and which test layers run against which environment (`reference/testing.md`). Nothing here installs or deletes a skill: print the install command and let the user run it.
@@ -83,9 +85,9 @@ Follow `reference/skill-packages.md`. A skill from another author keeps working;
 Reinstall skills (`npx skills add`) and keep working: the next tool that resolves the project root updates `.heyeddi/` + always-on files. That does **not** excuse skipping the Hard gate when the user invoked `@heyeddi` alone.
 
 ```bash
-python .agents/skills/heyeddi/scripts/ensure_always_on_agents.py --project-root .
-python .agents/skills/heyeddi/scripts/ensure_always_on_agents.py --project-root . --check
-python .agents/skills/heyeddi/scripts/sync.py --project-root .
+python <skills>/heyeddi/scripts/ensure_always_on_agents.py --project-root .
+python <skills>/heyeddi/scripts/ensure_always_on_agents.py --project-root . --check
+python <skills>/heyeddi/scripts/sync.py --project-root .
 ```
 
 ## Cross-pillar sync (mandatory for product · UX · design)
@@ -113,8 +115,8 @@ If `.heyeddi/docs/intake/skill-routing.json` exists, **follow route order**.
 On `heyeddi init`, "initialize", "start", "setup" or "configure" (or when `.heyeddi/stack.json` has no `skills`, `connectors` or `data`), run one command. It does nine steps in a fixed order and reports each one: workspace, setup, skills, project, apps, data, save, docs, verify. The docs step creates the docs this project has an owner for (never overwriting) and writes `.heyeddi/docs/README.md`: which skill owns each doc, when it must change, and which data it holds.
 
 ```bash
-python .agents/skills/heyeddi/scripts/heyeddi_init.py --project-root . --md --dry-run   # look first
-python .agents/skills/heyeddi/scripts/heyeddi_init.py --project-root . --md             # then write
+python <skills>/heyeddi/scripts/heyeddi_init.py --project-root . --md --dry-run   # look first
+python <skills>/heyeddi/scripts/heyeddi_init.py --project-root . --md             # then write
 ```
 
 Before it runs, look in your own tool list for names that start with `mcp__` and match an app kind in `reference/connectors.json` (Gmail, a CRM, analytics, billing). Apps connected through a chat product are in no config file. Pass each one you find as `--connected KIND=APP`, for example `--connected crm=hubspot --connected email=gmail`. A server that needs a sign-in is not connected.
@@ -150,7 +152,7 @@ Every doc in `.heyeddi/docs/README.md` has an owner skill. After you run an owne
 ## When the task is complete: suggest next skills
 
 ```bash
-python .agents/skills/heyeddi/scripts/suggest_next_skill.py --current-skill heyeddi --project-root .
+python <skills>/heyeddi/scripts/suggest_next_skill.py --current-skill heyeddi --project-root .
 ```
 
 Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. What happens after the request is done (backlog, merges, the final summary) follows `@heyeddi` `reference/autonomy.md`. Anything from the request you could not finish goes under **Needs you** with the reason. See `@heyeddi` `reference/next-skill-handoff.md`.

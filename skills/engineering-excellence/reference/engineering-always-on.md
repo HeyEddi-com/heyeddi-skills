@@ -15,7 +15,7 @@ Every implementation plan must pass:
 3. Run:
 
    ```bash
-   python .agents/skills/engineering-excellence/scripts/check_engineering_plan.py \
+   python <skills>/engineering-excellence/scripts/check_engineering_plan.py \
      --project-root . --check
    ```
 
@@ -26,7 +26,7 @@ Every implementation plan must pass:
 After meaningful code changes (and before claiming done / merge):
 
 ```bash
-python .agents/skills/engineering-excellence/scripts/audit_engineering.py \
+python <skills>/engineering-excellence/scripts/audit_engineering.py \
   --project-root . --check
 ```
 
@@ -38,7 +38,7 @@ python .agents/skills/engineering-excellence/scripts/audit_engineering.py \
 ### 3. Cost estimate (only when the change moves the bill; never stops the work)
 
 ```bash
-python .agents/skills/engineering-excellence/scripts/estimate_change_cost.py --project-root .
+python <skills>/engineering-excellence/scripts/estimate_change_cost.py --project-root .
 ```
 
 - Prices the cost drivers in the diff against `.heyeddi/docs/engineering/budget.json`

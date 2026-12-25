@@ -3,8 +3,8 @@
 One command sets a project up, in the same order every time, and says what it decided and why.
 
 ```bash
-python .agents/skills/heyeddi/scripts/heyeddi_init.py --project-root . --md --dry-run
-python .agents/skills/heyeddi/scripts/heyeddi_init.py --project-root . --md --connected crm=hubspot
+python <skills>/heyeddi/scripts/heyeddi_init.py --project-root . --md --dry-run
+python <skills>/heyeddi/scripts/heyeddi_init.py --project-root . --md --connected crm=hubspot
 ```
 
 ## The nine steps

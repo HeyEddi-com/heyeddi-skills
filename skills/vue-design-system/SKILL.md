@@ -1,12 +1,14 @@
 ---
 name: vue-design-system
 description: "Routes Vue 3 UI and CLI work to Quasar shells, PrimeVue Aura, spring motion, shared-element morphs, depth effects, CSS tokens, visual verification, or terminal UI. No React, no Tailwind, no Bootstrap. GUI work ends in a Playwright MCP screenshot of the Vite server. CLI work ends by running the script and reading stdout."
-version: 1.0.6
-product-version: 3.36.0
+version: 1.0.7
+product-version: 3.36.1
 author: HeyEddi-com
 ---
 
 # Vue Design System
+
+**Script paths:** `<skills>` in a command is the folder that holds this skill's folder (the parent of the folder with this `SKILL.md`). It differs between a project install and a home-folder install, so use the real path of the copy you loaded.
 
 **Target stack:** Vue 3 (Composition API, `<script setup>`) · no React · no Tailwind · no Bootstrap · web, desktop, mobile, and CLI.
 
@@ -165,7 +167,7 @@ Start the Penpot server only when a designer visual, a redesign, or a demo expor
 ## When the task is complete: suggest next skills
 
 ```bash
-python .agents/skills/heyeddi/scripts/suggest_next_skill.py --current-skill vue-design-system --project-root .
+python <skills>/heyeddi/scripts/suggest_next_skill.py --current-skill vue-design-system --project-root .
 ```
 
 Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. What happens after the request is done (backlog, merges, the final summary) follows `@heyeddi` `reference/autonomy.md`. Anything from the request you could not finish goes under **Needs you** with the reason. See `@heyeddi` `reference/next-skill-handoff.md`.

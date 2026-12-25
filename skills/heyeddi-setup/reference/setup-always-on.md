@@ -9,7 +9,7 @@
 Before the first git action of a session:
 
 ```bash
-python .agents/skills/heyeddi-setup/scripts/verify_setup.py --project-root . --check
+python <skills>/heyeddi-setup/scripts/verify_setup.py --project-root . --check
 ```
 
 | Result | Agent must |

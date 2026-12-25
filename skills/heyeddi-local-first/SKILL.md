@@ -1,14 +1,16 @@
 ---
 name: heyeddi-local-first
 description: "ALWAYS-ON permission and local-first gate for every agent. check_permission.py decides allow / ask / deny for commit, push, PR, merge, release, and dev / staging / prod reads and writes from the agent preset in .heyeddi/stack.json (default balanced). terraform plan is allowed and must be summarized. Use before any git write, gh write, publish, database client, infra, Terraform, gcloud, Firebase, Kubernetes, or Google account change."
-version: 1.2.7
-product-version: 3.36.0
+version: 1.2.8
+product-version: 3.36.1
 author: HeyEddi-com
 ---
 
 # Local first
 
-**Settings (on activation):** run `python3 .agents/skills/heyeddi-local-first/scripts/_skill_settings.py --project-root .` and use the values it prints (`agent.preset`, `agent.permissions`, `git.default_branch`, `git.environments.production`, `git.environments.staging`, `git.environments.dev`, `targets`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
+**Script paths:** `<skills>` in a command is the folder that holds this skill's folder (the parent of the folder with this `SKILL.md`). It differs between a project install and a home-folder install, so use the real path of the copy you loaded.
+
+**Settings (on activation):** run `python3 <skills>/heyeddi-local-first/scripts/_skill_settings.py --project-root .` and use the values it prints (`agent.preset`, `agent.permissions`, `git.default_branch`, `git.environments.production`, `git.environments.staging`, `git.environments.dev`, `targets`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 **Always on** for every agent that loads HeyEddi skills (Cursor, Claude, Codex, Cloud Run, or any other host). Edit code and Terraform in the repo. `check_permission.py` alone decides what may run against a live system. A cheap read runs in every environment under every preset. A costly read asks once. Writes, infrastructure changes, and production changes stay gated: under `balanced`, dev writes run, staging writes ask once, and prod writes are denied.
 
@@ -17,7 +19,7 @@ author: HeyEddi-com
 Before commit, push, PR writes, merge, release or publish, a database client, or any Terraform, OpenTofu, Pulumi, gcloud, GAM, Firebase, kubectl, Helm, aws, gsutil, bq, or Google API command, run:
 
 ```bash
-python .agents/skills/heyeddi-local-first/scripts/check_permission.py --check --command "<the exact command>"
+python <skills>/heyeddi-local-first/scripts/check_permission.py --check --command "<the exact command>"
 ```
 
 From this hub, the script path is `skills/heyeddi-local-first/scripts/check_permission.py`.

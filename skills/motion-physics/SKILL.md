@@ -1,12 +1,14 @@
 ---
 name: motion-physics
 description: "Spring micro-interactions for Vue 3 using @vueuse/motion. Use when introducing cards, dialogs, lists, hover, or press feedback. Forbids linear spatial easing, long staggers, and looping motion unless a loading state was requested."
-version: 1.2.1
-product-version: 3.36.0
+version: 1.2.2
+product-version: 3.36.1
 author: HeyEddi-com
 ---
 
 # Spring Motion
+
+**Script paths:** `<skills>` in a command is the folder that holds this skill's folder (the parent of the folder with this `SKILL.md`). It differs between a project install and a home-folder install, so use the real path of the copy you loaded.
 
 Replaces generic fade and slide effects with spring physics from `@vueuse/motion`.
 
@@ -77,7 +79,7 @@ A moment the presets do not cover (scroll-linked motion, gestures, SVG paths, la
 Read the docs on demand with `@heyeddi` `doc_nav.py`. No MCP server and no install. It prints the part you ask for, so a 19 KB page never lands in context whole.
 
 1. The `motion` source must be in `.heyeddi/stack.json` `map`: `{"url": "https://motion.dev/llms.txt", "about": "Motion animation library docs"}`. `doc_nav.py list` shows it. When the project uses Motion and the entry is missing, add it: that entry is also what lets `doc_nav.py` fetch from motion.dev at all.
-2. Find the page: `python .agents/skills/heyeddi/scripts/doc_nav.py find motion vue scroll`. Add `vue` for a Vue project.
+2. Find the page: `python <skills>/heyeddi/scripts/doc_nav.py find motion vue scroll`. Add `vue` for a Vue project.
 3. See what is on it: `doc_nav.py outline motion:/docs/vue-use-scroll` (headings with line numbers and sizes).
 4. Read only what you need: `doc_nav.py section motion:/docs/vue-use-scroll "Usage"`, or `doc_nav.py grep motion:/docs/vue-use-scroll "offset"`. `read` prints the whole page capped at 6000 characters: use it for a short page only.
 5. Take the import and the API from the page, not from memory. A page marked Motion+ (paid) is not in the free packages: do not use it.
@@ -105,7 +107,7 @@ The anti-AI-slop rules below apply to Motion code too. Where Motion's own advice
 ## When the task is complete: suggest next skills
 
 ```bash
-python .agents/skills/heyeddi/scripts/suggest_next_skill.py --current-skill motion-physics --project-root .
+python <skills>/heyeddi/scripts/suggest_next_skill.py --current-skill motion-physics --project-root .
 ```
 
 Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. What happens after the request is done (backlog, merges, the final summary) follows `@heyeddi` `reference/autonomy.md`. Anything from the request you could not finish goes under **Needs you** with the reason. See `@heyeddi` `reference/next-skill-handoff.md`.

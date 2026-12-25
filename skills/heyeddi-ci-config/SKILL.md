@@ -1,8 +1,8 @@
 ---
 name: heyeddi-ci-config
 description: Author or update eddi-ci.yaml for HeyEddi Code Review and Spot runners. Prefer GHA + HEYEDDI_RUNS_ON for existing workflows; sealed pipeline only when opted in. Loads the live policy contract from cihook.heyeddi.com so knobs stay current.
-version: 1.2.4
-product-version: 3.36.0
+version: 1.2.5
+product-version: 3.36.1
 author: HeyEddi-com
 paths:
   - "eddi-ci.yaml"
@@ -10,6 +10,8 @@ paths:
 ---
 
 # HeyEddi Code Review Config
+
+**Script paths:** `<skills>` in a command is the folder that holds this skill's folder (the parent of the folder with this `SKILL.md`). It differs between a project install and a home-folder install, so use the real path of the copy you loaded.
 
 Authors a correct `eddi-ci.yaml` for HeyEddi Reviewer / optional Spot runners. **Do not invent knobs from memory.**
 

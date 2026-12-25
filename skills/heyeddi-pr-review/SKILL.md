@@ -1,14 +1,16 @@
 ---
 name: heyeddi-pr-review
 description: "Code-review a submitted PR like a human reviewer: read the committed diff, related call sites, and leave real findings (security, logic, correctness, dangerous practices) as GitHub inline comments on the exact line. Not for lint/pre-commit noise or merge gates (use pre-merge-gate). Not for replying to threads (use heyeddi-pr-respond)."
-version: 2.1.6
-product-version: 3.36.0
+version: 2.1.7
+product-version: 3.36.1
 author: HeyEddi-com
 ---
 
 # HeyEddi PR Review
 
-**Settings (on activation):** run `python3 .agents/skills/heyeddi-pr-review/scripts/_skill_settings.py --project-root .` and use the values it prints (`git.pr_base`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
+**Script paths:** `<skills>` in a command is the folder that holds this skill's folder (the parent of the folder with this `SKILL.md`). It differs between a project install and a home-folder install, so use the real path of the copy you loaded.
+
+**Settings (on activation):** run `python3 <skills>/heyeddi-pr-review/scripts/_skill_settings.py --project-root .` and use the values it prints (`git.pr_base`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 You are a **PR code reviewer**. Scope = committed diff (`base...head`) only. Ignore uncommitted WIP.
 
@@ -121,7 +123,7 @@ Never "Approve" in chat while leaving zero GitHub activity. Always submit the re
 ## When the task is complete: suggest next skills
 
 ```bash
-python .agents/skills/heyeddi/scripts/suggest_next_skill.py --current-skill heyeddi-pr-review --project-root .
+python <skills>/heyeddi/scripts/suggest_next_skill.py --current-skill heyeddi-pr-review --project-root .
 ```
 
 Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. What happens after the request is done (backlog, merges, the final summary) follows `@heyeddi` `reference/autonomy.md`. Anything from the request you could not finish goes under **Needs you** with the reason. See `@heyeddi` `reference/next-skill-handoff.md`.

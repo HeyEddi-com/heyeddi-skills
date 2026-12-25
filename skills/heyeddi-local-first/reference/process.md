@@ -15,7 +15,7 @@ Any agent that has this skill follows the same gate. The host does not matter.
 ## Gate
 
 ```bash
-python .agents/skills/heyeddi-local-first/scripts/check_permission.py --check --command "terraform plan"
+python <skills>/heyeddi-local-first/scripts/check_permission.py --check --command "terraform plan"
 ```
 
 `check_permission.py` is the only gate. It uses `classify_command.py` internally to spot infrastructure writes. A denied command stays denied: do not wrap it in `bash -c`, a script, or an API call to get past the checker.

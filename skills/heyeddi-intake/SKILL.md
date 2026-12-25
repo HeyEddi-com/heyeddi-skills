@@ -1,8 +1,8 @@
 ---
 name: heyeddi-intake
 description: "Translates vague user prompts into HeyEddi product docs (personas, route intent, voice), route-specific handoff artifacts (wireframes, user mockups, or briefs), and skill-routing under .heyeddi/. Use first on new projects before @heyeddi-design, @heyeddi-handoff, or @flutter-engineering. Never hand-write product.md: use write_product."
-version: 1.4.6
-product-version: 3.36.0
+version: 1.4.7
+product-version: 3.36.1
 author: HeyEddi-com
 paths:
   - ".heyeddi/**"
@@ -11,7 +11,9 @@ paths:
 
 # HeyEddi Intake
 
-**Settings (on activation):** run `python3 .agents/skills/heyeddi-intake/scripts/_skill_settings.py --project-root .` and use the values it prints (`frontend`, `design.penpot`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
+**Script paths:** `<skills>` in a command is the folder that holds this skill's folder (the parent of the folder with this `SKILL.md`). It differs between a project install and a home-folder install, so use the real path of the copy you loaded.
+
+**Settings (on activation):** run `python3 <skills>/heyeddi-intake/scripts/_skill_settings.py --project-root .` and use the values it prints (`frontend`, `design.penpot`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 **Upstream intake agent**: turns vague user language into `.heyeddi/product.md`, handoff artifacts, and skill routing for downstream HeyEddi skills.
 
@@ -80,7 +82,7 @@ Read `reference/clarify-before-act.md`. A discovery request: one round if person
 ## When the task is complete: suggest next skills
 
 ```bash
-python .agents/skills/heyeddi/scripts/suggest_next_skill.py --current-skill heyeddi-intake --project-root .
+python <skills>/heyeddi/scripts/suggest_next_skill.py --current-skill heyeddi-intake --project-root .
 ```
 
 Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. What happens after the request is done (backlog, merges, the final summary) follows `@heyeddi` `reference/autonomy.md`. Anything from the request you could not finish goes under **Needs you** with the reason. See `@heyeddi` `reference/next-skill-handoff.md`.

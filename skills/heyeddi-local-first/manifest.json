@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi-local-first",
-  "version": "1.2.7",
+  "version": "1.2.8",
   "settings": [
     "agent.preset",
     "agent.permissions",

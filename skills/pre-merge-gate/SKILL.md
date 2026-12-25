@@ -1,14 +1,16 @@
 ---
 name: pre-merge-gate
 description: "Ship gate after review→respond: setup, stack tests/build/analyze, engineering + prose, optional UI contrast, and with --signoff/--pr also git-clean, CI checks, and unresolved review threads. Any FAIL exits 1. Use before claiming merge-ready or merging to main."
-version: 2.4.7
-product-version: 3.36.0
+version: 2.4.8
+product-version: 3.36.1
 author: HeyEddi-com
 ---
 
 # Pre-merge Gate
 
-**Settings (on activation):** run `python3 .agents/skills/pre-merge-gate/scripts/_skill_settings.py --project-root .` and use the values it prints (`git.pr_base`, `git.default_branch`, `git.environments.production`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
+**Script paths:** `<skills>` in a command is the folder that holds this skill's folder (the parent of the folder with this `SKILL.md`). It differs between a project install and a home-folder install, so use the real path of the copy you loaded.
+
+**Settings (on activation):** run `python3 <skills>/pre-merge-gate/scripts/_skill_settings.py --project-root .` and use the values it prints (`git.pr_base`, `git.default_branch`, `git.environments.production`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 Final **merge readiness** gate. It does **not** replace `@heyeddi-pr-review` (line findings) or `@heyeddi-pr-respond` (thread replies).
 
@@ -41,7 +43,7 @@ The script **exits 1** if any check is `FAIL`. Do not treat a markdown `BLOCKED`
 1. Preferred (PR open):
 
    ```bash
-   python .agents/skills/pre-merge-gate/scripts/pre_merge_gate.py \
+   python <skills>/pre-merge-gate/scripts/pre_merge_gate.py \
      --project-root . --signoff
    ```
 
@@ -137,7 +139,7 @@ Only after the user approved the spend: `pre_merge_gate.py --signoff --cost-appr
 ## When the task is complete: suggest next skills
 
 ```bash
-python .agents/skills/heyeddi/scripts/suggest_next_skill.py --current-skill pre-merge-gate --project-root .
+python <skills>/heyeddi/scripts/suggest_next_skill.py --current-skill pre-merge-gate --project-root .
 ```
 
 Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. What happens after the request is done (backlog, merges, the final summary) follows `@heyeddi` `reference/autonomy.md`. Anything from the request you could not finish goes under **Needs you** with the reason. See `@heyeddi` `reference/next-skill-handoff.md`.

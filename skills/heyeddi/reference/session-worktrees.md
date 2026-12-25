@@ -39,7 +39,7 @@ Ownership moves only with `handoff`: by the owner, or with `--user-approved` aft
 ## When to run it
 
 ```bash
-S=.agents/skills/heyeddi/scripts/session_worktree.py   # or ~/.claude/skills/heyeddi/scripts/...
+S=<skills>/heyeddi/scripts/session_worktree.py   # or ~/.claude/skills/heyeddi/scripts/...
 python3 $S path --topic fix-login-redirect --plain                # where the worktree goes
 python3 $S claim --path <worktree> --task "fix login redirect"   # right after git worktree add
 python3 $S claim --path <worktree> --pr <url>                    # after opening the PR
@@ -57,7 +57,7 @@ python3 $S handoff --path <worktree> --to <session> --user-approved
 `scripts/worktree_guard.py` is a Claude Code `PreToolUse` hook. It denies file edits and shell writes in a worktree another session owns, and asks the user before any `--user-approved` call. Install it once per machine:
 
 ```bash
-python3 .agents/skills/heyeddi/scripts/worktree_guard.py --install
+python3 <skills>/heyeddi/scripts/worktree_guard.py --install
 ```
 
 A claimed folder is locked for edits and for anything that changes its checkout or history: commit, push, reset, `switch`, `checkout`, delete or move a branch. This includes the repo's own main folder when a session claims it. It stays open for:

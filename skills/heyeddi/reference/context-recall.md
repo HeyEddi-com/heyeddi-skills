@@ -9,9 +9,9 @@ Decisions and gotchas are one source. How to run, test and find things is anothe
 ## Read: index first, entry on demand
 
 ```bash
-python3 .agents/skills/heyeddi/scripts/context_index.py --project-root .
-python3 .agents/skills/heyeddi/scripts/context_index.py --project-root . --query auth
-python3 .agents/skills/heyeddi/scripts/context_index.py --project-root . --type gotcha
+python3 <skills>/heyeddi/scripts/context_index.py --project-root .
+python3 <skills>/heyeddi/scripts/context_index.py --project-root . --query auth
+python3 <skills>/heyeddi/scripts/context_index.py --project-root . --type gotcha
 ```
 
 One line per entry: date, type, approximate tokens, `path:line`, title. Open only the entries that apply to the task. `--query` searches titles and bodies.
@@ -25,7 +25,7 @@ Sources: `.heyeddi/docs/engineering/decisions.md` and the **Decision log** in `.
 ## Write
 
 ```bash
-python3 .agents/skills/engineering-excellence/scripts/append_decision.py --project-root . \
+python3 <skills>/engineering-excellence/scripts/append_decision.py --project-root . \
   --type gotcha --title "..." --context "..." --decision "..."
 ```
 

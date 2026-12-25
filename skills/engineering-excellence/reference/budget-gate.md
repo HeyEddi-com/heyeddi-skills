@@ -5,7 +5,7 @@ Every change that touches infra, model calls, schedules, CI, or polling gets a m
 ## Run it
 
 ```bash
-python .agents/skills/engineering-excellence/scripts/estimate_change_cost.py --project-root .
+python <skills>/engineering-excellence/scripts/estimate_change_cost.py --project-root .
 ```
 
 During work, run it without `--check`. `@pre-merge-gate` adds `--check`, which exits 1 over budget.

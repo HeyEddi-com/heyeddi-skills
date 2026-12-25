@@ -12,8 +12,8 @@ Do **not** maintain a duplicate knob table in this skill.
 ## Agent workflow
 
 ```bash
-python .agents/skills/heyeddi-ci-config/scripts/load_policy_contract.py --project-root .
-python .agents/skills/heyeddi-ci-config/scripts/inspect_repo.py --project-root .
+python <skills>/heyeddi-ci-config/scripts/load_policy_contract.py --project-root .
+python <skills>/heyeddi-ci-config/scripts/inspect_repo.py --project-root .
 ```
 
 Local override when developing against an unreleased schema:
