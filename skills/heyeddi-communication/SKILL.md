@@ -8,7 +8,9 @@ author: HeyEddi-com
 
 # HeyEddi communication
 
-**Settings (on activation):** run `python3 ~/.agents/skills/heyeddi-communication/scripts/_skill_settings.py --project-root .` and use the values it prints (`communication.mode`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
+**Script paths:** `<skills>` in a command is the folder that holds this skill's folder (the parent of the folder with this `SKILL.md`). It differs between a project install and a home-folder install, so use the real path of the copy you loaded.
+
+**Settings (on activation):** run `python3 <skills>/heyeddi-communication/scripts/_skill_settings.py --project-root .` and use the values it prints (`communication.mode`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 How the agent talks to the user in chat. One shared core, four modes for the shape of the reply.
 

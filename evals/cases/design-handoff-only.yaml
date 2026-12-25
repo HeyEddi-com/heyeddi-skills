@@ -11,9 +11,9 @@ judge_file: prompts/heyeddi-handoff/judge-only-handoff.md
 verify_commands:
   - npm test
   - npm run build
-  - python3 ~/.agents/skills/heyeddi-handoff/scripts/verify_handoff.py --route /settings --check
-  - python3 ~/.agents/skills/heyeddi-handoff/scripts/verify_tokens.py --check
-  - python3 ~/.agents/skills/heyeddi-handoff/scripts/verify_theme.py --check
+  - python3 .agents/skills/heyeddi-handoff/scripts/verify_handoff.py --route /settings --check
+  - python3 .agents/skills/heyeddi-handoff/scripts/verify_tokens.py --check
+  - python3 .agents/skills/heyeddi-handoff/scripts/verify_theme.py --check
 visual_audit:
   route: /settings
   widths: [375, 768, 1440]

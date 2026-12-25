@@ -8,6 +8,8 @@ author: HeyEddi-com
 
 # PrimeVue Aura
 
+**Script paths:** `<skills>` in a command is the folder that holds this skill's folder (the parent of the folder with this `SKILL.md`). It differs between a project install and a home-folder install, so use the real path of the copy you loaded.
+
 High-density data, advanced filtering, complex form controls, and contextual menus styled with PrimeVue's Aura preset. No Tailwind.
 
 Application frames, drawers, and native shells belong to `@quasar-foundation`. Token names belong to `@aura-design-tokens`. Motion belongs to `@motion-physics`.
@@ -115,7 +117,7 @@ Card body content goes in `<template #content>`.
 ## When the task is complete: suggest next skills
 
 ```bash
-python ~/.agents/skills/heyeddi/scripts/suggest_next_skill.py --current-skill primevue-aura --project-root .
+python <skills>/heyeddi/scripts/suggest_next_skill.py --current-skill primevue-aura --project-root .
 ```
 
 Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. What happens after the request is done (backlog, merges, the final summary) follows `@heyeddi` `reference/autonomy.md`. Anything from the request you could not finish goes under **Needs you** with the reason. See `@heyeddi` `reference/next-skill-handoff.md`.

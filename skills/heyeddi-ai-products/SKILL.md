@@ -8,7 +8,9 @@ author: HeyEddi-com
 
 # HeyEddi AI products
 
-**Settings (on activation):** run `python3 ~/.agents/skills/heyeddi-ai-products/scripts/_skill_settings.py --project-root .` and use the values it prints (`ai`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
+**Script paths:** `<skills>` in a command is the folder that holds this skill's folder (the parent of the folder with this `SKILL.md`). It differs between a project install and a home-folder install, so use the real path of the copy you loaded.
+
+**Settings (on activation):** run `python3 <skills>/heyeddi-ai-products/scripts/_skill_settings.py --project-root .` and use the values it prints (`ai`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 Two jobs, one method. The agent uses it to brief subagents and pick their model. A product uses it for every model call it ships, including a custom agent loop.
 

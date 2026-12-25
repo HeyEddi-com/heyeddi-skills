@@ -12,6 +12,8 @@ paths:
 
 # PrimeVue + project tokens (compatibility)
 
+**Script paths:** `<skills>` in a command is the folder that holds this skill's folder (the parent of the folder with this `SKILL.md`). It differs between a project install and a home-folder install, so use the real path of the copy you loaded.
+
 This name remains so older routes still resolve. The design system is `@vue-design-system`.
 
 - Shell, drawers, and native targets: `@quasar-foundation`
@@ -33,7 +35,7 @@ When chained from parent skills, **`validate_vue.py` runs in a `shell` subagent*
 
 1. Read `@vue-design-system` and the child skill for the surface. This file does not choose components.
 2. Read `context/VOCABULARY.md` and `context/ANTI_PATTERNS.md` before writing UI code.
-3. After edits, run `python ~/.agents/skills/primevue-openprops-architect/scripts/validate_vue.py --project-root .`.
+3. After edits, run `python <skills>/primevue-openprops-architect/scripts/validate_vue.py --project-root .`.
 4. Fix all reported issues before finishing. Exit 1 means a check failed or could not run (for example no `node_modules`): run `npm install` or fix the errors, then rerun.
 
 ## Scripts

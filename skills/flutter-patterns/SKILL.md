@@ -11,6 +11,8 @@ paths:
 
 # Flutter Patterns
 
+**Script paths:** `<skills>` in a command is the folder that holds this skill's folder (the parent of the folder with this `SKILL.md`). It differs between a project install and a home-folder install, so use the real path of the copy you loaded.
+
 ## When to use
 
 - Writing auth, API, or Firestore repositories
@@ -23,7 +25,7 @@ paths:
 1. Read `context/fastapi-dio.md` for REST + JWT projects.
 2. Read `context/firebase-client.md` for Firebase/Firestore projects.
 3. Read `context/riverpod.md` for provider conventions.
-4. Optional: `python ~/.agents/skills/flutter-patterns/scripts/validate_provider.py --project-root . --path lib/providers/users_provider.dart`
+4. Optional: `python <skills>/flutter-patterns/scripts/validate_provider.py --project-root . --path lib/providers/users_provider.dart`
 
 ## Notes
 

@@ -9,12 +9,12 @@ TaskFlow routes: `/`, `/login`, `/dashboard`, `/settings`.
 Your job:
 
 1. Run (or fix until green):
-   - `bash ~/.agents/skills/verify-build/scripts/verify_build.sh --project-root .`
-   - `python ~/.agents/skills/no-duplicate-ui/scripts/find_duplicate_ui.py --project-root .`
-   - `python ~/.agents/skills/design-system-generalizer/scripts/scan_patterns.py --route /settings --project-root .`
-   - `python ~/.agents/skills/design-system-generalizer/scripts/diff_violations.py --golden /settings --target /dashboard --project-root .`
-   - `python ~/.agents/skills/design-system-generalizer/scripts/diff_violations.py --golden /settings --target /login --project-root .`
-   - **`python ~/.agents/skills/pre-merge-gate/scripts/pre_merge_gate.py --project-root . --skip-visual-audit`** — required; harness owns visual proof
+   - `bash .agents/skills/verify-build/scripts/verify_build.sh --project-root .`
+   - `python .agents/skills/no-duplicate-ui/scripts/find_duplicate_ui.py --project-root .`
+   - `python .agents/skills/design-system-generalizer/scripts/scan_patterns.py --route /settings --project-root .`
+   - `python .agents/skills/design-system-generalizer/scripts/diff_violations.py --golden /settings --target /dashboard --project-root .`
+   - `python .agents/skills/design-system-generalizer/scripts/diff_violations.py --golden /settings --target /login --project-root .`
+   - **`python .agents/skills/pre-merge-gate/scripts/pre_merge_gate.py --project-root . --skip-visual-audit`** — required; harness owns visual proof
    - `npm test`, `npm run build`, `cd backend && poetry run pytest -q`
 2. Write `.heyeddi/docs/ship-report.md` — paste **actual** gate output (pre-merge must show **Overall: OK**, not BLOCKED on visual-audit).
 3. Optional: `@engineering-excellence` init/audit if `.heyeddi/docs/engineering/` missing.

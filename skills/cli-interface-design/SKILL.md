@@ -8,6 +8,8 @@ author: HeyEddi-com
 
 # CLI Interface Design
 
+**Script paths:** `<skills>` in a command is the folder that holds this skill's folder (the parent of the folder with this `SKILL.md`). It differs between a project install and a home-folder install, so use the real path of the copy you loaded.
+
 Readable, interactive command-line interfaces, project generators, and background monitors. No HTML and no Canvas.
 
 Do not load Quasar, PrimeVue, or `@vueuse/motion` for a terminal task. If the same product also has a GUI, that GUI is a separate `@vue-design-system` route.
@@ -107,7 +109,7 @@ export function logSystemState(metrics) {
 ## When the task is complete: suggest next skills
 
 ```bash
-python ~/.agents/skills/heyeddi/scripts/suggest_next_skill.py --current-skill cli-interface-design --project-root .
+python <skills>/heyeddi/scripts/suggest_next_skill.py --current-skill cli-interface-design --project-root .
 ```
 
 Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. What happens after the request is done (backlog, merges, the final summary) follows `@heyeddi` `reference/autonomy.md`. Anything from the request you could not finish goes under **Needs you** with the reason. See `@heyeddi` `reference/next-skill-handoff.md`.

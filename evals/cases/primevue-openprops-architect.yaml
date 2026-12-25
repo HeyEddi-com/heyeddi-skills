@@ -4,7 +4,7 @@ skills:
 project_template: vue-violations
 prompt_file: prompts/primevue-fix-bad-panel.md
 verify_commands:
-  - python3 ~/.agents/skills/primevue-openprops-architect/scripts/validate_vue.py --project-root .
+  - python3 .agents/skills/primevue-openprops-architect/scripts/validate_vue.py --project-root .
   - npm test
   - npm run build
 judge: |

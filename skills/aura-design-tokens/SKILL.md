@@ -8,6 +8,8 @@ author: HeyEddi-com
 
 # Aura Design Tokens
 
+**Script paths:** `<skills>` in a command is the folder that holds this skill's folder (the parent of the folder with this `SKILL.md`). It differs between a project install and a home-folder install, so use the real path of the copy you loaded.
+
 Synchronizes color palettes, surface depths, and border radii across PrimeVue components, Quasar shells, and custom CSS. No Tailwind utility classes.
 
 `@taste-penpot` may name a brand direction. Record the resulting roles here. Do not invent a second palette in a component.
@@ -77,7 +79,7 @@ Fallbacks exist only inside this file, so a missing Aura variable still paints. 
 ## When the task is complete: suggest next skills
 
 ```bash
-python ~/.agents/skills/heyeddi/scripts/suggest_next_skill.py --current-skill aura-design-tokens --project-root .
+python <skills>/heyeddi/scripts/suggest_next_skill.py --current-skill aura-design-tokens --project-root .
 ```
 
 Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. What happens after the request is done (backlog, merges, the final summary) follows `@heyeddi` `reference/autonomy.md`. Anything from the request you could not finish goes under **Needs you** with the reason. See `@heyeddi` `reference/next-skill-handoff.md`.

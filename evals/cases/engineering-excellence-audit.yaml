@@ -4,7 +4,7 @@ skills:
 project_template: product-app
 prompt_file: prompts/engineering-excellence-audit.md
 verify_commands:
-  - python3 ~/.agents/skills/engineering-excellence/scripts/audit_engineering.py --project-root .
+  - python3 .agents/skills/engineering-excellence/scripts/audit_engineering.py --project-root .
 judge: |
   @engineering-excellence completed audit workflow: write the budget if missing, audit_engineering report
   under .heyeddi/docs/engineering/, and append_decision ADR. No feature implementation.
