@@ -8,7 +8,7 @@ from typing import Any
 from _catalog import load_routing
 
 ORCHESTRATOR_SCRIPT = (
-    ".agents/skills/heyeddi/scripts/suggest_next_skill.py"
+    "~/.agents/skills/heyeddi/scripts/suggest_next_skill.py"
 )
 
 # Default pipeline when skill-routing.json is absent or exhausted.
@@ -21,7 +21,7 @@ DEFAULT_NEXT: dict[str, dict[str, str]] = {
     },
     "heyeddi-product": {
         "skill": "heyeddi-product",
-        "prompt": "build request: @heyeddi-product run the backlog loop: `python .agents/skills/heyeddi-product/scripts/backlog.py --project-root . next`, then build that item through merge below production",
+        "prompt": "build request: @heyeddi-product run the backlog loop: `python ~/.agents/skills/heyeddi-product/scripts/backlog.py --project-root . next`, then build that item through merge below production",
         "why": "Specs and backlog are ready: build every doable item.",
     },
     "taste-penpot": {
@@ -76,7 +76,7 @@ DEFAULT_NEXT: dict[str, dict[str, str]] = {
     },
     "pre-merge-gate": {
         "skill": "heyeddi-product",
-        "prompt": "Merge PR #<number> into dev / test / staging once --signoff exits 0, then run `python .agents/skills/heyeddi-product/scripts/backlog.py --project-root . next` and build that item",
+        "prompt": "Merge PR #<number> into dev / test / staging once --signoff exits 0, then run `python ~/.agents/skills/heyeddi-product/scripts/backlog.py --project-root . next` and build that item",
         "why": "Below production merges need no question; only a production merge waits for authorize merge.",
     },
     "heyeddi-pr-review": {
@@ -178,7 +178,7 @@ MODE_NEXT: dict[str, dict[str, dict[str, str]]] = {
     "heyeddi-product": {
         "audit": {
             "skill": "heyeddi-product",
-            "prompt": "build request: @heyeddi-product add the audit findings to the backlog, then run `python .agents/skills/heyeddi-product/scripts/backlog.py --project-root . next` and build that item",
+            "prompt": "build request: @heyeddi-product add the audit findings to the backlog, then run `python ~/.agents/skills/heyeddi-product/scripts/backlog.py --project-root . next` and build that item",
             "why": "Product audit is done: fix and build in priority order.",
         },
         "review": {
@@ -210,7 +210,7 @@ MODE_NEXT: dict[str, dict[str, dict[str, str]]] = {
 
 DONE_NEXT: dict[str, str] = {
     "skill": "heyeddi",
-    "prompt": "Run `python .agents/skills/heyeddi-product/scripts/backlog.py --project-root . next` and build that item; with none left, @heyeddi: what skill should handle: <describe next task>",
+    "prompt": "Run `python ~/.agents/skills/heyeddi-product/scripts/backlog.py --project-root . next` and build that item; with none left, @heyeddi: what skill should handle: <describe next task>",
     "why": "Pipeline step complete: the backlog decides whether work remains.",
 }
 

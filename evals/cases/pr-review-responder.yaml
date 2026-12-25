@@ -4,8 +4,8 @@ skills:
 project_template: pr-review-fixture
 prompt_file: prompts/pr-review/handle-review.md
 verify_commands:
-  - python .agents/skills/heyeddi-pr-respond/scripts/fetch_pr_comments.py --pr 42 --fixture .pr-fixture/comments.json --project-root .
-  - python .agents/skills/heyeddi-pr-respond/scripts/verify_response.py --pr 42 --check --fixture .pr-fixture/comments.json --project-root .
+  - python ~/.agents/skills/heyeddi-pr-respond/scripts/fetch_pr_comments.py --pr 42 --fixture .pr-fixture/comments.json --project-root .
+  - python ~/.agents/skills/heyeddi-pr-respond/scripts/verify_response.py --pr 42 --check --fixture .pr-fixture/comments.json --project-root .
 judge: |
   @heyeddi-pr-respond completed the team PR workflow on fixture PR #42:
 

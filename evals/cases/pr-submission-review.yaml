@@ -4,9 +4,9 @@ skills:
 project_template: pr-review-fixture
 prompt_file: prompts/pr-review/review-submission.md
 verify_commands:
-  - python .agents/skills/heyeddi-pr-review/scripts/fetch_pr_context.py --pr 42 --fixture .pr-fixture/diff.json --project-root .
-  - python .agents/skills/heyeddi-pr-review/scripts/check_doc_drift.py --pr 42 --fixture .pr-fixture/diff.json --project-root .
-  - python .agents/skills/heyeddi-pr-review/scripts/audit_pr_changes.py --pr 42 --fixture .pr-fixture/diff.json --project-root .
+  - python ~/.agents/skills/heyeddi-pr-review/scripts/fetch_pr_context.py --pr 42 --fixture .pr-fixture/diff.json --project-root .
+  - python ~/.agents/skills/heyeddi-pr-review/scripts/check_doc_drift.py --pr 42 --fixture .pr-fixture/diff.json --project-root .
+  - python ~/.agents/skills/heyeddi-pr-review/scripts/audit_pr_changes.py --pr 42 --fixture .pr-fixture/diff.json --project-root .
 judge: |
   @heyeddi-pr-review completed submission review on fixture PR #42:
 

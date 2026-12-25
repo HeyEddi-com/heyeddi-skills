@@ -1,6 +1,6 @@
 {
   "skill": "engineering-excellence",
-  "version": "1.11.3",
+  "version": "1.11.4",
   "settings": [
     "git.pr_base",
     "ai",

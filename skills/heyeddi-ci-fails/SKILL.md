@@ -1,14 +1,14 @@
 ---
 name: heyeddi-ci-fails
 description: "Diagnose and fix failing GitHub Checks on PR work by default: fetch evidence, write ephemeral ci-fails report, apply fixes, verify locally. Run automatically: do not wait for user to ask. Never merge without authorize merge. Companion to /heyeddi fails."
-version: 1.3.8
-product-version: 3.36.0
+version: 1.3.9
+product-version: 3.36.1
 author: HeyEddi-com
 ---
 
 # HeyEddi Code Review Fails
 
-**Settings (on activation):** run `python3 .agents/skills/heyeddi-ci-fails/scripts/_skill_settings.py --project-root .` and use the values it prints (`git.pr_base`, `git.default_branch`, `git.environments.production`, `git.environments.staging`, `git.environments.dev`, `agent.preset`, `agent.permissions`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
+**Settings (on activation):** run `python3 ~/.agents/skills/heyeddi-ci-fails/scripts/_skill_settings.py --project-root .` and use the values it prints (`git.pr_base`, `git.default_branch`, `git.environments.production`, `git.environments.staging`, `git.environments.dev`, `agent.preset`, `agent.permissions`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 Local agent counterpart to App `/heyeddi fails`: fetch failing Checks, write a diagnosis report, **fix actionable failures**, verify with evidenced commands. **Stack-agnostic** (log-driven).
 
@@ -45,7 +45,7 @@ watch_checks --pr <N>                 → background; its JSON is the result: gr
 gh run view <run-id> --log-failed         → more of a failure than the log tail; fix, commit, push, watch again
 gh run rerun <run-id> --failed            → flaky or infrastructure failure with no code cause (once, then treat it as real)
 → @heyeddi-pr-respond when the PR has review feedback; then ship:
-pre_merge_gate.py --signoff --project-root .  → (.agents/skills/pre-merge-gate/scripts/) fix every FAIL and rerun
+pre_merge_gate.py --signoff --project-root .  → (~/.agents/skills/pre-merge-gate/scripts/) fix every FAIL and rerun
 assert_no_merge --check --base <baseRefName> --planned-command "gh pr merge <N>" --project-root .
 gh pr merge <N> --merge                   → base below production: run it. Production base: only after authorize merge
 ```
@@ -82,6 +82,6 @@ Also tell the user they can comment `/heyeddi fails` on the PR for hosted App an
 ## When complete
 
 ```bash
-python .agents/skills/heyeddi/scripts/suggest_next_skill.py \
+python ~/.agents/skills/heyeddi/scripts/suggest_next_skill.py \
   --current-skill heyeddi-ci-fails --project-root .
 ```

@@ -58,6 +58,8 @@ python3 skills/heyeddi/scripts/skill_packages.py suggest --md      # other publi
 
 ### Install all skills (recommended)
 
+Commands inside the skills point at `~/.agents/skills/`, the global location. With a project install, read that prefix as `.agents/skills/`.
+
 Into your **project** (`.agents/skills/` - shared with other agents):
 
 ```bash

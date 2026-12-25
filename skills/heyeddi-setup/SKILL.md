@@ -1,8 +1,8 @@
 ---
 name: heyeddi-setup
 description: "ALWAYS-ON prefs: ensures `.heyeddi/stack.json` holds git/env prefs and the agent permission preset. Missing prefs are filled with write_setup --defaults (no questions) so work never stops; the interview runs only when the user asks. Asks env layout, custom workflow escape hatch, worktrees, agent preset (cautious / balanced / autonomous). Tech stack is discovered by other skills. Use when setup is incomplete or the user says setup, preferences, or heyeddi-setup."
-version: 1.5.5
-product-version: 3.36.0
+version: 1.5.6
+product-version: 3.36.1
 author: HeyEddi-com
 paths:
   - ".heyeddi/stack.json"
@@ -25,7 +25,7 @@ Does **not** quiz frontend, backends, package manager, or CI: those are filled b
 ## Hard gate
 
 ```bash
-python .agents/skills/heyeddi-setup/scripts/verify_setup.py --project-root . --check
+python ~/.agents/skills/heyeddi-setup/scripts/verify_setup.py --project-root . --check
 ```
 
 - **Exit 0**: honor prefs in `stack.json`
@@ -80,11 +80,11 @@ Per-action overrides go in `agent.permissions` (see `reference/stack-schema.md`)
 ## Tools
 
 ```bash
-python .agents/skills/heyeddi-setup/scripts/load_setup.py --project-root .
-python .agents/skills/heyeddi-setup/scripts/list_questions.py --project-root .
-python .agents/skills/heyeddi-setup/scripts/write_setup.py --project-root . --json '{"git.preset":"main_staging_dev","git.custom_workflow":null,"git.worktrees":false,"agent.preset":"balanced"}'
-python .agents/skills/heyeddi-setup/scripts/write_setup.py --project-root . --defaults
-python .agents/skills/heyeddi-setup/scripts/verify_setup.py --project-root . --check
+python ~/.agents/skills/heyeddi-setup/scripts/load_setup.py --project-root .
+python ~/.agents/skills/heyeddi-setup/scripts/list_questions.py --project-root .
+python ~/.agents/skills/heyeddi-setup/scripts/write_setup.py --project-root . --json '{"git.preset":"main_staging_dev","git.custom_workflow":null,"git.worktrees":false,"agent.preset":"balanced"}'
+python ~/.agents/skills/heyeddi-setup/scripts/write_setup.py --project-root . --defaults
+python ~/.agents/skills/heyeddi-setup/scripts/verify_setup.py --project-root . --check
 ```
 
 ## Agents: always honor prefs
@@ -107,7 +107,7 @@ Read `.heyeddi/stack.json` before branch or PR-base assumptions:
 ## When the task is complete: suggest next skills
 
 ```bash
-python .agents/skills/heyeddi/scripts/suggest_next_skill.py --current-skill heyeddi-setup --project-root .
+python ~/.agents/skills/heyeddi/scripts/suggest_next_skill.py --current-skill heyeddi-setup --project-root .
 ```
 
 Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. What happens after the request is done (backlog, merges, the final summary) follows `@heyeddi` `reference/autonomy.md`. Anything from the request you could not finish goes under **Needs you** with the reason. See `@heyeddi` `reference/next-skill-handoff.md`.

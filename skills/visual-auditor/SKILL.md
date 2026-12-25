@@ -1,14 +1,14 @@
 ---
 name: visual-auditor
 description: "ALWAYS use after design/implement for screenshot QA: capture, contrast, fix, document. Mandatory after handoff. Fast widths 375/768/1440; before flagship done use --preset done (375/430/768/1024/1440/1920). Auto-fix: never report-only unless user says audit-only. Edges must read on the plane."
-version: 3.4.7
-product-version: 3.36.0
+version: 3.4.8
+product-version: 3.36.1
 author: HeyEddi-com
 ---
 
 # Visual Auditor
 
-**Settings (on activation):** run `python3 .agents/skills/visual-auditor/scripts/_skill_settings.py --project-root .` and use the values it prints (`frontend`, `web_port`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
+**Settings (on activation):** run `python3 ~/.agents/skills/visual-auditor/scripts/_skill_settings.py --project-root .` and use the values it prints (`frontend`, `web_port`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 **See the UI. Compare to spec. Fix. Document. Re-verify.**
 
@@ -109,7 +109,7 @@ Shell scripts for capture/contrast; **you** (main agent) read images, edit code,
 ## When the task is complete: suggest next skills
 
 ```bash
-python .agents/skills/heyeddi/scripts/suggest_next_skill.py --current-skill visual-auditor --project-root .
+python ~/.agents/skills/heyeddi/scripts/suggest_next_skill.py --current-skill visual-auditor --project-root .
 ```
 
 Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. What happens after the request is done (backlog, merges, the final summary) follows `@heyeddi` `reference/autonomy.md`. Anything from the request you could not finish goes under **Needs you** with the reason. See `@heyeddi` `reference/next-skill-handoff.md`.

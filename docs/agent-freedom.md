@@ -64,5 +64,5 @@ To remove them, delete their three entries from `~/.claude/settings.json`.
 A worktree whose owner session has ended stays read-only. Approve the handoff when the agent asks:
 
 ```bash
-python3 .agents/skills/heyeddi/scripts/session_worktree.py handoff --path <worktree> --to <session> --user-approved
+python3 ~/.agents/skills/heyeddi/scripts/session_worktree.py handoff --path <worktree> --to <session> --user-approved
 ```

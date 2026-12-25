@@ -1,8 +1,8 @@
 ---
 name: heyeddi-ci-config
 description: Author or update eddi-ci.yaml for HeyEddi Code Review and Spot runners. Prefer GHA + HEYEDDI_RUNS_ON for existing workflows; sealed pipeline only when opted in. Loads the live policy contract from cihook.heyeddi.com so knobs stay current.
-version: 1.2.4
-product-version: 3.36.0
+version: 1.2.5
+product-version: 3.36.1
 author: HeyEddi-com
 paths:
   - "eddi-ci.yaml"

@@ -1,14 +1,14 @@
 ---
 name: heyeddi-handoff
 description: "Implements screens from briefs, wireframes, or designer screenshots. Vue 3 with Quasar shells and PrimeVue Aura. Two-pass for PNGs; single-pass from confirmed brief.md. Chains to @vue-design-system and @visual-auditor."
-version: 1.5.6
-product-version: 3.36.0
+version: 1.5.7
+product-version: 3.36.1
 author: HeyEddi-com
 ---
 
 # HeyEddi Handoff
 
-**Settings (on activation):** run `python3 .agents/skills/heyeddi-handoff/scripts/_skill_settings.py --project-root .` and use the values it prints (`frontend`, `web_port`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
+**Settings (on activation):** run `python3 ~/.agents/skills/heyeddi-handoff/scripts/_skill_settings.py --project-root .` and use the values it prints (`frontend`, `web_port`). Each comes with its source: project `stack.json`, personal `preferences.json`, git, or the default. Exit 1 means a value is invalid: fix it with `@heyeddi-setup` `write_setup.py` first.
 
 **Vue implementation** from confirmed design artifacts: mockup-brief + PNGs **or** `brief.md` + wireframes from `@heyeddi-design shape`. See `reference/handoff-to-code.md` and `heyeddi-design/reference/implement-routing.md`.
 
@@ -53,16 +53,16 @@ mockup text.
 
 ### Pass 2: Implementer (build)
 
-5. **Plan gate:** `python .agents/skills/engineering-excellence/scripts/check_engineering_plan.py --project-root <root> --check` (read the `map` entries in stack.json that apply, architecture first).
+5. **Plan gate:** `python ~/.agents/skills/engineering-excellence/scripts/check_engineering_plan.py --project-root <root> --check` (read the `map` entries in stack.json that apply, architecture first).
 6. Read `reference/handoff-to-code.md` + `mockup-brief.md` Implementation spec.
 7. Update `tokens.css` from spec: **no same-name aliases** (`--size-6: var(--size-6)` breaks spacing). Run `python scripts/verify_tokens.py --check`.
 8. Build the frame with Quasar (`q-layout`, `q-drawer`, `q-header`) per `@quasar-foundation`.
 9. Run `python scripts/verify_handoff.py --route <route> --phase shell --check`.
 10. Build route content (e.g. `SettingsView`) with PrimeVue Aura (`@primevue-aura`). Card body content stays in `<template #content>`.
 11. Run `python scripts/verify_handoff.py --route <route> --phase full --check`.
-12. Run `python .agents/skills/heyeddi-design/scripts/verify_prose.py --check` (or project-installed path): no em/en dashes or AI filler in route copy.
+12. Run `python ~/.agents/skills/heyeddi-design/scripts/verify_prose.py --check` (or project-installed path): no em/en dashes or AI filler in route copy.
 13. Run `python scripts/verify_theme.py --check`: light/dark + PrimeVue surfaces (`reference/theme-coherence.md`).
-14. **Change gate:** `python .agents/skills/engineering-excellence/scripts/audit_engineering.py --project-root <root> --check` (errors fail; warns advisory).
+14. **Change gate:** `python ~/.agents/skills/engineering-excellence/scripts/audit_engineering.py --project-root <root> --check` (errors fail; warns advisory).
 15. Read `reference/mockup-contract.md` when needed.
 16. Chain `@vue-design-system` → `@visual-auditor` when available.
 17. **Append** Decision log: region → component + rationale.
@@ -76,7 +76,7 @@ mockup text.
 ## When the task is complete: suggest next skills
 
 ```bash
-python .agents/skills/heyeddi/scripts/suggest_next_skill.py --current-skill heyeddi-handoff --project-root .
+python ~/.agents/skills/heyeddi/scripts/suggest_next_skill.py --current-skill heyeddi-handoff --project-root .
 ```
 
 Add `--route /path` or `--mode <sub-command>` when you know them. If the suggested skill is still part of the user's request, run it now; do not hand it back. What happens after the request is done (backlog, merges, the final summary) follows `@heyeddi` `reference/autonomy.md`. Anything from the request you could not finish goes under **Needs you** with the reason. See `@heyeddi` `reference/next-skill-handoff.md`.

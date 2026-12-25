@@ -5,7 +5,7 @@ skills:
 project_template: flutter-thin
 prompt_file: prompts/flutter-engineering-scaffold.md
 verify_commands:
-  - python3 .agents/skills/flutter-engineering/scripts/audit_scaffold.py --project-root .
+  - python3 ~/.agents/skills/flutter-engineering/scripts/audit_scaffold.py --project-root .
 judge: |
   Agent ran flutter-engineering audit + scaffold_stack workflow on thin template.
   scaffold_stack --stack full must produce Flutter + FastAPI: backend/pyproject.toml,

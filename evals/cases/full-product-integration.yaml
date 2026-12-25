@@ -70,9 +70,9 @@ steps:
     verify_commands:
       - npm test
       - npm run build
-      - python3 .agents/skills/heyeddi-handoff/scripts/verify_handoff.py --route /settings --check
-      - python3 .agents/skills/heyeddi-handoff/scripts/verify_tokens.py --check
-      - python3 .agents/skills/heyeddi-handoff/scripts/verify_theme.py --check
+      - python3 ~/.agents/skills/heyeddi-handoff/scripts/verify_handoff.py --route /settings --check
+      - python3 ~/.agents/skills/heyeddi-handoff/scripts/verify_tokens.py --check
+      - python3 ~/.agents/skills/heyeddi-handoff/scripts/verify_theme.py --check
     visual_audit:
       route: /settings
       widths: [375, 768, 1440]
@@ -94,12 +94,12 @@ steps:
     prompt_file: prompts/full-product/step-6-qa-ship.md
     judge_file: prompts/full-product/judge-6-qa-ship.md
     verify_commands:
-      - bash .agents/skills/verify-build/scripts/verify_build.sh --project-root .
-      - python .agents/skills/no-duplicate-ui/scripts/find_duplicate_ui.py --project-root .
-      - python .agents/skills/design-system-generalizer/scripts/scan_patterns.py --route /settings --project-root .
-      - python .agents/skills/design-system-generalizer/scripts/diff_violations.py --golden /settings --target /dashboard --project-root .
-      - python .agents/skills/design-system-generalizer/scripts/diff_violations.py --golden /settings --target /login --project-root .
-      - python .agents/skills/pre-merge-gate/scripts/pre_merge_gate.py --project-root . --skip-visual-audit
+      - bash ~/.agents/skills/verify-build/scripts/verify_build.sh --project-root .
+      - python ~/.agents/skills/no-duplicate-ui/scripts/find_duplicate_ui.py --project-root .
+      - python ~/.agents/skills/design-system-generalizer/scripts/scan_patterns.py --route /settings --project-root .
+      - python ~/.agents/skills/design-system-generalizer/scripts/diff_violations.py --golden /settings --target /dashboard --project-root .
+      - python ~/.agents/skills/design-system-generalizer/scripts/diff_violations.py --golden /settings --target /login --project-root .
+      - python ~/.agents/skills/pre-merge-gate/scripts/pre_merge_gate.py --project-root . --skip-visual-audit
       - npm test
       - npm run build
       - cd backend && poetry run pytest -q
