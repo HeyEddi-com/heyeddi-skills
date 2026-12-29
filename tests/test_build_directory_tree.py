@@ -32,6 +32,8 @@ def test_tree_has_no_symlinks_and_every_plugin_has_its_skills(tmp_path: Path) ->
             assert (plugin / "skills" / skill / "SKILL.md").is_file()
         assert (plugin / "README.md").is_file()
         assert (plugin / ".claude-plugin" / "plugin.json").is_file()
+        assert (plugin / ".claude-plugin" / "icon.png").is_file()
+        assert not (plugin / ".cursor-plugin").exists()
     assert (out / "LICENSE").is_file()
     assert (out / ".claude-plugin" / "marketplace.json").is_file()
 
