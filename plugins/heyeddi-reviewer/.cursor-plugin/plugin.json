@@ -6,7 +6,7 @@
   "homepage": "https://github.com/HeyEddi-com/heyeddi-skills",
   "repository": "https://github.com/HeyEddi-com/heyeddi-skills",
   "license": "MIT",
-  "logo": "assets/logo.svg",
+  "logo": "assets/logo.png",
   "keywords": [
     "agent-skills",
     "heyeddi",
@@ -20,6 +20,6 @@
   "skills": "./skills/",
   "name": "heyeddi-reviewer",
   "displayName": "HeyEddi Reviewer",
-  "version": "1.1.7",
+  "version": "1.1.8",
   "description": "Review a PR like a human reviewer, then respond to every review comment with fixes and in-thread replies."
 }

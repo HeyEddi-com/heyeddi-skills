@@ -1,8 +1,8 @@
 ---
 name: heyeddi-local-first
 description: "ALWAYS-ON permission and local-first gate for every agent. check_permission.py decides allow / ask / deny for commit, push, PR, merge, release, and dev / staging / prod reads and writes from the agent preset in .heyeddi/stack.json (default balanced). terraform plan is allowed and must be summarized. Use before any git write, gh write, publish, database client, infra, Terraform, gcloud, Firebase, Kubernetes, or Google account change."
-version: 1.2.8
-product-version: 3.36.2
+version: 1.2.9
+product-version: 3.36.3
 author: HeyEddi-com
 ---
 
@@ -71,8 +71,8 @@ Under `balanced` these run on dev, ask on staging, and are denied on prod or an 
 - `gcloud` writes (`delete`, `deploy`, `create`, `submit`, IAM changes). `list`, `describe`, `get`, `config`, and `auth` stay allowed.
 - GAM writes, including calendar account changes. `gam info` and `gam print` stay allowed.
 - `firebase deploy`, kubectl writes, `helm upgrade`, aws writes, `gsutil rm`, uploads with `gsutil cp` / `gcloud storage cp` / `aws s3 cp`, `gcloud storage rm` / `mv`, `bq` statements that change data
-- `curl -X POST`, PUT, PATCH, or DELETE to a Google API
-- The same commands inside `bash -c`, `python -c`, `$(...)`, or a local `.sh` / `.py` script
+- A POST, PUT, PATCH, or DELETE request to a Google API
+- The same commands wrapped in a shell, a Python one-liner, command substitution, or a local script
 
 `firebase emulators:start` is local and stays allowed.
 

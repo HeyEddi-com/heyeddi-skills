@@ -145,7 +145,7 @@ def save_sync_state(project_root: Path, updates: dict[str, Any]) -> Path:
 
 
 def update_check_enabled(state: dict[str, Any]) -> tuple[bool, str | None]:
-    env = os.environ.get(ENV_KILL, "").strip().lower()
+    env = os.environ.get("HEYEDDI_SKILLS_UPDATE_CHECK", "").strip().lower()
     if env in {"0", "false", "off", "no"}:
         return False, f"env {ENV_KILL}={env}"
     if state.get("skills_update_check") is False:

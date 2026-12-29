@@ -703,8 +703,8 @@ def run_visual_checks(
         if require and ui_changed:
             hint = (
                 "Playwright is not importable by this Python, the project .venv or Poetry env, or python3/python on PATH, "
-                "and the PR changes UI files. Install it: pip install playwright && python -m playwright "
-                "install chromium, or set HEYEDDI_PLAYWRIGHT_PYTHON to a Python that has it"
+                "and the PR changes UI files. Install Playwright for Python and its Chromium browser (see "
+                "the Playwright documentation), or set HEYEDDI_PLAYWRIGHT_PYTHON to a Python that has it"
             )
             rows.append(("contrast-audit", "FAIL", hint))
         else:

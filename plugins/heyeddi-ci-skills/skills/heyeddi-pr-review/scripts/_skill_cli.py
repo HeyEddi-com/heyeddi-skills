@@ -80,7 +80,7 @@ def run_command(cmd: list[str], cwd: Path, timeout: int = 600) -> str:
 EXIT_DEGRADED = 3
 
 _GH_HINT = (
-    "Install the GitHub CLI (https://cli.github.com) and run `gh auth login`, "
+    "Install the GitHub CLI and run `gh auth login`, "
     "or set GH_TOKEN. The GitHub MCP tools also work for this step."
 )
 
