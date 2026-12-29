@@ -35,8 +35,10 @@ def build(out: Path) -> int:
         shutil.copytree(
             source,
             target,
-            ignore=shutil.ignore_patterns("skills", "__pycache__"),
+            # Cursor's manifest and its logo stay out: the directory refuses an image a settings file names.
+            ignore=shutil.ignore_patterns("skills", "__pycache__", ".cursor-plugin", "assets"),
         )
+        shutil.copy2(source / "assets" / "logo.png", target / ".claude-plugin" / "icon.png")
         for skill in pack["skills"]:
             shutil.copytree(REPO / "skills" / skill, target / "skills" / skill, ignore=SKIP)
         count += 1
