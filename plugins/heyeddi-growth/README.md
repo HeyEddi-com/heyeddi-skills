@@ -7,8 +7,15 @@ Package id `gtm` (domain). Requires: nothing. 9 skills.
 Install in Claude Code:
 
 ```
-/plugin install heyeddi-growth --marketplace HeyEddi-com/heyeddi-skills
+/plugin marketplace add HeyEddi-com/heyeddi-skills
+/plugin install heyeddi-growth@heyeddi-skills
 ```
+
+Then ask for the job in plain words, or name a skill with `@skill-name`.
+
+## Skills
+
+`heyeddi-gtm`, `heyeddi-site-visibility`, `heyeddi-gtm-content`, `heyeddi-gtm-leads`, `heyeddi-gtm-outbound`, `heyeddi-gtm-growth`, `heyeddi-gtm-research`, `heyeddi-gtm-pricing`, `heyeddi-gtm-agents`
 
 Generated from [`packs/heyeddi-growth.json`](../../packs/heyeddi-growth.json) by `scripts/build-packages.py`:
 

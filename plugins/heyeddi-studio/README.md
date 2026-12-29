@@ -7,8 +7,15 @@ Package id `video` (domain). Requires: nothing. 2 skills.
 Install in Claude Code:
 
 ```
-/plugin install heyeddi-studio --marketplace HeyEddi-com/heyeddi-skills
+/plugin marketplace add HeyEddi-com/heyeddi-skills
+/plugin install heyeddi-studio@heyeddi-skills
 ```
+
+Then ask for the job in plain words, or name a skill with `@skill-name`.
+
+## Skills
+
+`heyeddi-video`, `heyeddi-images`
 
 Generated from [`packs/heyeddi-studio.json`](../../packs/heyeddi-studio.json) by `scripts/build-packages.py`:
 

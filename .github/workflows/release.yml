@@ -167,6 +167,11 @@ jobs:
             echo "::warning::HeyEddi-com/heyeddi-ci-skills does not exist — create it or push locally with publish-ci-pack-repo.sh --push"
           fi
 
+      # Anthropic's directory rejects symlinked skills, so it reads this generated branch.
+      # Every push to main; commits only when the tree changed. Never force-pushed.
+      - name: Publish the directory branch (no symlinks)
+        run: ./scripts/publish-directory-branch.sh
+
       - name: Summary
         run: |
           echo "### Release" >> "$GITHUB_STEP_SUMMARY"

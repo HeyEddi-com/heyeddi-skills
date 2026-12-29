@@ -184,10 +184,14 @@ def main() -> int:
             "license": "MIT", "keywords": keywords,
         }), args.check, drift)
         requires = ", ".join(f"`{pack_id}`" for pack_id in pack["requires"]) or "nothing"
+        install = f"/plugin marketplace add HeyEddi-com/heyeddi-skills\n/plugin install {pack['plugin']}@{MARKET}"
+        skills = ", ".join(f"`{name}`" for name in pack["skills"])
         readme = (
             f"# {pack['displayName']}\n\n{pack['description']}\n\n"
             f"Package id `{pid}` ({pack['role']}). Requires: {requires}. {len(pack['skills'])} skills.\n\n"
-            f"Install in Claude Code:\n\n```\n/plugin install {pack['plugin']} --marketplace HeyEddi-com/heyeddi-skills\n```\n\n"
+            f"Install in Claude Code:\n\n```\n{install}\n```\n\n"
+            "Then ask for the job in plain words, or name a skill with `@skill-name`.\n\n"
+            f"## Skills\n\n{skills}\n\n"
             f"Generated from [`packs/{pack['_file']}`](../../packs/{pack['_file']}) by `scripts/build-packages.py`:\n\n"
             "```bash\n./scripts/build-packages.py && ./scripts/sync-plugins.sh\n```\n\n"
             "See [docs/packages.md](../../docs/packages.md).\n"
@@ -196,9 +200,8 @@ def main() -> int:
             write(pdir / "README.md", readme, args.check, drift)
         elif not args.check:
             ci_readme = pdir / "README.md"
-            line = f"/plugin install {pack['plugin']} --marketplace HeyEddi-com/heyeddi-skills"
-            if line not in ci_readme.read_text(encoding="utf-8"):
-                ci_readme.write_text(ci_readme.read_text(encoding="utf-8").rstrip("\n") + f"\n\nInstall in Claude Code:\n\n```\n{line}\n```\n", encoding="utf-8")
+            if install not in ci_readme.read_text(encoding="utf-8"):
+                ci_readme.write_text(ci_readme.read_text(encoding="utf-8").rstrip("\n") + f"\n\nInstall in Claude Code:\n\n```\n{install}\n```\n", encoding="utf-8")
         if not args.check and logo.is_file() and not (pdir / "assets/logo.svg").is_file():
             (pdir / "assets").mkdir(parents=True, exist_ok=True)
             shutil.copyfile(logo, pdir / "assets/logo.svg")
