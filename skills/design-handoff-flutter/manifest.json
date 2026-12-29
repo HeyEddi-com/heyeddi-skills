@@ -1,6 +1,6 @@
 {
   "skill": "design-handoff-flutter",
-  "version": "1.2.7",
+  "version": "1.2.8",
   "settings": [
     "frontend",
     "web_port"

@@ -6,7 +6,7 @@ Writes:
   skills/heyeddi/reference/packages.json what the orchestrator reads offline (packages, bundles, presets, install commands)
   .claude-plugin/marketplace.json        Claude Code plugin marketplace
   .cursor-plugin/marketplace.json        Cursor marketplace
-  plugins/<pack>/.claude-plugin/plugin.json, plugins/<pack>/.cursor-plugin/plugin.json, README.md, assets/logo.svg
+  plugins/<pack>/.claude-plugin/plugin.json, plugins/<pack>/.cursor-plugin/plugin.json, README.md, assets/logo.png
 Then run ./scripts/sync-plugins.sh to link the skill folders.
 """
 from __future__ import annotations
@@ -166,14 +166,14 @@ def main() -> int:
         "version": registry["version"],
     }), args.check, drift)
 
-    logo = ROOT / "plugins/heyeddi-skills/assets/logo.svg"
+    logo = ROOT / "plugins/heyeddi-skills/assets/logo.png"
     for pid, pack in packs.items():
         pdir = ROOT / "plugins" / pack["plugin"]
         keywords = sorted({pid, "agent-skills", "heyeddi", *pack["stacks"]})
         cursor_path = pdir / ".cursor-plugin/plugin.json"
         cursor = json.loads(cursor_path.read_text(encoding="utf-8")) if cursor_path.is_file() else {
             "author": OWNER, "homepage": REPO_URL, "repository": REPO_URL, "license": "MIT",
-            "logo": "assets/logo.svg", "keywords": keywords, "category": "developer-tools", "tags": ["skills", "heyeddi"],
+            "logo": "assets/logo.png", "keywords": keywords, "category": "developer-tools", "tags": ["skills", "heyeddi"],
             "skills": "./skills/",
         }
         cursor.update(name=pack["plugin"], displayName=pack["displayName"], version=pack["version"], description=pack["description"])
@@ -202,9 +202,9 @@ def main() -> int:
             ci_readme = pdir / "README.md"
             if install not in ci_readme.read_text(encoding="utf-8"):
                 ci_readme.write_text(ci_readme.read_text(encoding="utf-8").rstrip("\n") + f"\n\nInstall in Claude Code:\n\n```\n{install}\n```\n", encoding="utf-8")
-        if not args.check and logo.is_file() and not (pdir / "assets/logo.svg").is_file():
+        if not args.check and logo.is_file() and not (pdir / "assets/logo.png").is_file():
             (pdir / "assets").mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(logo, pdir / "assets/logo.svg")
+            shutil.copyfile(logo, pdir / "assets/logo.png")
 
     if drift:
         print("stale generated files (run ./scripts/build-packages.py):\n" + "\n".join(f"- {d}" for d in drift), file=sys.stderr)

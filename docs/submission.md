@@ -1,19 +1,20 @@
 # Submitting the packages
 
-**Date:** 2026-12-28 · Status: the repository side is ready. Nothing is submitted yet: each submission needs the founder's account.
+**Date:** 2026-12-28 · Status: Verified status requested (`CASE-A5875933`), waiting for Anthropic. No plugin is submitted yet.
 
 ## What is required
 
-Checked against [claude.com/docs/plugins/submit](https://claude.com/docs/plugins/submit) and its pre-submission checklist on 2026-12-28.
+The portal (claude.ai/directory/manage) is stricter than `claude plugin validate`. Checked by validating `heyeddi-core` there on 2026-12-28.
 
 | Item | Required? | State |
 |------|-----------|-------|
+| Verified organization | **Yes**, to ship scripts or our frontmatter keys | Requested. `heyeddi.com` is proven by a DNS TXT record in `heyeddi-infra` |
 | `plugin.json` with a `name`, and a license | Yes | Done for all 12 |
 | README of 40 words or more in each plugin | Yes | Done: `build-packages.py` writes them |
 | No symbolic links | Yes | Done: submit the `directory` branch, never `main` |
+| No finding the scan refuses (credential use, download-and-run text, files it cannot read) | Yes, also when Verified | Keep install commands and example URLs out of skill texts and script messages |
 | Contact email, data handling answers, four acknowledgements | Yes, in the form | Founder. Answers below |
-| Privacy policy URL, support URL, screenshots, logo | No | Not asked by those pages |
-| Website nav link, project page, posts | No | Marketing, not a submission step |
+| Privacy policy URL, support URL, screenshots | No | Not asked |
 
 ## Anthropic's directory
 
