@@ -4,7 +4,7 @@ Load at the start of ACT when `design.penpot` is not `off`.
 
 Designer visuals use **`@heyeddi/penpot-mcp-server`** (GitHub `HeyEddi-com/penpot-mcp-server`), the HeyEddi fork of `@zcubekr/penpot-mcp-server`. It talks to the Penpot API, nests children with `parentId`, and sets Flex/Grid via `set_frame_layout` / `create_frame` layout fields. It does not need a browser tab.
 
-A connected Penpot server counts when its tools include `list_teams` and `create_frame`. Prefer the HeyEddi fork when `set_frame_layout` or `parentId` on create tools is present (hi-fi in Penpot). Upstream `@zcubekr/penpot-mcp-server` still works for absolute sketches only; then Gate C HTML remains mandatory.
+A connected Penpot server counts when its tools include `list_teams` and either `create_frame` or `search_tools`. From 1.4.0 the HeyEddi server lists only common and delete tools. `create_frame`, `create_text`, and every other tool named here stay available: find them with `search_tools`, read their inputs with `describe_tool`, and run them with `call_read_tool` or `call_write_tool`. A tool missing from the list is not a missing tool. Prefer the HeyEddi fork when `set_frame_layout` or `parentId` on create tools is present (hi-fi in Penpot). Upstream `@zcubekr/penpot-mcp-server` still works for absolute sketches only; then Gate C HTML remains mandatory.
 
 ## Design system first (not blind drawing)
 
