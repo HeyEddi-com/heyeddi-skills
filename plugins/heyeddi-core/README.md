@@ -7,8 +7,15 @@ Package id `core` (always-on). Requires: nothing. 7 skills.
 Install in Claude Code:
 
 ```
-/plugin install heyeddi-core --marketplace HeyEddi-com/heyeddi-skills
+/plugin marketplace add HeyEddi-com/heyeddi-skills
+/plugin install heyeddi-core@heyeddi-skills
 ```
+
+Then ask for the job in plain words, or name a skill with `@skill-name`.
+
+## Skills
+
+`heyeddi`, `heyeddi-orchestrator`, `heyeddi-setup`, `heyeddi-communication`, `heyeddi-local-first`, `engineering-excellence`, `pre-merge-gate`
 
 Generated from [`packs/heyeddi-core.json`](../../packs/heyeddi-core.json) by `scripts/build-packages.py`:
 
