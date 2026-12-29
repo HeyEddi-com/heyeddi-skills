@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=$w, height=$h"/><style>
+$base_css
+*{box-sizing:border-box}html,body{margin:0;width:${w}px;height:${h}px;overflow:hidden;background:$base_bg}
+#root{position:relative;width:${w}px;height:${h}px;overflow:hidden;background:var(--bg);color:var(--ink)}
+h1{position:absolute;left:var(--m);top:var(--m);margin:0;font:600 var(--s2)/1.05 var(--display);letter-spacing:var(--track);color:var(--ink)}
+h1:empty{display:none}
+svg{position:absolute;left:0;top:0}
+</style></head><body><div id="root" data-composition-id="main" data-no-timeline data-start="0" data-duration="1" data-width="$w" data-height="$h">
+<h1 data-fit="1">$title</h1><svg id="d" width="$w" height="$h"></svg>
+<script>
+const N=$nodes,E=$edges,W=$w,H=$h,ns='http://www.w3.org/2000/svg',svg=document.getElementById('d');
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const S0=H*.038,S1=S0*1.618034,M=Math.min(W,H)*.0902,hasTitle=!!document.querySelector('h1').textContent.trim();
+const topY=M+(hasTitle?S0*2.618034*1.5:0),cols=Math.max(...N.map(n=>n.col))+1,rows=Math.max(...N.map(n=>n.row))+1;
+const cw=(W-2*M)/cols,ch=(H-topY-M)/rows,longest=Math.max(...N.map(n=>n.label.length)),bw=Math.min(cw*.7,S1*8),LF=[S1,S0*1.272,S0].find(f=>longest*.6*f<bw-f)||S0,EF=LF/1.618034,bh=LF*2.1;
+const el=(t,a,x)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;svg.appendChild(e);return e};
+const defs=el('defs',{});const mk=document.createElementNS(ns,'marker');mk.setAttribute('id','ar');mk.setAttribute('viewBox','0 0 10 10');mk.setAttribute('refX','9');mk.setAttribute('refY','5');mk.setAttribute('markerWidth',S0*.34);mk.setAttribute('markerHeight',S0*.34);mk.setAttribute('orient','auto');mk.innerHTML='<path d="M0 0L10 5L0 10z" fill="'+css('--muted')+'"/>';defs.appendChild(mk);
+const pos={};N.forEach(n=>pos[n.id]={x:M+cw*(n.col+.5),y:topY+ch*(n.row+.5)});
+E.forEach(e=>{const a=pos[e.from],b=pos[e.to],same=Math.abs(a.x-b.x)<1;let x1,y1,x2,y2,d;
+ if(same){x1=a.x;x2=b.x;y1=a.y+(b.y>a.y?bh/2:-bh/2);y2=b.y+(b.y>a.y?-bh/2:bh/2);d=`M${x1} ${y1}L${x2} ${y2}`}
+ else{const dir=b.x>a.x?1:-1;x1=a.x+dir*bw/2;y1=a.y;x2=b.x-dir*bw/2;y2=b.y;const k=(x2-x1)*.5;d=`M${x1} ${y1}C${x1+k} ${y1} ${x2-k} ${y2} ${x2} ${y2}`}
+ el('path',{d,fill:'none',stroke:css('--muted'),'stroke-width':S0*.09,'marker-end':'url(#ar)','stroke-linecap':'round'});
+ e._mid=[(x1+x2)/2,(y1+y2)/2]});
+N.forEach(n=>{const p=pos[n.id];el('rect',{x:p.x-bw/2,y:p.y-bh/2,width:bw,height:bh,rx:LF*.5,fill:css('--bg'),stroke:css('--a1'),'stroke-width':LF*.1});
+ el('rect',{x:p.x-bw/2,y:p.y-bh/2,width:bw,height:bh,rx:LF*.5,fill:css('--a1'),'fill-opacity':.14});
+ const t=el('text',{x:p.x,y:p.y+LF*.36,'text-anchor':'middle',style:'fill:'+css('--ink')+';font:600 '+LF+'px '+css('--text')},n.label);
+ const w=t.getComputedTextLength();if(w>bw-LF){t.setAttribute('textLength',bw-LF);t.setAttribute('lengthAdjust','spacingAndGlyphs')}});
+E.forEach(e=>{if(!e.label)return;const[x,y]=e._mid,fs=EF,w=e.label.length*fs*.7+fs*1.4;
+ el('rect',{x:x-w/2,y:y-fs*.95,width:w,height:fs*1.75,rx:fs*.5,fill:css('--bg')});
+ el('text',{x,y:y+fs*.3,'text-anchor':'middle',style:'fill:'+css('--muted')+';font:600 '+fs+'px '+css('--text')},e.label)});
+</script></div></body></html>

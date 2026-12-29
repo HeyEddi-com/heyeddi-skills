@@ -1,0 +1,76 @@
+/* Aura design tokens: PrimeVue (--p-*) bridged to app roles (--app-*) and Quasar (--q-*) */
+:root {
+  color-scheme: light;
+
+  /* Surface hierarchy. light-dark() follows color-scheme, which .dark-mode flips. */
+  --app-bg: light-dark(var(--p-surface-50, #f8fafc), var(--p-surface-950, #090d16));
+  --app-surface-card: light-dark(var(--p-surface-0, #ffffff), var(--p-surface-900, #111827));
+  --app-border: light-dark(var(--p-surface-200, #e2e8f0), var(--p-surface-800, #1f2937));
+  --app-text-main: light-dark(var(--p-surface-900, #0f172a), var(--p-surface-50, #f9fafb));
+  --app-text-muted: light-dark(var(--p-surface-500, #64748b), var(--p-surface-400, #9ca3af));
+  --app-spotlight: color-mix(in srgb, var(--p-primary-color, #0ea5e9) 14%, transparent);
+  --app-glass: color-mix(in srgb, var(--app-surface-card) 72%, transparent);
+  --app-glass-border: color-mix(in srgb, var(--app-text-main) 12%, transparent);
+  --app-glass-rim: light-dark(
+    color-mix(in srgb, white 70%, transparent),
+    color-mix(in srgb, white 28%, transparent)
+  );
+
+  /* Brand bridge (synchronizes Quasar and PrimeVue) */
+  --brand: var(--p-primary-color, #0ea5e9);
+  --brand-subtle: color-mix(in srgb, var(--brand) 14%, var(--app-surface-card));
+  --q-primary: var(--brand);
+  --q-secondary: var(--p-surface-700, #334155);
+
+  /* Aliases used by handoff and design docs */
+  --surface-0: var(--app-surface-card);
+  --surface-1: var(--app-bg);
+  --surface-2: var(--app-surface-card);
+  --surface-3: var(--app-border);
+  --text-1: var(--app-text-main);
+  --text-2: var(--app-text-muted);
+  --text-3: var(--app-text-muted);
+
+  /* Spacing and type scale */
+  --size-1: 0.25rem;
+  --size-2: 0.5rem;
+  --size-3: 1rem;
+  --size-4: 1.25rem;
+  --size-5: 1.5rem;
+  --size-6: 1.75rem;
+  --size-7: 2rem;
+  --size-8: 3rem;
+  --font-size-1: 0.875rem;
+  --font-size-2: 1rem;
+  --font-size-5: 1.5rem;
+}
+
+.dark-mode {
+  color-scheme: dark;
+
+  --q-dark: var(--app-bg);
+  --q-dark-page: var(--app-bg);
+}
+
+body {
+  margin: 0;
+  background-color: var(--app-bg);
+  color: var(--app-text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.p-card {
+  background: var(--app-surface-card);
+  color: var(--app-text-main);
+}
+
+.p-inputtext {
+  background: var(--app-surface-card);
+  color: var(--app-text-main);
+  border-color: var(--app-border);
+}
+
+.p-inputtext::placeholder {
+  color: var(--app-text-muted);
+}

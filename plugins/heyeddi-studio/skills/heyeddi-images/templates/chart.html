@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=$w, height=$h"/><style>
+$base_css
+*{box-sizing:border-box}html,body{margin:0;width:${w}px;height:${h}px;overflow:hidden;background:$base_bg}
+#root{position:relative;width:${w}px;height:${h}px;overflow:hidden}
+#root{background:var(--bg);color:var(--ink)}
+h1{position:absolute;left:6%;top:6%;margin:0;font:600 calc(${h}px*.06)/1.1 var(--display);letter-spacing:-.02em}
+svg#c{position:absolute;left:0;top:0}
+text{font-family:var(--text)}
+</style></head><body><div id="root" data-composition-id="main" data-no-timeline data-start="0" data-duration="1" data-width="$w" data-height="$h">
+<h1>$title</h1><svg id="c" width="$w" height="$h"></svg>
+<script>
+const P=$js_params,D=$data,W=$w,H=$h,ns='http://www.w3.org/2000/svg';
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const L=W*.09,Rt=W*.05,T=H*.2,B=H*.12,pw=W-L-Rt,ph=H-T-B,svg=document.getElementById('c');
+const el=(t,a,x)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;svg.appendChild(e);return e};
+const max=Math.max(...D.map(d=>d.value)),raw=max/4,mag=Math.pow(10,Math.floor(Math.log10(raw))),step=[1,2,2.5,5,10].map(m=>m*mag).find(s=>s>=raw),ymax=step*4;
+for(let i=0;i<=4;i++){const v=step*i,y=T+ph-ph*i/4;el('line',{x1:L,x2:L+pw,y1:y,y2:y,stroke:css('--muted'),'stroke-opacity':i?.18:.5});el('text',{x:L-14,y:y+6,'text-anchor':'end','font-size':H*.022,fill:css('--muted')},v+(P.unit||''))}
+const n=D.length,gap=pw/n,pts=[];
+D.forEach((d,i)=>{const x=L+gap*i+gap/2,h=ph*d.value/ymax,y=T+ph-h;pts.push([x,y]);
+ if(P.type==='bar'){const w=gap*.56;const g=el('rect',{x:x-w/2,y,width:w,height:h,rx:8,fill:css('--a1')});el('rect',{x:x-w/2,y,width:w,height:Math.min(h,10),rx:5,fill:css('--a3'),'fill-opacity':.7})}
+ el('text',{x,y:T+ph+H*.045,'text-anchor':'middle','font-size':H*.026,fill:css('--ink')},d.label);
+ el('text',{x,y:y-14,'text-anchor':'middle','font-size':H*.028,'font-weight':700,fill:css('--ink')},d.value+(P.unit||''))});
+if(P.type==='line'){el('polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:css('--a1'),'stroke-width':6,'stroke-linejoin':'round','stroke-linecap':'round'});pts.forEach(p=>el('circle',{cx:p[0],cy:p[1],r:9,fill:css('--bg'),stroke:css('--a1'),'stroke-width':5}))}
+</script>
+</div></body></html>

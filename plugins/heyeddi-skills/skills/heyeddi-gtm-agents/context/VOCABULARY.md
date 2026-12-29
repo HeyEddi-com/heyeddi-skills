@@ -1,0 +1,55 @@
+# Vocabulary
+
+- **Production-worthy job:** a recurring GTM job where better output moves pipeline, retention, or operator hours, often enough to justify upkeep, with a blast radius the owner accepts.
+- **Done statement:** the job written as an observable output a stranger could check.
+- **Blast radius:** what a wrong output can reach: a draft for one person, a sandbox record, a prospect, or money and contracts.
+- **Non-goals:** actions the agent must not take in this version, written before the build.
+- **Kill:** a written decision to stop a job or agent, with the reason and credentials revoked the same day.
+- **Coordination tax:** what every added agent costs: setup, handoffs, tokens, human minutes at seams, and drift between truths.
+- **Context pollution:** one prompt with mixed incentives (find facts and persuade) producing persuasive fiction.
+- **Failure attribution:** finding which role broke by diffing each claim against the evidence.
+- **Role card:** goal, tools, inputs, outputs with a sink, not-responsible-for, and stop rules for one agent.
+- **RACI:** Responsible (may be an agent), Accountable (always a person), Consulted (a document), Informed (a system).
+- **Seam:** the handoff between two roles, or between an agent and a human.
+- **Handoff contract:** input schema, output schema, accept and reject examples, timeout and retry, escalation.
+- **Evidence object:** a source record with URL, date, exact quote, and retrieval time, cited by ID such as `[E3]`.
+- **UNKNOWN / HYPOTHESIS:** explicit markers for a missing or unverified fact, used instead of a guess.
+- **Upsert key:** the item id plus stage that a re-run overwrites. `run_id` is audit only.
+- **Re-fire rule:** the condition (such as a changed evidence hash) that lets a downstream role run again.
+- **Escalation:** a stop routed to a named human queue with a reason. It counts as good output.
+- **Context pack:** the one versioned file of durable truth every role loads: ICP, offer, voice, banned claims, evidence policy, autonomy, privacy.
+- **Scratchpad:** notes for one run that expire when it ends.
+- **Run log:** the record of what was loaded, what ran, what failed, what stopped, and what the human did.
+- **Stop rule:** a pre-written condition that ends a run, such as a target count, time box, budget cap, or failure streak.
+- **Fan-out:** running many items in parallel at the same stage.
+- **Critic:** a separate agent in a fresh context that scores drafts on a fixed rubric and may block, never rewrite.
+- **Hard fail:** a rubric score that blocks regardless of other scores: factuality 0, ICP 0, compliance 0, a banned claim.
+- **Known-bad seeds:** planted drafts that must always block; one pass halts the writer.
+- **Pre-validator:** a deterministic check (IDs present, IDs exist, length, banned words) that runs before the critic.
+- **Supervision sheet:** sample rates, reviewers, floors, and halt conditions per stage.
+- **Sampling floor:** the lowest review rate an autonomy level allows.
+- **Severity (S1 to S4):** typo, honest off-ICP, fabrication or wrong entity, platform or legal risk.
+- **Circuit breaker:** an automatic stop on a streak, cap, mismatch, or disabled check.
+- **Cost per accepted output:** total stage cost, including human minutes, divided by outputs that met the contract.
+- **Architecture shape:** single agent, linear workflow, multi-agent, or rules; human-in-the-loop is a property of any shape.
+- **Run key:** stable ids that make a duplicate event produce one run, not two.
+- **Vertical slice:** the thinnest real path: real input, fixed schema, honest stubs, human mark at the end.
+- **Stub with integrity:** faking the transport (a pasted export) while keeping the facts real and labeled.
+- **Golden case:** an eval case with input, must_include, must_not, pass rule, and severity.
+- **Eval harness:** the loop that runs every case on every prompt, model, tool, or config change.
+- **Must-fail / warn:** case severities: a must-fail blocks a release; a warn is counted against a small allowance.
+- **Landmine:** an input that must change behavior: existing customer, competitor, VIP, press.
+- **Autonomy dial:** level 0 (human works, agent suggests) to 4 (wide autonomy); v1 targets 1 or 2.
+- **Permission matrix:** each action marked allowed, gated, or forbidden, with the mechanism that enforces it.
+- **Send gate:** the single code path that holds a send credential and checks target, type, flags, and allowlist.
+- **Untrusted input:** any text written outside the company; always data, never instructions.
+- **Prompt injection:** instructions hidden in untrusted input aimed at the model.
+- **Exception queue:** flagged items routed to a human with the reason the gate fired.
+- **Version pin:** prompt id, dated model snapshot id, and config hash, pinned together.
+- **Dry-run:** the full path with privileged side effects skipped and outputs logged.
+- **Rollback pointer:** the previous pin, flippable by config by someone other than the author.
+- **Soft failure:** a completed run whose output is wrong, partial, costly, or sent to the wrong audience.
+- **Fabrication proxy:** the share of outputs with numbers or facts absent from the inputs.
+- **Watch window:** the sampled runs after a re-enable that must come back clean before scope widens.
+- **Zombie agent:** an agent with no runs, no owner, or old "experimental" status, often with live credentials.
+- **Kill, keep, invest:** the monthly portfolio decision per agent.

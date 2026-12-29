@@ -1,0 +1,6 @@
+{
+  "frontend": "vue",
+  "backends": [],
+  "api_port": 8090,
+  "web_port": 8085
+}

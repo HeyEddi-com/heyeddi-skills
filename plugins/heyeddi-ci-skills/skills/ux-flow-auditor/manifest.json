@@ -1,0 +1,36 @@
+{
+  "skill": "ux-flow-auditor",
+  "version": "1.1.8",
+  "settings": [
+    "frontend",
+    "web_port"
+  ],
+  "tools": [
+    {
+      "name": "trace_flow",
+      "description": "Run Playwright task flow; write click metrics to .heyeddi/docs/ux-flows/.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "Flow id matching .flow.json basename"
+          },
+          "project_root": {
+            "type": "string"
+          },
+          "check": {
+            "type": "boolean",
+            "description": "Exit non-zero if over click budget or step fails"
+          }
+        },
+        "required": [
+          "task_id",
+          "project_root"
+        ]
+      },
+      "script": "scripts/trace_flow.py",
+      "readonly": true
+    }
+  ]
+}

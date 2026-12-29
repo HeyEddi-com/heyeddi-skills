@@ -1,0 +1,31 @@
+{
+  "skill": "heyeddi-gtm-research",
+  "root": ".heyeddi/docs/gtm",
+  "files": [
+    {
+      "file": "research/market-voice.md",
+      "optional": true,
+      "required_headings": ["Question", "Runs", "Words people use", "Complaints and comparisons", "Where the talk happens", "Gaps"]
+    },
+    {
+      "file": "research/competitor-ads.md",
+      "optional": true,
+      "required_headings": ["Competitors", "Ads read", "Angles", "Hooks and offers", "Gaps nobody covers", "Tests to run"]
+    },
+    {
+      "file": "research/video-outliers.md",
+      "optional": true,
+      "required_headings": ["Accounts", "Outliers", "Why they worked", "Hook patterns", "Posts to make", "Limits"]
+    },
+    {
+      "file": "research/intent-signals.md",
+      "optional": true,
+      "required_headings": ["Buying moments", "Where each shows", "Rows handed to leads", "Not used"]
+    },
+    {
+      "file": "research/copy-brief.md",
+      "optional": true,
+      "required_headings": ["Reader", "Their words", "Mechanism", "Proof", "Offer", "Objections", "Angle", "Claim map"]
+    }
+  ]
+}

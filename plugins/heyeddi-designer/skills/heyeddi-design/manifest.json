@@ -1,0 +1,50 @@
+{
+  "skill": "heyeddi-design",
+  "version": "2.14.9",
+  "settings": [
+    "design.penpot",
+    "frontend"
+  ],
+  "tools": [
+    {
+      "name": "load_design_context",
+      "description": "Load PRODUCT.md and DESIGN.md for design sessions.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_root": {
+            "type": "string",
+            "description": "Workspace root path"
+          }
+        },
+        "required": [
+          "project_root"
+        ]
+      },
+      "script": "scripts/load_context.py",
+      "readonly": true
+    },
+    {
+      "name": "verify_prose",
+      "description": "Scan authored prose for em/en dashes and banned AI filler (default Vue/locale/.heyeddi; pass --glob for books/docs).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_root": {
+            "type": "string",
+            "description": "Workspace root path"
+          },
+          "check": {
+            "type": "boolean",
+            "description": "Exit non-zero when violations are found"
+          }
+        },
+        "required": [
+          "project_root"
+        ]
+      },
+      "script": "scripts/verify_prose.py",
+      "readonly": true
+    }
+  ]
+}

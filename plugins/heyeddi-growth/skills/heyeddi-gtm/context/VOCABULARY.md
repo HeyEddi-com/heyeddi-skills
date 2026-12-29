@@ -1,0 +1,49 @@
+# Vocabulary
+
+Terms as the book (*Get to Market*) and HeyEddi use them.
+
+- **GTM:** the operating system that decides who we pursue, how we reach them, how we earn a conversation or trial, how we convert and expand, and how we measure it.
+- **Four jobs:** attract / find, engage / convince, convert / capture, deliver / expand.
+- **Motion:** the primary engine that creates customers: inbound, outbound, product-led (PLG), or partners. One primary, at most one secondary.
+- **Channel:** a path to attention or conversation (email, X, search, events). A motion uses channels.
+- **ICP:** Ideal Customer Profile. Which accounts we win with repeatedly. Layers: must-haves, signals, disqualifiers, examples.
+- **Persona:** a decision role inside ICP accounts: champion, economic buyer, blocker, user.
+- **Must-have:** a binary, observable gate. Fail one and the account is out.
+- **Signal:** a timing clue that ranks accounts within fit. Never replaces fit.
+- **Disqualifier:** a written reason to refuse an account, even a famous one.
+- **Stranger test:** can a non-author execute the ICP card without asking the founder?
+- **Dunford canvas:** April Dunford's positioning method: competitive alternatives, unique attributes, value, who cares most, market category.
+- **Status quo:** doing nothing or the manual workaround. Always listed as an alternative.
+- **Assumption:** a claim acted on without trying to break it.
+- **Validated claim:** a claim that survived an attempt to break it with people outside the fan club.
+- **Evidence gate:** eight or more conversations with ICP-fit non-friends, three or more with a real ask, before locking positioning, packaging, or price bands.
+- **Anti-signal:** a statement or behavior that argues against a hypothesis. Logged, not hidden.
+- **WIG:** Wildly Important Goal (4DX: McChesney, Covey, Huling). One primary goal per quarter.
+- **Lag measure:** the outcome result, from baseline to target by a deadline.
+- **Lead measure:** a weekly, controllable behavior that predicts the lag.
+- **Quality guard:** a rate that shows a lead measure was aimed at the ICP (fit rate, show rate, acceptance rate, next-step rate).
+- **Demoted vanity:** metrics moved to a footnote in writing (raw sends, sessions, followers, drafts created).
+- **Napkin math:** multiplying stage rates to find the bottleneck. Unknown rates stay "unknown."
+- **Offer:** a clear promise to a clear buyer with a clear next step, backed by proof a skeptic accepts.
+- **Narrative spine:** the causal story under every surface: situation, stakes, failing alternatives, approach, proof, ask, not for.
+- **Proof ladder:** method, process, directional, customer, scale proof. Climb; never invent.
+- **Big 5:** Marcus Sheridan's *They Ask, You Answer* topics: pricing and costs, problems, comparisons, reviews, best-of / who it's for.
+- **Land / expand:** the entry package and the written path to grow the account.
+- **Revealed willingness to pay:** money or scarce time already spent, a paid pilot accepted. Stated willingness is soft.
+- **COI:** cost of inaction before a proposal, after Khalsa and Illig's *Let's Get Real or Let's Not Play*. "No COI, no PDF."
+- **Cost to deliver:** what one unit of the promise costs to run (one review, one report), including AI usage.
+- **Now / Next / Not:** channel sorting. Every Not item has a reason and a revisit date.
+- **Appetite:** a fixed time box for a bet (from Ryan Singer's *Shape Up*). When it runs out, decide.
+- **No-gos:** what is explicitly out of scope for a bet.
+- **Kill rule:** a prewritten trigger to kill or redesign: minimum sample, quality bar, time box, owner.
+- **Response promise:** who responds to a reply path, how fast, with what backup.
+- **SPIN:** Neil Rackham's discovery frame: Situation, Problem, Implication, Need-payoff.
+- **Discovery spine:** seven beats: context, incident, impact, attempts, ownership, success, next step.
+- **Next step:** an owner, a date, and a shared purpose. Anything else is activity.
+- **Handoff packet:** the notes a seller needs to take a deal without a repeat tour.
+- **Cadence:** daily triage, weekly review, monthly drift check. Cue, routine, reward (Duhigg).
+- **Feedback tags:** `#wrong-fit`, `#bad-messaging`, `#ops-broken`.
+- **AI judgment brief:** one page per AI use: job, metric, inputs, human gate, failure modes, cost cap, not doing.
+- **Autonomy dial:** per-task AI level: off, draft, assist, auto. Prospect-facing output stays at draft or lower.
+- **Refuse list:** the quarterly list of AI uses the team will not run.
+- **Packet:** the eleven artifacts. The one-pager is its compression.

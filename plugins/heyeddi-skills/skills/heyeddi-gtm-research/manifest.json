@@ -1,0 +1,54 @@
+{
+  "skill": "heyeddi-gtm-research",
+  "version": "1.0.0",
+  "tools": [
+    {
+      "name": "check_artifacts",
+      "description": "Check GTM research files under .heyeddi/docs/gtm/research/ for required headings, sources, and placeholders.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_root": {"type": "string", "description": "Project root"},
+          "present_only": {"type": "boolean", "description": "Only check files that exist"},
+          "check": {"type": "boolean", "description": "Exit 1 on errors"}
+        },
+        "required": []
+      },
+      "script": "scripts/check_artifacts.py",
+      "readonly": true
+    },
+    {
+      "name": "outliers",
+      "description": "Find videos whose views are far above the same account's median, from a CSV of account, url, views.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "csv": {"type": "string", "description": "CSV path"},
+          "factor": {"type": "number", "description": "Times the account median (default 3)"},
+          "min_posts": {"type": "integer", "description": "Posts needed to trust a median (default 5)"},
+          "format": {"type": "string", "enum": ["json", "csv"], "description": "Output format"}
+        },
+        "required": ["csv"]
+      },
+      "script": "scripts/outliers.py",
+      "readonly": true
+    },
+    {
+      "name": "import_signals",
+      "description": "Read saved last30days research and list public signals (date, source, url, evidence) as JSON or CSV.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "dir": {"type": "string", "description": "last30days save folder"},
+          "match": {"type": "string", "description": "Topic slug in the file name"},
+          "since": {"type": "string", "description": "YYYY-MM-DD"},
+          "source": {"type": "string", "description": "Comma list of sources"},
+          "format": {"type": "string", "enum": ["json", "csv"], "description": "Output format"}
+        },
+        "required": []
+      },
+      "script": "scripts/import_signals.py",
+      "readonly": true
+    }
+  ]
+}

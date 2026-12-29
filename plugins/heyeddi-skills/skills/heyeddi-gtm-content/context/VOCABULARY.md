@@ -1,0 +1,33 @@
+# Vocabulary
+
+- **Positioning for content:** how the product shows up in public so the right buyers self-select. Lives in `content/voice.md`, built on the core `positioning.md`.
+- **Who it's against:** the audiences and post families the engine refuses, even when they trend.
+- **Proof posture:** the agreed way to talk about results: sourced metric, mechanism, anonymized pattern, or marked opinion.
+- **Banned claim:** a claim concrete enough to fail a draft in ten seconds, such as "no unsourced percentages".
+- **Swap test:** put a competitor's name in the draft. If it still works, it is not positioned.
+- **Library row:** one sourced fact with an ID (`PAIN-`, `DESIRE-`, `OBJ-`, `PROOF-`, `HYP-`, `TRAP-`) and a public flag.
+- **Job story:** "When [situation], I want to [motivation], so I can [outcome]."
+- **Public flag:** green (public), yellow (needs approval), red (internal only).
+- **Big 5:** Sheridan's buyer question topics: cost, problems, comparisons, reviews, best-of.
+- **Pillar:** a recurring theme written as an audience job. Three to five per engine.
+- **Rhetorical format:** what a post argues: story, teardown, how-to, opinion, proof.
+- **Platform format:** how a post travels: LinkedIn text, carousel, video, X post, blog post, changelog line.
+- **Asset:** a real, dated source: a release, a bill, a call, a chapter. Shipped work is an asset.
+- **Atomization:** turning one asset into several distinct outlines through idea, angle, hook, body, CTA.
+- **Twin:** two outlines that share angle, hook and format. One dies.
+- **Outline:** idea, angle, three hooks, proof IDs or links, CTA type, pillar, format. Ready when a stranger can draft from it.
+- **Ticket:** the required inputs for one drafting run. A blank field stops the run.
+- **Claim map:** a table linking each factual claim in a draft to a proof ID or source URL, or marking it opinion.
+- **NEED_PROOF:** a claim the agent refused to make without evidence. Count it as a win.
+- **NEED_DATA:** a cell left open because the answer is unknown. Never filled with a guess.
+- **Truth rule:** every claim about shipped work links to its PR or release.
+- **Shipped:** released or deployed. Merged alone is not shipped.
+- **Hard fail:** a QA failure that blocks approval: banned claim, invented proof, plan as result.
+- **Known-bad suite:** three drafts QA must reject on every run.
+- **Edit tag:** a label on each QA edit, counted weekly to find the next prompt-pack fix.
+- **Factory block:** one weekly session that outlines, drafts, runs QA and schedules.
+- **Buffer:** approved posts ready ahead of schedule. The buffer floor is the minimum.
+- **Status chain:** idea → outlined → drafted → qa_passed → scheduled → published → measured.
+- **Handoff:** who replies when a post starts a conversation, how fast, where it is logged, when sales takes over.
+- **Anti-metric:** a number the engine refuses to optimize, such as likes outside the ICP.
+- **Wrong-room spike:** big reach from the wrong audience. A warning, not a model.

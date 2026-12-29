@@ -1,0 +1,16 @@
+{
+  "skill": "heyeddi-gtm-pricing",
+  "root": ".heyeddi/docs/gtm",
+  "files": [
+    {
+      "file": "pricing/evidence.md",
+      "optional": true,
+      "required_headings": ["Question", "Competitor prices", "Price history", "What buyers say about price", "Our costs and floor", "Gaps"]
+    },
+    {
+      "file": "pricing/options.md",
+      "optional": true,
+      "required_headings": ["Options", "Pick", "Wrong if", "Cheapest test", "Decision"]
+    }
+  ]
+}
