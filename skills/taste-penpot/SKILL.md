@@ -1,8 +1,8 @@
 ---
 name: taste-penpot
 description: "General design skill. ALWAYS use with @heyeddi-design on any design, UI, look, or polish request. Owns the look in one PLAN → ACT → CRITIQUE pass: subject, tokens, anti-slop. When no style/identity is pinned, MUST run the identity gate: designer thinking (project, peers, follow vs unique) documented under .heyeddi/designs/, ask clarifying questions when needed, then present 3-5 What/Why/How options. In a design request it waits for the pick before tokens or pixels; in a build request it picks the recommended option, records why, and continues. Penpot path is design-system-first (add_color/add_typography, list_font_variants) then boards via @heyeddi/penpot-mcp-server. Hard gates A-G: text-walls; Flex claim needs reflow (children not at 0,0); layoutItem via set_layout_item; PNG Gate D (audit alone never ships); no invented fonts; page hygiene. Flex API may not reflow: absolute 8px escape after one fail. Never use unscoped penpot-mcp-server or @penpot/mcp. Vue maps onto @vue-design-system. No React, no Tailwind."
-version: 1.8.8
-product-version: 3.36.1
+version: 1.8.9
+product-version: 3.36.2
 author: HeyEddi-com
 ---
 
@@ -255,7 +255,9 @@ into the plan. If none are given, use the mode's defaults.
 
 1. Read `references/penpot-mcp.md` and `references/layout-hard-gates.md`.
 2. Use the `penpot` server when it is `@heyeddi/penpot-mcp-server` or compatible
-   API MCP with `list_teams` + `create_frame`. Prefer HeyEddi tools:
+   API MCP with `list_teams` plus `create_frame` or `search_tools`.
+   From 1.4.0 the HeyEddi server lists only common and delete tools. `create_frame`, `create_text`, and every other tool named here stay available: find them with `search_tools`, read their inputs with `describe_tool`, and run them with `call_read_tool` or `call_write_tool`. A tool missing from the list is not a missing tool.
+   Prefer HeyEddi tools:
    `add_color`, `add_typography`, `list_font_variants`, `set_frame_layout`,
    `parentId`, `set_layout_item`, `reparent_shape`, `create_text`,
    `create_rectangle`, `export_shape`.
@@ -263,7 +265,8 @@ into the plan. If none are given, use the mode's defaults.
    `penpot-mcp-server`, `@penpot/mcp`, or `penpot-api-mcp`, follow Install in
    `references/penpot-mcp.md`. Do not call those other servers. Skip boards and
    go straight to 2.6 after the user declines, or when `design.penpot` is `off`.
-4. Detect capacity: if `set_frame_layout` or `create_frame` accepts `layout` and
+4. Detect capacity: if `set_frame_layout` or `create_frame` (read it with
+   `describe_tool` when it is not listed) accepts `layout` and
    creates accept `parentId` (HeyEddi fork), attempt Flex/Grid **then prove
    reflow** (Gate F). If only absolute create_* exists (upstream zcubekr),
    boards are **low-fi** and **2.6 `hifi.html` is mandatory**.

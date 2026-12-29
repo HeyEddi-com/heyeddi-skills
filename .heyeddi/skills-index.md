@@ -1,6 +1,6 @@
 # HeyEddi skills index
 
-Generated: `2026-12-29T03:05:02Z` (minimal auto-sync)
+Generated: `2026-12-29T03:48:05Z` (minimal auto-sync)
 
 | Skill | Version |
 |-------|---------|
@@ -53,7 +53,7 @@ Generated: `2026-12-29T03:05:02Z` (minimal auto-sync)
 | `primevue-openprops-architect` | 1.0.4 |
 | `project-engineering` | 1.2.9 |
 | `quasar-foundation` | 1.0.5 |
-| `taste-penpot` | 1.8.8 |
+| `taste-penpot` | 1.8.9 |
 | `ux-flow-auditor` | 1.1.8 |
 | `verify-build` | 1.0.4 |
 | `visual-auditor` | 3.4.8 |
