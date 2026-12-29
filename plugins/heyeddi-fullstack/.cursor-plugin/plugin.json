@@ -6,7 +6,7 @@
   "homepage": "https://github.com/HeyEddi-com/heyeddi-skills",
   "repository": "https://github.com/HeyEddi-com/heyeddi-skills",
   "license": "MIT",
-  "logo": "assets/logo.svg",
+  "logo": "assets/logo.png",
   "keywords": [
     "agent-skills",
     "fastapi",
@@ -23,6 +23,6 @@
   "skills": "./skills/",
   "name": "heyeddi-fullstack",
   "displayName": "HeyEddi Fullstack",
-  "version": "1.1.7",
+  "version": "1.1.8",
   "description": "Vue + FastAPI + Firebase scaffold, shared types, composable patterns, build verification."
 }

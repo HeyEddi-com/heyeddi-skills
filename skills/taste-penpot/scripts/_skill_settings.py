@@ -264,7 +264,7 @@ def _check_skills(value: Any) -> str | None:
 
 def _check_environments(value: Any) -> str | None:
     if not isinstance(value, dict):
-        return 'an object like {"staging": {"kind": "staging", "url": "https://stg.example.com"}}'
+        return 'an object like {"staging": {"kind": "staging", "url": "<your staging URL>"}}'
     for name, row in value.items():
         what = f"environments.{name}"
         if not _nonempty(name) or not isinstance(row, dict):

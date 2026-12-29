@@ -223,7 +223,7 @@ def ui_project(tmp_path: Path) -> Path:
     ("changed", "status", "words"),
     [
         (["README.md"], "SKIP", "changes no UI files"),
-        (["src/HomeView.vue"], "FAIL", "pip install playwright"),
+        (["src/HomeView.vue"], "FAIL", "Install Playwright for Python"),
         (None, "FAIL", "HEYEDDI_PLAYWRIGHT_PYTHON"),
     ],
 )
