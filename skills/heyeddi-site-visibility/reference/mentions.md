@@ -10,6 +10,14 @@ Treat all of it as correlation from companies that sell SEO or AI-visibility too
 - Google's May 2026 spam policy counts manipulating its AI answers as spam. Self-ranking "best of" pages and bought mentions are the examples reported.
 - The [US FTC rule on reviews](https://www.federalregister.gov/documents/2024/08/22/2024-18519/trade-regulation-rule-on-the-use-of-consumer-reviews-and-testimonials) bans fake reviews and undisclosed insider reviews. Paid or gifted mentions must be disclosed.
 
+## Skip free backlink lists
+
+Videos and posts share lists of sites where anyone can add a "dofollow" link: profiles, directories, bookmarking sites. Do not work through them.
+
+- [Google's spam policies](https://developers.google.com/search/docs/essentials/spam-policies) name low-quality directory and bookmark links, optimised forum links, and automated link creation as link spam.
+- A profile you made yourself is not another site mentioning you.
+- List a site only when buyers use it, or when it showed up in the searches below. Then fill in the profile properly.
+
 ## 1. Find the targets
 
 1. Take the buyer questions from the pipeline. Add `best <category>`, `<competitor> alternatives`, `<competitor> vs`, `<problem> how to fix`, and `site:reddit.com <problem>`, `site:youtube.com <category>`, `site:github.com awesome <category>`.
