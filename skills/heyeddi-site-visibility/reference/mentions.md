@@ -1,0 +1,55 @@
+# Getting mentioned
+
+A mention is another website naming the brand. Assistants answer "what is the best X" mostly from other people's pages, so your own site alone is not enough.
+
+## What the evidence says
+
+Treat all of it as correlation from companies that sell SEO or AI-visibility tools. None of it proves that adding a mention causes a citation.
+
+- [Ahrefs, 75,000 brands](https://ahrefs.com/blog/ai-brand-visibility-correlations/) (2025-12): brand mentions on YouTube and across the web went with AI visibility far more than backlinks did.
+- Google's May 2026 spam policy counts manipulating its AI answers as spam. Self-ranking "best of" pages and bought mentions are the examples reported.
+- The [US FTC rule on reviews](https://www.federalregister.gov/documents/2024/08/22/2024-18519/trade-regulation-rule-on-the-use-of-consumer-reviews-and-testimonials) bans fake reviews and undisclosed insider reviews. Paid or gifted mentions must be disclosed.
+
+## 1. Find the targets
+
+1. Take the buyer questions from the pipeline. Add `best <category>`, `<competitor> alternatives`, `<competitor> vs`, `<problem> how to fix`, and `site:reddit.com <problem>`, `site:youtube.com <category>`, `site:github.com awesome <category>`.
+2. Search each. Save every result URL to one file, one per line. Note which URLs came from which question.
+3. Search the brand name too: those are the mentions you already have.
+4. Run `mention_check.py`.
+
+A page that answers several buyer questions is worth more than one that answers one.
+
+## 2. Work the results, easiest first
+
+| Status | What to do |
+|--------|------------|
+| `unlinked` | Thank the author and ask for a link. They already know you. |
+| `gap`, kind `list` | Ask to be added. Send what they need: one-line description, price, what you do that the listed ones do not, a free account to test. For an `awesome` list, follow its contributing file and draft the pull request. |
+| `gap`, kind `review-or-directory` | The owner creates the profile, then asks real users for honest reviews. No reward tied to the rating. |
+| `gap`, kind `article` | Write to the author with something new for that article: a number, a comparison, a correction. |
+| `gap`, kind `community` | The owner answers the question with real help and says "I build <name>". Read the community's rules first. No new accounts made to promote. |
+| `gap`, kind `video` | Offer the creator access and a demo script. A paid video is labelled as paid. |
+| `encyclopedia` | Do not write your own Wikipedia page. It needs independent sources first. |
+| `unread` | Open it by hand before deciding. |
+
+Check each `unlinked` hit by eye: a common word can match a brand name.
+
+## 3. Make things people want to mention
+
+Asking only works on pages that exist. These create new ones. Pick what the product can honestly support.
+
+1. **A number nobody else has.** Measure something from your own product or a public dataset, publish the method and the data.
+2. **A free tool.** A calculator or checker for the buyer's problem, usable without signup.
+3. **An honest comparison page.** Say where the competitor is the better choice. Do not rank yourself first on a page you present as neutral.
+4. **An open-source piece.** A library, action or template that gets listed and linked on its own merit.
+5. **Your own videos.** Show the problem and the fix, with the brand in the title and description. `@heyeddi-video` makes them.
+6. **Show up where writers look.** Podcast guesting, conference talks, and answering journalist requests.
+7. **Partners.** Integrations get a page in the partner's docs or marketplace.
+
+## 4. Who sends it
+
+This skill lists targets and writes drafts. `@heyeddi-gtm-outbound` drafts the one-to-one messages, `@heyeddi-gtm-content` writes the pieces in section 3. A person sends, posts, and submits.
+
+## 5. Measure
+
+Re-run in 4 to 8 weeks with the same file plus new search results. Compare the counts and re-ask the buyer questions. AI answers change between runs, so ask each one several times before calling it a change.

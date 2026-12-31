@@ -185,7 +185,7 @@ Install counts on the leaderboard come from the Vercel CLI's own [install teleme
 | `heyeddi-brand` | In-house designer: brand folder in `.heyeddi/brand/`, logos, posters, social images, craft rules (grid, golden ratio, type, lettering, colour), freedom levels (ask, propose, decide), on-brand checks. Asks for missing facts, never posts |
 | `heyeddi-copy` | In-house copywriter: pages, UI strings, release notes, captions and video scripts written for a stranger. Keeps a plain-words table, product names and a proof bank in `.heyeddi/brand/messaging.md`; `copy.py` finds jargon, wrong names and numbers with no source. Never publishes |
 | `heyeddi-gtm` | GTM packet from the Modern GTM books in `.heyeddi/docs/gtm/`: ICP, positioning, scoreboard, offer, pricing, channels, 90-day plan. Routes to the GTM pack |
-| `heyeddi-site-visibility` | Search and AI-answer visibility: crawlers, sitemap, meta, schema, llms.txt, prerender. Fixes the site source |
+| `heyeddi-site-visibility` | Search and AI-answer visibility: crawlers, sitemap, meta, schema, llms.txt, prerender, and which sites mention you or only a competitor. Fixes the site source |
 | `heyeddi-gtm-content` | Posts from merged PRs and releases, each claim linked to its source; content engine. Drafts only |
 | `heyeddi-gtm-leads` | Lead lists with sources, a gold set, scoring and a review queue |
 | `heyeddi-gtm-outbound` | One-to-one outbound from real triggers, with checked drafts. A person sends |

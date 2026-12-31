@@ -528,6 +528,7 @@ def test_only_drafts_come_from_the_agent(tmp_path):
 ROUTER_PROMPTS = [
     ("get more traffic to our marketing websites", "heyeddi-site-visibility"),
     ("nobody finds us in Google or ChatGPT", "heyeddi-site-visibility"),
+    ("get other websites to mention our product", "heyeddi-site-visibility"),
     ("turn our releases into LinkedIn posts", "heyeddi-gtm-content"),
     ("email people who posted about slow CI", "heyeddi-gtm-outbound"),
     ("write our go-to-market plan", "heyeddi-gtm"),

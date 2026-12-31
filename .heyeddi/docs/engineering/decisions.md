@@ -462,3 +462,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** An existing spec file that set only some text parameters now fails until each is set (empty string for none). A hosted model backend is not built: prompt writes text for a model the person picks.
 
+### 2026-12-30: Mention check takes URLs from the agent's searches, no paid backlink data
+
+**Type:** decision
+
+**Context:** Sites that name a competitor and not the brand are the outreach targets. claude-seo gets that gap only from paid DataForSEO or two sites in one Bing account.
+
+**Decision:** mention_check.py fetches each search result URL and classifies it (linked, unlinked, gap, absent, unread). Unreadable pages (Reddit often answers 403) are unread, never absent. Outreach stays a draft a person sends.
+
+**Consequences:** Document follow-ups in next audit.
+
