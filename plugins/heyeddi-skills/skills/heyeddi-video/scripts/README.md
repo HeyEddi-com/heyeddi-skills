@@ -14,6 +14,7 @@
 - `explainer setup | styles | new | build`: the pinned explainer-video engine with a local voice; see `../reference/explainer.md`.
 - `artist.py init <project>`: `art/BRIEF.md`, `art/rough`, `art/ink` and a copy of `ink.js`. `artist.py lint <svg|html> --stage rough|ink [--check]` counts marks and says whether it still reads as a draft. `artist.py compare <rough> <ink> [--check]` checks the ink was redrawn. See `../reference/artist.md`.
 - `review.py rubric --kind <k>` and `review.py round <png> --kind <k> --finding "major: ..." --check`: the review and improve loop for every image, design and key frame, three rounds at most, tied to a hash of the render. `artist.py review <folder>` is the drawn-art entry to the same loop.
+- `blueprint.py new | fields | check | lock | diff | prompt | spec`: the written picture before the picture. One JSON file states subject, light, camera, style, palette, words and shots; `lock` freezes it with its seed; `diff --check` allows one group of changes at a time; `spec` feeds `images.py make --spec`; `prompt` is for a model the person chose. See `../reference/blueprint.md`.
 - `ink.js`: tapered strokes, organic outlines, hatching, colour ramps and filters for the inking pass; runs in the page or in Node.
 - `verify <file>.mp4`: streams, loudness, and a frame sheet.
 

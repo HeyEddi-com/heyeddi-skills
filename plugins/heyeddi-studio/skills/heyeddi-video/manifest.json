@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi-video",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "tools": [
     {
       "name": "video",
@@ -44,6 +44,20 @@
         "required": ["command"]
       },
       "script": "scripts/review.py",
+      "readonly": false
+    },
+    {
+      "name": "blueprint",
+      "description": "The written picture before the picture: one JSON file that states subject, setting, composition, light, camera, style, mood, palette, words and (for a film) shots. new: stub from the person's request. check: list what is open. lock: freeze with the seed. diff: fields changed between two versions, one group at a time. spec: input for images.py make. prompt: text for an image or video model the person chose.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "command": { "type": "string", "enum": ["fields", "new", "check", "lock", "diff", "prompt", "spec"], "description": "Subcommand" },
+          "file": { "type": "string", "description": "The blueprint JSON file" }
+        },
+        "required": ["command"]
+      },
+      "script": "scripts/blueprint.py",
       "readonly": false
     }
   ]

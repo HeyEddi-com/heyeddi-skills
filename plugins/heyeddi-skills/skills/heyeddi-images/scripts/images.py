@@ -241,6 +241,9 @@ def make(video, args) -> int:
     if not args.kind:
         raise ValueError("give a kind (images.py kinds) or a --spec with a kind")
     overrides.update(parse_sets(args.set))
+    left_out = kinds.missing_content(args.kind, set(overrides)) if args.spec else []
+    if left_out:
+        raise ValueError(f"the spec leaves out {', '.join(left_out)}: the sample text or data would be drawn. Set each one ('' for no text).")
     params = kinds.resolve_params(args.kind, overrides)
     size = kinds.parse_size(args.size) if args.size else kinds.KINDS[args.kind]["size"]
     project = Path(args.keep_project).resolve() if args.keep_project else Path(tempfile.mkdtemp(prefix="heyeddi-image-project-"))

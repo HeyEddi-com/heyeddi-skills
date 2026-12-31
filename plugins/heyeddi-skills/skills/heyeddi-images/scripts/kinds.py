@@ -244,6 +244,15 @@ def resolve_params(kind: str, overrides: dict[str, str]) -> dict[str, str]:
     return params
 
 
+# Parameters that carry words or data, not look. Their defaults are samples, so a spec must set each one.
+CONTENT_PARAMS = frozenset({"title", "subtitle", "eyebrow", "footer", "value", "label", "note", "quote", "who", "role", "unit", "glyph", "data", "nodes", "edges"})
+
+
+def missing_content(kind: str, given: set[str]) -> list[str]:
+    """Content parameters of a kind that a spec left out, so the sample text or data would be drawn."""
+    return sorted((CONTENT_PARAMS & set(KINDS[kind]["params"])) - given) if kind in KINDS else []
+
+
 ENUMS = {"shader": {"style": ("aurora", "plasma", "marble")}, "scene3d": {"shape": ("knot", "sphere", "ico", "torus")}, "chart": {"type": ("bar", "line")}}
 
 
