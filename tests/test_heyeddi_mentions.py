@@ -1,0 +1,89 @@
+"""heyeddi-site-visibility: where third-party pages mention the brand or only a competitor."""
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from _skill_loader import load_skill_script
+
+mentions = load_skill_script("heyeddi-site-visibility", "mention_check")
+
+FILLER = "<p>" + "word " * 100 + "</p>"
+RIVALS = [("Rival", "rival.com")]
+
+
+def page(body: str) -> str:
+    return f"<html><body>{body}{FILLER}</body></html>"
+
+
+def check(url: str, html: str, status: int = 200) -> dict:
+    return mentions.check_page(url, status, html, ["Acme Tool"], "acme.dev", RIVALS)
+
+
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        ('<a href="https://docs.acme.dev/x">Acme Tool</a> and Rival', "linked"),
+        ("<p>We like ACME tool and Rival.</p>", "unlinked"),
+        ('<a href="https://www.rival.com">the best one</a>', "gap"),
+        ("<p>Nothing about anyone. Rivalry and AcmeToolbox do not count.</p>", "absent"),
+    ],
+)
+def test_status_says_what_the_page_does(body, expected):
+    assert check("https://blog.example.com/best-tools", page(body))["status"] == expected
+
+
+def test_names_inside_scripts_do_not_count():
+    assert check("https://x.com/a", page("<script>var a='Acme Tool'</script>"))["status"] == "absent"
+
+
+@pytest.mark.parametrize(("status", "html"), [(403, ""), (200, "<div id='app'></div>")])
+def test_a_page_that_cannot_be_read_is_never_reported_as_absent(status, html):
+    assert check("https://reddit.com/r/x", html, status)["status"] == "unread"
+
+
+def test_own_and_competitor_sites_are_not_opportunities():
+    assert check("https://acme.dev/blog", page("Acme Tool"))["status"] == "own"
+    assert check("https://rival.com/vs", page("Acme Tool"))["status"] == "competitor_site"
+
+
+@pytest.mark.parametrize(
+    ("url", "kind"),
+    [
+        ("https://www.reddit.com/r/devops/1", "community"),
+        ("https://youtu.be/abc", "video"),
+        ("https://www.g2.com/products/rival", "review-or-directory"),
+        ("https://github.com/a/awesome-ci", "list"),
+        ("https://blog.example.com/10-best-ci-tools", "list"),
+        ("https://en.wikipedia.org/wiki/CI", "encyclopedia"),
+        ("https://news.example.com/story", "article"),
+    ],
+)
+def test_kind_of_source(url, kind):
+    assert mentions.kind_of(url) == kind
+
+
+def test_report_orders_the_easiest_work_first():
+    pages = {
+        "https://a.example/1": (200, page("Rival")),
+        "https://b.example/2": (200, page("Acme Tool")),
+        "https://c.example/3": (403, ""),
+    }
+    report = mentions.run(list(pages), ["Acme Tool"], "acme.dev", RIVALS, fetcher=pages.__getitem__)
+    assert [r["status"] for r in report["pages"]] == ["unlinked", "gap", "unread"]
+    assert report["counts"] == {"unlinked": 1, "gap": 1, "unread": 1}
+
+
+@pytest.mark.parametrize("url", ["file:///etc/passwd", "http://127.0.0.1/x", "http://10.0.0.5/", "http://169.254.169.254/latest", "http://[::1]/"])
+def test_urls_from_search_results_cannot_reach_local_addresses(url):
+    assert mentions.fetch(url) == (0, "")
+
+
+def test_cli_reads_a_url_file(tmp_path, capsys, monkeypatch):
+    urls = tmp_path / "urls.txt"
+    urls.write_text("# buyer search\nhttps://a.example/1\nhttps://a.example/1\n\n")
+    monkeypatch.setattr(mentions, "fetch", lambda url: (200, page("Rival")))
+    code = mentions.main(["--brand", "Acme Tool", "--domain", "https://www.acme.dev/", "--competitor", "Rival=rival.com", "--urls", str(urls), "--json"])
+    data = json.loads(capsys.readouterr().out)
+    assert code == 0 and data["counts"] == {"gap": 1}
