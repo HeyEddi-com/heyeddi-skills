@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi-site-visibility",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "tools": [
     {
       "name": "site_audit",
@@ -24,6 +24,36 @@
         "required": []
       },
       "script": "scripts/site_audit.py",
+      "readonly": true
+    },
+    {
+      "name": "mention_check",
+      "description": "Which third-party pages mention the brand, and which mention only a competitor (GET only).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "brand": {
+            "type": "string"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "competitor": {
+            "type": "string",
+            "description": "Name=domain (repeatable)"
+          },
+          "urls": {
+            "type": "string",
+            "description": "File with one URL per line"
+          }
+        },
+        "required": [
+          "brand",
+          "domain",
+          "urls"
+        ]
+      },
+      "script": "scripts/mention_check.py",
       "readonly": true
     }
   ]

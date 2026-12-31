@@ -21,6 +21,9 @@ Repo path, build command, build folder, live URLs.
 | Buyer question | Who is cited | Our page that should answer it |
 |----------------|--------------|-------------------------------|
 
+## Mentions
+Counts per status, the top targets, and the link to the mentions file.
+
 ## Fixed
 One line per fix with the commit or PR link.
 
