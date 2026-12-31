@@ -1,8 +1,8 @@
 ---
 name: heyeddi-images
 description: "Makes finished still images from code, locally, with HyperFrames: posters, social cards, stat and quote cards, diagrams, charts from real data, app icons, shader art, lit 3D objects, backdrops, and hand-written HTML/SVG/canvas/WebGL stills. Checks the token cost first and says so when a model call would be cheaper. Use when asked to generate, draw, render, or mock up an image, poster, cover, card, chart, icon, or texture with code. Not for photographs or painterly art of real scenes (use an image model) and not for posting."
-version: 0.5.1
-product-version: 3.36.3
+version: 0.6.0
+product-version: 3.37.0
 author: HeyEddi-com
 ---
 
@@ -12,11 +12,23 @@ The finished PNG on this machine is the output. Same engine as `heyeddi-video`, 
 
 **On brand:** when the project has `.heyeddi/brand/`, its palette, type and logo rules win over this skill's defaults. If the heyeddi-brand skill is installed, it runs first: `brand.py gaps` for missing facts, `brand.py grid --channel <name>` for the numbers, `brand.py css` for the palette, and `brand.py check <svg or html>` after the render. This skill's own lint still decides clipping, overlap and pixel contrast. The words on the image come from the copywriter when the heyeddi-copy skill is installed (a headline of at most 8 words, a support line of at most 12). If the text does not fit, shorten it, never shrink the type.
 
+## Blueprint first: one sentence in, a finished image out
+
+The person gives one sentence. They do not pick a kind, a palette, a font or a size: you do. Before the cost gate, write the blueprint with `python3 ../heyeddi-video/scripts/blueprint.py` and follow `../heyeddi-video/reference/blueprint.md`:
+
+1. `blueprint.py new <dir>/blueprint.json --ask "<their words>"`, then fill every field: purpose, subject, setting, composition, light, camera, style, mood, palette, words, size, seed and the engine (`kind:<name>`, `custom`, `ink` or `model`). Palette and type come from `.heyeddi/brand/` when it exists. Design choices are yours; a missing fact is a question.
+2. `blueprint.py check`, then explore at scale 1: two or three versions that differ in one group of fields, on one contact sheet.
+3. `blueprint.py lock` the one that works. The final comes from the locked file: `blueprint.py spec <file> > spec.json`, then `images.py make --spec spec.json -o out.png --scale 2`.
+4. A change request edits a copy of the blueprint: `blueprint.py diff old.json new.json --check` allows one group of changes per render.
+5. Deliver the PNG with its blueprint and lock file. The same file and seed give the same pixels.
+
+A series (a campaign, a set of social images) shares one base blueprint: only `short_description`, `subject`, `text` and `size` change between pieces.
+
 ## Cost gate (first, every time)
 
 Code is cheaper than a model only when the same code makes many images. One-off art in hand-written code costs far more tokens than a model prompt: a detailed portrait drawn in code measured about 21,000 tokens, a model prompt is a few hundred.
 
-1. A request that fits a kind (`python3 scripts/images.py kinds`) goes straight to `make`. About 2,000 tokens with one look at the result.
+1. A blueprint whose engine is a kind (`python3 scripts/images.py kinds`) goes straight to `make`. About 2,000 tokens with one look at the result.
 2. Anything else: run `python3 scripts/images.py plan custom --code-bytes <planned size> --views 3`. Exit 3 means tell the user the estimate in one line and offer a model first. Build custom code only when the user still wants it, or when code is the point: exact text, real data, a template used again, no network, a repeatable file.
 3. Never match words in the request to decide. The plan measures sizes.
 
@@ -78,7 +90,7 @@ A passing command does not show how it looks. Open the PNG every time. Defects t
 - Text and numbers on the image come from the person, the repo, or their data. A chart draws exactly the data given.
 - Anything you invent or imitate is labelled on the image. A code-drawn portrait "after" a painting says so.
 - Code cannot make a photograph. Do not promise one. Say which parts code drew.
-- Local only: no image model, no upload, no `hyperframes` commands that leave the machine (`video.py` refuses them; never pass `--describe`).
+- Local only: no upload and no `hyperframes` commands that leave the machine (`video.py` refuses them; never pass `--describe`). No image model unless the person asked for one and was told it costs money and leaves the machine; then `blueprint.py prompt` writes the prompt and the person picks the model. This skill calls none.
 
 ## Not checked
 
