@@ -451,3 +451,14 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 **Decision:** review.py (in heyeddi-video, shared by images, brand and video) records one written review round in a REVIEW.md beside the render, tied to a hash of the render so an unchanged file cannot count as fixed, with a rubric per kind of piece (poster, logo, chart, card, character, scene, frame). artist.py review is the drawn-art entry to it. A round is graded with findings blocker, major or minor. Exit 0 ship, 1 improve, 2 stop. The limit is three rounds: at the limit with a blocking finding open the piece is delivered labelled "not at the bar" with the open findings, never as finished. A round with no findings and no --pass is refused.
 
 **Consequences:** passing the measured checks never ships a piece alone. A fourth round needs the person's yes. The rubric is judged by the agent from the render, so it is only as honest as the agent: the log makes a dishonest pass visible after the fact.
+
+### 2026-12-30: Blueprint before any image or video render
+
+**Type:** how-it-works
+
+**Context:** People ask for a visual in one sentence. The sentence leaves light, framing, palette and words open, so results varied and every retry changed everything. Bria's image docs describe the fix: expand the request into a structured description, render from it with a seed, change one field at a time.
+
+**How it works:** skills/heyeddi-video/scripts/blueprint.py holds one JSON blueprint per piece (new, check, lock, diff, spec, prompt). It lives in heyeddi-video because heyeddi-images already depends on that skill. The agent fills the fields; the script only checks, locks and converts. It calls no model. images.py make --spec now refuses a spec that leaves out a word or data parameter, because the kind's sample text was drawn.
+
+**Consequences:** An existing spec file that set only some text parameters now fails until each is set (empty string for none). A hosted model backend is not built: prompt writes text for a model the person picks.
+

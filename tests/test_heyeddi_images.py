@@ -175,3 +175,12 @@ def test_scene3d_vendors_three_and_the_lint_hides_only_text(tmp_path):
     assert "three" in used and (project / "vendor" / "three.module.js").exists()
     source = (Path(images.__file__)).read_text()
     assert "text,tspan{fill:transparent!important}" in source and "*{color:transparent!important;fill" not in source
+
+
+def test_a_spec_must_set_every_content_parameter_so_no_sample_text_is_drawn():
+    assert kinds.missing_content("poster", {"title", "palette"}) == ["subtitle"]
+    assert kinds.missing_content("poster", {"title", "subtitle"}) == []
+    assert kinds.missing_content("chart", {"title"}) == ["data", "unit"]
+    for kind, spec in kinds.KINDS.items():
+        look = set(spec["params"]) - kinds.CONTENT_PARAMS
+        assert look <= {"palette", "display", "text", "grain", "seed", "blobs", "style", "shape", "type"}, f"{kind}: {look} carries content and is not in CONTENT_PARAMS"

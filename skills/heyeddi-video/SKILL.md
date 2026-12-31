@@ -1,8 +1,8 @@
 ---
 name: heyeddi-video
 description: "Makes finished videos locally with HyperFrames: cartoons, scripted 2D and 3D character stories with reusable voices, product launches, explainers, data stories, vertical social clips with captions, kinetic type, and 132 explainer-channel styles (Vox, Kurzgesagt, 3Blue1Brown looks) drawn in code. Use when asked to make, animate, or render a video, promo, reel, story, or cartoon. Rides on the official HyperFrames skills for craft, wraps the doorlessai explainer-video engine for channel styles, and adds local-only rendering, truth rules, and a verified finished file. Not for UI motion inside an app (motion-physics) or for posting to social networks."
-version: 1.4.0
-product-version: 3.36.3
+version: 1.5.0
+product-version: 3.37.0
 author: HeyEddi-com
 ---
 
@@ -24,6 +24,10 @@ Paths below that start with `scripts/` are relative to this skill's folder: use 
 ## Explainer styles
 
 For the look of a known explainer channel (maps, 3D cutaways, kinetic data posters), use the pinned doorlessai engine instead of HyperFrames: `python3 scripts/video.py explainer setup | styles <words> | new <style> <project> | build <project> -o <file>.mp4`. Read `reference/explainer.md` first. `build` refuses a demo's facts as shipped, any network load, a voice longer than the film, and a file that fails `verify`. The voice is Kokoro on this machine; upstream's hosted voice and promotion text are not used.
+
+## Blueprint: one sentence in, a complete picture out
+
+The person says what they want in one sentence. You do the rest: before any still, title card, key frame or film is built, write a blueprint (`scripts/blueprint.py`), one JSON file that states subject, setting, composition, light, camera, style, mood, palette, words and, for a film, every shot. Design choices are yours; facts come from the person. Explore small, `lock` the version that works, render the final from the locked file, and change one group of fields at a time (`diff --check`). The look fields are written once and hold for every shot, which is what keeps a film consistent. Read `reference/blueprint.md`.
 
 ## Brief first, then capture
 
@@ -51,7 +55,7 @@ Their skills mention hosted features. Here:
 
 ## Pipeline
 
-0. **Brief.** `video.py brief init`, fill, check, show the user, confirm.
+0. **Brief.** `video.py brief init`, fill, check, show the user, confirm. Then the blueprint: `blueprint.py new <project>/blueprint.json --medium video --ask "..."`, fill, `check`, `lock`. Its `seconds` equals the brief's.
 1. **Story.** One viewer, one thing to remember. A build request takes your recommended storyline: write it and the two others to `STORYLINES.md` and keep going. For a film over 15 s, also write the `SPEC.md` and `REVIEW.md` their skill asks for.
 2. **Sources.** Real app screens come from `video.py capture`. Every claim on screen traces to the person's words, the repo, or their site. Real screens come from captures or files they gave you. Anything you invent is marked as an illustration on screen.
 3. **Assets.** Copy fonts, libraries, and media into the project. Search the registry before hand-building a named effect. Added items often load GSAP from a CDN or fonts from Google: rewrite those to vendored files. Record the licence of anything you did not make.
