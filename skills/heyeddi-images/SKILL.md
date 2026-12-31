@@ -14,7 +14,7 @@ The finished PNG on this machine is the output. Same engine as `heyeddi-video`, 
 
 ## Blueprint first: one sentence in, a finished image out
 
-The person gives one sentence. They do not pick a kind, a palette, a font or a size: you do. Before the cost gate, write the blueprint with `python3 ../heyeddi-video/scripts/blueprint.py` and follow `../heyeddi-video/reference/blueprint.md`:
+The person gives one sentence. They do not pick a kind, a palette, a font or a size: you do. Before the cost gate, write the blueprint with `python3 ../heyeddi-video/scripts/blueprint.py` and follow `heyeddi-video/reference/blueprint.md` (in the sibling skill):
 
 1. `blueprint.py new <dir>/blueprint.json --ask "<their words>"`, then fill every field: purpose, subject, setting, composition, light, camera, style, mood, palette, words, size, seed and the engine (`kind:<name>`, `custom`, `ink` or `model`). Palette and type come from `.heyeddi/brand/` when it exists. Design choices are yours; a missing fact is a question.
 2. `blueprint.py check`, then explore at scale 1: two or three versions that differ in one group of fields, on one contact sheet.
