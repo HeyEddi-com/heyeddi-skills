@@ -23,7 +23,8 @@ or a cost.
 ## The order on the page
 
 1. **Pain or result** in the headline. One of them, not both.
-2. **Fix** in one line under it.
+2. **Fix** in one line under it. It says what the product is and who it is for, in the
+   words that person types into a search (`be-found.md`).
 3. **Show it.** The product doing the fix, moving. This replaces the explanation.
 4. **Proof.** One true fact with its source. No proof yet: leave it out.
 5. **Action.** The same button as at the top.
@@ -59,7 +60,8 @@ inside the product picture are not counted.
 
 Over the budget: cut in this order. Repeats of the heading. Adjectives. Anything
 the picture already shows. The second example. Detail a buyer needs later goes to
-the docs, a pricing page or an expandable question, never into smaller type.
+the docs, a pricing page or an expandable question, never into smaller type. Never add
+text to this page for search engines: a question that needs a long answer gets its own page.
 
 ## Honest pain
 

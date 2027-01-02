@@ -105,7 +105,8 @@
       ],
       "recommends": [
         "vue-ui",
-        "flutter"
+        "flutter",
+        "gtm"
       ],
       "own": [
         "taste-penpot",
@@ -295,7 +296,7 @@
     },
     "gtm": {
       "pack": "heyeddi-growth",
-      "version": "1.5.1",
+      "version": "1.6.0",
       "role": "domain",
       "description": "Go-to-market from the Modern GTM books plus site visibility: GTM packet, search and AI-answer visibility, content from shipped work, leads, outbound drafts, growth, free market research, pricing guidance, and GTM agents.",
       "stacks": [],

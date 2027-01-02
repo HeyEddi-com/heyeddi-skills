@@ -12,7 +12,8 @@
   ],
   "recommends": [
     "vue-ui",
-    "flutter"
+    "flutter",
+    "gtm"
   ],
   "own": [
     "taste-penpot",

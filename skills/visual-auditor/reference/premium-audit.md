@@ -24,6 +24,7 @@ python3 <skills>/visual-auditor/scripts/audit_premium.py --mode operate --fixtur
 | Longest text block | rendered text | error over 40 words | | | |
 | Words on the page | rendered text | warning over 450 | | | |
 | Button on the first screen | 1440 and 390 | error if none | | | |
+| Title, description, share card, product data, text in the HTML | `@heyeddi-site-visibility` `site_audit.py` on the same page | error | warning | | warning |
 | Largest empty rectangle | 1440 screenshot | | | warning from 10% | |
 
 Movement counts when at least 1% of the screen changed over three or more frames,
@@ -32,6 +33,10 @@ canvas or video all counts. When the first look finds a still page, it looks a
 second time, because a busy computer drops frames.
 
 It presses buttons but releases outside them, so nothing is submitted.
+
+On a `--route` it reads the page after scripts ran, because a dev server sends an
+empty shell. Check the built site with `site_audit.py --dir <build> --check` before release.
+When `heyeddi-site-visibility` is not installed, it says "SEO not checked".
 
 ## What it cannot tell
 

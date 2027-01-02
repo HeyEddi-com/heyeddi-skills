@@ -8,9 +8,11 @@ from __future__ import annotations
 
 import argparse
 import base64
+import importlib.util
 import io
 import json
 import os
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -223,6 +225,36 @@ def judge(m: dict, mode: str) -> tuple[list[str], list[str]]:
     return errors, warns
 
 
+SITE_AUDIT = Path(__file__).resolve().parents[2] / "heyeddi-site-visibility" / "scripts" / "site_audit.py"
+
+
+def seo(html: str, mode: str, rendered_words: int) -> tuple[list[str], list[str]]:
+    """Can search engines and AI answers read this page? Errors when it sells, warnings on other public pages."""
+    if mode == "operate":
+        return [], []
+    if not SITE_AUDIT.is_file():
+        return [], ["SEO not checked: heyeddi-site-visibility is not installed next to this skill"]
+    spec = importlib.util.spec_from_file_location("heyeddi_site_audit", SITE_AUDIT)
+    site = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = site
+    spec.loader.exec_module(site)
+    report = site.Report()
+    site.audit_page(html, "page", report, rendered_words)
+    say = lambda s: [f"SEO {f.id}: {f.message} {f.fix}".strip() for f in report.findings if f.severity == s]  # noqa: E731
+    errors, warns = say("error"), say("warn")
+    return (errors, warns) if mode == "persuade" else ([], errors + warns)
+
+
+def _page_html(browser, url: str) -> str:
+    """The page after scripts ran, for a dev server that sends an empty shell."""
+    page = browser.new_page()
+    page.goto(url, wait_until="load", timeout=25000)
+    page.wait_for_timeout(800)
+    html = page.content()
+    page.close()
+    return html
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--route", default="/")
@@ -258,16 +290,20 @@ def main() -> None:
                 fail(f"no browser to check the page with: {exc}")
         try:
             measured = measure(browser, url)
+            html = fixture.read_text(encoding="utf-8", errors="replace") if args.fixture else _page_html(browser, url)
         except Exception as exc:
             browser.close()
             fail(f"finish check failed for {url}: {exc}")
         browser.close()
 
     errors, warns = judge(measured, args.mode)
+    seo_errors, seo_warns = seo(html, args.mode, measured["desktop"]["total_words"])
+    errors, warns = errors + seo_errors, warns + seo_warns
     payload = {
         "status": "fail" if errors else "ok", "mode": args.mode, "url": url, "errors": errors, "warnings": warns,
         "measured": measured,
-        "not_measured": "Whether the movement and the words are good, and whether the big moment is easy to find. Look at the page.",
+        "not_measured": "Whether the movement and the words are good, and whether the big moment is easy to find. Look at the page. "
+        "On a --route, whether the text is in the HTML before scripts run: check the build with site_audit.py --dir.",
     }
     out_dir = visual_audit_dir(root)
     out_dir.mkdir(parents=True, exist_ok=True)

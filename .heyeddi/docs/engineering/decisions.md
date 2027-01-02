@@ -492,3 +492,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** Needs Chromium. Functions in a Playwright init script must be set on window to be callable from evaluate.
 
+### 2027-01-01: New pages get SEO basics while they are written, without more text
+
+**Type:** decision
+
+**Context:** Two test pages made with the new design rules had a title and a description by luck, and no share card, page data or canonical link. heyeddi-site-visibility covered whole sites after launch, and no design or copy skill used it.
+
+**Decision:** be-found.md in heyeddi-copy sets the words: one search per page, carried by the title and the line under the headline, so the headline can stay short. site_audit.py --page checks one file, and audit_premium.py runs it: errors when the page sells, warnings on other public pages.
+
+**Consequences:** Canonical and og:image need the real address, so they are listed for the owner and never invented. Design without the gtm package reports SEO as not checked.
+

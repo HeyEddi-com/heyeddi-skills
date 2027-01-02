@@ -32,7 +32,7 @@ Paths starting with `scripts/`, `reference/` or `templates/` are relative to thi
 
 1. **Read and ask.** `python3 scripts/copy.py init` (first time: creates `.heyeddi/brand/messaging.md` and lists files to read), then `python3 scripts/copy.py gaps`. Ask the first 3 gaps, or assume them at `decide` and mark them `Assumed:`.
 2. **Audit an existing page** (when rewriting): `python3 scripts/copy.py check <url or file> --check`. Add `--render` for a page built with JavaScript. Then do the stranger test on the first screen: `reference/reader-first.md`.
-3. **One idea.** One sentence: what must the reader understand or do. For a page that sells, the four intent lines (reader, pain, fix, action) in `reference/pain-first.md`.
+3. **One idea.** One sentence: what must the reader understand or do. For a page that sells, the four intent lines (reader, pain, fix, action) in `reference/pain-first.md`. For a public page, also the one search it answers: write its title, description and share card with the page (`reference/be-found.md`).
 4. **Translate.** Add every internal term you meet to the plain-words table with its plain version. A person corrects it.
 5. **Shape.** Pick the structure for the piece: `reference/pages.md` (page, pricing, docs, release notes, email, caption, video script, alt text) or `reference/microcopy.md` (interface text).
 6. **Story.** Find the true example: `reference/story.md`. Ask for it if missing.
@@ -61,6 +61,7 @@ Paths starting with `scripts/`, `reference/` or `templates/` are relative to thi
 | `reference/process.md` | Starting any piece: the ten steps and where the skill stops |
 | `reference/reader-first.md` | The stranger test, jargon, names, sentences, reading level |
 | `reference/pain-first.md` | Any page that must make someone act: intent lines, order, word budget |
+| `reference/be-found.md` | Every public page: the search it answers, title, description, share card, page data |
 | `reference/story.md` | Examples, stories, the founder story, how to explain something technical |
 | `reference/headlines.md` | Headlines, lines under them, buttons, page titles, names and taglines |
 | `reference/pages.md` | Home, multi-product site, pricing, docs, release notes, email, captions, scripts, alt text |

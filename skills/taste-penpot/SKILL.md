@@ -245,7 +245,9 @@ conviction beats a large one used timidly.
 - **Copy**: written before the layout, from the pain and the fix, within the word
   budget in `@heyeddi-copy` `reference/pain-first.md` (first screen 30 words, never
   over 45). The product's own nouns and verbs; the headline says one idea and wraps to at most two lines on a desktop; the
-  primary action is verb + object. Show the fix instead of explaining it.
+  primary action is verb + object. Show the fix instead of explaining it. A public page
+  also gets its title, description, share card and page data now, and its text lives in
+  the HTML, not only in a canvas: `@heyeddi-copy` `reference/be-found.md`.
 
 ### 1.5 Apply the user's plain-language knobs
 
