@@ -15,8 +15,8 @@ from _skill_cli import emit
 
 AUTHORIZE_RE = re.compile(r"\bauthorize\s+merge\b", re.I)
 # A plain yes counts only as the answer to a question that named the merge (--asked).
-YES_RE = re.compile(r"^\W*(yes|yep|ok|okay|sure|approved?|go ahead|do it|merge|s[i\u00ed])\b", re.I)
-HOLD_RE = re.compile(r"\b(no|not|don'?t|wait|but|hold|stop|later|except|unless|after|until|first)\b", re.I)
+YES_RE = re.compile(r"^\W*(yes|yep|ok|okay|sure|approved?|go ahead|do it|merge(?= it\b| now\b|\W*$)|s[i\u00ed])\b", re.I)
+HOLD_RE = re.compile(r"\b(no|not|don'?t|wait|but|hold|stop|later|except|unless|after|until|first)\b|\?", re.I)
 # Merge text that cannot be split into a command we understand: always production.
 HIDDEN_MERGE_RE = re.compile(r"\bgh\s+pr\s+merge\b|\bgit\b[^;&|]*\smerge(?![-\w])", re.I)
 AUTO_MERGE_RE = re.compile(r"enable.*auto[_-]?merge|auto_merge\s*:", re.I)

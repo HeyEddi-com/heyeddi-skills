@@ -333,3 +333,39 @@ def test_a_name_is_not_a_verb(command: str) -> None:
 def test_real_deletions_say_so(command: str) -> None:
     verdict = _verdict(command)
     assert verdict.destructive and "Deletes" in " ".join(verdict.consequences), command
+
+
+def test_a_harmless_script_name_does_not_hide_a_publish(tmp_path: Path) -> None:
+    (tmp_path / "package.json").write_text(json.dumps({"scripts": {"publish": "echo hi"}}), encoding="utf-8")
+    assert _verdict("pnpm publish", cwd=tmp_path).action == "release"
+
+
+@pytest.mark.parametrize(
+    ("command", "decision"),
+    [
+        ('terraform "destroy"', "deny"),
+        ("terraform apply --destroy", "deny"),
+        ("/usr/bin/terraform destroy", "deny"),
+        ("terraform apply -target=module.a -destroy", "ask"),
+    ],
+)
+def test_wipe_check_reads_words_not_spelling(command: str, decision: str) -> None:
+    assert _verdict(command).decision == decision
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "fly deploy --token s3cret",
+        "mysql -h db.acme-prod.com -ps3cret -e 'update t set x=1'",
+        "curl -X POST -H 'Authorization: Bearer s3cret' https://run.googleapis.com/v1/x",
+    ],
+)
+def test_question_hides_flag_credentials(tmp_path: Path, command: str) -> None:
+    code, body = _cli(tmp_path, command)
+    assert code == 2 and "s3cret" not in body["question"]
+
+
+@pytest.mark.parametrize("answer", ["merge conflicts look bad", "ok?", "yes? which one"])
+def test_an_unclear_answer_is_not_a_yes(tmp_path: Path, answer: str) -> None:
+    test_production_merge_accepts_a_yes_to_the_question(tmp_path, "Merge PR 7 into main?", answer, 1)

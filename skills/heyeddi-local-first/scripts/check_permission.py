@@ -521,7 +521,8 @@ def _segment(
     script = _package_script(raw, where, lost) if depth < 3 else ""
     if script:
         inner = check(script, cwd=where, stack=stack, depth=depth + 1)
-        return None if inner.action == "local" else inner
+        if inner.action != "local":
+            return inner
     if len(raw) >= 2 and (_basename(raw[0]), raw[1]) in _PUBLISH:
         return _gated(policy, "release", f"{_basename(raw[0])} {raw[1]}")
     tokens = _unwrap(raw)

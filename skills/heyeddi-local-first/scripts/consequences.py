@@ -23,10 +23,11 @@ _WIPE = re.compile(
     r"|\bgcloud\b.*\bprojects\b.*\bdelete\b"
     r"|\bgcloud\b.*\b(sql|spanner|firestore|alloydb)\b.*\b(instances|databases|clusters)\b.*\bdelete\b"
     r"|\baws\b.*\bdelete-(db-instance|db-cluster|global-cluster)\b"
-    r"|\bfirestore:delete\b.*--all-collections"
-    r"|\b(terraform|tofu|pulumi)\b.*\s(destroy|-destroy)\b(?!.*\s--?target\b)",
+    r"|\bfirestore:delete\b.*--all-collections",
     re.I | re.S,
 )
+_TEAR_DOWN = re.compile(r"\b(terraform|tofu|pulumi)\b.*\s-{0,2}destroy\b", re.I | re.S)
+_ONE_TARGET = re.compile(r"\s--?target\b", re.I)
 _EVERY_ROW = re.compile(r"^\s*(update|delete)\b(?![\s\S]*\bwhere\b)", re.I)
 _BACKUP = "Only from a backup. Check that a recent one exists before you say yes."
 
@@ -96,7 +97,9 @@ def sql_deletes(sql: str) -> bool:
 
 
 def is_wipe(text: str) -> bool:
-    return bool(_WIPE.search(" ".join(text.split())))
+    """`text` is a shell command or a SQL statement. Shell quotes do not change the answer."""
+    words = " ".join(" ".join(_tokenize(text)).split())
+    return bool(_WIPE.search(words) or (_TEAR_DOWN.search(words) and not _ONE_TARGET.search(words)))
 
 
 def scrub_sql(text: str) -> str:
@@ -143,6 +146,8 @@ def approval_id(command: str, cwd: Path | None) -> str:
 
 def _redact(command: str) -> str:
     command = re.sub(r"(://[^:/\s@]*:)[^@\s]+@", r"\1***@", command)
+    command = re.sub(r"(?i)(bearer\s+|--(?:password|token|api-key|secret)[ =])[^\s'\"]+", r"\1***", command)
+    command = re.sub(r"(\b(?:mysql|mariadb|mysqldump)\b.*?\s-p)\S+", r"\1***", command)
     return re.sub(r"(?i)\b(\w*(?:password|passwd|token|secret|api_?key)\w*=)(\"[^\"]*\"|'[^']*'|\S+)", r"\1***", command)
 
 
