@@ -4,6 +4,7 @@
 Read-only. `--url` sends GET requests for the page, robots.txt, sitemap.xml,
 llms.txt and up to `--max-pages` sitemap pages. `--dir` reads HTML and
 crawler files from a folder (built output such as dist/ or public/, or a repo).
+`--page` reads one HTML file that is being made, and skips the site-wide files.
 
 Exit 0: no errors. Exit 1 with --check: at least one error.
 """
@@ -202,6 +203,48 @@ def audit_html(html: str, where: str, report: Report) -> dict:
         report.add("img-size", "info", where, f"{p.images_without_size} images without width and height.", "Set both to avoid layout shift.")
     if p.blocking_scripts:
         report.add("blocking-script", "warn", where, f"{p.blocking_scripts} scripts in <head> block rendering.", "Add defer, or type=\"module\".")
+    return page
+
+
+PLACEHOLDER_HOST = re.compile(r"^https?://([\w-]+\.)*(example\.(com|org|net)|localhost|127\.0\.0\.1)(?=[:/]|$)", re.I)
+
+
+def audit_page(html: str, where: str, report: Report, rendered_words: int | None = None) -> dict:
+    """One page that is being made. Basics are errors, and what needs the real domain is listed as info.
+
+    `rendered_words` is the word count after scripts ran: a page is allowed to be short, and is not
+    allowed to keep its text from readers that do not run scripts.
+    """
+    draft = Report()
+    page = audit_html(html, where, draft)
+    p = PageParser()
+    p.feed(html)
+    for f in draft.findings:
+        if f.id == "canonical-missing":
+            f.severity, f.fix = "info", "Add it when the public address is known. Do not invent one."
+        elif f.id == "schema-missing":
+            f.severity = "error"
+        elif f.id == "open-graph":
+            missing = [k for k in ("og:title", "og:description") if k not in p.meta]
+            if "og:image" not in p.meta:
+                report.add("og-image-missing", "info", where, "No og:image.", "Make a 1200x630 card. It needs the full public address.")
+            if not missing:
+                continue
+            f.severity, f.message = "error", f"Missing {', '.join(missing)}."
+        elif f.id == "needs-javascript":
+            continue
+        report.findings.append(f)
+    if rendered_words and p.words < rendered_words * 0.5:
+        report.add("needs-javascript", "error", where, f"{p.words} words in the HTML, {rendered_words} after scripts run.", "Put the text in the HTML. Most AI crawlers do not run JavaScript.")
+    addresses = [p.links.get("canonical", ""), p.meta.get("og:url", ""), p.meta.get("og:image", "")]
+    invented = [a for a in addresses if PLACEHOLDER_HOST.match(a)]
+    if invented:
+        report.add("placeholder-address", "error", where, f"Invented or local address: {invented[0]}", "Use the real public address, or leave the tag out and list it for the owner.")
+    words = {w.lower() for w in re.findall(r"[^\W\d_]{4,}", page["title"])}
+    body = " ".join(p.text_parts).lower()
+    if words and sum(w in body for w in words) / len(words) < 0.5:
+        report.add("title-not-on-page", "warn", where, "Most words of the title do not appear on the page.", "Say on the page what the title promises, in the same plain words.")
+    report.pages.append(page)
     return page
 
 
@@ -476,16 +519,23 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--url", action="append", default=[], help="Public page to audit (repeatable).")
     parser.add_argument("--dir", "--project-root", action="append", default=[], help="Repo or build folder to audit (repeatable).")
+    parser.add_argument("--page", action="append", default=[], help="One HTML file that is being made (repeatable). Skips robots.txt, sitemap and llms.txt.")
     parser.add_argument("--max-pages", type=int, default=20)
     parser.add_argument("--json", action="store_true", help="Print JSON instead of text.")
     parser.add_argument("--check", action="store_true", help="Exit 1 when any error is found.")
     args = parser.parse_args(argv)
-    if not args.url and not args.dir:
-        parser.error("give --url and/or --dir")
+    if not args.url and not args.dir and not args.page:
+        parser.error("give --url, --dir or --page")
 
     report = Report()
     for url in args.url:
         audit_url(url, report, args.max_pages)
+    for file in args.page:
+        path = Path(file)
+        if not path.is_file():
+            parser.error(f"not a file: {file}")
+        report.targets.append(str(path))
+        audit_page(path.read_text(encoding="utf-8", errors="replace"), str(path), report)
     for folder in args.dir:
         path = Path(folder)
         if not path.is_dir():

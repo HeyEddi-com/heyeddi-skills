@@ -11,7 +11,7 @@ A headline has one job: make the right reader keep reading. Write it last, after
 | **One idea** | No "and" joining two promises |
 | **Reader's words** | Words from the reader, not from the team |
 | **Honest** | The page delivers what it promises. No claim without proof on the page |
-| **Short** | 6 to 12 words. Under 60 characters shows fully in search results and link previews |
+| **Short** | 8 words or fewer on a landing page, 12 at most elsewhere. Under 60 characters shows fully in search results and link previews |
 
 ## Patterns that work
 
@@ -26,7 +26,7 @@ Avoid: puns the reader must decode, a product name as the headline, a metaphor w
 
 ## The line under the headline
 
-Add what the headline cannot: who it is for, how it works in one sentence, or the proof. 15 to 25 words.
+Add what the headline cannot: who it is for, how it works in one sentence, or the proof. 18 words or fewer.
 
 ## Buttons and links
 

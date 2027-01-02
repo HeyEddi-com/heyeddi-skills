@@ -62,7 +62,7 @@ own words always win.
 - The reader's question leads; comprehension and wayfinding stay intact.
 - The world owns the frame (masthead, navigation rail, ground, title and section
   openers, how code, tables and callouts are set). The reading column stays calm:
-  a reading face, real contrast, 60–75 characters at about 16px body.
+  a reading face, real contrast, 60-75 characters at about 16px body.
 - Monospace is for code, parameters and small data labels, never running text or
   headings by default.
 - Self-check: can a reader tell where they are and where to go next?
@@ -93,7 +93,7 @@ own words always win.
   state a relationship.
 - **Structure follows content**: repeated cards or columns only when the items are
   genuinely equivalent.
-- **Density is a decision**: workbench-tight panels at 12–16px padding versus
+- **Density is a decision**: workbench-tight panels at 12-16px padding versus
   brochure-airy at 24px+. Pick once, hold it.
 - **Responsive is structural**: reorder, collapse, reflow or reveal by priority;
   check narrow, intermediate, wide, zoomed, and long-language states. Visual order
@@ -110,22 +110,22 @@ own words always win.
 
 | Role (example, 16px base, ratio 1.25) | Size | Weight | Line height |
 |---|---|---|---|
-| Display (Persuade only) | 48–96px | 500–800 | 1.0–1.1 |
+| Display (Persuade only) | 48-96px | 500-800 | 1.0-1.1 |
 | Heading L | 39px | 600 | 1.15 |
 | Heading M | 31px | 600 | 1.2 |
 | Heading S | 25px | 600 | 1.25 |
-| Body | 16px | 400 | 1.5–1.6 |
-| Body small / meta | 13–14px | 400–500 | 1.45 |
-| Label | 12–13px | 500 | 1.3 |
-| Data | match body or label, tabular figures | 500–600 | 1.3 |
+| Body | 16px | 400 | 1.5-1.6 |
+| Body small / meta | 13-14px | 400-500 | 1.45 |
+| Label | 12-13px | 500 | 1.3 |
+| Data | match body or label, tabular figures | 500-600 | 1.3 |
 
-- Choose a ratio and step it: about 1.125–1.2 for dense Operate, 1.25 for most UI,
+- Choose a ratio and step it: about 1.125-1.2 for dense Operate, 1.25 for most UI,
   1.333 or more for expressive Persuade. Round to whole pixels.
 - **Weight and colour do hierarchy work, not only size.** A single 14px size can
   hold three tiers: value 600 primary, label 500 secondary, meta 400 muted.
 - One family is often right for Operate. For Persuade/Experience choose faces like
   objects from the subject's world; a second family needs a job only it can do.
-- Body: 16px floor on the web; measure 45–75ch; wider measure needs more leading.
+- Body: 16px floor on the web; measure 45-75ch; wider measure needs more leading.
 - Large type: tighten tracking as size grows (headings slightly negative, never
   tighter than -0.04em); display no larger than about 96px.
 - Light text on dark grounds: a touch more line height, tracking and weight.
@@ -179,7 +179,7 @@ Colour is never the only signal; pair it with text, shape, icon or position.
   parent. Sidebars share the canvas colour with a quiet border. Inputs slightly
   darker than surroundings (inset).
 - **Borders** disappear until you look for them: low-opacity edges
-  (dark mode about 6–12% white; light mode a little stronger). A progression:
+  (dark mode about 6-12% white; light mode a little stronger). A progression:
   standard, soft separator, emphasis, focus ring.
 - **Shadows** carry an offset and a soft blur. Light-mode lift example: a 1px ring
   at 6% black plus two soft depths (0 1px 2px at 6%, 0 2px 4px at 4%). On dark,
@@ -204,10 +204,11 @@ you are defaulting.
 | Duration | Use |
 |---|---|
 | 0ms | actions repeated many times a day (shortcuts, command palette) |
-| 100–150ms | immediate feedback (press, toggle, hover) |
-| 150–250ms | routine state change, tooltips, dropdowns |
-| 300–500ms | layout change, overlay, drawer, view transition |
-| 500–800ms | one deliberately authored focal entrance (Persuade/Experience only) |
+| 100-150ms | immediate feedback (press, toggle, hover) |
+| 150-250ms | routine state change, tooltips, dropdowns |
+| 300-500ms | layout change, overlay, drawer, view transition |
+| 500-800ms | one deliberately authored focal entrance, or one step of the big moment (Persuade/Experience only) |
+| up to about 4s in total | the whole big moment when it tells a story in steps (`premium-finish.md` section 2); text and buttons work from the start |
 
 | Easing token | Curve | Use |
 |---|---|---|
@@ -217,6 +218,8 @@ you are defaulting.
 
 - Movement explains state, relationship or hierarchy, or it is one authored moment
   the surface has earned. Decoration without purpose is debt.
+- Persuade and Experience always have that authored moment, and it plays by itself
+  (`premium-finish.md`). Leaving it out is a fail, not restraint.
 - One rehearsed focal sequence beats repeated section reveals. Never the same
   fade-and-rise on every section; never a hover lift on every card.
 - Exit faster than entrance. No reflexive bounce or elastic curves. No ease-in for
@@ -224,14 +227,14 @@ you are defaulting.
 - Nothing appears from nothing: start at about 95% scale with zero opacity, not 0%.
   Press feedback about 97% scale, never below 95%.
 - Popovers grow from their trigger; modals stay centred.
-- Stagger only real lists, 30–80ms between items, with a capped total.
+- Stagger only real lists, 30-80ms between items, with a capped total.
 - Properties: prefer transform and opacity; blur, clip, mask and shadow are
   allowed when bounded to small regions. Do not animate width, height, top, left
   or margins. Name exact properties, never "all".
 - Default state is visible: if an animation fails, content is still there.
 - Reduced motion: remove or shrink spatial movement, keep opacity, colour and
   state changes that carry meaning.
-- Operate: 150–250ms on most transitions, no orchestrated page-load sequences.
+- Operate: 150-250ms on most transitions, no orchestrated page-load sequences.
 
 ---
 
@@ -260,6 +263,8 @@ you are defaulting.
 
 ## 8. Copy
 
+- Persuade: name the reader's pain, show the fix, ask for one action. Few words: the
+  budget is in `@heyeddi-copy` `reference/pain-first.md`.
 - Use the product's own language and the user's vocabulary, not system internals
   ("manage notifications", not "webhook config").
 - Actions: specific verb + object ("Save changes", "Start free trial", "Export

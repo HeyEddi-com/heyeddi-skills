@@ -1,8 +1,8 @@
 ---
 name: heyeddi-site-visibility
 description: "Checks and fixes how a website shows up in search results and AI answers (ChatGPT, Perplexity, Claude, Google AI): indexing, robots.txt and AI crawlers, sitemap, titles and descriptions, schema.org data, llms.txt, pages that render without JavaScript, page weight, and which other websites mention the brand or only a competitor, with a plan to earn mentions. Works on any repo that builds a site, a built folder, or a public URL. Fixes the site's source on a branch and re-checks. Use for more traffic to marketing websites, SEO, GEO, AEO, 'nobody finds us', 'we are not in ChatGPT answers', 'get other sites to mention us', or before a launch. Not for ads, posting, or link buying."
-version: 1.1.0
-product-version: 3.40.0
+version: 1.2.0
+product-version: 3.41.0
 author: HeyEddi-com
 ---
 
@@ -20,6 +20,10 @@ Paths starting with `scripts/` or `reference/` are relative to this skill's fold
 - **Never** buy mentions without a visible disclosure, write fake reviews or comments, or post under another identity. Outreach messages are drafts: a person sends them.
 - **Never** register the site with Google Search Console, Bing Webmaster Tools, or any directory on the owner's behalf. List those steps under Needs you.
 - Blocking AI *training* bots is the owner's choice. Blocking AI *answer* bots hides the site from assistants: flag it, do not change it without a recorded decision.
+
+## New pages
+
+A page that is being made gets its basics while it is written: `@heyeddi-copy` `reference/be-found.md` sets the words, and `python3 scripts/site_audit.py --page <file.html> --check` checks that one file without asking for a sitemap. `@visual-auditor` `audit_premium.py` runs it on every page that sells. The pipeline below is for a whole site.
 
 ## Pipeline
 
