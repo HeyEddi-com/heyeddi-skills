@@ -75,18 +75,27 @@ def fetch(index: dict, row: dict) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    sub = ap.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("pick")
-    p.add_argument("--seed", required=True, help="feature or product name")
-    p.add_argument("--canvas", choices=["dark", "white", "tinted"])
-    p.add_argument("--headline", choices=["light", "bold"])
-    p.add_argument("--colour", choices=["quiet", "rich"])
-    p.add_argument("--size", choices=["large", "modest"])
-    p.add_argument("--limit", type=int, default=3)
-    s = sub.add_parser("show")
-    s.add_argument("name")
-    s.add_argument("--section", default="values", help="values (default), Overview, Colors, Typography, Layout, Components, Do's and Don'ts ...")
+    ap.add_argument("cmd", nargs="?", choices=["pick", "show"])
+    ap.add_argument("target", nargs="?", help="show: a name from pick")
+    ap.add_argument("--command", choices=["pick", "show"], help="same as the first word, for hosts that pass named options")
+    ap.add_argument("--name", help="show: same as the second word")
+    ap.add_argument("--project-root", help="accepted from hosts; not used")
+    ap.add_argument("--seed", help="pick: feature or product name")
+    ap.add_argument("--canvas", choices=["dark", "white", "tinted"])
+    ap.add_argument("--headline", choices=["light", "bold"])
+    ap.add_argument("--colour", choices=["quiet", "rich"])
+    ap.add_argument("--size", choices=["large", "modest"])
+    ap.add_argument("--limit", type=int, default=3)
+    ap.add_argument("--section", default="values", help="show: values (default), Overview, Colors, Typography, Layout, Components, Do's and Don'ts ...")
     args = ap.parse_args(argv)
+    args.cmd = args.cmd or args.command
+    args.name = args.name or args.target
+    if not args.cmd:
+        ap.error("say what to do: pick or show")
+    if args.cmd == "pick" and not args.seed:
+        ap.error("pick needs --seed")
+    if args.cmd == "show" and not args.name:
+        ap.error("show needs a name from pick")
     index = load_index()
 
     if args.cmd == "pick":

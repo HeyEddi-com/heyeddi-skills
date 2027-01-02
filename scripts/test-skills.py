@@ -218,6 +218,9 @@ def default_args_for_tool(tool_name: str, skill_name: str, fixture_root: Path) -
         args["fixture"] = str(REPO_ROOT / "skills" / "visual-auditor" / "fixtures" / "premium-moving.html")
         args["route"] = "/"
         args["mode"] = "persuade"
+    if tool_name == "design_refs":
+        args["command"] = "pick"
+        args["seed"] = "smoke"
     if tool_name == "load_visual_context":
         args["write_review"] = True
     if tool_name == "append_fix_log":

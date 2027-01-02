@@ -99,3 +99,18 @@ def test_reference_text_is_wrapped_as_data(tmp_path, monkeypatch, capsys) -> Non
 def test_manifest_scripts_exist(skill: str) -> None:
     for tool in json.loads(_read(skill, "manifest.json"))["tools"]:
         assert (SKILLS / skill / tool["script"]).is_file()
+
+
+def test_reference_tool_runs_the_way_its_manifest_describes_it(capsys: pytest.CaptureFixture[str]) -> None:
+    """Hosts pass every manifest parameter as --name value, plus --project-root. The short form keeps working."""
+    refs = load_skill_script("taste-penpot", "design_refs")
+    assert refs.main(["--command", "pick", "--seed", "smoke", "--project-root", "."]) == 0
+    flags = json.loads(capsys.readouterr().out)
+    assert refs.main(["pick", "--seed", "smoke"]) == 0
+    assert json.loads(capsys.readouterr().out) == flags and len(flags) == 3
+    assert refs.main(["--command", "show", "--name", "no-such-site"]) == 1
+    assert "not in the index: no-such-site" in capsys.readouterr().err
+    assert refs.main(["show", "no-such-site"]) == 1
+    for bad in (["--seed", "x"], ["pick"], ["show"]):
+        with pytest.raises(SystemExit):
+            refs.main(bad)
