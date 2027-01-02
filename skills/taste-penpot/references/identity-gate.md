@@ -39,7 +39,7 @@ Skip (state one line why) when **all** that apply hold:
   palette and type rows filled. That is a pinned brand: map it to tokens and say so in one line. The
   brand owner is `@heyeddi-brand`; this gate does not reopen it
 
-When this gate runs and the user picks an identity, also write its palette and type rows to
+When this gate runs and an identity is chosen, by the user or by you in a build request, also write its palette and type rows to
 `.heyeddi/brand/visual.md` with `Status: draft` (run `@heyeddi-brand` `brand.py init` if the folder is
 missing), so the app, posters and social pieces do not drift apart. App-only choices (semantic
 colours, density, radius, motion) stay in `.heyeddi/design.md`.

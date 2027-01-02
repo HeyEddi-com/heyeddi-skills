@@ -45,6 +45,9 @@ Decide it in PLAN, next to type and colour. Write a movement table in the brief:
 - The big moment shows the product's idea: the reader watches the problem happen or
   the fix work. Derive it from this brief's own subject, never from an example in
   these files. A decorative drift alone does not count as the moment.
+- One big moment means one on the first screen. A later section that changes on scroll
+  is a smaller, separate change, and it does not compete with the big moment. This is
+  how to read "one orchestrated moment" in the bundled `frontend-design` skill.
 - It starts from the finished picture or ends on it. If scripts fail, everything is
   readable.
 - A loop runs only when the subject is continuous (weather, a live feed), stays slow,
@@ -52,12 +55,18 @@ Decide it in PLAN, next to type and colour. Write a movement table in the brief:
 - Timing and curves: `taste-rules.md` section 6. Vue: `@motion-physics` presets for
   feedback and entry. The big moment is authored for the page.
 
+**The finish does not stop at the first screen.** Look at a screenshot of every
+section alone. Each one shows one finished thing from the subject (the product at
+work, a drawing, real data), and its content sets its height. A section that is only
+a heading and a plain list in a large empty area goes back for a second pass.
+
 ## 3. Always deliver something that moves
 
 Write `.heyeddi/designs/<feature>/hifi.html` for every design, also when Penpot
 boards exist. Boards are still pictures: they hold layout and tokens, and the HTML
 holds movement and states. Name both in the handoff. The HTML does not prove the
-boards, and the boards do not prove the movement.
+boards, and the boards do not prove the movement. When the request is for the page
+itself and you build it as one HTML file, that page is this file: do not write a copy.
 
 ## 4. Words are part of the finish
 
@@ -69,7 +78,9 @@ a layout needs filler to look full, the layout is wrong.
 
 Before a new look is presented as done, show the same idea on three pieces: the
 page, one app row or screen, and one small item (a ticket, an email header, an
-icon). Put them in `hifi.html` or next to it. If the idea does not survive at the
+icon). They are for the person who approves the look. Put them in the design
+folder, next to `hifi.html`. A piece goes on the public page only when it helps the
+reader. If the idea does not survive at the
 small size, change the idea.
 
 ## 6. References teach relationships

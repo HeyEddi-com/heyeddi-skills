@@ -207,7 +207,8 @@ you are defaulting.
 | 100-150ms | immediate feedback (press, toggle, hover) |
 | 150-250ms | routine state change, tooltips, dropdowns |
 | 300-500ms | layout change, overlay, drawer, view transition |
-| 500-800ms | one deliberately authored focal entrance (Persuade/Experience only) |
+| 500-800ms | one deliberately authored focal entrance, or one step of the big moment (Persuade/Experience only) |
+| up to about 4s in total | the whole big moment when it tells a story in steps (`premium-finish.md` section 2); text and buttons work from the start |
 
 | Easing token | Curve | Use |
 |---|---|---|
