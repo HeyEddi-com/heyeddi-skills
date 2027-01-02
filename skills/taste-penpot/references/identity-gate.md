@@ -3,7 +3,7 @@
 **Date:** 2026-11-07
 
 Design work starts like a real designer: **understand the product, study the
-field, take a stance, then offer directions** — not pixels. If the user did not
+field, take a stance, then offer directions**, not pixels. If the user did not
 pin a style, brand, or visual world, you must run this gate, document it under
 `.heyeddi/`, and offer the options. In a design request, **stop until they
 choose**. In a build request, pick the recommended option, record it, and keep
@@ -24,7 +24,7 @@ or Vue edits when **any** of these are true:
 - User only gave vague adjectives: professional, clean, modern, nice, pretty,
   wow, better, SaaS-looking
 - Scaffolding a working app (reader, dashboard, CLI shell, …) that still needs
-  a first look — **functionality never waives this gate**
+  a first look: **functionality never waives this gate**
 
 ## When the gate is skipped
 
@@ -44,7 +44,7 @@ When this gate runs and the user picks an identity, also write its palette and t
 missing), so the app, posters and social pieces do not drift apart. App-only choices (semantic
 colours, density, radius, motion) stay in `.heyeddi/design.md`.
 
-Refine preserves. Redesign replaces — and a replace always re-opens the gate
+Refine preserves. Redesign replaces, and a replace always re-opens the gate
 unless the user pinned the replacement identity themselves.
 
 **Never skip because:** "MVP", "scaffold first", "EPUB/PDF works", "clean
@@ -52,7 +52,7 @@ workable UI", "I'll taste later", or "quick Fraunces + teal while shipping."
 
 ---
 
-## Phase 0 — Designer thinking (before options)
+## Phase 0: Designer thinking (before options)
 
 Think out loud like a hired design lead. Do this **before** writing identity
 options. Write the result into the consumer app's `.heyeddi/` folder (create
@@ -68,31 +68,31 @@ feature name is unclear, use `identity` for this pass.
 From `.heyeddi/product.md` / `PRODUCT.md`, intake docs, README, and real nouns
 in the repo (skip missing files quietly):
 
-- **Job** — what the product does in one sentence
-- **Audience** — who uses it, in what state of mind
-- **Materials / rituals** — domain objects (books, margins, ledgers, stages…)
-- **Surfaces in scope** — marketing, app shell, reader, both
-- **Tone already claimed** — anything in product.md that must survive
+- **Job**: what the product does in one sentence
+- **Audience**: who uses it, in what state of mind
+- **Materials / rituals**: domain objects (books, margins, ledgers, stages…)
+- **Surfaces in scope**: marketing, app shell, reader, both
+- **Tone already claimed**: anything in product.md that must survive
 
-If job or audience is missing and cannot be inferred safely: **ask 2–3
+If job or audience is missing and cannot be inferred safely: **ask 2-3
 clarifying questions, document the answers into `identity-thinking.md`, and
 wait** before Phase 0.2 (design request only; a build request answers from the
 repo and continues). Do not invent customers or capabilities.
 
 ### 0.2 What are others doing?
 
-Name the **category default** (what peers look like in 2025–2026) in 3–6
+Name the **category default** (what peers look like in 2025-2026) in 3-6
 bullets. Prefer web search when the category is unfamiliar; otherwise use
 known anchors from `@heyeddi-design` `reference/modern-reference.md` and
 state that you did. Cover:
 
 - Typical type / density / chrome in this category
 - Clichés users would recognise as "another X app"
-- 1–2 reference products and **what** (not the whole brand) is worth borrowing
+- 1-2 reference products and **what** (not the whole brand) is worth borrowing
 
 ### 0.3 Follow the tendency or be unique?
 
-State an explicit **stance** in 2–4 lines:
+State an explicit **stance** in 2-4 lines:
 
 | Stance | When |
 |--------|------|
@@ -111,30 +111,30 @@ summarise; the file is the SSOT for this pass.
 
 ---
 
-## Phase 1 — Present 3 to 5 options
+## Phase 1: Present 3 to 5 options
 
-Propose **3–5** identities (default **4** when the category has clear lanes;
+Propose **3-5** identities (default **4** when the category has clear lanes;
 never fewer than **3**, never more than **5**). They must differ in **world**,
 not only hue. Bad: three blues. Good: atlas desk vs night ops console vs quiet
 editorial instrument vs living paper theater.
 
-For **each** option, use this block (skimable, ~10–14 lines):
+For **each** option, use this block (skimable, ~10-14 lines):
 
 ```markdown
-### Option A — <short name>
+### Option A: <short name>
 - **What it is:** plain-language world (who it is for, what place it feels like)
 - **Why it is:** product job + audience + competitive stance (follow / tilt / break)
   and one sentence on the risk it takes
 - **How it is:**
   - **Typography:** display + body (named), roles (logo / H1 / body / UI)
   - **Colour:** strategy (Restrained | Committed | Full | Drenched) + light/dark
-    intent; canvas / surface / text / accent / border — **named hex values**
+    intent; canvas / surface / text / accent / border: **named hex values**
   - **Layout / material cues:** density, atmosphere, one signature device
   - **Custom thing:** the one object or working piece on the first screen
   - **Movement:** the big moment in one sentence, and what it tells the reader
   - **Message:** the pain in the reader's words → the headline (8 words or fewer)
   - **References:** 2 picks from `scripts/design_refs.py`, and the one relationship borrowed from each
-  - **Hard rejects:** 2–3 things this lane refuses (anti-slop + category defaults)
+  - **Hard rejects:** 2-3 things this lane refuses (anti-slop + category defaults)
 - **Personality:** 3 adjectives + one tone sentence
 ```
 
@@ -142,7 +142,7 @@ Also state in one line which surfaces the choice covers (marketing, app shell,
 both) and the mode (Persuade / Operate / Read / Experience).
 
 After the options, add a short **compare** line: which option follows the
-category, which tilts, which breaks — so the user can choose strategy, not
+category, which tilts, which breaks, so the user can choose strategy, not
 only aesthetics.
 
 **Images:** optional. If GenerateImage (or equivalent) is available, you may
@@ -187,7 +187,7 @@ overhaul, `@taste-penpot`, `@heyeddi-design shape`), after presenting the option
    continue PLAN → ACT with that identity locked.
 
 If the user says "you choose", pick one, state which and why in two lines, then
-proceed — that counts as a choice.
+proceed. That counts as a choice.
 
 In a design request, clarifying questions in Phase 0 also **end the turn** when
 answers are needed. Do not invent a look while waiting.
@@ -214,5 +214,5 @@ answers are needed. Do not invent a look while waiting.
 - NEVER ignore a pinned brand to run the gate "for completeness"
 - NEVER invent a second identity after the user already chose in this chat
 - NEVER waive the gate for scaffolding, readers, demos, or "workable" UI
-- NEVER keep thinking only in chat — write `.heyeddi/designs/<feature>/identity-thinking.md`
+- NEVER keep thinking only in chat: write `.heyeddi/designs/<feature>/identity-thinking.md`
   and `identity-options.md` before ACT

@@ -1,10 +1,10 @@
 # Anti-patterns
 
 - NEVER run a discover → research → shape pipeline. One pass only.
-- NEVER invent a look when the user only said "modern" / "clean" / "professional" — run `references/identity-gate.md` (designer thinking in `.heyeddi/`, then 3–5 What/Why/How options; design request waits for the choice, build request picks and records).
+- NEVER invent a look when the user only said "modern" / "clean" / "professional": run `references/identity-gate.md` (designer thinking in `.heyeddi/`, then 3-5 What/Why/How options; design request waits for the choice, build request picks and records).
 - NEVER waive the identity gate for scaffolding, MVP, readers, demos, or "clean workable UI" while shipping functionality.
 - NEVER dump options without Phase 0 (project / peers / follow-vs-unique) written to `.heyeddi/designs/<feature>/identity-thinking.md`.
-- NEVER keep identity thinking only in chat — write `identity-thinking.md` and `identity-options.md` before ACT.
+- NEVER keep identity thinking only in chat: write `identity-thinking.md` and `identity-options.md` before ACT.
 - NEVER ship PLAN tokens, Penpot boards, or HTML demos before identity is locked (pinned, chosen, or refine-skip).
 - NEVER present three hue swaps of the same world and call them identities.
 - NEVER invent a second palette after `@heyeddi-design` already has tokens from this pass.
@@ -12,10 +12,10 @@
 - NEVER call unscoped `penpot-mcp-server`, `@penpot/mcp`, or `penpot-api-mcp`. Prefer `@heyeddi/penpot-mcp-server` (Flex/Grid + nesting); upstream `@zcubekr/penpot-mcp-server` is absolute-only fallback.
 - NEVER install or enable a Penpot server without an explicit yes. A missing server is not a stop: write the spec and HTML+CSS, and offer the install under **Needs you** (`references/penpot-mcp.md`).
 - NEVER draw phones before the Penpot design system (Gate E): `add_color` / `add_typography` (or reuse library) and fonts from `list_font_variants` only. No invented faces (Sora/Nunito/etc.).
-- NEVER skip `parentId` nesting and `set_frame_layout` when the HeyEddi MCP exposes them — then prove reflow. Create-time `layoutItem*` alone is not enough; call `set_layout_item` and read back.
+- NEVER skip `parentId` nesting and `set_frame_layout` when the HeyEddi MCP exposes them, then prove reflow. Create-time `layoutItem*` alone is not enough; call `set_layout_item` and read back.
 - NEVER claim Flex hi-fi when children still read `x/y = 0` after layout. Switch to absolute 8px (or stop). Do not rebuild the same nested-Flex approach.
 - NEVER override a pinned brief with taste or with the Anthropic refuse list.
-- NEVER fake a stack or a page skeleton with absolutely positioned rectangles **when Flex reflow works**. 1D flow is Flex. 2D tracks are CSS Grid (`references/flex-grid.md`). Absolute is for overlays — or the Gate F escape when the API does not reflow.
+- NEVER fake a stack or a page skeleton with absolutely positioned rectangles **when Flex reflow works**. 1D flow is Flex. 2D tracks are CSS Grid (`references/flex-grid.md`). Absolute is for overlays, or the Gate F escape when the API does not reflow.
 - NEVER fake a divider, a card separator, or a tab indicator with a 1px rectangle inside a flex column. On a board or rectangle that is a per-side stroke (`references/strokes-and-tokens.md`).
 - NEVER ship a **text-wall**: one multiline string (or one HTML blob) inside a gray card instead of separate labels, fields, helpers, and CTAs on an 8px grid (`references/layout-hard-gates.md` Gate A).
 - NEVER claim Flex/Grid or Inspect CSS from absolute MCP frames (unless Gate F absolute-8px + Gate D PNG). Calling `set_frame_layout` is not proof. Read `layout`, `parentId`, and child `x`/`y` back.
@@ -27,4 +27,4 @@
 - NEVER call a photo done because `create_image` succeeded or a media id was attached. Prefer rect + cover image fill. A thumbnail in the corner is a failed board.
 - NEVER call the pass done without a Gate D PNG (or an explicit export/Cloudflare block reported). API success and `audit_board` pass do not clear Gate D.
 - NEVER leave empty or broken pages (`Look`, dated shells) as the demo surface (Gate G).
-- NEVER hand off to `@heyeddi-design` / `@heyeddi-handoff` with any Gate A–G unchecked.
+- NEVER hand off to `@heyeddi-design` / `@heyeddi-handoff` with any Gate A-G unchecked.

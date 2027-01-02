@@ -33,7 +33,7 @@ Use these in `research.md` and briefs as **direction anchors**. Describe *what* 
 | **Notion (marketing)** | Large headlines, feature grids, muted illustration placeholders |
 | **Superhuman** | Confident single-column settings, strong section labels, one primary action |
 | **Arc / Dia (marketing)** | Bold color blocks, personality in hero: sparingly for B2B |
-| **Volta / motion-studio** | Living atmosphere, scroll-as-chapters, one thesis per viewport, `LIVE`/`LOOP` status craft, soft hairlines — **translate to calm B2B**, never clone neon dual-accent or GLSL portfolio grids |
+| **Volta / motion-studio** | Living atmosphere, scroll-as-chapters, one thesis per viewport, `LIVE`/`LOOP` status craft, soft hairlines: **translate to calm B2B**, never clone neon dual-accent or GLSL portfolio grids |
 
 During **`research`**, web-search 2-3 of the above plus your product category (e.g. "B2B team dashboard UI 2026").
 
@@ -120,7 +120,7 @@ Before calling a screen done:
 - [ ] Is there one clear primary action per viewport?
 - [ ] Do cards have padding ≥ 16px and visible separation from background?
 - [ ] Does dark mode look intentional (not inverted gray mush)?
-- [ ] Hero/first viewport is a **thesis**, not a default KPI strip + gradient (unless brief demands it) — `aesthetic-direction.md`
+- [ ] Hero/first viewport is a **thesis**, not a default KPI strip + gradient (unless brief demands it). See `aesthetic-direction.md`
 - [ ] Type pairing is deliberate (not Inter/Roboto/system as the whole brand)
 - [ ] No decorative 01/02/03 or chrome that does not encode real structure
 - [ ] Motion follows the movement table: the big moment plays by itself (marketing), every control answers (app), nothing is scattered
@@ -140,7 +140,7 @@ Before calling a screen done:
 ## Related
 
 - `reference/research.md`: synthesize trends into `research.md`
-- `reference/aesthetic-direction.md`: distinctive thesis, type, motion, anti–generic-AI
+- `reference/aesthetic-direction.md`: distinctive thesis, type, motion, anti-generic-AI
 - `reference/surface-completeness.md`: full states and affordances
 - `context/ANTI_PATTERNS.md`: plain admin template called out
 - `context/PROSE_ANTI_SLOP.md`: writing / copy anti-slop (em dashes, filler phrases)
