@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi-gtm-content",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "tools": [
     {
       "name": "check_artifacts",

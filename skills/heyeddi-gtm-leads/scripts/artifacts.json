@@ -121,5 +121,27 @@
         "notes"
       ]
     }
+  ],
+  "content": [
+    {
+      "file": "leads/gold-set.md",
+      "heading": "Labels",
+      "column": "Label",
+      "allowed": [
+        "strong",
+        "weak",
+        "reject"
+      ],
+      "min_rows": 10,
+      "min_each": {
+        "reject": 3
+      }
+    },
+    {
+      "file": "leads/scoring.md",
+      "heading": "Threshold",
+      "pattern": "\\b\\d{2,3}\\b",
+      "message": "'## Threshold' has no number: calibrate on the labelled gold set, then write the line"
+    }
   ]
 }

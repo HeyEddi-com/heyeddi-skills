@@ -52,7 +52,7 @@ One row per person. `UNKNOWN` is a valid value for any field marked "UNKNOWN all
 |---|---|---|
 | full_name | yes | The person. |
 | title | yes, UNKNOWN allowed | Role, from the source of record in the source map. Changes need a URL. |
-| company | yes | Account name as written by the company. |
+| company | yes | Account name as written by the company. `Independent` for someone who works alone (see `profile_url`). |
 | company_domain | yes, account key | Dedupe key. Row is rejected if missing. |
 | location | yes, UNKNOWN allowed | Geography for must-haves and the legal floor. |
 | ring | yes | Which search ring found the row (for example `1-network`, `2-city`). `0-provided` for a list the user gave. |
@@ -73,6 +73,7 @@ One row per person. `UNKNOWN` is a valid value for any field marked "UNKNOWN all
 | contacted_at | once outreach starts | Date of first contact by a human. |
 | outcome | once outreach starts | `no reply`, `reply`, `meeting`, `not a fit`. |
 | notes | no | Human comments only. No agent-found facts. |
+| profile_url | optional extra column | A public profile (code host or the person's own site) for someone whose `company` is `Independent`. It is the person key when `linkedin_url` is empty, and the account key when there is no company domain. Never a source of email on GitHub. |
 | provided_fields | optional extra column | Fields whose values came from a list the user gave, `;`-separated. Enrichment never overwrites them. Written by `import_list.py`. |
 
 **Email policy** (two lines at the top of `leads/schema.md`):
