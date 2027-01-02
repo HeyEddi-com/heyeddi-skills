@@ -71,6 +71,19 @@ Write them to `.heyeddi/docs/gtm/site/people-<YYYY-MM-DD>.md`: name, publication
 
 Never guess an email address, buy a list, take an email from GitHub, or send the same message to many people. Each draft names their article and says what you add to it.
 
+## Allies: write about each other
+
+Another small company that sells to the same buyers and does not compete with you has the same problem. You can help each other with real work:
+
+- a guide that solves one buyer problem with both products
+- a guest article on each other's blog
+- an episode on their podcast, or a joint talk or webinar
+- an integration, with a page about it on both sites
+
+Find them in the tools your buyers already use next to yours, and in `<tool> integrations` searches. Ask only when you have used their product and would recommend it without anything in return.
+
+Do not swap bare links. [Google's spam policies](https://developers.google.com/search/docs/essentials/spam-policies) name excessive link exchanges, and partner pages that exist only to cross-link, as link spam. Say on the page that the two of you are partners, and mark a paid or traded link `rel="sponsored"`.
+
 ## 3. Make things people want to mention
 
 Asking only works on pages that exist. These create new ones. Pick what the product can honestly support.

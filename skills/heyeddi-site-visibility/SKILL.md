@@ -37,7 +37,7 @@ A page that is being made gets its basics while it is written: `@heyeddi-copy` `
 6. **Content gaps.** For each buyer question with no good page, propose one page that answers it plainly: cost, problems, comparisons, reviews, and "best" lists are the questions buyers ask most. Write the page when the request was to fix visibility. Every claim comes from the product, the repo, or the owner.
 7. **Mentions.** Other sites decide much of what an assistant says about you. Follow `reference/mentions.md`: search the buyer questions, save the result URLs, then run
    `python3 scripts/mention_check.py --brand "<name>" --domain <domain> --competitor "<name>=<domain>" --rival-domain <other seller> --urls <file> --json`
-   Then find the people behind those pages (`reference/mentions.md`, "Find the people"). Write the targets and the plan to `.heyeddi/docs/gtm/site/mentions-<YYYY-MM-DD>.md`.
+   Then find the people behind those pages (`reference/mentions.md`, "Find the people"), and allies who could write about each other with you. Write the targets and the plan to `.heyeddi/docs/gtm/site/mentions-<YYYY-MM-DD>.md`.
 8. **Re-check and report.** Run the audit again. Write `.heyeddi/docs/gtm/site/visibility-<YYYY-MM-DD>.md` with the sections in `reference/report.md`.
 
 ## Vue and Quasar sites
