@@ -1,8 +1,8 @@
 ---
 name: heyeddi-pr-respond
 description: "Respond to all PR review feedback: human reviewers, @heyeddi-pr-review inline findings, HeyEddi Code Review. Same GitHub user who left the review is fine. Auto-fix, commit+push, in-thread replies, CI check first. Not the reviewer skill (use heyeddi-pr-review) and not the merge gate (use pre-merge-gate)."
-version: 2.5.11
-product-version: 3.39.0
+version: 2.5.12
+product-version: 3.40.0
 author: HeyEddi-com
 ---
 
@@ -35,7 +35,7 @@ On any PR work, **do not ask** whether to fix findings, check CI, or post thread
 2. **Fix** valid review items automatically
 3. **Commit + push** automatically
 4. **Post** every reply in-thread automatically
-5. **Finish**: watch checks with `watch_checks` until green or the 15-minute deadline, run the pre-merge gate, merge. Merge into dev / test / staging yourself once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's **authorize merge** in the current turn; never run it earlier.
+5. **Finish**: watch checks with `watch_checks` until green or the 15-minute deadline, run the pre-merge gate, merge. Merge into dev / test / staging yourself once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's yes in the current turn (**authorize merge**, or a yes to a question that names the PR and what it ships); never run it earlier.
 
 ## No project scratch files
 
@@ -141,11 +141,11 @@ gh run view <run-id> --log-failed         → read each failure; fix, commit, pu
 gh run rerun <run-id> --failed            → flaky or infrastructure failure with no code cause (once, then treat it as real)
 pre_merge_gate.py --signoff --project-root .  → (<skills>/pre-merge-gate/scripts/) fix every FAIL and rerun
 assert_no_merge --check --base <baseRefName> --planned-command "gh pr merge <N>" --project-root .
-gh pr merge <N> --merge                   → base below production: run it. Production base: only after authorize merge
+gh pr merge <N> --merge                   → base below production: run it. Production base: only after the user's yes
 watch_run --workflow release.yml --sha <merge commit> --tag <vX.Y.Z>  → only when the repo has a release workflow; failed = log tail under Needs you
 ```
 
-Merge into dev / test / staging yourself once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's **authorize merge** in the current turn; never run it earlier.
+Merge into dev / test / staging yourself once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's yes in the current turn (**authorize merge**, or a yes to a question that names the PR and what it ships); never run it earlier.
 
 ## HeyEddi Code Review false positives
 
@@ -159,7 +159,7 @@ Reply in-thread with decline rationale; suggest debate or `support@heyeddi.com`.
 | `build_comment_inventory` | Parse root summaries; postable ids are unresolved review threads only |
 | `filter_comments` | Optional `--scope heyeddi` (default `all`) |
 | `discover_and_verify` | Evidenced test/build commands |
-| `assert_no_merge` | Check right before a merge: production needs authorize merge |
+| `assert_no_merge` | Check right before a merge: production needs the user's yes |
 | `assert_fixes_pushed` | Commit+push gate before Fixed replies |
 | `resolve_reply_targets` | Map each id → root target + MCP fallback hint |
 | `post_thread_replies` | Post every draft in-thread (REST → GraphQL → MCP hint); resolve threads answered with Fixed |

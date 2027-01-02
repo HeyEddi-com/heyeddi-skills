@@ -87,4 +87,4 @@ Post optional Summary **only after** verify passes.
 
 ## Phase 8: Gate and merge
 
-Run `pre_merge_gate.py --signoff`; fix every FAIL and rerun. On exit 0, merge when the base is below production. A production base takes the user's **authorize merge**.
+Run `pre_merge_gate.py --signoff`; fix every FAIL and rerun. On exit 0, merge when the base is below production. A production base takes the user's yes in the current turn (**authorize merge**, or a yes to a question that names the PR and what it ships).

@@ -472,3 +472,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** Document follow-ups in next audit.
 
+### 2027-01-02: Production changes warn about consequences and ask; the yes is tied to the exact command
+
+**Type:** decision
+
+**Context:** balanced denied every production write and --approved could not lift it, which stopped remote-control work. The gate also missed vercel --prod, fly deploy, deploying GitHub workflows and gcloud update-traffic.
+
+**Decision:** write.prod is ask in every preset. consequences.py supplies what happens and the undo; check_permission prints a question and, for production changes and deletions, an approval_id hashed from command and folder. Refused only: deleting a repository, or a whole production database, project or environment, and whatever a project sets to deny.
+
+**Consequences:** Every project on balanced changes from refusal to a question. The approval_id prevents a stale or changed command from reusing a yes; it does not prove the user answered. Unnamed targets still count as production.
+

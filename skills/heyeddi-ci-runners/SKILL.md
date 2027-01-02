@@ -1,8 +1,8 @@
 ---
 name: heyeddi-ci-runners
 description: "Configure HeyEddi Spot runners: prefer GHA overflow/always with the HEYEDDI_RUNS_ON hook; author sealed eddi-ci.yaml pipeline jobs only for no-GHA or niche checks. Use when wiring runners, pipeline YAML, or Spot CI."
-version: 2.0.4
-product-version: 3.39.0
+version: 2.0.5
+product-version: 3.40.0
 author: HeyEddi-com
 ---
 
@@ -81,5 +81,5 @@ assert_runners_claims --check --agent-text "<your summary>"
 - Never secrets in YAML
 - Never invent test commands
 - Never `auto_merge`
-- Merge into dev / test / staging yourself once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's **authorize merge** in the current turn; never run it earlier.
+- Merge into dev / test / staging yourself once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's yes in the current turn (**authorize merge**, or a yes to a question that names the PR and what it ships); never run it earlier.
 - Never claim correlated AI+runner timeline (Coming soon)

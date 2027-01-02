@@ -164,8 +164,8 @@ def test_quoted_prose_is_not_run(command: str) -> None:
         "git commit -m x # '\nterraform apply",
     ],
 )
-def test_text_that_a_shell_would_run_stays_denied(command: str) -> None:
-    assert _decision(command) == "deny"
+def test_text_that_a_shell_would_run_still_asks(command: str) -> None:
+    assert _decision(command) == "ask"
 
 
 def _mcp(payload: dict) -> str:
@@ -191,8 +191,8 @@ def test_mcp_prose_fields_are_not_commands() -> None:
         {"tool_name": "firebase_deploy", "tool_input": {}},
     ],
 )
-def test_mcp_commands_stay_denied(payload: dict) -> None:
-    assert _mcp(payload) == "deny"
+def test_mcp_commands_still_ask(payload: dict) -> None:
+    assert _mcp(payload) == "ask"
 
 
 # --- 8: a local database is local, a remote file is read before it is trusted ----------------
@@ -221,8 +221,8 @@ def test_local_database_writes_are_allowed(command: str) -> None:
         "psql -d appdb -h db -c 'update users set x=1'",
     ],
 )
-def test_remote_database_writes_stay_denied(command: str) -> None:
-    assert _decision(command) == "deny"
+def test_remote_database_writes_ask(command: str) -> None:
+    assert _decision(command) == "ask"
 
 
 def test_sql_files_against_a_remote_database_are_inspected(tmp_path: Path) -> None:
@@ -230,9 +230,9 @@ def test_sql_files_against_a_remote_database_are_inspected(tmp_path: Path) -> No
     (tmp_path / "fill.sql").write_text("insert into t values (1);\n", encoding="utf-8")
     (tmp_path / "read.sql").write_text("select count(*) from users;\n", encoding="utf-8")
     drop = check('psql "$PROD_DATABASE_URL" -f drop.sql', cwd=tmp_path, stack=STACK)
-    assert (drop.decision, drop.hard_limit) == ("deny", True)
-    assert _decision('psql "$PROD_DATABASE_URL" --file=fill.sql', cwd=tmp_path) == "deny"
-    assert _decision('psql "$PROD_DATABASE_URL" -f missing.sql', cwd=tmp_path) == "deny"
+    assert (drop.decision, drop.destructive) == ("ask", True)
+    assert _decision('psql "$PROD_DATABASE_URL" --file=fill.sql', cwd=tmp_path) == "ask"
+    assert _decision('psql "$PROD_DATABASE_URL" -f missing.sql', cwd=tmp_path) == "ask"
     assert _decision('psql "$STAGING_DATABASE_URL" -f fill.sql', cwd=tmp_path) == "ask"
     assert _decision('psql "$PROD_DATABASE_URL" -f read.sql', cwd=tmp_path) == "auto"
 
@@ -304,9 +304,9 @@ def test_production_push_still_asks(checkout: tuple[Path, Path], command: str, s
     assert _decision(command, cwd=cwd, preset="autonomous") == "ask"
 
 
-def test_force_push_of_head_on_main_is_denied(checkout: tuple[Path, Path]) -> None:
+def test_force_push_of_head_on_main_asks(checkout: tuple[Path, Path]) -> None:
     main, _ = checkout
-    assert _decision("git push --force origin HEAD", cwd=main) == "deny"
+    assert _decision("git push --force origin HEAD", cwd=main) == "ask"
 
 
 # --- 9: the guard lets a locked-out session make its own worktree, and nothing else -----------
@@ -410,8 +410,8 @@ def test_the_foreign_checkout_stays_unwritable(claimed: Path, command: str) -> N
         "echo ${x:- #}; terraform apply",
     ],
 )
-def test_nested_or_confusing_shell_text_stays_denied(command: str) -> None:
-    assert _decision(command) == "deny"
+def test_nested_or_confusing_shell_text_still_asks(command: str) -> None:
+    assert _decision(command) == "ask"
 
 
 @pytest.mark.parametrize(
@@ -428,7 +428,7 @@ def test_aliased_process_calls_in_tests_stay_denied(tmp_path: Path, source: str)
 
 
 def test_a_connection_string_beside_a_database_name_stays_remote() -> None:
-    assert _decision("psql -h localhost -d appdb 'host=10.0.0.9' -c 'update users set x=1'") == "deny"
+    assert _decision("psql -h localhost -d appdb 'host=10.0.0.9' -c 'update users set x=1'") == "ask"
 
 
 def test_a_cd_that_may_not_run_does_not_hide_a_production_push(checkout: tuple[Path, Path]) -> None:
@@ -438,7 +438,7 @@ def test_a_cd_that_may_not_run_does_not_hide_a_production_push(checkout: tuple[P
 
 def test_sql_file_after_an_unknown_cd_is_not_trusted(tmp_path: Path) -> None:
     (tmp_path / "read.sql").write_text("select 1;\n", encoding="utf-8")
-    assert _decision('cd "$DIR" && psql "$PROD_DATABASE_URL" -f read.sql', cwd=tmp_path) == "deny"
+    assert _decision('cd "$DIR" && psql "$PROD_DATABASE_URL" -f read.sql', cwd=tmp_path) == "ask"
 
 
 @pytest.mark.parametrize(
