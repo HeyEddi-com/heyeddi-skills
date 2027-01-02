@@ -140,6 +140,31 @@ _LIVE_EMBEDDED = re.compile(
     r"|\bfirebase(?:-tools)?\b[\s\S]{0,40}\bdeploy\b",
     re.IGNORECASE,
 )
+# Verbs that change something when they come after the service name (`update-traffic`, `rolling-action`).
+_GCLOUD_VERB = re.compile(r"(?:update|set|add|remove|promote|reset|rolling|clear)-[a-z-]+|failover|restart|rollback|promote", re.I)
+_GCLOUD_LOOK = {"list", "describe", "read", "get", "get-iam-policy", "tail", "cat", "ls", "export", "list-tags"}
+_GCLOUD_RUNS = {"triggers", "jobs", "workflows"}  # `<group> run <name>` starts something
+# Deploy tools: one word, or two words in a row, that change a live site or service.
+_PLATFORM_WRITES: dict[str, set[str]] = {
+    "vercel": {"promote", "rollback", "redeploy", "rm", "remove", "env add", "env rm", "env update"},
+    "netlify": {"env:set", "env:unset", "env:import", "sites:delete"},
+    "wrangler": {"deploy", "publish", "delete", "rollback", "secret put", "secret delete", "secret bulk",
+                 "pages deploy", "versions deploy", "triggers deploy"},
+    "fly": {"deploy", "launch", "destroy", "secrets set", "secrets unset", "secrets import", "secrets deploy",
+            "scale count", "scale vm", "scale memory", "apps destroy", "apps restart", "machine destroy",
+            "machine stop", "machine restart", "machine update", "volumes destroy", "volume destroy"},
+    "railway": {"up", "redeploy", "down", "delete"},
+    "heroku": {"rollback", "releases:rollback", "ps:restart", "ps:scale", "ps:stop", "restart", "config:set", "config:unset",
+               "apps:destroy", "pg:reset", "pg:promote", "container:release", "addons:create", "addons:destroy",
+               "pipelines:promote", "run"},
+    "supabase": {"db push", "functions deploy", "functions delete", "secrets set", "secrets unset",
+                 "projects delete", "config push"},
+    "serverless": {"deploy", "remove", "rollback"},
+    "cdk": {"deploy", "destroy", "rollback"},
+    "sam": {"deploy", "delete", "sync"},
+    "eb": {"deploy", "terminate", "setenv", "swap"},
+}
+_PLATFORM_ALIAS = {"vc": "vercel", "ntl": "netlify", "flyctl": "fly", "sls": "serverless"}
 _GOOGLE_HOST = re.compile(
     r"https?://[^\s'\"`]*(?:googleapis\.com|google\.com|cloud\.google\.com|firebaseio\.com|run\.app)",
     re.IGNORECASE,
@@ -435,6 +460,33 @@ def _has_mutate(tokens: list[str]) -> str:
     return ""
 
 
+def _gcloud_verb(tokens: list[str]) -> str:
+    """A changing verb the plain word list misses. Stops at a reading verb: what follows is a name."""
+    for before, token in zip(["", *tokens], tokens):
+        if token in _GCLOUD_LOOK or token.startswith("-"):
+            return ""
+        if _GCLOUD_VERB.fullmatch(token) or (token == "run" and before in _GCLOUD_RUNS):
+            return token
+    return ""
+
+
+def _classify_platform(tokens: list[str], name: str) -> Decision:
+    """Vercel, Netlify, Cloudflare, Fly and similar deploy tools."""
+    if "--dry-run" in tokens or "--help" in tokens:
+        return _allow()
+    words = [token for token in tokens[1:] if not token.startswith("-")][:4]
+    found = next((w for w in [*map(" ".join, zip(words, words[1:])), *words] if w in _PLATFORM_WRITES[name]), "")
+    if found:
+        return _deny(name, f"{name} {found} changes a live site or service")
+    # These two publish a private preview unless told otherwise.
+    live = "--prod" in tokens or "--target=production" in tokens or ("--target", "production") in zip(tokens, tokens[1:])
+    if name in {"vercel", "netlify"} and (live or (name == "netlify" and "deploy" in words and "-p" in tokens)):
+        return _deny(name, f"{name} deploy to production")
+    if name == "wrangler" and "--remote" in tokens and {"execute", "apply", "put", "delete"} & set(words):
+        return _deny(name, "wrangler changes live data")
+    return _allow()
+
+
 def _classify_gcloud(tokens: list[str]) -> Decision:
     rest = _service_tokens(tokens)
     if not rest:
@@ -445,7 +497,7 @@ def _classify_gcloud(tokens: list[str]) -> Decision:
         if rest[1] in {"cp", "rsync"} and is_download(rest[2:]) and "--delete-unmatched-destination-objects" not in rest:
             return _allow()
         return _deny("gcloud", f"gcloud storage {rest[1]} can write or delete live objects")
-    verb = _has_mutate(rest)
+    verb = _has_mutate(rest) or _gcloud_verb(rest)
     if verb:
         return _deny("gcloud", f"gcloud {verb} changes live Google Cloud resources")
     return _allow()
@@ -633,7 +685,7 @@ def _script_text(token: str, cwd: Path | None) -> str | None:
 
 # The gate's own files hold command strings as data. Only an identical copy is trusted.
 _OWN_FILES = {"classify_command.py", "permission_policy.py", "check_permission.py",
-              "hook_before_shell.py", "hook_before_mcp.py"}
+              "hook_before_shell.py", "hook_before_mcp.py", "consequences.py"}
 _PROCESS_CALLS = {"run", "call", "check_call", "check_output", "Popen", "getoutput", "getstatusoutput"}
 _PASS_THROUGH = {"bash", "sh", "zsh", "dash", "ash", "env", "sudo", "nohup", "xargs", "ssh", "npx"}
 
@@ -827,6 +879,9 @@ def _classify_tokens(tokens: list[str], segment: str, cwd: Path | None, depth: i
         return _classify_ansible(tokens)
     if binary in {"gam", "gam7", "gamadv"}:
         return _classify_gam(tokens)
+    platform = _PLATFORM_ALIAS.get(binary, binary)
+    if platform in _PLATFORM_WRITES:
+        return _classify_platform(tokens, platform)
     if binary in {"curl", "wget", "http", "https"}:
         http = _classify_http(segment, binary)
         if http is not None:

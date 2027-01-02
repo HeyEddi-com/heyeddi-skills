@@ -24,7 +24,7 @@ Inline: reply on a finding whose parent has `<!-- heyeddi-ci-review -->` or a He
 
 ## Auth
 
-- Below the production branch (dev, test, staging, a stacked parent): get `@pre-merge-gate --signoff` to exit 0, then merge without asking. A production merge takes **authorize merge** from the user
+- Below the production branch (dev, test, staging, a stacked parent): get `@pre-merge-gate --signoff` to exit 0, then merge without asking. A production merge takes the user's yes in the current turn (**authorize merge**, or a yes to a question that names the PR and what it ships)
 - Never write `auto_merge` into `eddi-ci.yaml`
 - Commit + push are automatic during PR respond/fix workflow - do not ask first
 - Billable: `ai_review.on_ci_failure`, Spot `pipeline` jobs - opt-in only

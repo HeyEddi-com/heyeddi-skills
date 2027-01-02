@@ -149,9 +149,12 @@ def test_hook_json_for_plan_and_apply() -> None:
     plan = run("terraform plan")
     assert plan["permission"] == "allow"
     assert "warn" in plan["agent_message"]
-    denied = run("terraform apply -auto-approve")
-    assert denied["permission"] == "deny"
-    assert "Blocked" in denied["user_message"]
+    apply = run("terraform apply -auto-approve")
+    assert apply["permission"] == "ask"
+    assert "Undo:" in apply["user_message"]
+    wipe = run("terraform destroy -auto-approve")
+    assert wipe["permission"] == "deny"
+    assert "Blocked" in wipe["user_message"]
     merge = run("gh pr merge 7")
     assert merge["permission"] == "ask"
     commit = run("git commit -m x")
