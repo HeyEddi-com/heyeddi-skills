@@ -23,7 +23,9 @@ Videos and posts share lists of sites where anyone can add a "dofollow" link: pr
 1. Take the buyer questions from the pipeline. Add `best <category>`, `<competitor> alternatives`, `<competitor> vs`, `<problem> how to fix`, and `site:reddit.com <problem>`, `site:youtube.com <category>`, `site:github.com awesome <category>`.
 2. Search each. Save every result URL to one file, one per line. Note which URLs came from which question.
 3. Search the brand name too: those are the mentions you already have.
-4. Run `mention_check.py`.
+4. Run `mention_check.py`. Pass each other seller whose pages showed up with `--rival-domain`: their own lists are not targets. Competitor names are matched with their capitals, so write them as the companies do.
+
+A search tool that refuses a site (Reddit often does) leaves a hole. Write that site under not checked and give the owner the query to run by hand.
 
 A page that answers several buyer questions is worth more than one that answers one.
 
@@ -41,6 +43,10 @@ A page that answers several buyer questions is worth more than one that answers 
 | `unread` | Open it by hand before deciding. |
 
 Check each `unlinked` hit by eye: a common word can match a brand name.
+
+Before you rank a target, check that people read it: stars and last update for a GitHub list, date and author for an article. A list with one star goes last, even when it accepts anyone.
+
+With a URL only, there is no site repository: put the report where the owner can open it and never write it into another project's `.heyeddi/`.
 
 ## 3. Make things people want to mention
 

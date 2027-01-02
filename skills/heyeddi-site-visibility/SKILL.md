@@ -1,8 +1,8 @@
 ---
 name: heyeddi-site-visibility
 description: "Checks and fixes how a website shows up in search results and AI answers (ChatGPT, Perplexity, Claude, Google AI): indexing, robots.txt and AI crawlers, sitemap, titles and descriptions, schema.org data, llms.txt, pages that render without JavaScript, page weight, and which other websites mention the brand or only a competitor, with a plan to earn mentions. Works on any repo that builds a site, a built folder, or a public URL. Fixes the site's source on a branch and re-checks. Use for more traffic to marketing websites, SEO, GEO, AEO, 'nobody finds us', 'we are not in ChatGPT answers', 'get other sites to mention us', or before a launch. Not for ads, posting, or link buying."
-version: 1.1.0
-product-version: 3.39.0
+version: 1.1.1
+product-version: 3.39.1
 author: HeyEddi-com
 ---
 
@@ -32,7 +32,7 @@ Paths starting with `scripts/` or `reference/` are relative to this skill's fold
 5. **Fix.** Work through `reference/fixes.md` in order: blocked crawlers, `noindex`, rendering without JavaScript, sitemap, titles and descriptions, schema, `llms.txt`, page weight. Each fix is one small commit.
 6. **Content gaps.** For each buyer question with no good page, propose one page that answers it plainly: cost, problems, comparisons, reviews, and "best" lists are the questions buyers ask most. Write the page when the request was to fix visibility. Every claim comes from the product, the repo, or the owner.
 7. **Mentions.** Other sites decide much of what an assistant says about you. Follow `reference/mentions.md`: search the buyer questions, save the result URLs, then run
-   `python3 scripts/mention_check.py --brand "<name>" --domain <domain> --competitor "<name>=<domain>" --urls <file> --json`
+   `python3 scripts/mention_check.py --brand "<name>" --domain <domain> --competitor "<name>=<domain>" --rival-domain <other seller> --urls <file> --json`
    Write the targets and the plan to `.heyeddi/docs/gtm/site/mentions-<YYYY-MM-DD>.md`.
 8. **Re-check and report.** Run the audit again. Write `.heyeddi/docs/gtm/site/visibility-<YYYY-MM-DD>.md` with the sections in `reference/report.md`.
 

@@ -472,3 +472,13 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** Document follow-ups in next audit.
 
+### 2027-01-02: A live run showed false gaps and vendor lists as targets
+
+**Type:** gotcha
+
+**Context:** mention_check on 42 real pages: rivals' own lists counted as gaps, and a competitor named like a word can match plain prose
+
+**What bites:** Competitor names match with their capitals; --rival-domain drops other sellers' sites; the playbook checks a target's audience before ranking it
+
+**Consequences:** Document follow-ups in next audit.
+

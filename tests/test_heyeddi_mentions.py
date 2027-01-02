@@ -87,3 +87,29 @@ def test_cli_reads_a_url_file(tmp_path, capsys, monkeypatch):
     code = mentions.main(["--brand", "Acme Tool", "--domain", "https://www.acme.dev/", "--competitor", "Rival=rival.com", "--urls", str(urls), "--json"])
     data = json.loads(capsys.readouterr().out)
     assert code == 0 and data["counts"] == {"gap": 1}
+
+
+def test_a_competitor_named_like_a_word_needs_its_capital():
+    rivals = [("Notion", "notion.so")]
+    prose = mentions.check_page("https://x.com/a", 200, page("<p>No notion of state.</p>"), ["Acme Tool"], "acme.dev", rivals)
+    named_one = mentions.check_page("https://x.com/b", 200, page("<p>We moved to Notion.</p>"), ["Acme Tool"], "acme.dev", rivals)
+    assert (prose["status"], named_one["status"]) == ("absent", "gap")
+
+
+def test_other_sellers_sites_are_not_targets():
+    pages = {"https://blog.vendor.io/best-tools": (200, page("Rival"))}
+    report = mentions.run(list(pages), ["Acme Tool"], "acme.dev", RIVALS, fetcher=pages.__getitem__, rival_domains=["vendor.io"])
+    assert report["counts"] == {"competitor_site": 1}
+
+
+def test_cli_takes_rival_domains(tmp_path, capsys, monkeypatch):
+    urls = tmp_path / "urls.txt"
+    urls.write_text("https://vendor.io/list\n")
+    monkeypatch.setattr(mentions, "fetch", lambda url: (200, page("Rival")))
+    mentions.main(["--brand", "Acme Tool", "--domain", "acme.dev", "--rival-domain", "https://www.vendor.io/", "--urls", str(urls), "--json"])
+    assert json.loads(capsys.readouterr().out)["counts"] == {"competitor_site": 1}
+
+
+@pytest.mark.parametrize("url", ["https://sourceforge.net/software/ai-workspaces/", "https://slashdot.org/software/ai-workspaces/"])
+def test_software_directories_are_directories(url):
+    assert mentions.kind_of(url) == "review-or-directory"

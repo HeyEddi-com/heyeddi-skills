@@ -28,7 +28,7 @@ ORDER = ("unlinked", "gap", "absent", "linked", "unread", "competitor_site", "ow
 KIND_BY_HOST = {
     "community": ("reddit.com", "news.ycombinator.com", "stackoverflow.com", "stackexchange.com", "quora.com", "dev.to", "lobste.rs"),
     "video": ("youtube.com", "youtu.be"),
-    "review-or-directory": ("g2.com", "capterra.com", "trustpilot.com", "producthunt.com", "alternativeto.net", "yelp.com", "bbb.org", "crunchbase.com", "tripadvisor.com"),
+    "review-or-directory": ("g2.com", "capterra.com", "trustpilot.com", "producthunt.com", "alternativeto.net", "yelp.com", "bbb.org", "crunchbase.com", "tripadvisor.com", "sourceforge.net", "slashdot.org"),
     "encyclopedia": ("wikipedia.org", "wikidata.org"),
 }
 LIST_PATH = re.compile(r"(awesome|\bbest\b|\btop\b|alternatives|[-/]vs[-/]|compar)", re.I)
@@ -82,12 +82,19 @@ def named(text: str, names: list[str]) -> bool:
     return any(re.search(rf"(?<!\w){re.escape(n)}(?!\w)", text, re.I) for n in names)
 
 
-def check_page(url: str, status: int, html: str, names: list[str], domain: str, competitors: list[tuple[str, str]]) -> dict:
+def named_as_written(text: str, name: str) -> bool:
+    """Competitor names are often words (Notion, Linear): require the given capitals, or all caps."""
+    return any(re.search(rf"(?<!\w){re.escape(n)}(?!\w)", text) for n in (name, name.upper()))
+
+
+def check_page(
+    url: str, status: int, html: str, names: list[str], domain: str, competitors: list[tuple[str, str]], rival_domains: list[str] | None = None
+) -> dict:
     host = host_of(url)
     row = {"url": url, "kind": kind_of(url), "competitors": []}
     if on_domain(host, domain):
         return {**row, "status": "own"}
-    if any(on_domain(host, d) for _, d in competitors if d):
+    if any(on_domain(host, d) for d in [*(d for _, d in competitors), *(rival_domains or [])] if d):
         return {**row, "status": "competitor_site"}
     if status != 200:
         return {**row, "status": "unread", "why": f"GET returned {status or 'no response'}"}
@@ -95,7 +102,7 @@ def check_page(url: str, status: int, html: str, names: list[str], domain: str, 
     parser.feed(html)
     text = " ".join(parser.parts)
     linked_hosts = [host_of(h) for h in parser.links if h.startswith(("http://", "https://", "//"))]
-    row["competitors"] = [n for n, d in competitors if named(text, [n]) or (d and any(on_domain(h, d) for h in linked_hosts))]
+    row["competitors"] = [n for n, d in competitors if named_as_written(text, n) or (d and any(on_domain(h, d) for h in linked_hosts))]
     if any(on_domain(h, domain) for h in linked_hosts):
         return {**row, "status": "linked"}
     if named(text, names):
@@ -141,9 +148,9 @@ def fetch(url: str, timeout: int = 15) -> tuple[int, str]:
         return 0, ""
 
 
-def run(urls: list[str], names: list[str], domain: str, competitors: list[tuple[str, str]], fetcher=None) -> dict:
+def run(urls: list[str], names: list[str], domain: str, competitors: list[tuple[str, str]], fetcher=None, rival_domains=None) -> dict:
     fetcher = fetcher or fetch
-    rows = [check_page(u, *fetcher(u), names, domain, competitors) for u in urls]
+    rows = [check_page(u, *fetcher(u), names, domain, competitors, rival_domains) for u in urls]
     rows.sort(key=lambda r: ORDER.index(r["status"]))
     return {"brand": names[0], "domain": domain, "counts": dict(Counter(r["status"] for r in rows)), "pages": rows}
 
@@ -161,13 +168,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--brand", required=True, action="append", help="Brand or product name (repeat for other spellings)")
     parser.add_argument("--domain", required=True, help="Your site, for example acme.dev")
     parser.add_argument("--competitor", action="append", default=[], help="Name=domain (repeatable; domain optional)")
+    parser.add_argument("--rival-domain", action="append", default=[], help="Another seller's site: its pages are not targets (repeatable)")
     parser.add_argument("--urls", required=True, help="File with one URL per line, or - for stdin")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     source = sys.stdin.read() if args.urls == "-" else Path(args.urls).read_text()
     urls = list(dict.fromkeys(line.strip() for line in source.splitlines() if line.strip() and not line.startswith("#")))
     competitors = [(name.strip(), host_of(d.strip()) if d.strip() else "") for name, _, d in (c.partition("=") for c in args.competitor)]
-    data = run(urls, args.brand, host_of(args.domain), competitors)
+    data = run(urls, args.brand, host_of(args.domain), competitors, rival_domains=[host_of(d) for d in args.rival_domain])
     print(json.dumps(data, indent=2) if args.json else format_text(data))
     return 0
 

@@ -1,6 +1,6 @@
 # HeyEddi skills index
 
-Generated: `2027-01-02T02:09:16Z` (minimal auto-sync)
+Generated: `2027-01-02T06:10:30Z` (minimal auto-sync)
 
 | Skill | Version |
 |-------|---------|
@@ -15,7 +15,7 @@ Generated: `2027-01-02T02:09:16Z` (minimal auto-sync)
 | `fancy-ui-craft` | 1.0.3 |
 | `flutter-engineering` | 1.1.9 |
 | `flutter-patterns` | 1.0.4 |
-| `heyeddi` | 3.16.6 |
+| `heyeddi` | 3.16.7 |
 | `heyeddi-ai-products` | 1.1.7 |
 | `heyeddi-brand` | 1.1.1 |
 | `heyeddi-ci-config` | 1.2.5 |
@@ -43,7 +43,7 @@ Generated: `2027-01-02T02:09:16Z` (minimal auto-sync)
 | `heyeddi-pr-review` | 2.1.8 |
 | `heyeddi-product` | 1.1.8 |
 | `heyeddi-setup` | 1.5.7 |
-| `heyeddi-site-visibility` | 1.1.0 |
+| `heyeddi-site-visibility` | 1.1.1 |
 | `heyeddi-video` | 1.5.0 |
 | `layout-morph` | 1.0.3 |
 | `motion-physics` | 1.2.2 |
