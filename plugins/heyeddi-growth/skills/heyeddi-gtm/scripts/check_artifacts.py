@@ -4,8 +4,8 @@
 The same file ships in every heyeddi-gtm* skill; only artifacts.json differs.
 It reads files under <project>/.heyeddi/docs/gtm/ and never writes.
 
-Exit 0: no errors. Exit 1 with --check: a required file, heading, column, or
-draft rule failed.
+Exit 0: no errors. Exit 1 with --check: a required file, heading, column,
+content rule (table rows, a section pattern), or draft rule failed.
 """
 from __future__ import annotations
 
@@ -130,6 +130,42 @@ def check_drafts(root: Path, rule: dict, out: dict) -> None:
         scan_text(body, rel, out)
 
 
+def table_rows(text: str, heading: str) -> tuple[list[str], list[list[str]]]:
+    """Header and body rows of the first markdown table under `## heading`."""
+    lines = headings(text).get(heading.lower(), "").splitlines()
+    rows = [[c.strip() for c in line.strip().strip("|").split("|")] for line in lines if line.strip().startswith("|")]
+    rows = [r for r in rows if not all(re.fullmatch(r":?-{2,}:?", c) for c in r if c)]
+    return (rows[0], rows[1:]) if rows else ([], [])
+
+
+def check_content(root: Path, rule: dict, out: dict, present_only: bool) -> None:
+    """A table needs enough rows with allowed values, or a section must match a pattern.
+
+    While work is partial (--present-only) a shortfall is a warning; a full check makes it an error.
+    """
+    severity = "warn" if present_only else "error"
+    for path in expand(root, rule["file"]):
+        rel = str(path.relative_to(root))
+        text = path.read_text(errors="replace")
+        if "pattern" in rule:
+            body = headings(text).get(rule["heading"].lower(), "")
+            if not re.search(rule["pattern"], body):
+                out["findings"].append({"severity": severity, "file": rel, "message": rule["message"]})
+            continue
+        header, rows = table_rows(text, rule["heading"])
+        column = next((i for i, name in enumerate(header) if name.lower() == rule["column"].lower()), None)
+        values = [r[column].lower() for r in rows if column is not None and column < len(r) and r[column]]
+        allowed = {v.lower() for v in rule.get("allowed", [])}
+        filled = [v for v in values if not allowed or v in allowed]
+        for value in sorted(set(values) - set(filled)):
+            out["findings"].append({"severity": "error", "file": rel, "message": f"'{rule['column']}' value '{value}' is not one of {', '.join(sorted(allowed))}"})
+        if len(filled) < rule.get("min_rows", 0):
+            out["findings"].append({"severity": severity, "file": rel, "message": f"{len(filled)} rows with a {rule['column']} under '## {rule['heading']}', need {rule['min_rows']}"})
+        for value, least in rule.get("min_each", {}).items():
+            if filled.count(value.lower()) < least:
+                out["findings"].append({"severity": severity, "file": rel, "message": f"{filled.count(value.lower())} rows labelled {value}, need {least}"})
+
+
 def check(project: Path, spec: dict, present_only: bool = False) -> dict:
     root = project / spec.get("root", ".heyeddi/docs/gtm")
     out = {"skill": spec.get("skill", ""), "root": str(root), "assumptions": 0, "evidence": 0, "drafts": 0, "rows": {}, "files": {}, "findings": []}
@@ -152,6 +188,8 @@ def check(project: Path, spec: dict, present_only: bool = False) -> dict:
             check_csv(path, str(path.relative_to(root)), item.get("columns", []), out)
     for rule in spec.get("drafts", []):
         check_drafts(root, rule, out)
+    for rule in spec.get("content", []):
+        check_content(root, rule, out, present_only)
     out["errors"] = sum(1 for f in out["findings"] if f["severity"] == "error")
     out["warnings"] = sum(1 for f in out["findings"] if f["severity"] == "warn")
     return out

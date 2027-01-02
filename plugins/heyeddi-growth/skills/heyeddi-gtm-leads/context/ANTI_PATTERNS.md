@@ -2,6 +2,9 @@
 
 - NEVER invent an email, phone, title, funding amount or signal. Write `UNKNOWN`.
 - NEVER build an email from a naming pattern, or mark one valid without a verification service.
+- NEVER record an email read on GitHub (profile, README or commit): GitHub's terms bar using it for unsolicited email.
+- NEVER put a code host's domain (github.com) in `company_domain`; someone who works alone is `company=Independent` with a `profile_url`.
+- NEVER count a search hit as stack evidence before the project's manifest files confirm it.
 - NEVER send email, post, DM or write to the production CRM from this skill.
 - NEVER read LinkedIn, scrape X outside its official API, or collect from any site whose terms forbid automated collection.
 - NEVER bypass a login, paywall or CAPTCHA, or use a purchased or leaked list the team has no rights to.

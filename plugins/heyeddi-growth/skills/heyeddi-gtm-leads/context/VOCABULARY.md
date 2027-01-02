@@ -12,7 +12,7 @@
 - **Source map:** per field, a primary source, a fallback, then `UNKNOWN`.
 - **Provenance:** where a fact came from: the row `source` plus a URL and date per signal.
 - **UNKNOWN:** an explicit value meaning "not found in allowed sources". A decision, not a gap.
-- **Account key / person key:** the dedupe keys (`company_domain`; profile URL or name plus domain).
+- **Account key / person key:** the dedupe keys (`company_domain`, or `profile_url` for someone `Independent`; profile URL or name plus domain).
 - **Suppress list:** customers, do-not-contact and other domains or people the agent must never write as leads.
 - **Gold set:** ten or more leads labeled by a human (strong, weak, reject) with a cited reason. The measuring stick for scoring and evaluation.
 - **Strong / weak / reject:** worth spend and review time / partial fit or cold timing / failed gate or disqualifier.

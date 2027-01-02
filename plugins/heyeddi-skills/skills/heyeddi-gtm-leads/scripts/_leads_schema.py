@@ -19,6 +19,11 @@ COLUMNS = [
 # Optional extra column: the fields whose values came from a list the user gave.
 # Enrichment may fill other cells; it never overwrites these.
 PROVIDED = "provided_fields"
+# Optional extra column: a public profile URL (a code host or the person's own site)
+# for someone who works alone. It is the person key when no linkedin_url is set, and
+# the account key when `company` is INDEPENDENT and there is no company domain.
+PROFILE = "profile_url"
+INDEPENDENT = "Independent"
 UNKNOWN = "UNKNOWN"
 
 EMAIL_STATUS = {"valid", "invalid", "catch-all", "unknown"}
@@ -75,10 +80,16 @@ def profile_url(value: str | None) -> str:
     return text
 
 
+def independent(row: dict) -> bool:
+    """The person works alone: `company` is Independent, so a profile may stand in for a domain."""
+    return fold(row.get("company", "")) == fold(INDEPENDENT)
+
+
 def person_key(row: dict) -> str:
-    """`url:<profile>` when a person added one, else `name:<name>@<domain>`; empty when neither."""
-    if url := profile_url(row.get("linkedin_url")):
-        return f"url:{url}"
+    """`url:<profile>` from linkedin_url or profile_url, else `name:<name>@<domain>`; empty when none."""
+    for field in ("linkedin_url", PROFILE):
+        if url := profile_url(row.get(field)):
+            return f"url:{url}"
     name, host = row.get("full_name", ""), domain(row.get("company_domain"))
     if known(name) and host:
         return f"name:{fold(name)}@{host}"
@@ -93,6 +104,8 @@ def email_key(row: dict) -> str:
 def account_key(row: dict) -> str:
     if host := domain(row.get("company_domain")):
         return f"domain:{host}"
+    if independent(row) and (url := profile_url(row.get(PROFILE))):
+        return f"url:{url}"
     company = fold(re.sub(r"[,.]?\s+(inc|llc|ltd|gmbh|sa de cv|s\.?a\.?|corp|co)\.?$", "", row.get("company", ""), flags=re.I))
     return f"company:{company}" if known(company) else ""
 
@@ -105,7 +118,7 @@ def row_keys(row: dict) -> list[str]:
 
 
 def load_suppress(path: Path | None) -> tuple[set[str], set[str]]:
-    """Domains and emails from suppress.csv (`value,reason,added_at`). Missing file: empty sets."""
+    """Domains, and emails or profile URLs (`url:` prefix), from suppress.csv (`value,reason,added_at`). Missing file: empty sets."""
     domains: set[str] = set()
     emails: set[str] = set()
     if not path or not path.is_file():
@@ -115,6 +128,9 @@ def load_suppress(path: Path | None) -> tuple[set[str], set[str]]:
             value = (row.get("value") or "").strip().lower()
             if "@" in value:
                 emails.add(value)
+            elif (url := profile_url(value)) and "/" in url:
+                # A profile URL blocks that one profile, never the whole host (github.com).
+                emails.add(f"url:{url}")
             elif host := domain(value):
                 domains.add(host)
     return domains, emails
@@ -125,6 +141,9 @@ def suppressed(row: dict, domains: set[str], emails: set[str]) -> str:
     email = (row.get("email") or "").strip().lower()
     if email and email in emails:
         return email
+    for field in ("linkedin_url", PROFILE):
+        if (url := profile_url(row.get(field))) and f"url:{url}" in emails:
+            return url
     for host in {domain(row.get("company_domain")), domain_from_email(email)} - {""}:
         for blocked in domains:
             if host == blocked or host.endswith("." + blocked):
