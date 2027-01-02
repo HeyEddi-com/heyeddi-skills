@@ -23,7 +23,9 @@ Videos and posts share lists of sites where anyone can add a "dofollow" link: pr
 1. Take the buyer questions from the pipeline. Add `best <category>`, `<competitor> alternatives`, `<competitor> vs`, `<problem> how to fix`, and `site:reddit.com <problem>`, `site:youtube.com <category>`, `site:github.com awesome <category>`.
 2. Search each. Save every result URL to one file, one per line. Note which URLs came from which question.
 3. Search the brand name too: those are the mentions you already have.
-4. Run `mention_check.py`.
+4. Run `mention_check.py`. Pass each other seller whose pages showed up with `--rival-domain`: their own lists are not targets. Competitor names are matched with their capitals, so write them as the companies do.
+
+A search tool that refuses a site (Reddit often does) leaves a hole. Write that site under not checked and give the owner the query to run by hand.
 
 A page that answers several buyer questions is worth more than one that answers one.
 
@@ -42,6 +44,46 @@ A page that answers several buyer questions is worth more than one that answers 
 
 Check each `unlinked` hit by eye: a common word can match a brand name.
 
+Before you rank a target, check that people read it: stars and last update for a GitHub list, date and author for an article. A list with one star goes last, even when it accepts anyone.
+
+With a URL only, there is no site repository: put the report where the owner can open it and never write it into another project's `.heyeddi/`.
+
+## Find the people
+
+Behind each page is someone who can mention you: a blogger, a magazine writer, a newsletter author, a video channel. `mention_check.py` lists them under `people`, with only the contacts their own page publishes.
+
+Then search for people your buyer questions did not reach:
+
+- `<category> newsletter`, `<category> blog`, `<category> podcast`
+- `<problem> "written by"`, `<category> magazine`
+- `"write for us" <category>`: sites that accept guest articles
+- `<competitor> review`: people who already review this kind of product
+
+Add their article URLs to the file and run the check again.
+
+Keep a person only when all of these are true:
+
+1. They published on this niche in the last 12 months. You read that piece.
+2. Their readers include your buyers.
+3. They publish a way to be contacted, or a contact page for their publication.
+
+Write them to `.heyeddi/docs/gtm/site/people-<YYYY-MM-DD>.md`: name, publication, the article and its date, why it fits, the published contact, and `UNKNOWN` for what you did not find. These are personal data: git-ignore the file in a public repository, and remove anyone who asks or is in `leads/suppress.csv`.
+
+Never guess an email address, buy a list, take an email from GitHub, or send the same message to many people. Each draft names their article and says what you add to it.
+
+## Allies: write about each other
+
+Another small company that sells to the same buyers and does not compete with you has the same problem. You can help each other with real work:
+
+- a guide that solves one buyer problem with both products
+- a guest article on each other's blog
+- an episode on their podcast, or a joint talk or webinar
+- an integration, with a page about it on both sites
+
+Find them in the tools your buyers already use next to yours, and in `<tool> integrations` searches. Ask only when you have used their product and would recommend it without anything in return.
+
+Do not swap bare links. [Google's spam policies](https://developers.google.com/search/docs/essentials/spam-policies) name excessive link exchanges, and partner pages that exist only to cross-link, as link spam. Say on the page that the two of you are partners, and mark a paid or traded link `rel="sponsored"`.
+
 ## 3. Make things people want to mention
 
 Asking only works on pages that exist. These create new ones. Pick what the product can honestly support.
@@ -56,7 +98,7 @@ Asking only works on pages that exist. These create new ones. Pick what the prod
 
 ## 4. Who sends it
 
-This skill lists targets and writes drafts. `@heyeddi-gtm-outbound` drafts the one-to-one messages, `@heyeddi-gtm-content` writes the pieces in section 3. A person sends, posts, and submits.
+This skill lists targets and people, and writes drafts. `@heyeddi-gtm-outbound` drafts the one-to-one messages, `@heyeddi-gtm-content` writes the pieces in section 3. A person sends, posts, and submits.
 
 ## 5. Measure
 

@@ -472,6 +472,16 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** Document follow-ups in next audit.
 
+### 2027-01-02: A live run showed false gaps and vendor lists as targets
+
+**Type:** gotcha
+
+**Context:** mention_check on 42 real pages: rivals' own lists counted as gaps, and a competitor named like a word can match plain prose
+
+**What bites:** Competitor names match with their capitals; --rival-domain drops other sellers' sites; the playbook checks a target's audience before ranking it
+
+**Consequences:** Document follow-ups in next audit.
+
 ### 2027-01-01: Premium is the default look, and it includes movement and short pain-first copy
 
 **Type:** decision
@@ -511,4 +521,14 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 **Decision:** write.prod is ask in every preset. consequences.py supplies what happens and the undo; check_permission prints a question and, for production changes and deletions, an approval_id hashed from command and folder. Refused only: deleting a repository, or a whole production database, project or environment, and whatever a project sets to deny.
 
 **Consequences:** Every project on balanced changes from refusal to a question. The approval_id prevents a stale or changed command from reusing a yes; it does not prove the user answered. Unnamed targets still count as production.
+
+### 2027-01-02: Finding writers stays in heyeddi-site-visibility, not a new skill
+
+**Type:** decision
+
+**Context:** The user asked for ways to find bloggers and magazine writers in the niche
+
+**Decision:** mention_check reports who wrote each page with the contacts that page publishes; heyeddi-gtm-outbound drafts the message; no guessed or GitHub emails
+
+**Consequences:** Document follow-ups in next audit.
 
