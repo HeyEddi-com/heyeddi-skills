@@ -56,6 +56,15 @@ def test_silent_buttons_fail() -> None:
     assert "Save" in errors[0]
 
 
+def test_buttons_that_could_not_be_tested_are_reported() -> None:
+    """A heavy page timed out every hover and still passed."""
+    none = {"tested": 0, "hover": 0, "press": 0, "no_hover": []}
+    assert "could be reached" in _judge(reactions=none)[0][0]
+    assert _judge(reactions=none, desktop=_page(buttons=0))[0] == []
+    some = {"tested": 1, "hover": 1, "press": 1, "no_hover": []}
+    assert "only 1 of 2" in _judge(reactions=some)[1][0]
+
+
 def test_word_budget_applies_to_pages_that_sell_only() -> None:
     wordy = _page(first_screen_words=60, longest={"words": 70, "text": "long"}, total_words=900)
     errors, warns = _judge(desktop=wordy)

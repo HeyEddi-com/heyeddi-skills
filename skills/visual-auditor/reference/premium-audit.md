@@ -16,6 +16,7 @@ python3 <skills>/visual-auditor/scripts/audit_premium.py --mode operate --fixtur
 | Moves on scroll | same, after each 700px stop, five at most | error at 0 stops | error at 0 stops | not judged | not judged |
 | Still moving under reduced motion | same, reduced motion on | error | error | error | error |
 | Buttons react to the pointer | look before and after | error under 80% | error | error | error |
+| Buttons could be reached at all | hover attempt | error if none, warning if some | same | same | same |
 | Buttons react to a press | same | warning under 50% | warning | warning | warning |
 | Text cut off, page wider than the screen | 1440 and 390 | error | error | error | error |
 | Text cut off with the full text in `title` | 1440 and 390 | warning | warning | warning | warning |

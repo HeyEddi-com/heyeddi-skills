@@ -95,7 +95,7 @@ The anti-AI-slop rules below apply to Motion code too. Where Motion's own advice
 - No linear transitions: never use `ease-in-out` or `linear` timing for spatial movements (`x`, `y`, `scale`). Always use spring damping.
 - Cap animation delays: never set list stagger delays greater than 40ms per item or total delay exceeding 200ms. `staggerItem` uses 35ms and caps at 200ms.
 - No continuous looping: avoid looping pulses, infinite rotations, or floating animations on UI elements unless explicitly requested for an active loading state.
-- Exception: the one big moment a design brief names (`@taste-penpot` `references/premium-finish.md`) is authored for the page. It may use its own curve and length, and a slow loop when its subject is continuous (water, a live feed). Build it exactly as the brief's movement table says.
+- Exception: the one big moment a design brief names (`@taste-penpot` `references/premium-finish.md`) is authored for the page. It may use its own curve and length, and a slow loop when its subject is continuous (weather, a live feed). Build it exactly as the brief's movement table says.
 - Provide a `prefers-reduced-motion` path: skip spatial springs and use an instant opacity change.
 
 ## Instructions

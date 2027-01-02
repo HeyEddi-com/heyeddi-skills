@@ -8,7 +8,7 @@ campaign. People scan a page. They do not read it. Each screen gets one idea.
 Write four lines. Every string on the page must serve one of them.
 
 ```
-Reader:  one kind of person, in one moment ("skipper, 6am, phone in hand, guests arriving at 9")
+Reader:  one kind of person, in one moment ("dentist's receptionist, Monday 8am, phone ringing")
 Pain:    what goes wrong today, and what it costs them (money, time, face)
 Fix:     what is different with the product, as something they can see
 Action:  the one thing they do next
@@ -33,12 +33,13 @@ heading, the answer as a picture or a working piece, one line of text.
 
 | Say | Not |
 |---|---|
-| "Guests booked. The tide says no." | "Better operations for your charter business" |
-| "See which trips can float before you take the booking." | "Powerful tide-aware scheduling platform" |
-| "Add your first boat" | "Get started" |
+| "Four no-shows. Again." (clinic reminders) | "Better operations for your clinic" |
+| "See who has not paid before you ship." (invoices) | "Powerful payment insights platform" |
+| "Price your first cake" (bakery orders) | "Get started" |
 
-(Invented product. The left column names a moment the reader has lived. The right
-column fits any company.)
+(Invented products. The left column names a moment the reader has lived. The right
+column fits any company. Do not reuse these lines or their shape: find this reader's
+own moment.)
 
 ## Word budget
 
@@ -62,7 +63,7 @@ the docs, a pricing page or an expandable question, never into smaller type.
 
 ## Honest pain
 
-- Name the situation, never the person. "Two boats, one slot" is fine. "You are
+- Name the situation, never the person. "Two bookings, one room" is fine. "You are
   disorganised" is not.
 - No false urgency, no fear the product does not remove, no cost without a source.
 - If the product only fixes part of the pain, say which part.

@@ -130,10 +130,10 @@ def _reactions(page, count: int) -> dict:
         el = page.locator(f'[data-premium-i="{i}"]')
         try:
             page.mouse.move(1, 1)
-            el.scroll_into_view_if_needed(timeout=1500)
+            el.scroll_into_view_if_needed(timeout=4000)
             page.wait_for_timeout(250)
             before = page.evaluate("i => premiumLook(i)", i)
-            el.hover(timeout=1500)
+            el.hover(timeout=4000)
             page.wait_for_timeout(320)
             over = page.evaluate("i => premiumLook(i)", i)
             page.mouse.down()
@@ -188,6 +188,11 @@ def judge(m: dict, mode: str) -> tuple[list[str], list[str]]:
         errors.append(f"nothing moves on scroll: 0 of {len(motion['stops'])} stops")
     if m["reduced"]["loop"]["moved"] or m["reduced"]["stops_moved"]:
         errors.append("still moves when the person asked for reduced motion")
+    expected = min(desk["buttons"], MAX_BUTTONS)
+    if expected and not react["tested"]:
+        errors.append(f"none of the {desk['buttons']} buttons could be reached to test: the page is too slow, or something covers them")
+    elif react["tested"] < expected:
+        warns.append(f"only {react['tested']} of {expected} buttons could be reached to test")
     if react["tested"] and react["hover"] / react["tested"] < 0.8:
         errors.append(f"{react['tested'] - react['hover']} of {react['tested']} buttons do not react to the pointer: " + ", ".join(react["no_hover"][:5]))
     if react["tested"] and react["press"] / react["tested"] < 0.5:

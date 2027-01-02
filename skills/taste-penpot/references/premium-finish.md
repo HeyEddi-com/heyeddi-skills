@@ -41,12 +41,13 @@ Decide it in PLAN, next to type and colour. Write a movement table in the brief:
 | **Read** | Hover and press. Wayfinding that follows the scroll position. | Movement in the reading column. |
 
 - **A moment nobody finds does not exist.** If it needs a touch, it also plays once
-  by itself, or carries a visible handle and a short verb ("Drag the hour").
-- The big moment shows the product's idea (the tide falls and the boat touches the
-  ground). A decorative drift alone does not count as the moment.
+  by itself, or carries a visible handle and a short verb for what it does.
+- The big moment shows the product's idea: the reader watches the problem happen or
+  the fix work. Derive it from this brief's own subject, never from an example in
+  these files. A decorative drift alone does not count as the moment.
 - It starts from the finished picture or ends on it. If scripts fail, everything is
   readable.
-- A loop runs only when the subject is continuous (water, a live feed), stays slow,
+- A loop runs only when the subject is continuous (weather, a live feed), stays slow,
   and stops under reduced motion and when it is off screen.
 - Timing and curves: `taste-rules.md` section 6. Vue: `@motion-physics` presets for
   feedback and entry. The big moment is authored for the page.

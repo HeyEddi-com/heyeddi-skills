@@ -238,7 +238,8 @@ conviction beats a large one used timidly.
 - **Animation**: fill the movement table in `references/premium-finish.md`. Persuade
   and Experience: one big moment that plays by itself on the first screen, and a
   section that changes on scroll. Operate: feedback and state changes on every
-  control, no page-load sequence. Feedback and entry use a
+  control, no page-load sequence. In plain HTML, turn a spring preset into a CSS
+  `linear()` curve. Feedback and entry use a
   `@motion-physics` spring preset (`microFeedback`, `modalEnter`, `staggerItem`).
   Every movement has a reduced-motion alternative.
 - **Copy**: written before the layout, from the pain and the fix, within the word
@@ -306,7 +307,9 @@ into the plan. If none are given, use the mode's defaults.
 
 ### 2.3 Demo brief + boards (low-fi when absolute)
 
-Create MCP boards only after Gate E, and always write
+Skip this section when no boards are made (`design.penpot` is `off`, or the install was
+declined): the brief and `hifi.html` are the handoff. With boards, create them only after
+Gate E, and always write
 `.heyeddi/designs/<feature>/penpot-demo.md` so the handoff survives if the
 server disconnects.
 
@@ -363,7 +366,7 @@ wireframe; component states split into Quasar shell and PrimeVue data; the
 motion presets; then a self-contained HTML file at
 `.heyeddi/designs/<feature>/hifi.html` (add width variants if needed) with those
 custom properties, semantic elements, **separate field rows** (no text-walls),
-no external dependencies, and a reduced-motion media query. Layout CSS is the
+no external dependencies except a web font link for the named faces, and a reduced-motion media query. Layout CSS is the
 Flex or Grid spec from `references/flex-grid.md` (`display`, `gap`, tracks,
 Fit / Fill / Fix). That CSS is what handoff copies. Full reject rules:
 `references/layout-hard-gates.md`.
