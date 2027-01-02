@@ -116,7 +116,7 @@ def test_invalid_plugin_name_rejected(tmp_path: Path) -> None:
     assert json.loads(res.stdout)["ok"] is False
 
 
-def test_before_shell_allows_read_and_denies_apply(plugin_dir: Path) -> None:
+def test_before_shell_allows_read_asks_for_apply_and_denies_a_wipe(plugin_dir: Path) -> None:
     allow = _run_hook(
         plugin_dir,
         "agy_before_shell.py",
@@ -124,17 +124,17 @@ def test_before_shell_allows_read_and_denies_apply(plugin_dir: Path) -> None:
     )
     assert allow == {"decision": "allow"}
 
-    deny = _run_hook(
-        plugin_dir,
-        "agy_before_shell.py",
-        {"cwd": str(REPO_ROOT), "toolCall": {"name": "run_command", "args": {"CommandLine": "terraform apply"}}},
-    )
-    assert deny["decision"] == "deny"
-    assert deny["reason"]
+    for command, decision, words in (("terraform apply", "ask", "Undo:"), ("terraform destroy", "deny", "Blocked")):
+        out = _run_hook(
+            plugin_dir,
+            "agy_before_shell.py",
+            {"cwd": str(REPO_ROOT), "toolCall": {"name": "run_command", "args": {"CommandLine": command}}},
+        )
+        assert out["decision"] == decision and words in out["reason"]
 
 
-def test_before_mcp_blocks_firebase_write_and_allows_read(plugin_dir: Path) -> None:
-    deny = _run_hook(
+def test_before_mcp_asks_for_firebase_write_and_allows_read(plugin_dir: Path) -> None:
+    asked = _run_hook(
         plugin_dir,
         "agy_before_mcp.py",
         {
@@ -145,7 +145,7 @@ def test_before_mcp_blocks_firebase_write_and_allows_read(plugin_dir: Path) -> N
             },
         },
     )
-    assert deny["decision"] == "deny"
+    assert asked["decision"] == "ask" and "Undo:" in asked["reason"]
 
     allow = _run_hook(
         plugin_dir,

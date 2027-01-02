@@ -2,7 +2,7 @@
 name: heyeddi-site-visibility
 description: "Checks and fixes how a website shows up in search results and AI answers (ChatGPT, Perplexity, Claude, Google AI): indexing, robots.txt and AI crawlers, sitemap, titles and descriptions, schema.org data, llms.txt, pages that render without JavaScript, page weight, and which other websites mention the brand or only a competitor, with a plan to earn mentions. Works on any repo that builds a site, a built folder, or a public URL. Fixes the site's source on a branch and re-checks. Use for more traffic to marketing websites, SEO, GEO, AEO, 'nobody finds us', 'we are not in ChatGPT answers', 'get other sites to mention us', or before a launch. Not for ads, posting, or link buying."
 version: 1.1.0
-product-version: 3.39.0
+product-version: 3.40.0
 author: HeyEddi-com
 ---
 

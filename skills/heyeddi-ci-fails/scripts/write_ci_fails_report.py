@@ -89,7 +89,7 @@ def main() -> None:
             "",
             "## Merge lock",
             "",
-            "Below production, merge once `@pre-merge-gate --signoff` exits 0. A production merge takes **authorize merge**.",
+            "Below production, merge once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's yes.",
             "",
         ]
     )

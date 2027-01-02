@@ -1,8 +1,8 @@
 ---
 name: heyeddi-ci-config
 description: Author or update eddi-ci.yaml for HeyEddi Code Review and Spot runners. Prefer GHA + HEYEDDI_RUNS_ON for existing workflows; sealed pipeline only when opted in. Loads the live policy contract from cihook.heyeddi.com so knobs stay current.
-version: 1.2.5
-product-version: 3.39.0
+version: 1.2.6
+product-version: 3.40.0
 author: HeyEddi-com
 paths:
   - "eddi-ci.yaml"
@@ -17,7 +17,7 @@ Authors a correct `eddi-ci.yaml` for HeyEddi Reviewer / optional Spot runners. *
 
 ## Safety
 
-- Merge into dev / test / staging yourself once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's **authorize merge** in the current turn; never run it earlier. Never write `auto_merge`
+- Merge into dev / test / staging yourself once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's yes in the current turn (**authorize merge**, or a yes to a question that names the PR and what it ships); never run it earlier. Never write `auto_merge`
 - Billable knobs and sealed Spot `pipeline` jobs need explicit opt-in: a request that asks for them is the opt-in
 - Always `load_policy_contract` before authoring
 - Spot is **shipped**: jobs can run when the workspace is entitled; never claim a job **did** run without Check/Spot evidence (`@heyeddi-ci-runners`)

@@ -10,7 +10,7 @@ Point them to `/heyeddi ask …` or a threaded reply on the inline finding. Offe
 
 ## User asks to merge after CI respond
 
-Below production, pass `@pre-merge-gate --signoff` and merge. For production, merge only when they said **authorize merge** this turn; otherwise say so in one line.
+Below production, pass `@pre-merge-gate --signoff` and merge. For production, merge only on the user's yes in the current turn (**authorize merge**, or a yes to a question that names the PR and what it ships); otherwise ask that question now.
 
 ## User asks if Spot ran their pipeline job
 

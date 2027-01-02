@@ -1,6 +1,6 @@
 # Agent freedom and its limits
 
-**Date:** 2026-11-26 · **Released in:** hub v3.8.27, CI pack v1.4.10
+**Date:** 2027-01-02 · **Released in:** hub v3.8.27, CI pack v1.4.10; production approvals in hub v3.40.0
 
 What an agent does on its own, what waits for you, and what enforces it. The rules agents read are `skills/heyeddi/templates/always-on/AGENTS.section.md` and `skills/heyeddi/reference/autonomy.md`; this page records why they changed.
 
@@ -24,7 +24,7 @@ When someone brings an agent's behavior to this repo, the fix belongs here: rule
 | Target | `balanced` |
 |--------|------------|
 | dev, test, staging, a stacked parent branch | `@pre-merge-gate --signoff` exits 0, then merge. No question |
-| Production branch | Waits for you (**authorize merge**), under every preset |
+| Production branch | Asks you once, under every preset: say **authorize merge**, or yes to a question that names the PR and what it ships |
 | Unknown target, `--admin`, `gh api` merge, merge after `cd` | Treated as production |
 
 The production branch is `git.environments.production` in `.heyeddi/stack.json`; without it, `main` and `master`. In a repo where `main` is production and pull requests target `main`, every merge still waits for you. A worktree without its own `stack.json` reads the main checkout's.
@@ -32,6 +32,24 @@ The production branch is `git.environments.production` in `.heyeddi/stack.json`;
 `check_permission.py` does not run the gate itself. It states the requirement, and the agent runs the gate.
 
 To make an agent ask before commits, use `agent.preset: cautious` or `agent.permissions`.
+
+## Production changes
+
+Before hub v3.40.0, `balanced` refused every production write, and a yes in chat could not change that. Working from a phone, that ended the task. Now the gate explains and asks.
+
+| Change | What happens |
+|--------|--------------|
+| Deploy or write to production, staging under `balanced` | Shows the command, the consequences and the undo, then asks |
+| Delete on production, force push to or delete a protected branch | The same, marked "This deletes data or history." |
+| `gh repo delete`, a whole production database, project or environment | Refused. Run it yourself |
+
+A yes covers one exact command: the gate prints an `approval_id` made from the command and the folder, and `--approved` needs it. This stops an old yes from covering a changed command. It does not stop an agent that lies about your answer, so keep the host's own permission prompts on.
+
+To refuse production changes in one project, set `{"agent.permissions": {"write": {"prod": "deny"}}}` with `write_setup.py --json`.
+
+The gate does not see `gh run rerun` of an old deploy, a `make` target, or the deploy a merge starts. The merge question covers the last one.
+
+Cursor runs this gate as a hook. After an update, install it again: `python3 skills/heyeddi-local-first/scripts/install_user_hook.py`.
 
 ## Hooks
 

@@ -54,9 +54,9 @@ BALANCED = [
     ("kubectl --context prod logs pod/api-1", "auto"),
     ("gcloud run deploy api --project=acme-dev", "auto"),
     ("gcloud run deploy api --project=acme-staging", "ask"),
-    ("gcloud run deploy api --project=acme-prod", "deny"),
+    ("gcloud run deploy api --project=acme-prod", "ask"),
     ("psql $PROD_DATABASE_URL -c 'select count(*) from users'", "auto"),
-    ("psql $PROD_DATABASE_URL -c 'update users set x=1'", "deny"),
+    ("psql $PROD_DATABASE_URL -c 'update users set x=1'", "ask"),
     ("psql -c 'delete from users'", "auto"),  # local socket, no remote host
     ("terraform plan", "auto"),
     ("pytest -n 2", "auto"),
@@ -74,12 +74,12 @@ def test_missing_stack_defaults_to_balanced_not_a_block() -> None:
     assert resolve_policy({})["preset"] == "balanced"
 
 
-def test_cautious_asks_on_routine_git_and_denies_staging_writes() -> None:
+def test_cautious_asks_on_routine_git_and_staging_writes() -> None:
     stack = _stack("cautious")
     assert _decision("git commit -m x", stack) == "ask"
     assert _decision("gh pr create", stack) == "ask"
     assert _decision("gcloud logging read x --project=acme-prod", stack) == "auto"
-    assert _decision("kubectl --context staging apply -f k.yaml", stack) == "deny"
+    assert _decision("kubectl --context staging apply -f k.yaml", stack) == "ask"
 
 
 def test_autonomous_runs_merge_and_release_but_prod_write_still_asks(pr_base: dict) -> None:
@@ -100,10 +100,7 @@ def test_prod_write_can_never_be_auto() -> None:
 @pytest.mark.parametrize(
     "command",
     [
-        "git push --force origin main",
-        "git push origin +main",
-        "git push origin --delete staging",
-        "psql $PROD_URL -c 'drop table users'",
+        "psql $PROD_URL -c 'drop database app'",
         "terraform destroy -var env=prod",
         "gcloud sql instances delete acme-prod-db",
         "gh repo delete acme/app --yes",
@@ -147,11 +144,11 @@ def test_scaffold_does_not_write_legacy_keys() -> None:
 def test_explicit_targets_beat_name_heuristics() -> None:
     stack = _stack("balanced")
     stack["targets"] = {"prod": ["acme-7781"]}
-    assert _decision("gcloud run deploy api --project=acme-7781", stack) == "deny"
+    assert _decision("gcloud run deploy api --project=acme-7781", stack) == "ask"
 
 
 def test_unnamed_remote_write_is_treated_as_prod() -> None:
-    assert _decision("gcloud run deploy api", _stack("balanced")) == "deny"
+    assert _decision("gcloud run deploy api", _stack("balanced")) == "ask"
 
 
 def test_chained_command_takes_the_strictest_segment() -> None:
@@ -176,7 +173,7 @@ def test_cli_exit_codes_and_approval(tmp_path: Path) -> None:
     assert asked.returncode == 2
     assert json.loads(asked.stdout)["decision"] == "ask"
     assert _cli("gh pr merge 1", tmp_path, "--approved").returncode == 0
-    assert _cli("gcloud run deploy api --project=acme-prod", tmp_path, "--approved").returncode == 1
+    assert _cli("gcloud run deploy api --project=acme-prod", tmp_path, "--approved").returncode == 2
 
 
 # Review finding (PR #64): env detection must not be spoofable into a laxer env.
@@ -192,7 +189,7 @@ def test_cli_exit_codes_and_approval(tmp_path: Path) -> None:
     ],
 )
 def test_env_spoofing_cannot_downgrade_a_write(command: str) -> None:
-    assert _decision(command, _stack("balanced")) == "deny", command
+    assert _decision(command, _stack("balanced")) == "ask", command
 
 
 def test_quoted_prod_name_is_still_prod() -> None:
@@ -204,7 +201,7 @@ def test_explicit_dev_target_only_counts_in_a_target_flag() -> None:
     stack = _stack("balanced")
     stack["targets"] = {"dev": ["acme-dev-123"]}
     assert _decision("gcloud run deploy api --project=acme-dev-123", stack) == "auto"
-    assert _decision("gcloud run deploy api --project=10.0.0.5 --description=acme-dev-123", stack) == "deny"
+    assert _decision("gcloud run deploy api --project=10.0.0.5 --description=acme-dev-123", stack) == "ask"
 
 
 def test_legit_target_flags_still_resolve() -> None:
@@ -306,14 +303,14 @@ def test_local_dump_is_free() -> None:
 @pytest.mark.parametrize(
     ("command", "expected"),
     [
-        ("psql $PROD_DATABASE_URL -c \"update users set role = 'admin'\"", "deny"),
-        ("psql $PROD_DATABASE_URL -c \"select 1; insert into t values (1)\"", "deny"),
-        ("bq query --project_id=acme-prod 'DELETE FROM ds.t WHERE true'", "deny"),
+        ("psql $PROD_DATABASE_URL -c \"update users set role = 'admin'\"", "ask"),
+        ("psql $PROD_DATABASE_URL -c \"select 1; insert into t values (1)\"", "ask"),
+        ("bq query --project_id=acme-prod 'DELETE FROM ds.t WHERE true'", "ask"),
         ("bq query --project_id=acme-staging --maximum_bytes_billed=10 'UPDATE ds.t SET x=1'", "ask"),
-        ("gsutil cp ./local.json gs://acme-prod-config/app.json", "deny"),
-        ("aws s3 cp ./report.csv s3://acme-prod-exports/ --profile prod", "deny"),
-        ("gcloud run deploy api --project=acme-prod", "deny"),
-        ("terraform apply -var env=prod", "deny"),
+        ("gsutil cp ./local.json gs://acme-prod-config/app.json", "ask"),
+        ("aws s3 cp ./report.csv s3://acme-prod-exports/ --profile prod", "ask"),
+        ("gcloud run deploy api --project=acme-prod", "ask"),
+        ("terraform apply -var env=prod", "ask"),
     ],
 )
 def test_writes_and_prod_changes_stay_gated(command: str, expected: str) -> None:

@@ -1360,3 +1360,9 @@ npx skills add HeyEddi-com/heyeddi-ci-skills -a cursor -y --skill '*'
 **Context:** Projects wrote decisions into `.heyeddi/` and little made an agent read them back. claude-mem reads back well, but stores memory outside the repo and calls a model to record tool use.
 
 **Decision:** Hub **v3.8.28**, CI pack **v1.4.11**. Borrow the read side only: `context_index.py` (index first, entry on demand), a `SessionStart` hook, typed entries (`gotcha`, `how-it-works`), and a credential check in `append_decision.py` and the merge gate. No database, daemon, or automatic capture. Recall by file was left out.
+
+## 2027-01-02: Production changes warn and ask, they are not refused
+
+**Context:** `balanced` denied every production write and `--approved` could not lift it, so remote-control sessions stopped at the deploy. The same gate let `vercel --prod`, `fly deploy`, `gh workflow run deploy-prod.yml` and `gcloud run services update-traffic` run with no question.
+
+**Decision:** Hub **v3.40.0**, `@heyeddi-local-first` **v1.3.0**. Production writes, deletions and protected-branch force pushes ask under every preset with consequences, an undo and an `approval_id` tied to the exact command. Deploy tools, deploying workflows and package scripts are classified. Cursor's MCP hook follows the same policy. Still refused: deleting a repository, or a whole production database, project or environment.

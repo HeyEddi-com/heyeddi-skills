@@ -1,6 +1,6 @@
 # HeyEddi skills index
 
-Generated: `2027-01-02T02:09:16Z` (minimal auto-sync)
+Generated: `2027-01-02T06:03:21Z` (minimal auto-sync)
 
 | Skill | Version |
 |-------|---------|
@@ -15,13 +15,13 @@ Generated: `2027-01-02T02:09:16Z` (minimal auto-sync)
 | `fancy-ui-craft` | 1.0.3 |
 | `flutter-engineering` | 1.1.9 |
 | `flutter-patterns` | 1.0.4 |
-| `heyeddi` | 3.16.6 |
+| `heyeddi` | 3.16.7 |
 | `heyeddi-ai-products` | 1.1.7 |
 | `heyeddi-brand` | 1.1.1 |
-| `heyeddi-ci-config` | 1.2.5 |
-| `heyeddi-ci-fails` | 1.3.10 |
-| `heyeddi-ci-guide` | 1.2.10 |
-| `heyeddi-ci-runners` | 2.0.4 |
+| `heyeddi-ci-config` | 1.2.6 |
+| `heyeddi-ci-fails` | 1.3.11 |
+| `heyeddi-ci-guide` | 1.2.11 |
+| `heyeddi-ci-runners` | 2.0.5 |
 | `heyeddi-communication` | 1.2.8 |
 | `heyeddi-copy` | 1.0.2 |
 | `heyeddi-design` | 2.14.10 |
@@ -36,19 +36,19 @@ Generated: `2027-01-02T02:09:16Z` (minimal auto-sync)
 | `heyeddi-handoff` | 1.5.8 |
 | `heyeddi-images` | 0.6.0 |
 | `heyeddi-intake` | 1.4.8 |
-| `heyeddi-local-first` | 1.2.9 |
+| `heyeddi-local-first` | 1.3.0 |
 | `heyeddi-ops` | 1.1.9 |
 | `heyeddi-orchestrator` | 1.0.2 |
-| `heyeddi-pr-respond` | 2.5.11 |
+| `heyeddi-pr-respond` | 2.5.12 |
 | `heyeddi-pr-review` | 2.1.8 |
 | `heyeddi-product` | 1.1.8 |
-| `heyeddi-setup` | 1.5.7 |
+| `heyeddi-setup` | 1.5.8 |
 | `heyeddi-site-visibility` | 1.1.0 |
 | `heyeddi-video` | 1.5.0 |
 | `layout-morph` | 1.0.3 |
 | `motion-physics` | 1.2.2 |
 | `no-duplicate-ui` | 1.0.2 |
-| `pre-merge-gate` | 2.4.9 |
+| `pre-merge-gate` | 2.4.10 |
 | `primevue-aura` | 1.0.5 |
 | `primevue-openprops-architect` | 1.0.4 |
 | `project-engineering` | 1.2.10 |

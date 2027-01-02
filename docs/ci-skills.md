@@ -36,7 +36,7 @@ Human + HeyEddi Code Review reviews: `@heyeddi-pr-respond` only (one skill).
 
 ## Rules
 
-- Below production, merge once `@pre-merge-gate --signoff` exits 0. A production merge takes **authorize merge** in the current turn
+- Below production, merge once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's yes in the current turn (**authorize merge**, or a yes to a question that names the PR and what it ships)
 - Never write `pr-<N>-*` scratch under `.heyeddi/docs/`: it lives in the system temp folder; GitHub is SSOT
 - Never invent knobs - `load_policy_contract`
 - Feedback: debate / `support@heyeddi.com` (no FP API yet)
