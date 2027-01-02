@@ -9,7 +9,7 @@ Source: GTM Book 01, *Lead Generation Agent*. Distilled for an agent that drafts
 - Do not rewrite `icp.md`. This skill writes `leads/icp-card.md`, which turns the ICP into checkable lines. Proposed changes to `icp.md` go in that file under "Proposed ICP changes".
 - Every artifact carries a version and a date. Change means a new version, not an edited history.
 
-Order of steps: ICP card, schema and sources, gold set, brief and stops, find/enrich loop, score and queue, evaluate and harden, weekly ops. Do not skip ahead. Each step's output is the next step's input.
+Order of steps: ICP card, schema and sources, gold set, brief and stops, find/enrich loop, score and queue, evaluate and harden, weekly ops. Do not skip ahead. Each step's output is the next step's input. One exception: when the founder has no candidates to label, write the brief, run one supervised batch of 5 to 10 (step 5) and hand those rows over unlabeled as the gold-set candidates. Scoring and evaluation still wait for the labels.
 
 ## 1. An ICP an agent can use
 
@@ -44,7 +44,9 @@ Order of steps: ICP card, schema and sources, gold set, brief and stops, find/en
 - Provenance: a row-level `source`, plus a URL and a date for every signal. Never overwrite a human-verified field with a model guess. Title changes without a URL are rejected at write time.
 - Source map per required field: primary source, fallback, then `UNKNOWN` (or reject the row when the field is a key).
 - Source classes: licensed data under contract, company websites, signal sources (job posts, changelogs, public posts, news), the CRM, professional networks for a person to read by hand.
-- Dedupe keys. Account key: `company_domain`. Person key: `linkedin_url` if a person added one, else normalized `full_name` plus `company_domain`. `email` is a helper key. On a key match, do not append.
+- Dedupe keys. Account key: `company_domain`. Person key: `linkedin_url` if a person added one, else `profile_url`, else normalized `full_name` plus `company_domain`. `email` is a helper key. On a key match, do not append.
+- Someone who works alone has no company domain. Write `company` as `Independent` and put their public profile (a code host profile or their own site) in the optional `profile_url` column: it is then the account and person key. Never use the code host's domain as `company_domain`: every row on that host would collide. An `Independent` row with no `profile_url` stays in the inbox.
+- Code hosts are a source for fit and signals, not for contact. GitHub's Acceptable Use Policies (section 7, Information Usage Restrictions) bar using information from GitHub, scraped or from the API, for unsolicited email. An email found on GitHub is not recorded; `email` comes from the person's own site or a contact route they publish. Check the terms of any other host the same way before it enters the source map.
 - `last_enriched_at` is the date a cell on the row was last filled or confirmed from a source. A rerun that finds nothing new leaves it alone.
 - The suppress list lives in `leads/suppress.csv` (`value,reason,added_at`, one domain or email per line). Customers and do-not-contact people go there. A domain also blocks its subdomains.
 - Closed lists over free text wherever possible. `notes` is for human comments only. Facts the agent finds go in typed fields.
@@ -59,6 +61,7 @@ Order of steps: ICP card, schema and sources, gold set, brief and stops, find/en
 **Decision.** What strong, weak and reject mean in this market, written as labeled examples.
 
 **Rules.**
+- The agent may find and propose candidates, including a first supervised batch from step 5, with the Label and Why cells empty. Only a person fills them.
 - A human labels at least ten real leads by hand, from allowed sources, in about 60 to 90 minutes. The agent does not pre-label and does not grade a set it will be scored against.
 - Labels: `strong` (worth enrichment spend and review time), `weak` (partial fit or cold timing), `reject` (failed must-have or disqualifier).
 - Each label gets one sentence citing a must-have, signal or disqualifier. "Feels enterprise" is not a reason. "Fails employee band (8 < 30)" is.
@@ -104,6 +107,7 @@ Order of steps: ICP card, schema and sources, gold set, brief and stops, find/en
 **Rules.**
 - Per candidate, in order: check customer and suppress domains (match halts), check disqualifiers and must-haves (fail logs a reject), fill required fields from the source map (`UNKNOWN` when not found), attach signals with URL and date, check keys (duplicate logs and skips), write and log.
 - Disqualify before enriching. The cheap filter runs first, the costly step only on survivors.
+- A search hit in an agent config, README or post is a candidate, not evidence. Confirm a stack must-have in the project's manifest files (`package.json`, `pubspec.yaml`, `pyproject.toml`, `requirements.txt`) before the row passes. Agent files often name frameworks the project does not use.
 - Search order in rings: start close (own network, or a near geography, or companies like the best customers), widen by decision when a ring runs dry. Record the ring on every row.
 - Batch size is a quality control. First run about 5 rows, watched row by row. Then about 10. After any change to schema, brief or tools, go back to a 5-row supervised run.
 - Never invent emails, phones, titles, funding amounts or signals. A naming pattern is not evidence.

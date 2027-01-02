@@ -18,8 +18,8 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from _leads_schema import (
-    CLOSED_STATUS, COLUMNS, DATE, EMAIL_STATUS, OUTCOME, PROVIDED, SIGNAL_STATUS, STATUS, UNKNOWN,
-    domain, known, load_suppress, read_rows, row_keys, suppressed,
+    CLOSED_STATUS, COLUMNS, DATE, EMAIL_STATUS, INDEPENDENT, OUTCOME, PROFILE, PROVIDED, SIGNAL_STATUS, STATUS, UNKNOWN,
+    domain, independent, known, load_suppress, profile_url, read_rows, row_keys, suppressed,
 )
 
 NEVER_EMPTY = ["full_name", "company", "company_domain", "ring", "source", "last_enriched_at", "status"]
@@ -35,14 +35,21 @@ def parse_signals(cell: str) -> list[list[str]]:
 
 def check_row(row: dict, line: int, ctx: dict, add) -> None:
     staging = ctx["staging"]
+    profile = (row.get(PROFILE) or "").strip()
+    if profile and not profile_url(profile):
+        add(line, f"{PROFILE} '{profile}' must be a full http(s) link to a public profile")
+    solo = independent(row) and bool(profile_url(profile))
     for field in NEVER_EMPTY:
         value = (row.get(field) or "").strip()
         waits = staging and field in ("full_name", "company_domain")
+        if field == "company_domain" and solo and value.upper() == UNKNOWN:
+            continue
         if not value:
             add(line, f"{field} is empty" + ("" if field != "company_domain" else ": it is the account key, find the domain or drop the row"))
         elif value.upper() == UNKNOWN and not waits:
             if field == "company_domain":
-                add(line, "company_domain is UNKNOWN: it is the account key, find the domain before the row enters leads.csv")
+                add(line, "company_domain is UNKNOWN: it is the account key, find the domain before the row enters leads.csv"
+                    f" (someone who works alone: company {INDEPENDENT} plus a {PROFILE})")
             elif field == "full_name":
                 add(line, "full_name is UNKNOWN: an account row stays in the inbox until enrichment finds a person")
             else:
@@ -150,6 +157,8 @@ def check_file(path: Path, today: str | None = None, staging: bool = False, wind
         "has_scorer": (scoring or folder / "scoring.md").is_file(),
         "suppress": load_suppress(suppress or folder / "suppress.csv"),
     }
+    if not (suppress or folder / "suppress.csv").is_file():
+        add(0, f"no suppress.csv at {suppress or folder / 'suppress.csv'}: customer and do-not-contact checks did not run", "warn")
     seen: dict[str, int] = {}
     for line, row in enumerate(rows, start=2):
         check_row(row, line, ctx, add)
@@ -180,7 +189,11 @@ def main(argv: list[str] | None = None) -> int:
     if not path.is_file():
         print(f"no lead file at {path}", file=sys.stderr)
         return 1
-    result = check_file(path, args.today, args.staging, args.freshness_days)
+    # A file outside leads/ still gets the project's suppress list and scorer.
+    leads = Path(args.project).resolve() / ".heyeddi" / "docs" / "gtm" / "leads"
+    suppress = leads / "suppress.csv" if (leads / "suppress.csv").is_file() else None
+    scoring = leads / "scoring.md" if (leads / "scoring.md").is_file() else None
+    result = check_file(path, args.today, args.staging, args.freshness_days, suppress, scoring)
     print(json.dumps(result, indent=2))
     return 1 if args.check and result["errors"] else 0
 

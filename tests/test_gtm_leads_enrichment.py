@@ -301,6 +301,118 @@ def test_check_flag_and_project_default(tmp_path, capsys):
     assert checker.main(["--project", str(tmp_path / "nothing")]) == 1
 
 
+def test_someone_who_works_alone_is_keyed_by_a_public_profile(tmp_path):
+    solo = lead(full_name="Manu Cerda", company="Independent", company_domain="UNKNOWN",
+                profile_url="https://github.com/manu-example")
+    path = write_leads(tmp_path / "leads.csv", [solo], extra=["profile_url"])
+    assert messages(checker.check_file(path, today=TODAY)) == []
+    assert schema.account_key(solo) == "url:github.com/manu-example"
+    assert schema.person_key(solo) == "url:github.com/manu-example"
+
+
+def test_independent_without_a_profile_or_a_bad_profile_still_fails(tmp_path):
+    path = write_leads(tmp_path / "leads.csv", [
+        lead(company="Independent", company_domain="UNKNOWN", profile_url=""),
+        lead(full_name="Bo", company="Independent", company_domain="UNKNOWN", profile_url="github.com/bo"),
+        lead(full_name="Cy", company="Acme", company_domain="UNKNOWN", profile_url="https://github.com/cy"),
+    ], extra=["profile_url"])
+    found = messages(checker.check_file(path, today=TODAY))
+    assert len([m for m in found if "company_domain is UNKNOWN" in m]) == 3
+    assert any("profile_url 'github.com/bo'" in m for m in found)
+
+
+def test_two_people_on_the_same_code_host_are_not_duplicates(tmp_path):
+    path = write_leads(tmp_path / "leads.csv", [
+        lead(full_name="Ana", company="Independent", company_domain="UNKNOWN", profile_url="https://github.com/ana"),
+        lead(full_name="Bo", company="Independent", company_domain="UNKNOWN", profile_url="https://github.com/bo"),
+        lead(full_name="Ana R", company="Independent", company_domain="UNKNOWN", profile_url="https://github.com/Ana/"),
+    ], extra=["profile_url"])
+    found = messages(checker.check_file(path, today=TODAY))
+    assert len(found) == 1 and "duplicate of line 2" in found[0]
+
+
+def test_a_suppressed_profile_blocks_that_person_not_the_whole_host(tmp_path):
+    (tmp_path / "suppress.csv").write_text("value,reason,added_at\nhttps://github.com/ana,asked not to be contacted,2026-12-01\n")
+    path = write_leads(tmp_path / "leads.csv", [
+        lead(full_name="Ana", company="Independent", company_domain="UNKNOWN", profile_url="https://github.com/ana"),
+        lead(full_name="Bo", company="Independent", company_domain="UNKNOWN", profile_url="https://github.com/bo"),
+    ], extra=["profile_url"])
+    found = messages(checker.check_file(path, today=TODAY))
+    assert len(found) == 1 and "suppress" in found[0] and "github.com/ana" in found[0]
+
+
+def test_a_file_outside_leads_still_gets_the_project_suppress_list(tmp_path, capsys):
+    leads = tmp_path / ".heyeddi" / "docs" / "gtm" / "leads"
+    leads.mkdir(parents=True)
+    (leads / "suppress.csv").write_text("value,reason,added_at\nacme.com,customer,2026-11-01\n")
+    elsewhere = tmp_path / "scratch"
+    elsewhere.mkdir()
+    write_leads(elsewhere / "batch.csv", [lead()])
+    assert checker.main(["--project", str(tmp_path), "--file", str(elsewhere / "batch.csv"), "--check", "--today", TODAY]) == 1
+    out = json.loads(capsys.readouterr().out)
+    assert any("suppress" in f["message"] for f in out["findings"] if f["severity"] == "error")
+
+
+def test_a_missing_suppress_list_is_a_warning_not_silence(tmp_path):
+    path = write_leads(tmp_path / "leads.csv", [lead()])
+    result = checker.check_file(path, today=TODAY)
+    assert messages(result) == []
+    assert any("no suppress.csv" in m for m in messages(result, "warn"))
+
+
+artifacts = load_skill_script("heyeddi-gtm-leads", "check_artifacts")
+SPEC = json.loads((SKILL / "scripts" / "artifacts.json").read_text())
+
+
+def gold(tmp_path: Path, labels: list[str]) -> Path:
+    leads = tmp_path / ".heyeddi" / "docs" / "gtm" / "leads"
+    leads.mkdir(parents=True, exist_ok=True)
+    rows = "\n".join(f"| {i} | lead {i} | https://example.com/{i} | {label} | cites M1 |" for i, label in enumerate(labels, 1))
+    (leads / "gold-set.md").write_text(
+        "# Gold set\n\n## Version\nv1\n\n## Labels\n| # | Lead | Source URL | Label | Why |\n|---|---|---|---|---|\n"
+        f"{rows}\n\n## Economics\nMinutes spent: 60\n\n## Changelog\n- v1\n")
+    return tmp_path
+
+
+def gold_findings(root: Path, present_only: bool) -> list[dict]:
+    result = artifacts.check(root, SPEC, present_only=present_only)
+    return [f for f in result["findings"] if f.get("file") == "leads/gold-set.md"]
+
+
+def test_an_unlabelled_gold_set_does_not_pass(tmp_path):
+    root = gold(tmp_path, [""] * 12)
+    assert any("need 10" in f["message"] and f["severity"] == "warn" for f in gold_findings(root, True))
+    assert any("need 10" in f["message"] and f["severity"] == "error" for f in gold_findings(root, False))
+
+
+def test_a_labelled_gold_set_needs_three_rejects_and_known_labels(tmp_path):
+    root = gold(tmp_path, ["strong"] * 8 + ["reject", "maybe"])
+    found = [f["message"] for f in gold_findings(root, False)]
+    assert any("need 10" in m for m in found)
+    assert any("labelled reject, need 3" in m for m in found)
+    assert any("'maybe'" in m for m in found)
+    root = gold(tmp_path, ["strong"] * 5 + ["weak"] * 2 + ["reject"] * 3)
+    assert gold_findings(root, False) == []
+
+
+def test_a_threshold_needs_a_number(tmp_path):
+    leads = tmp_path / ".heyeddi" / "docs" / "gtm" / "leads"
+    leads.mkdir(parents=True)
+    body = "# Scoring\n\n## Method\nx\n\n## Rule gate\nx\n\n## Points\nx\n\n## Threshold\n{}\n\n## Rationale\nx\n\n## Calibration\nx\n"
+    (leads / "scoring.md").write_text(body.format("Not set yet: calibrate in step 6 on gold set v1."))
+    found = [f for f in artifacts.check(tmp_path, SPEC, present_only=True)["findings"] if f.get("file") == "leads/scoring.md"]
+    assert any("no number" in f["message"] for f in found)
+    (leads / "scoring.md").write_text(body.format("Act at 70 and above."))
+    found = [f for f in artifacts.check(tmp_path, SPEC, present_only=True)["findings"] if f.get("file") == "leads/scoring.md"]
+    assert not any("no number" in f["message"] for f in found)
+
+
+def test_the_skill_documents_solo_builders_and_the_github_rule():
+    text = (SKILL / "SKILL.md").read_text() + (SKILL / "reference" / "playbook.md").read_text()
+    assert "Independent" in text and "profile_url" in text
+    assert "Acceptable Use Policies" in text
+
+
 # ---------- docs stay in step with the code ----------
 
 def test_the_template_columns_match_the_shared_schema():

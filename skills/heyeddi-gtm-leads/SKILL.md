@@ -1,8 +1,8 @@
 ---
 name: heyeddi-gtm-leads
 description: "Builds lead lists an agent can research and a human can trust, from the Modern GTM Operator Track book 1: an ICP card with checkable lines, a lead schema with allowed and forbidden sources, a hand-labelled gold set, agent goal and stop rules, a find and enrich loop, scoring with a review queue, evals, and weekly ops. Enriches a list the user gives (CSV or TSV of people or companies). Imports public signals from last30days research (posts, job postings) as triggers. Writes to .heyeddi/docs/gtm/leads/. Drafts and lists only: never sends, never buys data, never scrapes against a site's terms. Use for 'find leads', 'build a prospect list', 'enrich this list', 'who should we sell to first', or a lead-gen agent."
-version: 1.1.2
-product-version: 3.38.0
+version: 1.2.0
+product-version: 3.39.0
 author: HeyEddi-com
 ---
 
@@ -17,6 +17,8 @@ Paths starting with `scripts/` or `reference/` are relative to this skill's fold
 - **Never** guess an email, buy a list, or collect from a site whose terms forbid it. The lead loop does not log in anywhere. Allowed and forbidden sources live in `leads/schema.md`.
 - **Never** send, connect, post, or write to a production CRM. Output is files for a person to review. The one exception: a CRM that is connected with `connectors.crm.access` set to `write` may get new or updated lead records, never messages.
 - Every row carries `source` and `last_enriched_at`. A row with no source is dropped.
+- Someone who works alone, with no company site, is still a lead: `company` is `Independent` and the optional `profile_url` column holds their public profile, which stands in for the domain as the key. Never put a code host's domain (github.com) in `company_domain`.
+- GitHub can find and qualify a lead (repos, commits, stack files). Its Acceptable Use Policies bar using information from GitHub, API included, for unsolicited email, so never record an email read on GitHub. Contact comes from the person's own site or a channel they publish for it.
 - Enrichment fills `UNKNOWN` cells only. It never overwrites a value a person wrote or a field named in `provided_fields`. A source that disagrees goes in the run log with its URL.
 - Lead rows hold personal data. In a public repository, git-ignore `leads/*.csv` and `leads/inbox/`.
 - Read `.heyeddi/docs/gtm/icp.md` and `offer.md` first. If `icp.md` is missing, run `heyeddi-gtm` first, or stop and say so. Never invent an ICP from a pitch line.
@@ -29,14 +31,14 @@ Follow `reference/playbook.md` in order. Each step's output feeds the next:
 
 1. `leads/icp-card.md`: the ICP as lines a stranger can check from outside.
 2. `leads/schema.md`: the fields, a primary and fallback source for each, keys, forbidden sources, retention.
-3. `leads/gold-set.md`: rows labelled by hand. The agent proposes; the founder labels.
+3. `leads/gold-set.md`: rows labelled by hand. The agent proposes; the founder labels. With no candidates yet, one supervised batch of 5 to 10 from step 5 may run first to give the founder real rows to label. Scoring and evaluation still wait for the labels.
 4. `leads/brief.md`: goal, tools, loop, the `Never` list, stop rules, output.
 5. **Find and enrich** into `leads/leads.csv` (columns in `reference/templates.md`). Log every run in `leads/run-log.md`. Check rows with `python3 scripts/check_leads.py --project <repo> --check` before and after each batch.
 6. **Score** with `leads/scoring.md` and put rows above threshold in `leads/review-queue.md` for a person.
 7. **Evaluate** against the gold set in `leads/eval.md`. Change one thing at a time.
 8. **Run weekly** with `leads/runbook.md`: owner, metrics, pause rules.
 
-Check with `python3 scripts/check_artifacts.py --project <repo> --check` (`--present-only` while partial). It checks the CSV header too.
+Check with `python3 scripts/check_artifacts.py --project <repo> --check` (`--present-only` while partial). It checks the CSV header too, at least 10 labelled gold-set rows with 3 rejects, and a number under the scoring threshold.
 
 ## A list the user gives
 
