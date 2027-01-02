@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi",
-  "version": "3.16.6",
+  "version": "3.16.7",
   "settings": [
     "git.default_branch",
     "git.pr_base",

@@ -17,6 +17,7 @@ Use `--render` for pages built with JavaScript. If the page has almost no text w
 
 ## Judged: read it as a stranger
 
+0. **Pain and fix.** On a page that must make someone act: is the pain or the result in the headline, and is the fix shown rather than explained? Is it inside the word budget (`pain-first.md`)?
 1. **First screen.** Who is it for, what does it do, what do I do next? Answer from the first screen text alone.
 2. **One idea.** State the piece in one sentence without "and".
 3. **Specific.** Replace each adjective with a fact, or cut it.

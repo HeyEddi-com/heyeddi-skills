@@ -28,6 +28,7 @@ from pathlib import Path
 BRAND_DIR = Path(".heyeddi") / "brand"
 TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
 FIRST_SCREEN_WORDS = 120
+BLOCK_WORDS, PAGE_WORDS = 40, 450  # reference/pain-first.md
 # Acronyms nearly every adult reader knows. A project's own list can add more under "Known to this reader".
 COMMON = {
     "AI", "API", "URL", "FAQ", "PDF", "USA", "UK", "EU", "CEO", "CTO", "SEO", "HTML", "CSS", "HTTP", "HTTPS", "OK", "ID",
@@ -360,9 +361,28 @@ def analyse(text: str, root: Path, lang: str) -> dict:
     }
 
 
+def length_errors(blocks: list[str]) -> list[str]:
+    """Word budget for a page that must make someone act (reference/pain-first.md)."""
+    counts = [(len(words_of(b)), b.strip()) for b in blocks if b.strip()]
+    errors = [f"text block of {n} words (at most {BLOCK_WORDS}): {b[:60]}" for n, b in counts if n > BLOCK_WORDS]
+    total = sum(n for n, _ in counts)
+    if total > PAGE_WORDS:
+        errors.append(f"{total} words in the piece (at most {PAGE_WORDS})")
+    return errors
+
+
+def blocks_of(raw: str, is_html: bool) -> list[str]:
+    if is_html:
+        return [visible_text(b) for b in re.findall(r"<(?:p|li|h[1-6]|blockquote)\b[^>]*>(.*?)</(?:p|li|h[1-6]|blockquote)>", raw, re.S | re.I)]
+    return [strip_markdown(b) for b in re.split(r"\n\s*\n|\n(?=\s*(?:[-*]|\d+\.)\s)", raw)]
+
+
 def cmd_check(args) -> int:
     root = Path(args.root).resolve()
+    too_long: list[str] = []
     try:
+        if args.short and re.match(r"^https?://", args.source):
+            raise ValueError("--short reads a draft file. For a built page use visual-auditor audit_premium.py --mode persuade")
         if re.match(r"^https?://", args.source):
             text = fetch(args.source, args.render)
         else:
@@ -371,6 +391,7 @@ def cmd_check(args) -> int:
                 print(f"file not found: {args.source}", file=sys.stderr)
                 return 2
             raw = read(p)
+            too_long = length_errors(blocks_of(raw, p.suffix.lower() in {".html", ".htm"})) if args.short else []
             text = visible_text(raw) if p.suffix.lower() in {".html", ".htm"} else strip_markdown(raw)
     except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as exc:
         print(f"cannot read {args.source}: {exc}", file=sys.stderr)
@@ -379,6 +400,8 @@ def cmd_check(args) -> int:
         print("almost no visible text. A page built with JavaScript needs --render. This also means search and AI crawlers may see nothing.", file=sys.stderr)
         return 2
     result = analyse(text, root, args.lang)
+    result["errors"] += too_long
+    result["ok"] = not result["errors"]
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return 1 if (args.check and not result["ok"]) else 0
 
@@ -395,6 +418,7 @@ def main(argv=None) -> int:
     c.add_argument("source", help="a text, markdown or html file, or a public http(s) address")
     c.add_argument("--render", action="store_true", help="render the page in headless Chrome first (for pages built with JavaScript)")
     c.add_argument("--lang", choices=["en", "es"], default="en")
+    c.add_argument("--short", action="store_true", help=f"word budget for a page that sells: {BLOCK_WORDS} words a block, {PAGE_WORDS} in all")
     c.add_argument("--check", action="store_true", help="exit 1 on an error")
     args = ap.parse_args(argv)
     return {"init": cmd_init, "gaps": cmd_gaps, "terms": cmd_terms, "check": cmd_check}[args.cmd](args)

@@ -217,6 +217,8 @@ you are defaulting.
 
 - Movement explains state, relationship or hierarchy, or it is one authored moment
   the surface has earned. Decoration without purpose is debt.
+- Persuade and Experience always have that authored moment, and it plays by itself
+  (`premium-finish.md`). Leaving it out is a fail, not restraint.
 - One rehearsed focal sequence beats repeated section reveals. Never the same
   fade-and-rise on every section; never a hover lift on every card.
 - Exit faster than entrance. No reflexive bounce or elastic curves. No ease-in for
@@ -260,6 +262,8 @@ you are defaulting.
 
 ## 8. Copy
 
+- Persuade: name the reader's pain, show the fix, ask for one action. Few words: the
+  budget is in `@heyeddi-copy` `reference/pain-first.md`.
 - Use the product's own language and the user's vocabulary, not system internals
   ("manage notifications", not "webhook config").
 - Actions: specific verb + object ("Save changes", "Start free trial", "Export

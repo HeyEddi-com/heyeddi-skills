@@ -121,7 +121,11 @@ on the copy that belongs on it).
 
 `hifi.html` is a different artifact. It never proves a board in the Penpot file.
 
-**Write HTML only when no Penpot boards were created:**
+**Every design also ships `hifi.html`**, because boards cannot show movement or
+states (`premium-finish.md` section 3). Keep the two in step: same tokens, same
+layout. Each is checked on its own.
+
+**The HTML is also the layout source when:**
 
 - Live schema cannot set flex/grid or nest with `parentId` (upstream zcubekr-only)
 - `design.penpot` is `off`
@@ -129,7 +133,7 @@ on the copy that belongs on it).
 
 **Required in that case:**
 
-1. Five-line brief + token table (`--app-*` roles)
+1. Brief + movement table + token table (`--app-*` roles)
 2. Layout-engine table (Flex/Grid per region, gap, Fit/Fill/Fix)
 3. **Self-contained HTML+CSS** at `.heyeddi/designs/<feature>/hifi.html`
 4. Optional low-fi MCP sketches do not replace this file

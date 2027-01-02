@@ -104,7 +104,9 @@ Always honor `prefers-reduced-motion` (`foundations.md`). Full translation rules
 - Card stack with 16-24px gap; Save **outside** cards, right-aligned
 - Inputs filled + rounded per theme; toggle in its own card section
 
-### Motion (light touch)
+### Motion (planned, not added at the end)
+
+`@taste-penpot` `references/premium-finish.md` owns the rules: marketing pages have one big moment that plays by itself and a section that changes on scroll; app screens answer every hover and press.
 
 - `transition: background 150ms, border-color 150ms` on nav items
 - No gratuitous page transitions in eval turns
@@ -121,7 +123,7 @@ Before calling a screen done:
 - [ ] Hero/first viewport is a **thesis**, not a default KPI strip + gradient (unless brief demands it) — `aesthetic-direction.md`
 - [ ] Type pairing is deliberate (not Inter/Roboto/system as the whole brand)
 - [ ] No decorative 01/02/03 or chrome that does not encode real structure
-- [ ] Motion is intentional or absent — not scattered “AI polish”
+- [ ] Motion follows the movement table: the big moment plays by itself (marketing), every control answers (app), nothing is scattered
 - [ ] Flagship marketing/app: calm-wow borrow is translated (atmosphere + thesis + status), not neon Volta clone
 - [ ] Avoided generic AI look clusters unless the brief asked for them
 - [ ] Decision log entry cites which reference pattern you borrowed **and this project's memorable detail + aesthetic risk** (`design-ambition.md`)

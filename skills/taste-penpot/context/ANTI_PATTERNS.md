@@ -19,6 +19,9 @@
 - NEVER fake a divider, a card separator, or a tab indicator with a 1px rectangle inside a flex column. On a board or rectangle that is a per-side stroke (`references/strokes-and-tokens.md`).
 - NEVER ship a **text-wall**: one multiline string (or one HTML blob) inside a gray card instead of separate labels, fields, helpers, and CTAs on an 8px grid (`references/layout-hard-gates.md` Gate A).
 - NEVER claim Flex/Grid or Inspect CSS from absolute MCP frames (unless Gate F absolute-8px + Gate D PNG). Calling `set_frame_layout` is not proof. Read `layout`, `parentId`, and child `x`/`y` back.
+- NEVER present a page that stands still, or a big moment nobody can find, unless the user asked for a still page (`references/premium-finish.md`).
+- NEVER read "premium" as "less". Premium is few things, each finished, with movement.
+- NEVER fill a layout with text. Pain, fix, one action, inside the word budget (`@heyeddi-copy` `reference/pain-first.md`).
 - NEVER skip ACT 2.6 `hifi.html` because Penpot MCP was connected. While MCP cannot set Flex/nest children, HTML hi-fi is mandatory (Gate C).
 - NEVER treat `hifi.html` as proof of a Penpot file. The HTML mirror is a different artifact. A board that stores type the canvas does not show is a fail (Gate D).
 - NEVER call a photo done because `create_image` succeeded or a media id was attached. Prefer rect + cover image fill. A thumbnail in the corner is a failed board.

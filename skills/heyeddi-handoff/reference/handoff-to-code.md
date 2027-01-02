@@ -46,6 +46,8 @@ Compare **reference PNG** side-by-side while writing spec: if you cannot cite a 
 
 When `hifi.html`, `penpot-demo.md`, or Penpot Inspect (after real Flex/Grid) names an engine, the Implementation spec uses that CSS (`display: flex` or `display: grid`, `gap`, `grid-template-columns`, `flex-grow`). Prefer `hifi.html` over absolute MCP geometry (`../taste-penpot/references/layout-hard-gates.md`). Rules: `../taste-penpot/references/flex-grid.md`. Map Fit Content to `max-content`, Fill to `flex-grow: 1` or `1fr`, and Fix to a tokenized px size. The app frame stays Quasar: `q-drawer` width is the sidebar track, `q-header` height is the header track. Nested page regions use the named engine. A 375 layout collapses the sidebar track into the drawer.
 
+**Movement is part of the handoff.** Copy the movement table from the brief or `hifi.html` into the Implementation spec: what moves, when it starts, length, reduced motion, file. A route built without its big moment or its hover and press reactions is not finished. Keep the page words as written: do not lengthen them to fill space.
+
 ## Implementation spec (required section in brief)
 
 Add after **Spacing & alignment**:

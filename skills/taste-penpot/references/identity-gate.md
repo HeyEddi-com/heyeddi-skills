@@ -130,6 +130,10 @@ For **each** option, use this block (skimable, ~10–14 lines):
   - **Colour:** strategy (Restrained | Committed | Full | Drenched) + light/dark
     intent; canvas / surface / text / accent / border — **named hex values**
   - **Layout / material cues:** density, atmosphere, one signature device
+  - **Custom thing:** the one object or working piece on the first screen
+  - **Movement:** the big moment in one sentence, and what it tells the reader
+  - **Message:** the pain in the reader's words → the headline (8 words or fewer)
+  - **References:** 2 picks from `scripts/design_refs.py`, and the one relationship borrowed from each
   - **Hard rejects:** 2–3 things this lane refuses (anti-slop + category defaults)
 - **Personality:** 3 adjectives + one tone sentence
 ```
@@ -192,7 +196,7 @@ answers are needed. Do not invent a look while waiting.
 
 ## After choice
 
-1. Lock the five-line brief (Mode / Audience / Goal / Proof / Direction) using
+1. Lock the brief (Mode / Audience / Pain / Fix / Goal / Proof / Direction) using
    the chosen identity.
 2. Append the choice + rationale to `.heyeddi/designs/<feature>/identity-options.md`
    and hand named tokens to `@heyeddi-design` for `.heyeddi/design.md`.
@@ -204,6 +208,7 @@ answers are needed. Do not invent a look while waiting.
 
 - NEVER ship a first look when the user only said "modern" / "clean" / "professional"
 - NEVER skip Phase 0 and dump three palettes
+- NEVER present an option with no movement or no message line
 - NEVER present three palette swaps of the same layout and call them identities
 - NEVER, in a design request, continue to ACT before a choice (unless the gate was correctly skipped)
 - NEVER ignore a pinned brand to run the gate "for completeness"

@@ -1,0 +1,78 @@
+# Pain first, few words
+
+Load for any page that must make someone act: home, product, pricing, launch,
+campaign. People scan a page. They do not read it. Each screen gets one idea.
+
+## Intent, before a word is written
+
+Write four lines. Every string on the page must serve one of them.
+
+```
+Reader:  one kind of person, in one moment ("skipper, 6am, phone in hand, guests arriving at 9")
+Pain:    what goes wrong today, and what it costs them (money, time, face)
+Fix:     what is different with the product, as something they can see
+Action:  the one thing they do next
+```
+
+Find the pain in this order: the reader's own words in `messaging.md` or
+`.heyeddi/docs/gtm/icp.md`, the persona's worry in `.heyeddi/product.md`, public
+quotes from `@heyeddi-gtm-research`, then what the product visibly removes. When
+it is inferred, mark it `Assumed:` and list it. Never invent a quote, a customer
+or a cost.
+
+## The order on the page
+
+1. **Pain or result** in the headline. One of them, not both.
+2. **Fix** in one line under it.
+3. **Show it.** The product doing the fix, moving. This replaces the explanation.
+4. **Proof.** One true fact with its source. No proof yet: leave it out.
+5. **Action.** The same button as at the top.
+
+Each later section answers one worry, in the same shape: the worry as a short
+heading, the answer as a picture or a working piece, one line of text.
+
+| Say | Not |
+|---|---|
+| "Guests booked. The tide says no." | "Better operations for your charter business" |
+| "See which trips can float before you take the booking." | "Powerful tide-aware scheduling platform" |
+| "Add your first boat" | "Get started" |
+
+(Invented product. The left column names a moment the reader has lived. The right
+column fits any company.)
+
+## Word budget
+
+| Piece | At most |
+|---|---|
+| Headline | 8 words |
+| Line under it | 18 words |
+| First screen, all text to read | 30 words, never over 45 |
+| Section heading | 6 words |
+| Any block of text | 25 words, never over 40 |
+| Whole landing page | 450 words |
+| Button | 4 words |
+
+On 12 product sites measured in January 2027, half had 28 words or fewer to read on
+the first screen, and only one had more than 45. Navigation, tables and labels
+inside the product picture are not counted.
+
+Over the budget: cut in this order. Repeats of the heading. Adjectives. Anything
+the picture already shows. The second example. Detail a buyer needs later goes to
+the docs, a pricing page or an expandable question, never into smaller type.
+
+## Honest pain
+
+- Name the situation, never the person. "Two boats, one slot" is fine. "You are
+  disorganised" is not.
+- No false urgency, no fear the product does not remove, no cost without a source.
+- If the product only fixes part of the pain, say which part.
+- App screens do not sell. There, pain first means: say what is wrong and what to
+  press (`microcopy.md`).
+
+## Check
+
+1. Read only the headings and buttons. Is the story complete?
+2. Cover the picture. Is the pain still clear? Cover the text. Is the fix still visible?
+3. Swap in a competitor's name. If it still works, name a more exact moment.
+4. Draft file: `copy.py check <draft> --short --check`. Built page:
+   `visual-auditor` `audit_premium.py --mode persuade --check` counts the words on screen.

@@ -1,9 +1,30 @@
 {
   "skill": "taste-penpot",
-  "version": "1.8.10",
+  "version": "1.9.0",
   "settings": [
     "design.penpot",
     "frontend"
   ],
-  "tools": []
+  "tools": [
+    {
+      "name": "design_refs",
+      "description": "Reference designs. pick: filter 124 measured design files and return a few names with their values. show: download one file at a pinned commit, verify its hash, print one section as quoted data.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "command": {"type": "string", "enum": ["pick", "show"]},
+          "seed": {"type": "string", "description": "pick: feature name, rotates equal matches"},
+          "canvas": {"type": "string", "enum": ["dark", "white", "tinted"]},
+          "headline": {"type": "string", "enum": ["light", "bold"]},
+          "colour": {"type": "string", "enum": ["quiet", "rich"]},
+          "size": {"type": "string", "enum": ["large", "modest"]},
+          "name": {"type": "string", "description": "show: a name from pick"},
+          "section": {"type": "string", "description": "show: values, Overview, Colors, Typography, Layout, Components"}
+        },
+        "required": ["command"]
+      },
+      "script": "scripts/design_refs.py",
+      "readonly": true
+    }
+  ]
 }

@@ -42,7 +42,7 @@ Numbering, eyebrows, dividers, and labels must encode something true about the c
 
 ### Motion with intent
 
-Use motion where it serves the subject: load sequence, scroll reveal, hover micro-interaction, ambient atmosphere. Prefer **2–3 intentional motions** (budgeted in the brief) over scattered effects. Extra animation often reads as AI-generated.
+Use motion where it serves the subject: load sequence, scroll reveal, hover micro-interaction, ambient atmosphere. Marketing pages need at least the big moment and one scroll change (`@taste-penpot` `references/premium-finish.md`). Prefer **2–3 intentional motions** (budgeted in the brief) over scattered effects. Extra animation often reads as AI-generated.
 
 Always respect `prefers-reduced-motion` (`foundations.md`).
 
@@ -128,7 +128,7 @@ Full copy rules: `context/PROSE_ANTI_SLOP.md` + `verify_prose.py`.
 - [ ] Type roles deliberate; accent vs edge documented; token SSOT
 - [ ] Responsive contract (desktop vs mobile stack) stated and implemented
 - [ ] Structural chrome encodes real information
-- [ ] Motion budget 2–3 intentional (or intentionally absent); reduced-motion
+- [ ] Motion budget 2–3 intentional (absent only when the user asked for a still page); reduced-motion
 - [ ] If wow/alive was requested: calm-wow translation applied (not neon studio clone)
 - [ ] Avoided generic AI look clusters unless brief asked for them
 - [ ] Signature element is the one memorable thing; surroundings restrained

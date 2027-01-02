@@ -1,8 +1,8 @@
 ---
 name: motion-physics
 description: "Spring micro-interactions for Vue 3 using @vueuse/motion. Use when introducing cards, dialogs, lists, hover, or press feedback. Forbids linear spatial easing, long staggers, and looping motion unless a loading state was requested."
-version: 1.2.2
-product-version: 3.39.0
+version: 1.2.3
+product-version: 3.40.0
 author: HeyEddi-com
 ---
 
@@ -95,6 +95,7 @@ The anti-AI-slop rules below apply to Motion code too. Where Motion's own advice
 - No linear transitions: never use `ease-in-out` or `linear` timing for spatial movements (`x`, `y`, `scale`). Always use spring damping.
 - Cap animation delays: never set list stagger delays greater than 40ms per item or total delay exceeding 200ms. `staggerItem` uses 35ms and caps at 200ms.
 - No continuous looping: avoid looping pulses, infinite rotations, or floating animations on UI elements unless explicitly requested for an active loading state.
+- Exception: the one big moment a design brief names (`@taste-penpot` `references/premium-finish.md`) is authored for the page. It may use its own curve and length, and a slow loop when its subject is continuous (water, a live feed). Build it exactly as the brief's movement table says.
 - Provide a `prefers-reduced-motion` path: skip spatial springs and use an instant opacity change.
 
 ## Instructions
@@ -102,7 +103,7 @@ The anti-AI-slop rules below apply to Motion code too. Where Motion's own advice
 1. Import `MotionPresets` from `src/design/motion-presets.ts`. Do not copy the numbers into a component as one-off values.
 2. Bind `v-motion` to the preset that matches the moment.
 3. Do not animate layout properties that PrimeVue or Quasar already own (drawer width, virtual scroller position) unless the user asked for that motion.
-4. Loading indicators may loop. Everything else plays once.
+4. Loading indicators may loop, and so may the big moment under the exception above. Everything else plays once.
 
 ## When the task is complete: suggest next skills
 

@@ -44,7 +44,8 @@ Before `craft` on any flagship route, define in `designs/<feature>/brief.md`:
 - **Responsive contract:** desktop vs mobile stack order
 - **Token SSOT:** one token file; change brand/edge once
 - **Intensity dial:** marketing atmosphere vs quieter app shell (same language)
-- **Motion budget:** 2–3 intentional motions; reduced-motion
+- **Message:** the reader's pain → the fix shown → one action, in few words (`@heyeddi-copy` `reference/pain-first.md`)
+- **Motion budget:** 2–3 intentional motions, the big one plays by itself; reduced-motion
 - **Memorable detail:** one concrete choice (type pairing, hero degrade, graph edge color, …)
 ```
 

@@ -472,3 +472,23 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** Document follow-ups in next audit.
 
+### 2027-01-01: Premium is the default look, and it includes movement and short pain-first copy
+
+**Type:** decision
+
+**Context:** First designs worked but did not look designed. The taste skill read 'more premium' as less motion, skipped the HTML when Penpot boards existed, and nothing measured movement. A test page moved at 0 of 4 scroll stops; 12 respected product sites all moved at one or more. Half of those sites have 28 words or fewer to read on the first screen.
+
+**Decision:** premium-finish.md makes finish and movement the default: one custom thing, a movement table, a moving hifi.html with every design, the idea on three pieces. pain-first.md sets the message (pain, fix shown, one action) and a word budget. audit_premium.py measures the rendered page per mode. design_refs.py picks references from values measured in awesome-design-md at a pinned commit.
+
+**Consequences:** A still landing page fails the check; a user who wants one says so. Word limits come from 12 technology sites chosen by hand, so they are a guide for other fields. The check counts movement, not whether it is good: the agent still watches the page.
+
+### 2027-01-01: Counting CSS and Web Animations misses movement made with scripts
+
+**Type:** gotcha
+
+**Context:** The first study counted document.getAnimations() and reported a page with a requestAnimationFrame tide as still.
+
+**What bites:** Measure pixels: Chrome screencast frames, at least 1 percent of the screen changed over three or more frames. Repeat once before reporting a still page, because a loaded computer drops frames.
+
+**Consequences:** Needs Chromium. Functions in a Playwright init script must be set on window to be callable from evaluate.
+
