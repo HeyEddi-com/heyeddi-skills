@@ -30,6 +30,12 @@ def main() -> None:
         choices=["fast", "done", "flagship"],
         help="Default done (6 widths). Use fast for quick re-check.",
     )
+    parser.add_argument(
+        "--mode",
+        default=None,
+        choices=["persuade", "operate", "read", "experience"],
+        help="Also run the finish check (audit_premium.py) for this kind of page",
+    )
     parser.add_argument("--strict", action="store_true")
     parser.add_argument("--skip-recapture", action="store_true")
     parser.add_argument("--check", action="store_true", help="Exit 1 if contrast still fails")
@@ -59,6 +65,15 @@ def main() -> None:
                     fail("contrast check failed after fixes: review fix-log.md")
                 emit(json.dumps({"status": "contrast_fail", "route": args.route}, indent=2))
                 return
+
+    if args.mode:
+        cmd = [sys.executable, str(scripts / "audit_premium.py"), "--project-root", str(root), "--route", args.route, "--mode", args.mode, "--check"]
+        finish = subprocess.run(cmd, cwd=scripts, capture_output=True, text=True)
+        if finish.returncode != 0:
+            message = f"finish check failed, fix it and run again:\n{finish.stdout[:1500]}{finish.stderr}"
+            if args.check:
+                fail(message)
+            print(message, file=sys.stderr)
 
     contrast = latest_contrast_report(visual_audit_dir(root), slug)
     contrast_errors = 0

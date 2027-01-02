@@ -1,8 +1,8 @@
 ---
 name: taste-penpot
-description: "General design skill. ALWAYS use with @heyeddi-design on any design, UI, look, or polish request. Owns the look in one PLAN → ACT → CRITIQUE pass: subject, tokens, anti-slop. When no style/identity is pinned, MUST run the identity gate: designer thinking (project, peers, follow vs unique) documented under .heyeddi/designs/, ask clarifying questions when needed, then present 3-5 What/Why/How options. In a design request it waits for the pick before tokens or pixels; in a build request it picks the recommended option, records why, and continues. Penpot path is design-system-first (add_color/add_typography, list_font_variants) then boards via @heyeddi/penpot-mcp-server. Hard gates A-G: text-walls; Flex claim needs reflow (children not at 0,0); layoutItem via set_layout_item; PNG Gate D (audit alone never ships); no invented fonts; page hygiene. Flex API may not reflow: absolute 8px escape after one fail. Never use unscoped penpot-mcp-server or @penpot/mcp. Vue maps onto @vue-design-system. No React, no Tailwind."
-version: 1.8.10
-product-version: 3.40.0
+description: "General design skill. ALWAYS use with @heyeddi-design on any design, UI, look, or polish request. Premium by default: one custom thing, movement and finished states, shown in a moving HTML file. Owns the look in one PLAN → ACT → CRITIQUE pass: subject, tokens, anti-slop. When no style/identity is pinned, MUST run the identity gate: designer thinking written under .heyeddi/designs/, then 3-5 What/Why/How options. In a design request it waits for the pick before tokens or pixels; in a build request it picks the recommended option, records why, and continues. Penpot path is design-system-first (add_color/add_typography, list_font_variants) then boards via @heyeddi/penpot-mcp-server. Hard gates A-G: text-walls; Flex claim needs reflow (children not at 0,0); layoutItem via set_layout_item; PNG Gate D (audit alone never ships); no invented fonts; page hygiene. Never use unscoped penpot-mcp-server or @penpot/mcp. Vue maps onto @vue-design-system. No React, no Tailwind."
+version: 1.9.0
+product-version: 3.41.0
 author: HeyEddi-com
 ---
 
@@ -85,6 +85,9 @@ Ground rules that override everything else:
 - **The brief wins.** Pinned fonts, colours, eras, materials or layouts are obeyed
   exactly, even when they appear on the anti-slop list. Your taste never overrides
   an explicit instruction.
+- **Premium is the default.** Every new surface is finished and moves, without the
+  user asking. `references/premium-finish.md` says what that means. Plain, still or
+  quiet is something the user asks for.
 - **Refine preserves, redesign replaces.** A refinement keeps the existing
   identity, components, copy and everything outside scope. Only a redesign
   replaces the look, and it still keeps product truth, content and function.
@@ -115,6 +118,9 @@ Deeper rules live in references. Load them when the pass needs them:
   Load during PLAN before choosing type, colour, or layout (after identity is
   locked). Its two-pass uniqueness check is mandatory. The brief still wins
   when they conflict.
+- `references/premium-finish.md`: what designed, premium and branded mean, the one
+  custom thing, the movement table, the moving HTML, three brand pieces, and
+  reference picks. Load during PLAN for any new surface.
 - `references/taste-rules.md`: per-mode rules, layout, type, colour, motion,
   copy, states, app-UI tokens and depth. Load during PLAN for any new surface.
 - `references/flex-grid.md`: Penpot Flex (Shift+A) for one direction, CSS Grid
@@ -169,11 +175,13 @@ identity is locked in one line and continue.
 A tool's landing page is Persuade. A brand's documentation is Read. A docs index
 is Read. One product can have surfaces in several modes; decide per surface.
 
-### 1.2 Write the brief in five lines
+### 1.2 Write the brief
 
 ```
 Mode:       Persuade | Operate | Read | Experience
 Audience:   who, where, under what light, on what device, how often
+Pain:       what goes wrong for them today, and what it costs (Persuade; Assumed: when inferred)
+Fix:        what they see working instead
 Goal:       the one action or understanding this surface must produce
 Proof:      the one thing only this product can show (demo, data, artefact)
 Direction:  one sentence naming the visual world and why it fits this audience
@@ -225,12 +233,21 @@ conviction beats a large one used timidly.
 - **Depth**: choose one strategy and commit: borders-only, subtle shadows,
   layered shadows, or surface-colour shifts. Radius as a scale (small controls,
   medium cards, large overlays); nested radius = outer minus padding.
-- **Animation**: name at most one authored moment (Persuade/Experience) or none
-  (Operate), plus feedback and state transitions. Spatial movement uses a
+- **Custom thing**: the one object, drawing or working piece on the first screen that
+  only this product could have, and its finishing pass (`references/premium-finish.md`).
+- **Animation**: fill the movement table in `references/premium-finish.md`. Persuade
+  and Experience: one big moment that plays by itself on the first screen, and a
+  section that changes on scroll. Operate: feedback and state changes on every
+  control, no page-load sequence. In plain HTML, turn a spring preset into a CSS
+  `linear()` curve. Feedback and entry use a
   `@motion-physics` spring preset (`microFeedback`, `modalEnter`, `staggerItem`).
   Every movement has a reduced-motion alternative.
-- **Copy**: the product's own nouns and verbs; the headline that lands in one
-  line; the primary action label as verb + object.
+- **Copy**: written before the layout, from the pain and the fix, within the word
+  budget in `@heyeddi-copy` `reference/pain-first.md` (first screen 30 words, never
+  over 45). The product's own nouns and verbs; the headline says one idea and wraps to at most two lines on a desktop; the
+  primary action is verb + object. Show the fix instead of explaining it. A public page
+  also gets its title, description, share card and page data now, and its text lives in
+  the HTML, not only in a canvas: `@heyeddi-copy` `reference/be-found.md`.
 
 ### 1.5 Apply the user's plain-language knobs
 
@@ -240,7 +257,8 @@ into the plan. If none are given, use the mode's defaults.
 | The user says | Adjust |
 |---|---|
 | "bolder", "more punch", "more confident" | Push the existing system's strongest move further in one place: larger display step, the committed colour owns more area, one sharper focal composition. Quiet everything around it. No new fonts or colours unless asked. Never add effects as a substitute. |
-| "quieter", "calmer", "more premium", "less noisy" | Lower saturation (about 70-85% of current), fewer accent uses, lighter weights (900→600, 700→500), more air, flatter surfaces, less motion. Keep the point of view; quiet is not generic. |
+| "more premium", "more wow", "looks generic", "looks like AI" | Do not add effects everywhere. Run `references/premium-finish.md` again: finish the custom thing (light, edges, material), make the big moment clearer and easier to find, complete every state, cut words. |
+| "quieter", "calmer", "less noisy" | Lower saturation (about 70-85% of current), fewer accent uses, lighter weights (900→600, 700→500), more air, flatter surfaces, slower and smaller movement. Keep the big moment and the point of view; quiet is not generic. |
 | "denser" / "more spacious" | Move the spacing scale one or two steps down/up and change component padding to match; Operate can go dense (8-32px), Persuade spacious (24-96px). |
 | "more colour" / "less colour" | Move along Restrained → Committed → Full → Drenched; keep contrast checks. |
 | "bigger type" / "smaller type" | Change the scale ratio or base step, never single sizes in isolation. |
@@ -291,7 +309,9 @@ into the plan. If none are given, use the mode's defaults.
 
 ### 2.3 Demo brief + boards (low-fi when absolute)
 
-Create MCP boards only after Gate E, and always write
+Skip this section when no boards are made (`design.penpot` is `off`, or the install was
+declined): the brief and `hifi.html` are the handoff. With boards, create them only after
+Gate E, and always write
 `.heyeddi/designs/<feature>/penpot-demo.md` so the handoff survives if the
 server disconnects.
 
@@ -321,9 +341,9 @@ server disconnects.
 ### 2.4 What the designer receives
 
 1. The Penpot canvas (export PNG, or the shape read-back when export is missing).
-   HTML is included only when no Penpot boards were written.
+   Always with `hifi.html`, which carries the movement and the states.
 2. The demo brief (low-fi vs hi-fi clearly marked).
-3. The five-line brief and the token table.
+3. The brief, the movement table and the token table.
 
 ### 2.5 Safety
 
@@ -332,21 +352,24 @@ in scope. State that palette in the proposal and continue. For any other task,
 keep the existing palette, record any replacement you would suggest under
 **Assumptions**, and continue. Never delete a library asset unless the user named it.
 
-### 2.6 Hi-fi HTML (when MCP cannot Flex)
+### 2.6 Moving HTML (always)
 
-**Required** when Flex/Grid cannot be set or children cannot nest (`parentId`
-missing), when `design.penpot` is `off`, or when the user declined install.
-Do not write this file to prove boards that already exist in Penpot. Connected
+**Required for every design.** Boards cannot show movement, so this file does. When
+Penpot boards exist, it uses their tokens and layout and adds the movement table and
+the states. It does not prove the boards: Gate D still does. When Flex/Grid cannot
+be set, children cannot nest (`parentId` missing), `design.penpot` is `off`, or the
+user declined install, it is also the layout source. Connected
 absolute-only MCP does **not** skip this step. Flex that was not read back
 (Gate B) does **not** skip it either.
 
-Produce, in this order: the five-line brief; the token table mapped to
+Produce, in this order: the brief; the token table mapped to
 `--app-*` roles; a short layout spec per section or screen with an ASCII
 wireframe; component states split into Quasar shell and PrimeVue data; the
 motion presets; then a self-contained HTML file at
-`.heyeddi/designs/<feature>/hifi.html` (add width variants if needed) with those
+`.heyeddi/designs/<feature>/hifi.html` (add width variants if needed; when the request
+is for the page itself, that page is this file) with those
 custom properties, semantic elements, **separate field rows** (no text-walls),
-no external dependencies, and a reduced-motion media query. Layout CSS is the
+no external dependencies except a web font link for the named faces, and a reduced-motion media query. Layout CSS is the
 Flex or Grid spec from `references/flex-grid.md` (`display`, `gap`, tracks,
 Fit / Fill / Fix). That CSS is what handoff copies. Full reject rules:
 `references/layout-hard-gates.md`.
@@ -377,15 +400,16 @@ pixels.** A board that stores type the canvas does not show is a fail.
 | 6 | **Colour** | Strategy matches plan; every colour has a role; accent reserved for action/selection/state; secondary text on coloured grounds tinted from that hue, never grey. |
 | 7 | **Contrast and access** | Body ≥4.5:1, large text and controls ≥3:1; colour never the only signal; targets ≥44×44px (40 minimum); visible focus. |
 | 8 | **States** | Default, hover, focus, active, disabled, loading, error, empty, success where relevant; long text and empty data do not break layout. |
-| 9 | **Animation spec** | One authored moment at most (none for routine Operate screens); spatial motion uses a `@motion-physics` spring preset; reduced-motion path exists. |
-| 10 | **Copy** | Product's own words; actions say verb + object; errors say what failed and how to recover; no hype clichés; no invented claims. |
+| 9 | **Movement** | `audit_premium.py --check` passes for the mode on `hifi.html`. You watched it: the big moment plays by itself, shows the product's idea, and is easy to find. Operate: every control answers hover and press. Reduced-motion path exists. |
+| 10 | **Copy** | Persuade: the pain or the result is in the headline, the fix is shown, the word budget holds. Product's own words; actions say verb + object; errors say what failed and how to recover; no hype clichés; no invented claims. |
 | 11 | **Anti-slop** | Zero items from the refuse list unless the brief explicitly asked for them. |
+| 11b | **Finish and brand** | One custom thing on the first screen, past the flat-draft stage. The idea holds on three pieces with the logo covered. |
 | 12 | **Penpot / hi-fi hygiene** | `penpot-demo.md` quotes layout, parentId, child x/y, and library token ids from a read-back. Broken Flex is not hi-fi. Absolute 8px escape is labelled honestly. Page ids exist; no empty shell pages. Dividers are per-side strokes (`references/strokes-and-tokens.md`), not 1px rectangles. |
 
 Then present, briefly:
 
-1. What you shipped as hi-fi (Penpot canvas with read-back), plus any low-fi sketches. HTML only if no Penpot boards were written.
-2. The five-line brief and the key decisions (two to five lines).
+1. What you shipped as hi-fi: `hifi.html` to open and play, and the Penpot canvas with read-back when boards exist, plus any low-fi sketches.
+2. The brief and the key decisions (two to five lines).
 3. What the demo brief asks the designer to add (colours, type roles, boards).
 4. Placeholders to replace with real material.
 5. One line offering the knobs that would most change the result
@@ -414,6 +438,9 @@ This skill is an original composition that adapts and condenses material from:
 - **taste-skill** (minimalist-skill, soft-skill) by Leonxlnx,
   https://github.com/Leonxlnx/taste-skill, MIT License. Adapted: copy-cliché and
   placeholder bans, restraint and performance notes.
+- **awesome-design-md** by VoltAgent, https://github.com/VoltAgent/awesome-design-md,
+  MIT License. `references/design-refs.json` holds values measured from its files at a
+  pinned commit. No text is copied; `scripts/design_refs.py` downloads a file on request.
 - Penpot boards use `@heyeddi/penpot-mcp-server`
   (https://github.com/HeyEddi-com/penpot-mcp-server), a fork of
   `@zcubekr/penpot-mcp-server` with Flex/Grid and nesting. The unscoped npm

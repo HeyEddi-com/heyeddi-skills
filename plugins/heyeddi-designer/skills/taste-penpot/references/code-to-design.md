@@ -33,7 +33,7 @@ Once identity is locked, `@taste-penpot` replaces the look for the scoped pages.
 
 Record the proposal in `.heyeddi/designs/<feature>/redesign.md`:
 
-- Chosen identity name + five-line brief and token table for the new look
+- Chosen identity name + brief, movement table and token table for the new look
 - Which pages change, and what stays
 - Quasar shell versus PrimeVue content versus `@layout-morph` or `@fancy-ui-craft` only where the page needs them
 - Penpot project and file for this app, and the boards to create (375, 768, 1440 for responsive pages)

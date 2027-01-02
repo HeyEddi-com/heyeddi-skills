@@ -23,7 +23,7 @@ Prefer **`@heyeddi/penpot-mcp-server`** (`github:HeyEddi-com/penpot-mcp-server`)
 - `layoutItemHSizing` / `layoutItemVSizing` (`fill` | `fix` | `auto`)
 - `reparent_shape`, `set_layout_item`
 - `add_color` / `add_typography` / `list_font_variants` (design system)
-- `export_shape`, `audit_board` (QA — see known limits below)
+- `export_shape`, `audit_board` (QA: see known limits below)
 
 **Upstream `@zcubekr/penpot-mcp-server` alone** still places absolute frames/rects/text
 only. Absolute boards are **low-fi sketches**. Do not claim Flex from them.
@@ -48,7 +48,7 @@ These are real API gaps. Skills treat them as hard stops, not as "try harder":
    `set_layout_item` then a read-back proves sizing.
 3. **`create_image` is weaker than rect image fills.** Prefer a rectangle with a
    cover image fill. `PENPOT_ACCESS_TOKEN` alone may be incomplete for media
-   paint — see `PENPOT_AUTH_TOKEN` in the MCP README when fills must match the
+   paint. See `PENPOT_AUTH_TOKEN` in the MCP README when fills must match the
    canvas.
 4. **`export_shape` / some auth paths can hit Cloudflare.** No PNG ⇒ Gate D
    fails. Do not mark done.
@@ -96,7 +96,7 @@ on the copy that belongs on it).
   (or of a frame parented to that phone). Shapes stored at 0,0 on the page, or
   a header whose y sits under the phone, are not on the board
 - `layout: "flex"` (or grid) is set, but **almost every child still reads
-  `x/y = 0`** after create + `set_layout_item` — the API did not reflow. That is
+  `x/y = 0`** after create + `set_layout_item`: the API did not reflow. That is
   **not** hi-fi Flex. Switch to **absolute 8px layout** (or stop). Do **not**
   rebuild the same nested-Flex approach a second time
 - `penpot-demo.md` says hi-fi after the API rejected the change, or quotes a
@@ -109,7 +109,7 @@ on the copy that belongs on it).
   nav. Children have **non-zero stacked positions** (or proven layoutItem sizing
   that the canvas shows). `penpot-demo.md` quotes that read-back (page id,
   layout, parent ids, sample child x/y)
-- Absolute geometry is labelled **low-fi / absolute sketch**, not hi-fi — unless
+- Absolute geometry is labelled **low-fi / absolute sketch**, not hi-fi, unless
   you deliberately chose absolute 8px after Flex reflow failed, then label
   **hi-fi / absolute 8px** only after Gate D PNG proves the canvas
 - If the shape read omits `parentId` and `layout`, you cannot claim Flex. The
@@ -121,7 +121,11 @@ on the copy that belongs on it).
 
 `hifi.html` is a different artifact. It never proves a board in the Penpot file.
 
-**Write HTML only when no Penpot boards were created:**
+**Every design also ships `hifi.html`**, because boards cannot show movement or
+states (`premium-finish.md` section 3). Keep the two in step: same tokens, same
+layout. Each is checked on its own.
+
+**The HTML is also the layout source when:**
 
 - Live schema cannot set flex/grid or nest with `parentId` (upstream zcubekr-only)
 - `design.penpot` is `off`
@@ -129,7 +133,7 @@ on the copy that belongs on it).
 
 **Required in that case:**
 
-1. Five-line brief + token table (`--app-*` roles)
+1. Brief + movement table + token table (`--app-*` roles)
 2. Layout-engine table (Flex/Grid per region, gap, Fit/Fill/Fix)
 3. **Self-contained HTML+CSS** at `.heyeddi/designs/<feature>/hifi.html`
 4. Optional low-fi MCP sketches do not replace this file
@@ -247,6 +251,9 @@ When Vue exists for the route, also chain `@visual-auditor`.
 ---
 
 ## Done checklist (copy into CRITIQUE)
+
+No Penpot boards in this design (`design.penpot` is `off`, or the install was declined):
+only the Gate A line applies, and the other lines are marked "no boards".
 
 - [ ] No text-wall (Gate A)
 - [ ] Read-back shows `layout` and `parentId` before any Flex hi-fi label; children not stuck at 0,0 (Gate B + F)

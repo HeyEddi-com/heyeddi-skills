@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi-site-visibility",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "tools": [
     {
       "name": "site_audit",
@@ -15,6 +15,10 @@
           "url": {
             "type": "string",
             "description": "Public URL (repeatable)"
+          },
+          "page": {
+            "type": "string",
+            "description": "One HTML file that is being made (repeatable)"
           },
           "check": {
             "type": "boolean",

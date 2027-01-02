@@ -1,6 +1,6 @@
 {
   "skill": "visual-auditor",
-  "version": "3.4.9",
+  "version": "3.5.0",
   "settings": [
     "frontend",
     "web_port"
@@ -136,6 +136,43 @@
       "readonly": true
     },
     {
+      "name": "audit_premium",
+      "description": "Finish check on a rendered page: movement on load and scroll (pixels), button reactions, reduced motion, cut text, word budget, empty space.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "route": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "persuade",
+              "operate",
+              "read",
+              "experience"
+            ]
+          },
+          "project_root": {
+            "type": "string"
+          },
+          "fixture": {
+            "type": "string"
+          },
+          "check": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "route",
+          "mode",
+          "project_root"
+        ]
+      },
+      "script": "scripts/audit_premium.py",
+      "readonly": true
+    },
+    {
       "name": "append_fix_log",
       "description": "Document a visual fix with issue, spec ref, files changed.",
       "parameters": {
@@ -209,6 +246,15 @@
           },
           "check": {
             "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "persuade",
+              "operate",
+              "read",
+              "experience"
+            ]
           }
         },
         "required": [
