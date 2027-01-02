@@ -16,7 +16,7 @@ HeyEddi splits pull request work into **skills** with distinct roles. Use the ri
 @heyeddi-pr-review  → inline findings (or Approve)
 @heyeddi-pr-respond → fix/decline + reply every thread
 @pre-merge-gate --signoff → clean tree, CI green, threads resolved or declined with a reason
-→ merge (below production) · production waits for authorize merge
+→ merge (below production) · production waits for your yes
 ```
 
 ## Workflow 1 - Review submitted PR
@@ -57,7 +57,7 @@ Covers human reviewers, HeyEddi Code Review root summaries, inline threads, and 
 3. Fix vs decline each item; commit + push before Fixed replies. Valid but out of scope: its own branch and PR
 4. `post_thread_replies --replies-text` + `verify_response --use-inventory --live`. Fixed replies resolve their thread; every other reply starts with `**Declined:** <reason>`
 5. `watch_checks --pr <N>` (`@heyeddi-ci-fails`): read the failing checks and log tail in its result, fix, push, watch again (3 tries per failure; `pending` or `none` goes under Needs you)
-6. Below production, merge once `@pre-merge-gate --signoff` exits 0. A production merge takes **authorize merge** in the current turn
+6. Below production, merge once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's yes in the current turn (**authorize merge**, or a yes to a question that names the PR and what it ships)
 7. After a merge that starts a release workflow, `watch_run --workflow release.yml --sha <merge commit> --tag <vX.Y.Z>` confirms it published
 
 ### Example prompt

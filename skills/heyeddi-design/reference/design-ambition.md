@@ -32,10 +32,10 @@ Before `craft` on any flagship route, define in `designs/<feature>/brief.md`:
 ## Design signature (this project only)
 
 - **Aesthetic energy:** (e.g. calm precision | warm human | bold editorial | dense utilitarian)
-- **Subject / metaphor:** one concrete world (cartographer's desk / instrument panel / …) — not "SaaS dashboard"
+- **Subject / metaphor:** one concrete world (cartographer's desk / instrument panel / …), not "SaaS dashboard"
 - **Subject / page job:** what this page must do for whom
 - **Signature moment:** one screen/region that should feel unmistakably *this* product
-- **Aesthetic risk:** one bold, justified choice (type, hero, layout, motion) — not random ornament
+- **Aesthetic risk:** one bold, justified choice (type, hero, layout, motion), not random ornament
 - **Borrow:** 3 named references + what to steal (borrow X not Y)
 - **Hard rejects / Avoid:** explicit anti-defaults (fonts, palette kits, boxed heroes, opaque slabs, purple/cream AI looks, last scaffold tells)
 - **Hero composition:** full-bleed? brand loudest? one headline / lede / CTA group / visual?
@@ -44,13 +44,14 @@ Before `craft` on any flagship route, define in `designs/<feature>/brief.md`:
 - **Responsive contract:** desktop vs mobile stack order
 - **Token SSOT:** one token file; change brand/edge once
 - **Intensity dial:** marketing atmosphere vs quieter app shell (same language)
-- **Motion budget:** 2–3 intentional motions; reduced-motion
+- **Message:** the reader's pain → the fix shown → one action, in few words (`@heyeddi-copy` `reference/pain-first.md`)
+- **Motion budget:** 2-3 intentional motions, the big one plays by itself; reduced-motion
 - **Memorable detail:** one concrete choice (type pairing, hero degrade, graph edge color, …)
 ```
 
 Full working language and pasteable prompt: **`reference/brief-language.md`** (auto-load on any design talk).
 
-Re-read this section at **craft** and **polish**. If implementation could belong to another product with a name swap, **revise before calling done**. Also read `reference/aesthetic-direction.md` (hero as thesis, type personality, anti–generic-AI clusters).
+Re-read this section at **craft** and **polish**. If implementation could belong to another product with a name swap, **revise before calling done**. Also read `reference/aesthetic-direction.md` (hero as thesis, type personality, anti-generic-AI clusters).
 
 ## Discovery: ask when ambition is unclear
 
@@ -81,7 +82,7 @@ After `modern-reference` + `aesthetic-direction` checks and before audience-fit:
 - [ ] **Competitor differentiation**: one layout or copy choice a clone would not make
 - [ ] **Decision log** cites persona + **specific** borrowed pattern + **this project's** memorable detail + aesthetic risk
 - [ ] Screenshot test: `@visual-auditor --preset done` (`375,430,768,1024,1440,1920`); would a designer say "template" or "crafted for {product_name}"?
-- [ ] Logo-off test: removing the brand still reads as this product's world — not another startup
+- [ ] Logo-off test: removing the brand still reads as this product's world, not another startup
 
 If any fail → `@heyeddi-design polish` or revise in craft; do not hand off to `@heyeddi-handoff` with generic chrome.
 
@@ -100,9 +101,9 @@ If any fail → `@heyeddi-design polish` or revise in craft; do not hand off to 
 
 When user asks to "make it more artistic", "better design", or "top of the line":
 
-1. Run critique **ambition gate** (`critique.md`) — expect **Escalate: shape** on template-like flagship routes
-2. If escalate: new or sharpened **Design signature** via `shape`, then craft — do not polish-only
-3. If stay: re-read **Design signature** — sharpen memorable detail, do not add random ornament; upgrade **typography + surfaces + spacing** before new components
+1. Run critique **ambition gate** (`critique.md`): expect **Escalate: shape** on template-like flagship routes
+2. If escalate: new or sharpened **Design signature** via `shape`, then craft: do not polish-only
+3. If stay: re-read **Design signature**: sharpen memorable detail, do not add random ornament; upgrade **typography + surfaces + spacing** before new components
 4. Run `audience-fit` + ambition checklist; report which dimension was weak
 
 ## Handoff boundary

@@ -15,6 +15,18 @@ When no style/brand is pinned, `@taste-penpot` runs the **identity gate** (`skil
 
 Scaffolding, MVP, readers, and “clean workable UI” never waive the thinking and the written options. Documentation in `.heyeddi/` is the SSOT; chat is the summary.
 
+## Premium by default
+
+A new surface is finished and moves without the user asking for it. Plain or still is something they ask for.
+
+| What | Where |
+|------|-------|
+| Designed, premium, branded: one test each | `skills/taste-penpot/references/premium-finish.md` |
+| One custom thing on the first screen, a movement table, a moving `hifi.html` with every design, the idea proven on three pieces | same file |
+| Pain, fix shown, one action, inside a word budget | `skills/heyeddi-copy/reference/pain-first.md` |
+| Reference designs: 124 measured files at a pinned commit | `skills/taste-penpot/scripts/design_refs.py` |
+| Check on the rendered page: movement, reactions, reduced motion, words, cut text | `skills/visual-auditor/scripts/audit_premium.py` |
+
 ## The stack (bottom → top)
 
 | Layer | Artifact / skill | What it does |

@@ -48,6 +48,29 @@ Before you rank a target, check that people read it: stars and last update for a
 
 With a URL only, there is no site repository: put the report where the owner can open it and never write it into another project's `.heyeddi/`.
 
+## Find the people
+
+Behind each page is someone who can mention you: a blogger, a magazine writer, a newsletter author, a video channel. `mention_check.py` lists them under `people`, with only the contacts their own page publishes.
+
+Then search for people your buyer questions did not reach:
+
+- `<category> newsletter`, `<category> blog`, `<category> podcast`
+- `<problem> "written by"`, `<category> magazine`
+- `"write for us" <category>`: sites that accept guest articles
+- `<competitor> review`: people who already review this kind of product
+
+Add their article URLs to the file and run the check again.
+
+Keep a person only when all of these are true:
+
+1. They published on this niche in the last 12 months. You read that piece.
+2. Their readers include your buyers.
+3. They publish a way to be contacted, or a contact page for their publication.
+
+Write them to `.heyeddi/docs/gtm/site/people-<YYYY-MM-DD>.md`: name, publication, the article and its date, why it fits, the published contact, and `UNKNOWN` for what you did not find. These are personal data: git-ignore the file in a public repository, and remove anyone who asks or is in `leads/suppress.csv`.
+
+Never guess an email address, buy a list, take an email from GitHub, or send the same message to many people. Each draft names their article and says what you add to it.
+
 ## 3. Make things people want to mention
 
 Asking only works on pages that exist. These create new ones. Pick what the product can honestly support.
@@ -62,7 +85,7 @@ Asking only works on pages that exist. These create new ones. Pick what the prod
 
 ## 4. Who sends it
 
-This skill lists targets and writes drafts. `@heyeddi-gtm-outbound` drafts the one-to-one messages, `@heyeddi-gtm-content` writes the pieces in section 3. A person sends, posts, and submits.
+This skill lists targets and people, and writes drafts. `@heyeddi-gtm-outbound` drafts the one-to-one messages, `@heyeddi-gtm-content` writes the pieces in section 3. A person sends, posts, and submits.
 
 ## 5. Measure
 

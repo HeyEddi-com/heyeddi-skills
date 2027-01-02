@@ -22,7 +22,7 @@ Repo path, build command, build folder, live URLs.
 |----------------|--------------|-------------------------------|
 
 ## Mentions
-Counts per status, the top targets, and the link to the mentions file.
+Counts per status, the top targets, the people to contact, and the links to the mentions and people files.
 
 ## Fixed
 One line per fix with the commit or PR link.

@@ -1,8 +1,8 @@
 ---
 name: visual-auditor
 description: "ALWAYS use after design/implement for screenshot QA: capture, contrast, fix, document. Mandatory after handoff. Fast widths 375/768/1440; before flagship done use --preset done (375/430/768/1024/1440/1920). Auto-fix: never report-only unless user says audit-only. Edges must read on the plane."
-version: 3.4.9
-product-version: 3.39.1
+version: 3.5.0
+product-version: 3.42.0
 author: HeyEddi-com
 ---
 
@@ -57,10 +57,11 @@ load_visual_context --route /path --write-review
 capture_screenshots --route /path
 audit_geometry --image <each captured PNG> --check
 audit_contrast --route /path
+audit_premium --route /path --mode persuade|operate|read|experience --check
 → READ PNGs + product.md + design.md + mockup-brief + contrast report
 → FIX each error/actionable warn in code
 → append_fix_log (per fix)
-finalize_visual_review --route /path --check
+finalize_visual_review --route /path --mode <mode> --check
 ```
 
 **Never** deliver only a bullet list of problems without fixing them. Report-only is allowed **only** when the user explicitly said audit-only / no code changes.
@@ -81,6 +82,7 @@ finalize_visual_review --route /path --check
 | `capture_screenshots` | PNGs → `.heyeddi/audits/visual/screenshots/`. Runs `audit_geometry` on each PNG and exits 1 on a hard error. |
 | `audit_contrast` | WCAG + motion-over-text, when a browser can see text nodes |
 | `audit_geometry` | PNG gate: text wall, unreadable marks, clipped edge. No model. `reference/geometry-gate.md` |
+| `audit_premium` | Finish gate: movement on load and scroll, button reactions, reduced motion, cut text, word budget, empty space. `reference/premium-audit.md` |
 | `append_fix_log` | Document each fix with spec reference + files |
 | `finalize_visual_review` | Re-capture at **done** widths, contrast `--check`, close review. Contrast stays the ship check. |
 

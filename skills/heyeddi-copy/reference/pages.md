@@ -4,11 +4,15 @@ Choose the shape, then write. Every piece answers: who is this for, what does it
 
 ## Home or product page
 
+Pages that must make someone act follow `pain-first.md`: the pain, the fix shown
+working, one action, and a word budget. The list below is what a page may contain. Most
+pages need five of these, not eleven. Cut every item that answers no real worry.
+
 Order, top to bottom:
 1. **Headline and one line** (`headlines.md`). Who it is for and the result.
 2. **Main button** and a quiet second one.
 3. **Proof near the top:** a number with its source, a quote, or "used by" with permission. One line.
-4. **The problem** in the reader's words, two or three sentences.
+4. **The problem** in the reader's words, one or two short sentences. Skip it when the headline already says it.
 5. **How it works:** three steps, one sentence each, with a picture.
 6. **A worked example** or before and after (`story.md`).
 7. **What you get:** four to six items, each a result, not a feature name.

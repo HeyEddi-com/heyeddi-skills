@@ -113,3 +113,43 @@ def test_cli_takes_rival_domains(tmp_path, capsys, monkeypatch):
 @pytest.mark.parametrize("url", ["https://sourceforge.net/software/ai-workspaces/", "https://slashdot.org/software/ai-workspaces/"])
 def test_software_directories_are_directories(url):
     assert mentions.kind_of(url) == "review-or-directory"
+
+
+@pytest.mark.parametrize(
+    "head",
+    [
+        '<meta name="author" content="Ana Ruiz">',
+        '<script type="application/ld+json">{"@graph":[{"@type":"Article","author":{"@type":"Person","name":"Ana Ruiz"}}]}</script>',
+        '<script type="application/ld+json">[{"author":[{"name":"Ana Ruiz"}]}]</script>',
+        '<a rel="author" href="/team/ana">Ana Ruiz</a>',
+        '<span itemprop="author"><link itemprop="name" content="Ana Ruiz"></span>',
+    ],
+)
+def test_the_writer_of_a_page_is_named(head):
+    assert check("https://mag.example.com/story", page(head + "Rival"))["author"] == "Ana Ruiz"
+
+
+def test_bad_structured_data_does_not_stop_the_check():
+    row = check("https://mag.example.com/a", page('<script type="application/ld+json">{not json</script>Rival'))
+    assert row["status"] == "gap" and "author" not in row
+
+
+def test_only_contacts_the_page_publishes_are_listed():
+    body = '<a href="mailto:tips@mag.example.com?subject=x">tips</a> <a href="/contact">c</a> <a href="/write-for-us/">w</a> <a href="https://other.com/contact">o</a> Rival'
+    row = check("https://mag.example.com/story", page(body))
+    assert row["contacts"] == ["tips@mag.example.com", "https://mag.example.com/contact", "https://mag.example.com/write-for-us/"]
+
+
+def test_people_are_grouped_and_the_busiest_come_first():
+    def by(name):
+        return (200, page(f'<meta name="author" content="{name}">Rival'))
+
+    pages = {"https://a.example/1": by("Bo"), "https://b.example/2": by("Ana"), "https://b.example/3": by("Ana"), "https://rival.com/4": by("Rival Staff")}
+    report = mentions.run(list(pages), ["Acme Tool"], "acme.dev", RIVALS, fetcher=pages.__getitem__)
+    assert [(p["name"], p["site"], len(p["pages"])) for p in report["people"]] == [("Ana", "b.example", 2), ("Bo", "a.example", 1)]
+    assert "Ana (b.example)" in mentions.format_text(report)
+
+
+def test_a_competitors_own_channel_is_not_a_person_to_ask():
+    pages = {"https://youtube.com/watch?v=1": (200, page('<link itemprop="name" content="Rival">Rival'))}
+    assert mentions.run(list(pages), ["Acme Tool"], "acme.dev", RIVALS, fetcher=pages.__getitem__)["people"] == []

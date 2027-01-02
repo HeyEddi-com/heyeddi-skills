@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Tide checks for boat trips | Tidewater</title><meta name="description" content="Tidewater checks the tide for boat trips before you take the booking."><meta property="og:title" content="Tide checks for boat trips"><meta property="og:description" content="See which trips can float."><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Tidewater"}</script><style>
+body{margin:0;font:18px/1.5 sans-serif;color:#111;background:#fff}section{min-height:100vh;padding:48px 24px;box-sizing:border-box}
+a.b{display:inline-block;background:#111;color:#fff;padding:14px 22px;text-decoration:none}a.b:hover{background:#444}a.b:active{transform:scale(.96)}
+.bar{height:240px;background:#1b5fa8;transform-origin:left;transition:transform .7s}.bar.off{transform:scaleX(.1)}
+@keyframes grow{from{transform:scaleX(.1)}}.first{animation:grow .9s}
+@media(prefers-reduced-motion:reduce){.first{animation:none}.bar{transition:none}}
+</style></head><body><section><h1>Guests booked. The tide says no.</h1><p>See which trips can float before you take the booking.</p><a class="b" href="#x">Add your first boat</a><div class="bar first"></div></section>
+<section><h2>Check the day</h2><div class="bar off"></div></section><section><h2>Take the payment</h2><div class="bar off"></div></section>
+<script>new IntersectionObserver(e=>e.forEach(x=>x.target.classList.toggle('off',!x.isIntersecting))).observe(document.querySelectorAll('.bar')[1]);new IntersectionObserver(e=>e.forEach(x=>x.target.classList.toggle('off',!x.isIntersecting))).observe(document.querySelectorAll('.bar')[2])</script></body></html>

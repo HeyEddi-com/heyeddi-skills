@@ -482,3 +482,53 @@ Engineering ADRs: separate from the **Design Decision log** in `.heyeddi/design.
 
 **Consequences:** Document follow-ups in next audit.
 
+### 2027-01-01: Premium is the default look, and it includes movement and short pain-first copy
+
+**Type:** decision
+
+**Context:** First designs worked but did not look designed. The taste skill read 'more premium' as less motion, skipped the HTML when Penpot boards existed, and nothing measured movement. A test page moved at 0 of 4 scroll stops; 12 respected product sites all moved at one or more. Half of those sites have 28 words or fewer to read on the first screen.
+
+**Decision:** premium-finish.md makes finish and movement the default: one custom thing, a movement table, a moving hifi.html with every design, the idea on three pieces. pain-first.md sets the message (pain, fix shown, one action) and a word budget. audit_premium.py measures the rendered page per mode. design_refs.py picks references from values measured in awesome-design-md at a pinned commit.
+
+**Consequences:** A still landing page fails the check; a user who wants one says so. Word limits come from 12 technology sites chosen by hand, so they are a guide for other fields. The check counts movement, not whether it is good: the agent still watches the page.
+
+### 2027-01-01: Counting CSS and Web Animations misses movement made with scripts
+
+**Type:** gotcha
+
+**Context:** The first study counted document.getAnimations() and reported a page with a requestAnimationFrame tide as still.
+
+**What bites:** Measure pixels: Chrome screencast frames, at least 1 percent of the screen changed over three or more frames. Repeat once before reporting a still page, because a loaded computer drops frames.
+
+**Consequences:** Needs Chromium. Functions in a Playwright init script must be set on window to be callable from evaluate.
+
+### 2027-01-01: New pages get SEO basics while they are written, without more text
+
+**Type:** decision
+
+**Context:** Two test pages made with the new design rules had a title and a description by luck, and no share card, page data or canonical link. heyeddi-site-visibility covered whole sites after launch, and no design or copy skill used it.
+
+**Decision:** be-found.md in heyeddi-copy sets the words: one search per page, carried by the title and the line under the headline, so the headline can stay short. site_audit.py --page checks one file, and audit_premium.py runs it: errors when the page sells, warnings on other public pages.
+
+**Consequences:** Canonical and og:image need the real address, so they are listed for the owner and never invented. Design without the gtm package reports SEO as not checked.
+
+### 2027-01-02: Production changes warn about consequences and ask; the yes is tied to the exact command
+
+**Type:** decision
+
+**Context:** balanced denied every production write and --approved could not lift it, which stopped remote-control work. The gate also missed vercel --prod, fly deploy, deploying GitHub workflows and gcloud update-traffic.
+
+**Decision:** write.prod is ask in every preset. consequences.py supplies what happens and the undo; check_permission prints a question and, for production changes and deletions, an approval_id hashed from command and folder. Refused only: deleting a repository, or a whole production database, project or environment, and whatever a project sets to deny.
+
+**Consequences:** Every project on balanced changes from refusal to a question. The approval_id prevents a stale or changed command from reusing a yes; it does not prove the user answered. Unnamed targets still count as production.
+
+### 2027-01-02: Finding writers stays in heyeddi-site-visibility, not a new skill
+
+**Type:** decision
+
+**Context:** The user asked for ways to find bloggers and magazine writers in the niche
+
+**Decision:** mention_check reports who wrote each page with the contacts that page publishes; heyeddi-gtm-outbound drafts the message; no guessed or GitHub emails
+
+**Consequences:** Document follow-ups in next audit.
+

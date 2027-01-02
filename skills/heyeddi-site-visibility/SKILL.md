@@ -1,8 +1,8 @@
 ---
 name: heyeddi-site-visibility
-description: "Checks and fixes how a website shows up in search results and AI answers (ChatGPT, Perplexity, Claude, Google AI): indexing, robots.txt and AI crawlers, sitemap, titles and descriptions, schema.org data, llms.txt, pages that render without JavaScript, page weight, and which other websites mention the brand or only a competitor, with a plan to earn mentions. Works on any repo that builds a site, a built folder, or a public URL. Fixes the site's source on a branch and re-checks. Use for more traffic to marketing websites, SEO, GEO, AEO, 'nobody finds us', 'we are not in ChatGPT answers', 'get other sites to mention us', or before a launch. Not for ads, posting, or link buying."
-version: 1.1.1
-product-version: 3.39.1
+description: "Checks and fixes how a website shows up in search results and AI answers (ChatGPT, Perplexity, Claude, Google AI): indexing, robots.txt and AI crawlers, sitemap, titles and descriptions, schema.org data, llms.txt, pages that render without JavaScript, page weight, and which other websites mention the brand or only a competitor, who wrote those pages (bloggers, magazine writers, channels), with a plan to earn mentions and links. Works on any repo that builds a site, a built folder, or a public URL. Fixes the site's source on a branch and re-checks. Use for more traffic to marketing websites, SEO, GEO, AEO, 'nobody finds us', 'we are not in ChatGPT answers', 'get other sites to mention us', 'find writers, bloggers or journalists who cover our niche', 'get backlinks', or before a launch. Not for ads, posting, or link buying."
+version: 1.3.0
+product-version: 3.42.0
 author: HeyEddi-com
 ---
 
@@ -21,6 +21,10 @@ Paths starting with `scripts/` or `reference/` are relative to this skill's fold
 - **Never** register the site with Google Search Console, Bing Webmaster Tools, or any directory on the owner's behalf. List those steps under Needs you.
 - Blocking AI *training* bots is the owner's choice. Blocking AI *answer* bots hides the site from assistants: flag it, do not change it without a recorded decision.
 
+## New pages
+
+A page that is being made gets its basics while it is written: `@heyeddi-copy` `reference/be-found.md` sets the words, and `python3 scripts/site_audit.py --page <file.html> --check` checks that one file without asking for a sitemap. `@visual-auditor` `audit_premium.py` runs it on every page that sells. The pipeline below is for a whole site.
+
 ## Pipeline
 
 1. **Find the targets.** In the repo, find what builds the site (`package.json`, `quasar.config.*`, `vite.config.*`, `astro.config.*`, `public/`) and where it deploys (`firebase.json` hosting, `CNAME`, `netlify.toml`, `vercel.json`, the README). One repo can hold several sites: audit each one. With no repo, take the URLs the user gave.
@@ -33,7 +37,7 @@ Paths starting with `scripts/` or `reference/` are relative to this skill's fold
 6. **Content gaps.** For each buyer question with no good page, propose one page that answers it plainly: cost, problems, comparisons, reviews, and "best" lists are the questions buyers ask most. Write the page when the request was to fix visibility. Every claim comes from the product, the repo, or the owner.
 7. **Mentions.** Other sites decide much of what an assistant says about you. Follow `reference/mentions.md`: search the buyer questions, save the result URLs, then run
    `python3 scripts/mention_check.py --brand "<name>" --domain <domain> --competitor "<name>=<domain>" --rival-domain <other seller> --urls <file> --json`
-   Write the targets and the plan to `.heyeddi/docs/gtm/site/mentions-<YYYY-MM-DD>.md`.
+   Then find the people behind those pages (`reference/mentions.md`, "Find the people"). Write the targets and the plan to `.heyeddi/docs/gtm/site/mentions-<YYYY-MM-DD>.md`.
 8. **Re-check and report.** Run the audit again. Write `.heyeddi/docs/gtm/site/visibility-<YYYY-MM-DD>.md` with the sections in `reference/report.md`.
 
 ## Vue and Quasar sites

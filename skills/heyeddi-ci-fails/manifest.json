@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi-ci-fails",
-  "version": "1.3.10",
+  "version": "1.3.11",
   "settings": [
     "git.pr_base",
     "git.default_branch",
@@ -139,7 +139,7 @@
     },
     {
       "name": "assert_no_merge",
-      "description": "Run before a merge: fails when the planned command merges into production without the user's authorize merge. Below production it passes (run the pre-merge gate first). Pass base and planned_command.",
+      "description": "Run before a merge: fails when the planned command merges into production without the user's yes. Below production it passes (run the pre-merge gate first). Pass base and planned_command.",
       "parameters": {
         "type": "object",
         "properties": {
