@@ -27,7 +27,8 @@ or a cost.
    words that person types into a search (`be-found.md`).
 3. **Show it.** The product doing the fix, moving. This replaces the explanation.
 4. **Proof.** One true fact with its source. No proof yet: leave it out.
-5. **Action.** The same button as at the top.
+5. **Action.** The same button as at the top. No sign-up address yet: the button opens
+   the working sample on the page, and the missing link goes under Needs you.
 
 Each later section answers one worry, in the same shape: the worry as a short
 heading, the answer as a picture or a working piece, one line of text.
@@ -36,7 +37,7 @@ heading, the answer as a picture or a working piece, one line of text.
 |---|---|
 | "Four no-shows. Again." (clinic reminders) | "Better operations for your clinic" |
 | "See who has not paid before you ship." (invoices) | "Powerful payment insights platform" |
-| "Price your first cake" (bakery orders) | "Get started" |
+| "Send your first reminder" (invoices) | "Get started" |
 
 (Invented products. The left column names a moment the reader has lived. The right
 column fits any company. Do not reuse these lines or their shape: find this reader's
@@ -55,8 +56,8 @@ own moment.)
 | Button | 4 words |
 
 On 12 product sites measured in January 2027, half had 28 words or fewer to read on
-the first screen, and only one had more than 45. Navigation, tables and labels
-inside the product picture are not counted.
+the first screen, and only one had more than 45. The check leaves out navigation,
+tables, buttons and form labels. It counts other text inside a product picture.
 
 Over the budget: cut in this order. Repeats of the heading. Adjectives. Anything
 the picture already shows. The second example. Detail a buyer needs later goes to

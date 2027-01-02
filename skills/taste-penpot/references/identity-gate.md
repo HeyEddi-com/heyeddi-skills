@@ -133,7 +133,7 @@ For **each** option, use this block (skimable, ~10-14 lines):
   - **Custom thing:** the one object or working piece on the first screen
   - **Movement:** the big moment in one sentence, and what it tells the reader
   - **Message:** the pain in the reader's words → the headline (8 words or fewer)
-  - **References:** 2 picks from `scripts/design_refs.py`, and the one relationship borrowed from each
+  - **References:** 1 or 2 picks from `scripts/design_refs.py` (`--limit 12` returns enough for every option; two options may share one), and the one relationship borrowed from each
   - **Hard rejects:** 2-3 things this lane refuses (anti-slop + category defaults)
 - **Personality:** 3 adjectives + one tone sentence
 ```

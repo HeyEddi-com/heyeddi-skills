@@ -366,7 +366,8 @@ Produce, in this order: the brief; the token table mapped to
 `--app-*` roles; a short layout spec per section or screen with an ASCII
 wireframe; component states split into Quasar shell and PrimeVue data; the
 motion presets; then a self-contained HTML file at
-`.heyeddi/designs/<feature>/hifi.html` (add width variants if needed) with those
+`.heyeddi/designs/<feature>/hifi.html` (add width variants if needed; when the request
+is for the page itself, that page is this file) with those
 custom properties, semantic elements, **separate field rows** (no text-walls),
 no external dependencies except a web font link for the named faces, and a reduced-motion media query. Layout CSS is the
 Flex or Grid spec from `references/flex-grid.md` (`display`, `gap`, tracks,

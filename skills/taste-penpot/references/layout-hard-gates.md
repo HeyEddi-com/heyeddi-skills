@@ -252,6 +252,9 @@ When Vue exists for the route, also chain `@visual-auditor`.
 
 ## Done checklist (copy into CRITIQUE)
 
+No Penpot boards in this design (`design.penpot` is `off`, or the install was declined):
+only the Gate A line applies, and the other lines are marked "no boards".
+
 - [ ] No text-wall (Gate A)
 - [ ] Read-back shows `layout` and `parentId` before any Flex hi-fi label; children not stuck at 0,0 (Gate B + F)
 - [ ] `hifi.html` was not used as proof of the Penpot file (Gate C)
