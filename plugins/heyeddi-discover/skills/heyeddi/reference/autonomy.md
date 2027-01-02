@@ -6,7 +6,7 @@ This is the working contract for every HeyEddi skill. Where a skill says somethi
 
 ## The rule
 
-A request to build, fix, or change something approves the whole pipeline for it: plan gate, tests first, code, audits, cost estimate, visual QA, and the commit, push, and PR that `check_permission` allows. Do the work on a feature branch (a worktree when `git.worktrees` is true). The branch is the safety net. Merging into dev, test, or staging is part of the request: pass `@pre-merge-gate --signoff` (fix every FAIL and rerun), then merge. Only a production merge waits for the user.
+A request to build, fix, or change something approves the whole pipeline for it: plan gate, tests first, code, audits, cost estimate, visual QA, and the commit, push, and PR that `check_permission` allows. Do the work on a feature branch (a worktree when `git.worktrees` is true). The branch is the safety net. Merging into dev, test, or staging is part of the request: pass `@pre-merge-gate --signoff` (fix every FAIL and rerun), then merge. A production merge or deploy asks once, with its consequences; on a yes you run it.
 
 "Implement these 3 features" means all 3, end to end, in one run.
 
@@ -56,7 +56,8 @@ The backlog is work to do, not a place to park it. When the request is done, tak
 | Pause | What to do |
 |-------|-----------|
 | `check_permission` exits 2 (ask) | Ask once for that step. Keep doing everything else. Batch it with other open questions. |
-| `check_permission` exits 1 (deny) | Not a pause. Hand that one step to the user or the pipeline and finish the rest. |
+| It prints an `approval_id` (a production change, a deletion, a protected-branch rewrite) | Show its `question` word for word, on its own, with the host's question tool (`AskUserQuestion` in Claude Code reaches the user's phone). Before asking, do the check the undo line names: the backup exists, the old commit id is written down. On a yes, rerun with `--approved <approval_id>`, run that exact command, then check the live system and report. |
+| `check_permission` exits 1 (deny) | Not a pause. Only for a whole repository, database or environment, or a `deny` the project set. Hand that one step to the user and finish the rest. |
 | Two readings lead to a different data model, public API, or irreversible migration, and the repo cannot settle it | Build what does not depend on the answer, then ask once. |
 | The request is unclear: readings lead to different deliverables, so a wrong guess throws away most of the work, and the chat, repo, `.heyeddi/`, and documented defaults cannot settle it (`@heyeddi-communication` need test) | Build what does not depend on the answer, then ask once: at most 3 questions, each with your recommended answer. Any other gap: write `Reading this as: …`, record it, keep going. |
 | The request is itself a design or discovery conversation ("design", "redesign", "new look", `@heyeddi-design shape`, `@heyeddi-intake`) | The identity gate, brief confirmation, and discovery interview run as written. In a build request they do not stop: see `@taste-penpot` `references/identity-gate.md`. |

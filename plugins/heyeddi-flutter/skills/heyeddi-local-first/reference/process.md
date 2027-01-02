@@ -1,6 +1,6 @@
 # Local-first process
 
-**Date:** 2026-11-26
+**Date:** 2027-01-02
 
 Any agent that has this skill follows the same gate. The host does not matter.
 
@@ -10,7 +10,7 @@ Any agent that has this skill follows the same gate. The host does not matter.
 2. `terraform fmt` and `terraform validate` when Terraform changed.
 3. `terraform plan`. Summarize the resources to add, change, and destroy, or say the plan is empty, and keep going.
 4. Before any command that changes a live system, run the gate on the exact command.
-5. Exit 0: run it. Exit 2: ask once, keep working, rerun with `--approved` on a yes. Exit 1: leave that one step to the deploy pipeline or the user and finish the rest.
+5. Exit 0: run it. Exit 2: ask once, keep working, rerun with `--approved` on a yes; with an `approval_id`, show the printed question and follow `SKILL.md` **Asking for a production change**. Exit 1: leave that one step to the user and finish the rest.
 
 ## Gate
 
@@ -22,4 +22,4 @@ python <skills>/heyeddi-local-first/scripts/check_permission.py --check --comman
 
 ## Deploy path
 
-`terraform-release` runs `terraform apply -auto-approve` on a saved plan after merge, and it still refuses plans that delete a non-IAM resource. Agents do not start that step with `gcloud builds submit`.
+`terraform-release` runs `terraform apply -auto-approve` on a saved plan after merge, and it still refuses plans that delete a non-IAM resource. It is the preferred way to apply in that repository. Starting it by hand with `gcloud builds submit` is a production change: it asks first.

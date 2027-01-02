@@ -9,6 +9,8 @@ The policy lives in `.heyeddi/stack.json` under `agent`:
 
 Levels: auto (do it), ask (one question to the user), deny (never).
 Hard limits apply after the preset and overrides. No preset can lift them.
+No preset denies: a production change asks, with its consequences and the way
+back. A project that wants a refusal sets `deny` in `agent.permissions`.
 
 Reads run in every environment under every preset: logs, describe, list,
 SELECT, a download of one object. A read that can cost real money or load a
@@ -45,7 +47,7 @@ PRESETS: dict[str, dict[str, Any]] = {
         "release": ASK,
         "read_costly": ASK,
         "read": {"dev": AUTO, "staging": AUTO, "prod": AUTO},
-        "write": {"dev": ASK, "staging": DENY, "prod": DENY},
+        "write": {"dev": ASK, "staging": ASK, "prod": ASK},
     },
     "balanced": {
         "commit": AUTO,
@@ -56,7 +58,7 @@ PRESETS: dict[str, dict[str, Any]] = {
         "release": ASK,
         "read_costly": ASK,
         "read": {"dev": AUTO, "staging": AUTO, "prod": AUTO},
-        "write": {"dev": AUTO, "staging": ASK, "prod": DENY},
+        "write": {"dev": AUTO, "staging": ASK, "prod": ASK},
     },
     "autonomous": {
         "commit": AUTO,
@@ -84,6 +86,7 @@ _TARGET_FLAGS = frozenset({
     "--project", "--context", "--kube-context", "--cluster", "--host", "-h", "--profile",
     "--stack", "--environment", "--env", "--instance", "--database", "--dbname", "-d",
     "--site", "--target", "--server", "--url", "--account", "--project_id", "--uri",
+    "--app", "--stage", "--config-env",
 })
 _LOCAL_HOST = re.compile(r"(?<![a-z0-9.])(localhost|127\.0\.0\.1|0\.0\.0\.0|::1)(?![a-z0-9])", re.I)
 

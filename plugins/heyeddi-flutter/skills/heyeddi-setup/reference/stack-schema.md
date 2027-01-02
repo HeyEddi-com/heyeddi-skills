@@ -112,7 +112,7 @@ Optional: `git.worktree_root`, the folder that holds linked worktrees as `<root>
 | `agent.permissions.<action>` | `auto` \| `ask` \| `deny` for `commit`, `push`, `push_protected`, `pr`, `merge`, `release`, `read_costly` |
 | `agent.permissions.read.<env>` | same levels for `dev`, `staging`, `prod`; every preset sets `auto` |
 | `agent.permissions.read_costly` | a read that bills or loads a live system: BigQuery with no byte cap, a recursive bucket copy, a database dump. `ask` in every preset |
-| `agent.permissions.write.<env>` | same levels; `write.prod` is never better than `ask` |
+| `agent.permissions.write.<env>` | same levels; `write.prod` is never better than `ask`, and every preset sets `ask`. `deny` refuses production changes, deletions included |
 | `targets.<env>` | strings (GCP project, kube context, DB host) that mark a command as that env. A prod entry counts anywhere in the command; dev and staging entries count only in a target flag (`--project`, `--context`, `--host`, ...) or connection URL. Without them, names containing prod / staging / dev decide the same way, and an unnamed remote write counts as prod. |
 | `agent.commit` / `agent.push` | legacy `ask` \| `auto`; accepted and ignored. Use `agent.preset` or `agent.permissions` |
 

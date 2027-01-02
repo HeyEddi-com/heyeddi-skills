@@ -5,17 +5,21 @@ One gate for commit, push, PR, merge, release, and reads or writes against
 dev / staging / prod. The policy comes from `.heyeddi/stack.json`
 (see permission_policy.py). Infra writes reuse classify_command.
 
-Exit codes with --check: 0 allow, 2 ask (one question, then rerun with
+Exit codes with --check: 0 allow, 2 ask (show `question`, then rerun with
 --approved), 1 deny (never run it, not even through a script).
+
+A production change or a destructive one carries an `approval_id`. The yes
+counts only for that exact command: --approved <approval_id>.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import re
+import shlex
 import subprocess
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -31,11 +35,22 @@ from classify_command import (  # noqa: E402
     sql_writes,
     strip_inert_text,
 )
+from consequences import (  # noqa: E402
+    approval_id,
+    deletes,
+    explain_sql,
+    explain_write,
+    is_wipe,
+    question,
+    scrub_sql,
+    sql_deletes,
+)
 from permission_policy import (  # noqa: E402
     ASK,
     AUTO,
     DENY,
     _RANK,
+    _env_of,
     ask_at_least,
     production_branches,
     detect_env,
@@ -55,7 +70,6 @@ _REMOTE_LOCAL_SUBS = {
 _DB_CLIS = {"psql", "mysql", "mariadb", "mongosh", "mongo", "redis-cli", "cqlsh"}
 _DUMP_CLIS = {"pg_dump", "pg_dumpall", "mysqldump", "mariadb-dump", "mongodump", "mongoexport"}
 _PAYLOAD_FLAGS = {"-c", "--command", "-e", "--execute", "--eval"}
-_DESTRUCTIVE = re.compile(r"\b(destroy|delete|drop|truncate|flushall|flushdb|rm)\b", re.I)
 _PUBLISH = {
     ("npm", "publish"), ("pnpm", "publish"), ("yarn", "publish"), ("bun", "publish"),
     ("cargo", "publish"), ("twine", "upload"), ("gem", "push"), ("poetry", "publish"),
@@ -76,7 +90,14 @@ class Verdict:
     env: str | None = None
     reason: str = "local command"
     hard_limit: bool = False
-    details: list[str] = field(default_factory=list)
+    consequences: list[str] = field(default_factory=list)
+    undo: str = ""
+    destructive: bool = False
+
+    @property
+    def exact(self) -> bool:
+        """The yes must name this exact command: production writes, deletions, repository changes."""
+        return self.destructive or self.action == "repo" or (self.action == "write" and self.env == "prod")
 
     def as_dict(self) -> dict[str, object]:
         return {
@@ -85,6 +106,9 @@ class Verdict:
             "env": self.env,
             "reason": self.reason,
             "hard_limit": self.hard_limit,
+            "destructive": self.destructive,
+            "consequences": self.consequences,
+            "undo": self.undo,
         }
 
 
@@ -133,18 +157,53 @@ def _merge(tokens: list[str], policy: dict, stack: dict, cwd: Path | None, moved
             selector = word
     level = level_for(policy, "merge")
     if "--admin" in tokens:
-        return Verdict(ask_at_least(level), "merge", None, "gh pr merge --admin skips required checks")
+        return _asks(ask_at_least(level), "merge", None, "gh pr merge --admin skips required checks",
+                     "Merges although required checks or reviews have not passed.", _REVERT)
     # After a `cd` the PR lives somewhere this gate cannot see.
     base = "" if moved else _pr_base(selector, repo, cwd)
     production = production_branches(stack) | ({"main", "master"} if repo or "://" in selector else set())
     if not base or base in production:
         reason = f"merge into production branch {base}" if base else "merge into an unknown branch (treated as production)"
-        return Verdict(ask_at_least(level), "merge", "prod", reason)
+        return _asks(ask_at_least(level), "merge", "prod", reason, _SHIPS, _REVERT)
     return Verdict(level, "merge", None, f"merge into {base}: run pre_merge_gate --signoff first, exit 0 required")
 
 
+_SHIPS = "PROD: changes the production branch. If this repository deploys on merge, real users get it."
+_REVERT = "Revert the commit with a new pull request. A migration that already ran needs its own way back."
+_OLD_COMMIT = "Push the old commit back. Write its id down first: `git rev-parse origin/<branch>`."
+# Actions with no prod / staging target: what happens, and the way back.
+_ACTION_NOTES = {
+    "commit": ("Adds a commit to the current branch.", "`git reset` before it is pushed."),
+    "push": ("Publishes your commits on the remote.", "Push a revert."),
+    "push_protected": ("Changes a shared branch that other people and deploys use.", "Push a revert."),
+    "pr": ("Changes a pull request or a CI run that other people see.", "Edit or close it."),
+    "merge": ("Adds the change to a shared branch.", _REVERT),
+    "release": ("Publishes a version that people can install. Most registries never let you reuse that version number.",
+                "Publish a fixed version. A published one usually cannot be taken back."),
+    "read_costly": ("Reads a lot of data. It can cost money or slow the live system.", "Nothing to undo. The cost stays."),
+}
+
+
 def _gated(policy: dict, action: str, reason: str, env: str | None = None) -> Verdict:
-    return Verdict(level_for(policy, action, env), action, env, reason)
+    note, undo = _ACTION_NOTES.get(action, ("", ""))
+    return Verdict(level_for(policy, action, env), action, env, reason, consequences=[note] if note else [], undo=undo)
+
+
+def _asks(level: str, action: str, env: str | None, reason: str, note: str, undo: str, destructive: bool = False) -> Verdict:
+    return Verdict(level, action, env, reason, consequences=[note], undo=undo, destructive=destructive)
+
+
+def _write(policy: dict, segment: str, reason: str, found: str | None) -> Verdict:
+    """An infrastructure write or deploy. `found` is None when nothing names the target."""
+    env = found or "prod"
+    destructive = deletes(segment)
+    if env == "prod" and is_wipe(segment):
+        return _hard("write", f"{reason} (removes a whole database, project or environment in prod)", env)
+    level = level_for(policy, "write", env)
+    if env == "prod" and destructive:
+        level = ask_at_least(level)
+    notes, undo = explain_write(segment, env, found is not None, reason)
+    return Verdict(level, "write", env, f"{reason} ({env})", consequences=notes, undo=undo, destructive=destructive and env == "prod")
 
 
 def _hard(action: str, reason: str, env: str | None = None) -> Verdict:
@@ -200,7 +259,8 @@ def _git(
     ):
         return _gated(policy, "release", "git push of a tag")
     if "--all" in rest or "--branches" in rest:
-        return Verdict(ask_at_least(policy["push_protected"]), "push_protected", "prod", "push of every branch includes production")
+        return _asks(ask_at_least(policy["push_protected"]), "push_protected", "prod",
+                     "push of every branch includes production", _SHIPS, _OLD_COMMIT)
     protected = protected_branches(stack)
     targets: list[str] = []
     unknown = False
@@ -218,15 +278,53 @@ def _git(
         targets.append(dest.removeprefix("refs/heads/"))
     hits = [t for t in targets if t in protected]
     if hits and (force or deleting):
-        return _hard("push_protected", f"force push or delete on protected branch {hits[0]}")
+        note = (
+            f"Deletes the shared branch {hits[0]}. Open pull requests and deploys that use it stop working."
+            if deleting else
+            f"Replaces the history of {hits[0]}. Other people's commits that are not in yours disappear from it."
+        )
+        return _asks(ask_at_least(policy["push_protected"]), "push_protected", "prod",
+                     f"force push or delete on protected branch {hits[0]}", note, _OLD_COMMIT, destructive=True)
     if unknown:
-        return Verdict(ask_at_least(policy["push_protected"]), "push_protected", "prod",
-                       "push from a directory whose branch cannot be read (treated as production)")
+        return _asks(ask_at_least(policy["push_protected"]), "push_protected", "prod",
+                     "push from a directory whose branch cannot be read (treated as production)", _SHIPS, _OLD_COMMIT)
     if set(targets) & production_branches(stack):
-        return Verdict(ask_at_least(policy["push_protected"]), "push_protected", "prod", "push to the production branch")
+        return _asks(ask_at_least(policy["push_protected"]), "push_protected", "prod",
+                     "push to the production branch", _SHIPS, _OLD_COMMIT)
     if hits:
         return _gated(policy, "push_protected", f"push to protected branch {hits[0]}")
     return _gated(policy, "push", "git push to a feature branch")
+
+
+_DEPLOY_NAME = re.compile(r"deploy|release|publish|promote|rollout|rollback|migrat", re.I)
+_WORKFLOW_ENV = re.compile(r"(?m)^\s*environment:\s*['\"]?([\w-]+)['\"]?\s*$")
+
+
+def _workflow(words: list[str], policy: dict, stack: dict, cwd: Path | None, moved: bool) -> Verdict | None:
+    """A GitHub workflow that deploys is a write to where it deploys. None for any other workflow."""
+    values: list[str] = []
+    name = ""
+    args = iter(words)
+    for word in args:
+        flag, sep, value = word.partition("=")
+        if flag in {"-f", "-F", "--field", "--raw-field", "-r", "--ref", "-R", "--repo", "-X", "--method"}:
+            value = value if sep else next(args, "")
+            if flag in {"-f", "-F", "--field", "--raw-field"}:
+                values.append(value.partition("=")[2])
+        elif not word.startswith("-") and not name:
+            name = word
+    dispatch = re.search(r"/workflows/([^/]+)/dispatches", name)
+    name = dispatch.group(1) if dispatch else name
+    path = (cwd or Path.cwd()) / ".github" / "workflows" / Path(name or "-").name
+    try:
+        declared = [] if moved or not path.is_file() else _WORKFLOW_ENV.findall(path.read_text(encoding="utf-8", errors="replace"))
+    except OSError:
+        declared = []
+    envs = {env for env in (_env_of(v, stack) for v in [name, *values, *declared]) if env}
+    if not (declared or "prod" in envs or _DEPLOY_NAME.search(name)):
+        return None
+    found = next((env for env in ("prod", "staging", "dev") if env in envs), None)
+    return _write(policy, f"workflow {name} deploy", f"GitHub workflow {name} deploys", found)
 
 
 def _gh(tokens: list[str], policy: dict, stack: dict, segment: str, cwd: Path | None, moved: bool) -> Verdict | None:
@@ -244,8 +342,17 @@ def _gh(tokens: list[str], policy: dict, stack: dict, segment: str, cwd: Path | 
         if sub in _GH_RELEASE_READ or not sub:
             return None
         return _gated(policy, "release", f"gh release {sub}")
-    if group == "repo" and sub in {"delete", "archive", "rename"}:
-        return _hard("repo", f"gh repo {sub}")
+    if group == "repo" and sub == "delete":
+        return _hard("repo", "gh repo delete")
+    if group == "repo" and sub in {"archive", "rename"}:
+        note = ("Makes the repository read-only for everyone. Its CI and deploys stop." if sub == "archive"
+                else "Changes the repository address. Links redirect, but some CI, package and webhook settings break.")
+        return _asks(ASK, "repo", None, f"gh repo {sub}", note,
+                     "`gh repo unarchive`." if sub == "archive" else "Rename it back.")
+    if group == "workflow" and sub == "run":
+        deploys = _workflow(tokens[3:], policy, stack, cwd, moved)
+        if deploys:
+            return deploys
     if group in {"workflow", "run"} and sub in {"run", "rerun", "cancel"}:
         return _gated(policy, "pr", f"gh {group} {sub}")
     if group == "api":
@@ -260,9 +367,21 @@ def _gh(tokens: list[str], policy: dict, stack: dict, segment: str, cwd: Path | 
         if method == "GET":
             return None
         if "/merge" in segment:
-            return Verdict(ask_at_least(level_for(policy, "merge")), "merge", "prod", f"gh api {method} merge: use gh pr merge")
+            return _asks(ask_at_least(level_for(policy, "merge")), "merge", "prod",
+                         f"gh api {method} merge: use gh pr merge", _SHIPS, _REVERT)
+        if method == "DELETE" and any(re.fullmatch(r"/?repos/[^/\s]+/[^/\s]+/?", t) for t in tokens):
+            return _hard("repo", "gh api DELETE of a repository")
+        if "/dispatches" in segment:
+            deploys = _workflow(tokens[2:], policy, stack, cwd, moved)
+            if deploys:
+                return deploys
         if "/releases" in segment or "/git/refs/tags" in segment:
             return _gated(policy, "release", f"gh api {method} release")
+        ref = re.search(r"/git/refs/heads/([^\s'\"?]+)", segment)
+        if ref and method in {"DELETE", "PATCH"} and ref.group(1) in protected_branches(stack):
+            return _asks(ask_at_least(policy["push_protected"]), "push_protected", "prod",
+                         f"gh api {method} on protected branch {ref.group(1)}",
+                         f"Deletes or rewrites the shared branch {ref.group(1)}.", _OLD_COMMIT, destructive=True)
         if "/git/refs" in segment and method in {"DELETE", "PATCH"}:
             return _gated(policy, "push_protected", f"gh api {method} on a git ref")
         return _gated(policy, "pr", f"gh api {method}")
@@ -345,36 +464,65 @@ def _db(
     tokens: list[str], segment: str, policy: dict, stack: dict, cwd: Path | None = None, lost: bool = False
 ) -> Verdict:
     binary = _basename(tokens[0])
-    env = detect_env(segment, stack)
-    if is_local_target(segment, stack) or (env is None and not _remote_hint(tokens)):
+    found = detect_env(segment, stack)
+    if is_local_target(segment, stack) or (found is None and not _remote_hint(tokens)):
         return Verdict(AUTO, "local", None, f"{binary} on a local database")
-    env = env or "prod"
+    env = found or "prod"
     payloads = _payloads(tokens)
     files = _sql_files(tokens) if binary in _SQL_FILE_CLIS else []
+    opaque = False
     if binary == "redis-cli":
         words = {t.lower() for t in tokens[1:]}
         writes = bool(words & {"set", "del", "flushall", "flushdb", "hset", "lpush", "rpush", "expire", "rename"})
+        payloads = [" ".join(tokens[1:]).replace("del ", "delete ")]
     elif payloads or files:
         writes = any(sql_writes(p) for p in payloads)
     else:
-        writes = True  # an interactive session can do anything
-    sql = segment
+        writes = opaque = True  # an interactive session can do anything
+    statements = list(payloads)
     for name in files:
         content = _file_sql(name, cwd, lost)
+        opaque = opaque or content is None
         writes = writes or content is None or sql_writes(content)
-        sql += "\n" + (content or "")
+        statements.append(content or "")
     if not writes:
         return _gated(policy, "read", f"{binary} read on {env}", env)
-    if env == "prod" and _DESTRUCTIVE.search(sql):
-        return _hard("write", f"destructive {binary} statement on prod", env)
-    return _gated(policy, "write", f"{binary} write on {env}", env)
+    sql = ";".join(scrub_sql(text) for text in statements)
+    if env == "prod" and is_wipe(sql):
+        return _hard("write", f"{binary} statement removes a whole database on prod", env)
+    destructive = env == "prod" and sql_deletes(sql)
+    level = level_for(policy, "write", env)
+    notes, undo = explain_sql(sql, env, found is not None, opaque)
+    return Verdict(ask_at_least(level) if destructive else level, "write", env, f"{binary} write on {env}",
+                   consequences=notes, undo=undo, destructive=destructive)
+
+
+def _package_script(raw: list[str], cwd: Path | None, lost: bool) -> str:
+    """The command behind `npm run ship` or `pnpm ship`, or "" when it is not a package script."""
+    if lost or len(raw) < 2 or _basename(raw[0]) not in {"npm", "pnpm", "yarn", "bun"}:
+        return ""
+    named = raw[1] in {"run", "run-script"}
+    if named and len(raw) < 3 or not named and _basename(raw[0]) == "npm":
+        return ""
+    name, rest = (raw[2], raw[3:]) if named else (raw[1], raw[2:])
+    try:
+        scripts = json.loads(((cwd or Path.cwd()) / "package.json").read_text(encoding="utf-8")).get("scripts")
+    except (OSError, ValueError, AttributeError):
+        return ""
+    body = scripts.get(name) if isinstance(scripts, dict) else None
+    return " ".join([body, *map(shlex.quote, (w for w in rest if w != "--"))]) if isinstance(body, str) else ""
 
 
 def _segment(
     segment: str, policy: dict, stack: dict, cwd: Path | None, moved: bool = False,
-    where: Path | None = None, lost: bool = False,
+    where: Path | None = None, lost: bool = False, depth: int = 0,
 ) -> Verdict | None:
     raw = _tokenize(segment)
+    script = _package_script(raw, where, lost) if depth < 3 else ""
+    if script:
+        inner = check(script, cwd=where, stack=stack, depth=depth + 1)
+        if inner.action != "local":
+            return inner
     if len(raw) >= 2 and (_basename(raw[0]), raw[1]) in _PUBLISH:
         return _gated(policy, "release", f"{_basename(raw[0])} {raw[1]}")
     tokens = _unwrap(raw)
@@ -393,10 +541,7 @@ def _segment(
         return _db(["psql", *tokens[1:], "--host"], segment, policy, stack)
     infra = classify(segment, cwd=cwd)
     if infra.action == ACTION_DENY:
-        env = detect_env(segment, stack) or "prod"
-        if env == "prod" and _DESTRUCTIVE.search(segment):
-            return _hard("write", f"{infra.reason} (destructive, prod)", env)
-        return _gated(policy, "write", f"{infra.reason} ({env})", env)
+        return _write(policy, segment, infra.reason, detect_env(segment, stack))
     if binary in _REMOTE_CLIS:
         sub = next((t for t in tokens[1:] if not t.startswith("-")), "")
         if sub in _REMOTE_LOCAL_SUBS or binary == "terraform":
@@ -409,10 +554,11 @@ def _segment(
     return None
 
 
-def check(command: str, cwd: Path | None = None, stack: dict | None = None) -> Verdict:
+def check(command: str, cwd: Path | None = None, stack: dict | None = None, depth: int = 0) -> Verdict:
     stack = stack if stack is not None else load_stack(cwd)
     policy = resolve_policy(stack)
     worst = Verdict(AUTO)
+    asked: list[Verdict] = []
     command = strip_inert_text(command)
     for piece in [command, *_substitutions(command)]:
         moved, lost, where = False, False, cwd
@@ -424,20 +570,31 @@ def check(command: str, cwd: Path | None = None, stack: dict | None = None) -> V
                 known = first != ["popd"] and len(words) == 2 and not lost and "||" not in piece
                 entered = _enter(where, words[1]) if known else None
                 moved, lost, where = True, entered is None, entered or where
-            verdict = _segment(segment, policy, stack, cwd, moved, where, lost)
+            verdict = _segment(segment, policy, stack, cwd, moved, where, lost, depth)
             if verdict is None:
                 continue
-            if _RANK[verdict.decision] > _RANK[worst.decision] or worst.action == "local":
+            if verdict.decision == DENY:
+                return verdict
+            if verdict.decision == ASK:
+                asked.append(verdict)
+            # Between two questions, the one with more at stake names the verdict.
+            stake = (_RANK[verdict.decision], verdict.destructive, verdict.exact)
+            if worst.action == "local" or stake > (_RANK[worst.decision], worst.destructive, worst.exact):
                 worst = verdict
-            if worst.decision == DENY:
-                return worst
+    if len(asked) > 1:
+        notes = dict.fromkeys(note for verdict in asked for note in verdict.consequences)
+        undos = dict.fromkeys(verdict.undo for verdict in asked if verdict.undo)
+        worst = replace(worst, consequences=list(notes), undo=" ".join(undos))
     return worst
 
 
 _NEXT = {
     AUTO: "Run it. No question needed.",
     ASK: "Ask the user once, then rerun with --approved and continue. Batch this question with any other open question.",
-    DENY: "Do not run it, not through bash -c, a script, or an API. Hand the step to the user or the deploy pipeline and keep working on the rest.",
+    "exact": "Show the user `question` word for word, on its own, with the host's question tool when it has one. "
+             "On a clear yes in this turn, rerun with --approved <approval_id>, then run that exact command once. "
+             "A changed command needs a new yes.",
+    DENY: "Do not run it, not through bash -c, a script, or an API. Hand the step to the user and keep working on the rest.",
 }
 
 
@@ -445,17 +602,29 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Agent permission gate (allow / ask / deny)")
     parser.add_argument("--command", required=True)
     parser.add_argument("--cwd", default="")
-    parser.add_argument("--approved", action="store_true", help="The user said yes to this action in the current turn")
+    parser.add_argument(
+        "--approved", nargs="?", const="", default=None, metavar="APPROVAL_ID",
+        help="The user said yes in the current turn. A production or destructive command needs its approval_id",
+    )
     parser.add_argument("--check", action="store_true", help="Exit 0 allow, 2 ask, 1 deny")
     args = parser.parse_args(argv)
     cwd = Path(args.cwd).resolve() if args.cwd else Path.cwd()
     verdict = check(args.command, cwd=cwd)
-    if args.approved and verdict.decision == ASK:
-        verdict.decision = AUTO
-        verdict.reason += " (approved by the user)"
+    token = approval_id(args.command, cwd)
+    exact = verdict.decision == ASK and verdict.exact
+    if verdict.decision == ASK and args.approved is not None:
+        if not exact or args.approved == token:
+            verdict.decision = AUTO
+            verdict.reason += " (approved by the user)"
+        else:
+            verdict.reason += "; --approved needs the approval_id of this exact command"
     payload = verdict.as_dict()
     payload["policy"] = resolve_policy(load_stack(cwd))["preset"]
-    payload["next"] = _NEXT[verdict.decision]
+    payload["next"] = _NEXT["exact" if verdict.decision == ASK and exact else verdict.decision]
+    if verdict.decision == ASK:
+        payload["question"] = question(args.command, verdict.consequences, verdict.undo, verdict.destructive)
+        if exact:
+            payload["approval_id"] = token
     json.dump(payload, sys.stdout, indent=2)
     sys.stdout.write("\n")
     if not args.check:

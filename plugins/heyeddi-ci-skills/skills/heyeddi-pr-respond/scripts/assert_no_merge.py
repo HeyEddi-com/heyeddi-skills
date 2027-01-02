@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Merge gate: production merges wait for the user's "authorize merge"; merges into other
+"""Merge gate: production merges wait for the user's yes; merges into other
 branches follow the policy in .heyeddi/stack.json (auto under balanced)."""
 from __future__ import annotations
 
@@ -14,6 +14,9 @@ from pathlib import Path
 from _skill_cli import emit
 
 AUTHORIZE_RE = re.compile(r"\bauthorize\s+merge\b", re.I)
+# A plain yes counts only as the answer to a question that named the merge (--asked).
+YES_RE = re.compile(r"^\W*(yes|yep|ok|okay|sure|approved?|go ahead|do it|merge(?= it\b| now\b|\W*$)|s[i\u00ed])\b", re.I)
+HOLD_RE = re.compile(r"\b(no|not|don'?t|wait|but|hold|stop|later|except|unless|after|until|first)\b|\?", re.I)
 # Merge text that cannot be split into a command we understand: always production.
 HIDDEN_MERGE_RE = re.compile(r"\bgh\s+pr\s+merge\b|\bgit\b[^;&|]*\smerge(?![-\w])", re.I)
 AUTO_MERGE_RE = re.compile(r"enable.*auto[_-]?merge|auto_merge\s*:", re.I)
@@ -155,6 +158,17 @@ def merge_targets(command: str, root: Path | None, base: str) -> list[tuple[str,
     return found
 
 
+def said_yes(user_text: str, asked: str, planned: str) -> bool:
+    """"authorize merge", or a plain yes to a question about merging this exact pull request."""
+    if AUTHORIZE_RE.search(user_text):
+        return True
+    number = re.search(r"\bgh\s+pr\s+merge\b[^;&|]*?(?:/pull/|\s#?)(\d+)\b", planned)
+    if not number or not re.search(r"\bmerge\b", asked, re.I):
+        return False
+    named = re.search(rf"(?<!\d){number.group(1)}(?!\d)", asked)
+    return bool(named and YES_RE.search(user_text) and not HOLD_RE.search(user_text))
+
+
 def merge_allowed(kind: str, target: str, root: Path | None, said: bool) -> bool:
     level, production, shared = read_stack(root)
     # A local merge into a feature branch is a branch update, not a release step.
@@ -166,12 +180,17 @@ def merge_allowed(kind: str, target: str, root: Path | None, said: bool) -> bool
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Assert agent will not merge without explicit authorize merge"
+        description="Assert agent will not merge into production without the user's yes"
     )
     parser.add_argument(
         "--user-text",
         default="",
-        help="Current-turn user message (must contain 'authorize merge' to allow merge intents)",
+        help="Current-turn user message: 'authorize merge', or a plain yes together with --asked",
+    )
+    parser.add_argument(
+        "--asked",
+        default="",
+        help="The question the user answered. It must name the merge and the pull request number",
     )
     parser.add_argument(
         "--planned-command",
@@ -203,7 +222,7 @@ def main() -> None:
 
     root = Path(args.project_root) if args.project_root else None
     policy = merge_policy(root, args.base)
-    said = bool(AUTHORIZE_RE.search(args.user_text or ""))
+    said = said_yes(args.user_text or "", args.asked or "", args.planned_command or "")
     authorized = policy == "auto" or (policy == "ask" and said)
     planned = args.planned_command or ""
     targets = merge_targets(planned, root, args.base) if planned else []
@@ -230,14 +249,15 @@ def main() -> None:
         "issues": issues,
         "rule": (
             "Below production, merge once the pre-merge gate passes (pass --base <branch>). "
-            "A production merge waits for the user to say 'authorize merge' in the current turn. "
+            "A production merge waits for the user in the current turn: 'authorize merge', or a yes to a question "
+            "that names the PR and what it ships (--asked). "
             "auto_merge in eddi-ci.yaml is never allowed."
         ),
     }
     emit(json.dumps(payload, indent=2))
     if (args.check and not payload["allow"]) or issues:
         print(
-            "BLOCKED: merge-like command without 'authorize merge' in current turn"
+            "BLOCKED: merge into production without the user's yes in the current turn"
             if not issues
             else "BLOCKED: " + "; ".join(issues),
             file=sys.stderr,

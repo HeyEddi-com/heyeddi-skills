@@ -2,7 +2,7 @@
 
 ## Shared CI safety
 
-- NEVER merge into production before the user says **authorize merge** in the current turn. Below production, merge once `@pre-merge-gate --signoff` exits 0
+- NEVER merge into production before the user's yes in the current turn (**authorize merge**, or a yes to a question that names the PR and what it ships). Below production, merge once `@pre-merge-gate --signoff` exits 0
 - NEVER enable or invent `auto_merge` (schema rejects unknown keys; product law forbids agent merge)
 - NEVER enable billable knobs (`ai_review.on_ci_failure`, sealed Spot `pipeline` jobs) without explicit opt-in
 - NEVER invent knobs from memory - always run `load_policy_contract` first

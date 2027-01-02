@@ -1,8 +1,8 @@
 ---
 name: heyeddi-ci-guide
 description: Reference for HeyEddi Code Review commands, authorize-merge auth, feedback via debate + support@, and Spot runners (GHA overflow + sealed pipeline). Use when asking how to work with HeyEddi Code Review.
-version: 1.2.10
-product-version: 3.39.0
+version: 1.2.11
+product-version: 3.40.0
 author: HeyEddi-com
 ---
 
@@ -34,7 +34,7 @@ On any PR work (open PR, PR branch, review request):
 2. **Always** run `@heyeddi-pr-respond`: fix all review items, commit + push, post every reply in-thread, watch checks until green or the 15-minute deadline (`@heyeddi` `reference/bounded-waits.md`), run the gate, merge below production
 3. **Never** ask "do you want me to fix?" or "should I comment on threads?": that is always the default
 4. **Never** skip CI because the user did not mention it
-5. Merge into dev / test / staging yourself once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's **authorize merge** in the current turn; never run it earlier.
+5. Merge into dev / test / staging yourself once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's yes in the current turn (**authorize merge**, or a yes to a question that names the PR and what it ships); never run it earlier.
 
 ## Commands (PR comments)
 
@@ -50,7 +50,7 @@ See `reference/commands.md`. Common:
 | Action | Allowed when |
 |--------|----------------|
 | Commit + push (PR workflow) | Automatic during `@heyeddi-ci-fails` / `@heyeddi-pr-respond` when `check_permission` allows (default `balanced`: yes). Do not ask |
-| Merge (`gh pr merge`) | Below production: `check_permission` allows it once `@pre-merge-gate --signoff` exits 0. Production: needs **authorize merge** in the current turn, whatever `agent.permissions.merge` says |
+| Merge (`gh pr merge`) | Below production: `check_permission` allows it once `@pre-merge-gate --signoff` exits 0. Production: needs the user's yes in the current turn (**authorize merge**, or a yes to a question that names the PR and what it ships), whatever `agent.permissions.merge` says |
 | `auto_merge` in YAML | Never (schema rejects / forbidden) |
 | Billable knobs (`on_ci_failure`, sealed runners) | Explicit opt-in |
 

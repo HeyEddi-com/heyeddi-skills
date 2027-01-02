@@ -187,7 +187,7 @@ def main() -> int:
         sys.path.insert(0, str(scripts_dir))
 
     from check_permission import check
-    from classify_command import ACTION_PLAN, classify
+    from consequences import question
     from permission_policy import ASK, DENY
 
     try:
@@ -215,8 +215,7 @@ def main() -> int:
             "decision": "deny",
             "reason": (
                 f"Blocked: {verdict.reason}. "
-                "Live prod changes run in the deploy pipeline or in a terminal the user runs themselves. "
-                "terraform plan is allowed. "
+                "The user can run this one in a terminal. "
                 "Do not retry through bash -c, a script, or an API write."
             ),
         }
@@ -224,12 +223,11 @@ def main() -> int:
         out = {
             "decision": "ask",
             "reason": (
-                f"HeyEddi local-first gate: {verdict.reason} "
-                "(agent.preset in .heyeddi/stack.json)."
+                f"HeyEddi local-first gate: {verdict.reason}.\\n"
+                + question(command, verdict.consequences, verdict.undo, verdict.destructive)
             ),
         }
     else:
-        _ = classify(command, cwd=cwd).action == ACTION_PLAN
         out = {"decision": "allow"}
 
     json.dump(out, sys.stdout)
@@ -247,18 +245,8 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import sys
 from pathlib import Path
-
-_FIREBASE_WRITE = re.compile(
-    r"firebase_(deploy|create_project|create_app|create_android_sha|update_environment|init)\\b",
-    re.IGNORECASE,
-)
-_PROSE_KEYS = frozenset(
-    {"body", "title", "description", "message", "commit_message", "summary", "notes", "comment"}
-)
-_RUNS_COMMANDS = re.compile(r"shell|bash|exec|run|command|terminal|ssh|script", re.IGNORECASE)
 
 
 def _scripts_dir(skill: str, marker: str) -> Path:
@@ -279,31 +267,14 @@ def _scripts_dir(skill: str, marker: str) -> Path:
     return home / ".agents" / "skills" / skill / "scripts"
 
 
-def _strings(value: object, prose: frozenset[str]) -> list[str]:
-    found: list[str] = []
-    if isinstance(value, str):
-        if value.lstrip().startswith("{"):
-            try:
-                return [value, *_strings(json.loads(value), prose)]
-            except json.JSONDecodeError:
-                pass
-        found.append(value)
-    elif isinstance(value, dict):
-        for key, item in value.items():
-            if str(key).lower() not in prose:
-                found.extend(_strings(item, prose))
-    elif isinstance(value, list):
-        for item in value:
-            found.extend(_strings(item, prose))
-    return found
-
-
 def main() -> int:
-    scripts_dir = _scripts_dir("heyeddi-local-first", "classify_command.py")
+    scripts_dir = _scripts_dir("heyeddi-local-first", "hook_before_mcp.py")
     if str(scripts_dir) not in sys.path:
         sys.path.insert(0, str(scripts_dir))
 
-    from classify_command import ACTION_DENY, classify
+    from consequences import question
+    from hook_before_mcp import judge
+    from permission_policy import ASK, DENY
 
     try:
         raw = sys.stdin.read()
@@ -319,41 +290,18 @@ def main() -> int:
     server = str(args.get("ServerName") or "")
     mcp_args = args.get("Arguments")
 
-    qualified = f"{server}/{tool_name}" if server else tool_name
-    if _FIREBASE_WRITE.search(tool_name):
-        json.dump(
-            {
-                "decision": "deny",
-                "reason": (
-                    f"Blocked live change: MCP tool {qualified} writes Firebase or Google Cloud. "
-                    "Edit config locally and deploy through the reviewed pipeline."
-                ),
-            },
-            sys.stdout,
-        )
-        sys.stdout.write("\\n")
-        return 0
+    cwd_raw = payload.get("cwd")
+    cwd = Path(cwd_raw) if isinstance(cwd_raw, str) and cwd_raw.strip() else None
+    verdict, shown = judge(tool_name, mcp_args, mcp_args, cwd)
+    out = {"decision": "allow"}
+    if verdict.decision == DENY:
+        out = {"decision": "deny", "reason": f"Blocked: {verdict.reason}. The user can run this one in a terminal."}
+    elif verdict.decision == ASK:
+        where = f"{server}/{tool_name}" if server else tool_name
+        shown = question(shown, verdict.consequences, verdict.undo, verdict.destructive)
+        out = {"decision": "ask", "reason": f"HeyEddi local-first gate, {where}: {verdict.reason}.\\n{shown}"}
 
-    prose = frozenset() if _RUNS_COMMANDS.search(tool_name) else _PROSE_KEYS
-    for text in _strings(mcp_args, prose):
-        if len(text) > 4000:
-            continue
-        decision = classify(text)
-        if decision.action == ACTION_DENY:
-            json.dump(
-                {
-                    "decision": "deny",
-                    "reason": (
-                        f"Blocked live change inside MCP arguments: {decision.reason}. "
-                        "Edit config locally."
-                    ),
-                },
-                sys.stdout,
-            )
-            sys.stdout.write("\\n")
-            return 0
-
-    json.dump({"decision": "allow"}, sys.stdout)
+    json.dump(out, sys.stdout)
     sys.stdout.write("\\n")
     return 0
 

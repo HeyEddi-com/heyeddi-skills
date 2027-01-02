@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from check_permission import check  # noqa: E402
 from classify_command import ACTION_PLAN, classify  # noqa: E402
+from consequences import question  # noqa: E402
 from permission_policy import ASK, DENY  # noqa: E402
 
 
@@ -43,8 +44,7 @@ def main() -> int:
     if verdict.decision == DENY:
         message = (
             f"Blocked: {verdict.reason}. "
-            "Live prod changes run in the deploy pipeline or in a terminal you run yourself. "
-            "terraform plan is allowed."
+            "Run this one yourself in a terminal if you mean it."
         )
         out = {
             "permission": "deny",
@@ -55,7 +55,7 @@ def main() -> int:
     elif verdict.decision == ASK:
         out = {
             "permission": "ask",
-            "user_message": f"Agent wants to run: {verdict.reason}. Allow?",
+            "user_message": f"{verdict.reason}.\n" + question(command, verdict.consequences, verdict.undo, verdict.destructive),
             "agent_message": f"{verdict.reason} needs one yes from the user (agent.permissions in .heyeddi/stack.json).",
         }
     elif classify(command, cwd=cwd).action == ACTION_PLAN:

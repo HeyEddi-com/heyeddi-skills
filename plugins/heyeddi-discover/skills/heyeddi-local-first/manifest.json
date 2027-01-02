@@ -1,6 +1,6 @@
 {
   "skill": "heyeddi-local-first",
-  "version": "1.2.9",
+  "version": "1.3.0",
   "settings": [
     "agent.preset",
     "agent.permissions",
@@ -13,7 +13,7 @@
   "tools": [
     {
       "name": "check_permission",
-      "description": "Agent permission gate. Exit 0 allow, 2 ask once, 1 deny. Covers commit, push, PR, merge, release, and dev/staging/prod reads and writes from the agent preset in .heyeddi/stack.json.",
+      "description": "Agent permission gate. Exit 0 allow, 2 ask once, 1 deny. Covers commit, push, PR, merge, release, deploys, and dev/staging/prod reads and writes. An ask prints the question, consequences and undo; a production change or deletion also prints the approval_id its yes must carry.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -26,8 +26,8 @@
             "description": "Working directory (finds .heyeddi/stack.json)"
           },
           "approved": {
-            "type": "boolean",
-            "description": "The user said yes to this action in the current turn"
+            "type": "string",
+            "description": "The user said yes in the current turn. The approval_id when the gate printed one"
           }
         },
         "required": [

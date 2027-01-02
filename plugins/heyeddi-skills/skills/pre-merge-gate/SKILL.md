@@ -1,8 +1,8 @@
 ---
 name: pre-merge-gate
 description: "Ship gate after review→respond: setup, stack tests/build/analyze, engineering + prose, optional UI contrast, and with --signoff/--pr also git-clean, CI checks, and unresolved review threads. Any FAIL exits 1. Use before claiming merge-ready or merging to main."
-version: 2.4.9
-product-version: 3.39.0
+version: 2.4.10
+product-version: 3.40.0
 author: HeyEddi-com
 ---
 
@@ -20,7 +20,7 @@ Final **merge readiness** gate. It does **not** replace `@heyeddi-pr-review` (li
 @heyeddi-pr-review   → inline findings (or Approve)
 @heyeddi-pr-respond  → fix/decline + reply every thread
 @pre-merge-gate --signoff   → this skill (local + PR CI + open threads)
-→ below production: merge. Production: wait for authorize merge
+→ below production: merge. Production: show what it ships, ask, merge on a yes
 → any FAIL: fix it and run the gate again
 ```
 

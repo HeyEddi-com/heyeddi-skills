@@ -68,4 +68,4 @@ See `@heyeddi-design` → `reference/implement-routing.md`.
 
 Default answer to all: **yes, do it now**.
 
-Merge into dev / test / staging yourself once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's **authorize merge** in the current turn; never run it earlier.
+Merge into dev / test / staging yourself once `@pre-merge-gate --signoff` exits 0. A production merge takes the user's yes in the current turn (**authorize merge**, or a yes to a question that names the PR and what it ships); never run it earlier.

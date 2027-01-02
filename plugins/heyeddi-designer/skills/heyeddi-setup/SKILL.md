@@ -1,8 +1,8 @@
 ---
 name: heyeddi-setup
 description: "ALWAYS-ON prefs: ensures `.heyeddi/stack.json` holds git/env prefs and the agent permission preset. Missing prefs are filled with write_setup --defaults (no questions) so work never stops; the interview runs only when the user asks. Asks env layout, custom workflow escape hatch, worktrees, agent preset (cautious / balanced / autonomous). Tech stack is discovered by other skills. Use when setup is incomplete or the user says setup, preferences, or heyeddi-setup."
-version: 1.5.7
-product-version: 3.39.0
+version: 1.5.8
+product-version: 3.40.0
 author: HeyEddi-com
 paths:
   - ".heyeddi/stack.json"
@@ -62,15 +62,15 @@ Permissions (commit, push, PR, merge, release, env reads and writes) are decided
 
 | Preset | Commit, push feature branch, PR | Merge below production | Production merge or push | Release | Read staging / prod | Write staging | Write prod |
 |--------|------|------|------|------|------|------|------|
-| `cautious` | ask | ask | ask | ask | auto | deny | deny |
-| `balanced` | auto | auto (after `pre-merge-gate`) | ask | ask | auto | ask | deny |
+| `cautious` | ask | ask | ask | ask | auto | ask | ask |
+| `balanced` | auto | auto (after `pre-merge-gate`) | ask | ask | auto | ask | ask |
 | `autonomous` | auto | auto (after `pre-merge-gate`) | ask | auto | auto | auto | ask |
 
 A push to the staging branch follows `push_protected`: ask, or auto under `autonomous`.
 
 Reads run in every environment under every preset. A costly read (`bq query` with no `--maximum_bytes_billed`, a recursive bucket copy, a database dump) asks once under every preset (`read_costly`).
 
-Per-action overrides go in `agent.permissions` (see `reference/stack-schema.md`). Hard limits no preset lifts: force push or delete on a protected branch, destructive statements on prod, `gh repo delete`, prod writes set to `auto`.
+Per-action overrides go in `agent.permissions` (see `reference/stack-schema.md`). Production writes, deletions, and force pushes to a protected branch ask under every preset, each with its consequences and one yes per exact command. Set `agent.permissions.write.prod` to `deny` for a project where agents must never touch production. Always refused: `gh repo delete`, and removing a whole production database, project or environment.
 
 ### Git presets (always production + staging)
 

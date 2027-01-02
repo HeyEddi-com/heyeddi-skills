@@ -79,7 +79,7 @@ DEFAULT_NEXT: dict[str, dict[str, str]] = {
     "pre-merge-gate": {
         "skill": "heyeddi-product",
         "prompt": f"Merge PR #<number> into dev / test / staging once --signoff exits 0, then run `python {BACKLOG_SCRIPT} --project-root . next` and build that item",
-        "why": "Below production merges need no question; only a production merge waits for authorize merge.",
+        "why": "Below production merges need no question; a production merge asks the user once.",
     },
     "heyeddi-pr-review": {
         "skill": "heyeddi-pr-respond",
